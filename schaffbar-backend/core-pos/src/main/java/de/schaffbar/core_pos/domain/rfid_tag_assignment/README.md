@@ -80,6 +80,9 @@ No command records – each change takes one or two values:
   - Enforced in: `RfidTagAssignmentService.cancelRfidTagAssignment()` finds the waiting request
     (`NoRfidTagAssignmentWaitingException`, `409`), used by `RfidTagAssignmentCancel`
     (`PUT /rfid-tag-assignments/{customerId}/cancel`) and `CustomerDelete`
+  - Why: the counter knows the person, not the request – so the person is in the path, like
+    `PUT /workshop-sessions/{customerId}/close` (decided 2026-11-25); `PUT /rfid-tag-assignments/unassign` with the
+    person in the body differs and stays until a task of its own aligns it
 - **TA-11** – History entries are never changed
   - Enforced in: `RfidTagAssignmentHistory` has no command methods
 - **TA-12** – At the counter (`RFID_TAG_ASSIGNER`) an assigned tag shows its owner instead of being assigned – a waiting
@@ -91,6 +94,13 @@ No command records – each change takes one or two values:
     timeout"; nothing waiting or a younger request: nothing happens, no exception), used by
     `RfidTagAssignmentCancelExpired`, triggered every minute by `RfidTagAssignmentCancelExpiredJob` (timeout
     `application.rfid-tag-assignment.waiting-timeout`, env `RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT`, default 3 minutes)
+  - Why: a forgotten request blocks every other one (TA-3). It ends the same way as TA-10 – `cancel()` of the entity,
+    the same event `RFID_TAG_ASSIGNMENT_CANCELLED`; what triggered it is only in the log (like C-4). With a run every
+    minute a request ends 3–4 minutes after it was made; TA-3 and TA-4 do not know the timeout. When a tag is held to
+    the counter at the same moment, whoever writes first wins (`@Version`): a failed run is an error in the log, a
+    failed assignment shows "Unerwarteter Fehler" at the counter – accepted like two requests at the same time (WU-1).
+    Closing the dialog in the portal does not cancel. Decided 2026-11-28 (10 minutes first, 3 minutes the same day);
+    the job: ADR 0006
 
 ## Open Rules
 

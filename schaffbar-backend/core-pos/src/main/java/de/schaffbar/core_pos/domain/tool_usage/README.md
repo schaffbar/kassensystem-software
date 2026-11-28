@@ -47,6 +47,8 @@
 - **TU-9** – A tool can only be used by one customer at a time
   - Enforced in: `ToolUsageService.startToolUsage()` — `ToolAlreadyInUseByAnotherCustomerException` (409); two requests
     at the same time: partial unique index `uq_tool_usage_running` (V9)
+  - Why: the second of two requests at the same time fails with `500` – a general error at the device; accepted, it
+    should hardly ever happen (decided 2026-11-22, as WU-1)
 - **TU-10** – A customer needs an active ToolCertification for a tool with certification requirement `RED`; `YELLOW`
   only recommends one
   - Enforced in: `ToolUsageStart` use case — `CustomerNotCertifiedForToolException` (409) for `RED` only

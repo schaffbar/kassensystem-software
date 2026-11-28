@@ -27,6 +27,8 @@
 - **WU-1** – A customer can have at most one running (no `exitTime`) workshop usage at a time
   - Enforced in: `WorkshopUsageService.startWorkshopUsage()` — `CustomerAlreadyInWorkshopException` (409); two requests
     at the same time: partial unique index `uq_workshop_usage_running` (V9)
+  - Why: the second of two requests at the same time fails with `500` – a general error at the device; accepted, it
+    should hardly ever happen (decided 2026-11-22, the same for WS-1 and TU-9)
 - **WU-2** – Customer must have a running usage to leave
   - Enforced in: `WorkshopUsageService.stopWorkshopUsage()` — `NoRunningWorkshopUsageFoundException` (409)
 - **WU-4** – The first check-in starts the session, every later one joins the open session

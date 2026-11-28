@@ -63,6 +63,8 @@ the address changes
 - **C-12** – The age group follows from the date of birth on the day it is read: under 16, 16 and 17 (`UNDER_18`), from
   18 (`ADULT`)
   - Enforced in: `Customer.getAgeGroupOn()`, read into `CustomerView.ageGroup`
+  - Why: the limits are a rule of the domain – computed in `Customer`, not in the API model; the portal shows the group
+    and knows no limits (decided 2026-11-22)
 - **C-13** – Certifications a customer has given to others stay when the customer is deleted – `certifiedBy` keeps the
   id of the deleted customer (TC-9)
   - Enforced in: `CustomerDelete` use case deletes only the customer's own certifications (C-9) and changes no other

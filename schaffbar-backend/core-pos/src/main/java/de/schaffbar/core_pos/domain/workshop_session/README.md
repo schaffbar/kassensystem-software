@@ -34,6 +34,8 @@
   - Enforced in: `WorkshopUsageStart` starts a session only without an open one;
     `WorkshopSessionService.startWorkshopSession()` guards it (`IllegalStateException`); two requests at the same time:
     partial unique index `uq_workshop_session_open` (V9)
+  - Why: the second of two requests at the same time fails with `500` – a general error at the device; accepted, it
+    should hardly ever happen (decided 2026-11-22, as WU-1)
 - **WS-2** – Closing sets status to `PAID` and records `closeTime`; a closed session cannot be closed again
   - Enforced in: `WorkshopSession.close()` – a guard against a bug (`IllegalStateException`): the use case finds only an
     open session (WS-4)

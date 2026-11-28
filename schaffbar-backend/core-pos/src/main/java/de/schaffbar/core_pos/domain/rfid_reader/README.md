@@ -49,11 +49,16 @@
   compared
   - Enforced in: `RfidReaderService.updateRfidReader()` (`RfidReaderNameAlreadyUsedException`, `409`); portal: error on
     the field in "Lesegerät bearbeiten"
+  - Why: only the service checks, there is no unique index (unlike `tool_name_unique`, T-2) – two people saving the
+    same name at the same moment would both get through; accepted, because no device sets a name and a deploy must not
+    depend on duplicates nobody checked on the server (decided 2026-11-24)
 - **R-7** – `macAddress` has the format `34:CD:B0:D3:A9:30` (six hex pairs, colons); lower case is stored upper case
   - Enforced in: `MacAddress` value object (`400`)
 - **R-8** – A switch box starts only with a tool assigned to it; holding a tag to it without a tool is refused
   - Enforced in: `DeviceController` – `/device/init` answers `STATE: ERROR` "Kein Werkzeug", `/device/card` "Kein
     Werkzeug"
+  - Why: the controller decides for now (ADR 0005, decided 2026-11-22); decide again when the device interfaces are
+    rebuilt – proposal: `ToolUsageToggle(customerId, switchBoxId)` with `NoToolAssignedToSwitchBoxException`
 - **R-9** – An unknown reader registers itself at its first start – without a type, so it does not start until it gets
   one in the portal
   - Enforced in: `DeviceController` – `/device/init` creates it via `RfidReaderCreate` and answers `STATE: ERROR`
