@@ -3,6 +3,7 @@ package de.schaffbar.core_pos.domain.rfid_tag_assignment;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -22,9 +23,10 @@ class RfidTagAssignmentTest {
     // of
 
     @Test
-    void of_createsAWaitingRequestWithoutTag() {
+    void of_createsAWaitingRequestWithoutTagAndTheTimeOfTheRequest() {
         // given
         CustomerId customerId = CustomerId.random();
+        Instant before = Instant.now();
 
         // when
         RfidTagAssignment assignment = RfidTagAssignment.of(customerId, RfidTagAssignmentType.TEMPORARY);
@@ -36,6 +38,7 @@ class RfidTagAssignmentTest {
         assertThat(assignment.isWaitingForAssignment()).isTrue();
         assertThat(assignment.getRfidTagId()).isNull();
         assertThat(assignment.getAssignmentDate()).isNull();
+        assertThat(assignment.getRequestedAt()).isBetween(before, Instant.now());
     }
 
     // ------------------------------------------------------------------------

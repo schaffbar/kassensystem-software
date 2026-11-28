@@ -8,6 +8,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.DOMAIN;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.DOMAIN_SERVICE;
+import static de.schaffbar.core_pos.architecture.ArchitectureSupport.JOB;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.READ_FACADE;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.ROOT;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.USE_CASE;
@@ -70,6 +71,19 @@ class DependencyArchitectureTest {
                     DescribedPredicate.<JavaClass>describe("no annotation", javaClass -> !javaClass.isAnnotation()), //
                     not(resideInAnyPackage(USE_CASE, READ_FACADE))).as("are beans other than use cases and read facades")) //
             .because("changes go through use cases, queries through the controller's read facade");
+
+    // ------------------------------------------------------------------------
+    // jobs
+
+    // its properties are allowed: a @ConfigurationProperties record (RfidTagAssignmentProperties) is no @Component
+    @ArchTest
+    static final ArchRule jobsKnowOnlyUseCases = noClasses() //
+            .that().resideInAPackage(JOB) //
+            .should().dependOnClassesThat(and( //
+                    metaAnnotatedWith(Component.class).forSubtype(), //
+                    DescribedPredicate.<JavaClass>describe("no annotation", javaClass -> !javaClass.isAnnotation()), //
+                    not(resideInAnyPackage(USE_CASE))).as("are beans other than use cases")) //
+            .because("a job starts a change on a schedule, like a controller on a request – through a use case");
 
     // ------------------------------------------------------------------------
     // events

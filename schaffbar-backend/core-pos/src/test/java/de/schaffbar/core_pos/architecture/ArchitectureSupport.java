@@ -41,6 +41,8 @@ final class ArchitectureSupport {
 
     static final String USE_CASE = "..use_case..";
 
+    static final String JOB = "..job..";
+
     // the aggregate root is named after its package: rfid_tag_assignment → RfidTagAssignment
     static final DescribedPredicate<JavaClass> AGGREGATE = and( //
             annotatedWith(Entity.class).forSubtype(), //

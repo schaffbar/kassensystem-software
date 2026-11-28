@@ -53,6 +53,9 @@ class RfidTagAssignment {
 
     private Instant assignmentDate;
 
+    @NotNull
+    private Instant requestedAt;
+
     @Version
     private Instant updatedAt;
 
@@ -65,6 +68,7 @@ class RfidTagAssignment {
         result.setCustomerId(customerId.getValue());
         result.setAssignmentType(assignmentType);
         result.setStatus(RfidTagAssignmentStatus.WAITING_FOR_ASSIGNMENT);
+        result.setRequestedAt(Instant.now());
 
         return result;
     }
@@ -122,7 +126,7 @@ class RfidTagAssignment {
     }
 
     public List<SchaffbarEvent> cancel() {
-        // the service finds only a waiting request (TA-10)
+        // the service finds only a waiting request (TA-10, TA-13)
         if (!isWaitingForAssignment()) {
             throw new IllegalStateException("RFID tag assignment [id: " + this.id + "] is not waiting for a tag");
         }

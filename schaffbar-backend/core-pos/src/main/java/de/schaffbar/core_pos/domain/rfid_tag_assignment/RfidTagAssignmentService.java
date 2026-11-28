@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.domain.rfid_tag_assignment;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -95,6 +96,25 @@ public class RfidTagAssignmentService {
         this.outboxEventStore.save(events);
 
         log.info("Cancelled RFID tag assignment request of customer {} and published events {}", customerId, events);
+    }
+
+    @Command
+    public void cancelExpiredRfidTagAssignment(@NotNull Instant requestedBefore) {
+        // TA-13 – nothing waiting or a younger request is the normal case, not a rejection
+        Optional<RfidTagAssignment> expired = this.rfidTagAssignmentRepository.findWaitingForAssignment() //
+                .filter(waiting -> waiting.getRequestedAt().isBefore(requestedBefore));
+        if (expired.isEmpty()) {
+            return;
+        }
+
+        RfidTagAssignment assignment = expired.get();
+        List<SchaffbarEvent> events = assignment.cancel();
+        this.rfidTagAssignmentRepository.delete(assignment);
+
+        this.outboxEventStore.save(events);
+
+        log.info("Cancelled RFID tag assignment request of customer {} after the waiting timeout (requested at {}, before {}) and published events {}",
+                assignment.getCustomerId(), assignment.getRequestedAt(), requestedBefore, events);
     }
 
     @Command

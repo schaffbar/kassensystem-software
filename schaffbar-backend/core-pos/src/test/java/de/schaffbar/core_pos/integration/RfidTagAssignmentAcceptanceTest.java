@@ -1,5 +1,8 @@
 package de.schaffbar.core_pos.integration;
 
+import java.time.Duration;
+import java.time.Instant;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +20,7 @@ import de.schaffbar.core_pos.shared.exception.RfidTagAlreadyAssignedException;
 import de.schaffbar.core_pos.shared.exception.RfidTagAssignmentAlreadyWaitingException;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.RfidTagId;
+import de.schaffbar.core_pos.use_case.RfidTagAssignmentCancelExpired;
 
 // one test per rule of domain/rfid_tag_assignment/README.md; each ends without a waiting request (TA-3)
 @IntegrationTest
@@ -24,6 +28,11 @@ class RfidTagAssignmentAcceptanceTest {
 
     @Autowired
     private SchaffbarFixture fixture;
+
+    // TA-13 has no endpoint: the test calls what RfidTagAssignmentCancelExpiredJob calls, with a cutoff of its own
+    // instead of "now minus the timeout"
+    @Autowired
+    private RfidTagAssignmentCancelExpired rfidTagAssignmentCancelExpired;
 
     @Test
     void ta1_aCustomerHasAtMostOneAssignment() {
@@ -217,6 +226,43 @@ class RfidTagAssignmentAcceptanceTest {
         // then
         this.fixture.then().expectProblem(result, HttpStatus.CONFLICT, NoRfidTagAssignmentWaitingException.CODE);
         this.fixture.then().expectRfidTagAssigned(customerId, rfidTagId);
+    }
+
+    @Test
+    void ta13_aRequestWaitingLongerThanTheTimeoutIsCancelledWithoutHistory() {
+        Scenario scenario = Scenario.randomValues().build();
+
+        // given
+        RfidTagId rfidTagId = this.fixture.given().rfidTag(scenario.rfidTagId());
+        CustomerId customerWithTag = this.fixture.given().customerWithRfidTag(rfidTagId);
+        Instant beforeTheRequest = Instant.now();
+        CustomerId waitingCustomer = this.fixture.given().customerWaitingForRfidTag();
+
+        // when – the request is younger than the cutoff
+        this.rfidTagAssignmentCancelExpired.process(beforeTheRequest);
+
+        // then
+        this.fixture.then().expectWaitingForRfidTag(waitingCustomer);
+
+        // when – the request is older than the cutoff
+        this.rfidTagAssignmentCancelExpired.process(Instant.now().plus(Duration.ofMinutes(1)));
+
+        // then
+        this.fixture.then().expectNoRfidTagAssignment(waitingCustomer);
+        this.fixture.then().expectNoHistoryEntry(waitingCustomer);
+        // an assigned tag is not touched
+        this.fixture.then().expectRfidTagAssigned(customerWithTag, rfidTagId);
+
+        // when – no request waits any more (TA-3)
+        CustomerId otherCustomer = this.fixture.given().customer();
+        MvcTestResult result = this.fixture.api().requestRfidTagAssignment(otherCustomer, RfidTagAssignmentType.FIXED);
+
+        // then
+        this.fixture.then().expectSuccess(result);
+        this.fixture.then().expectWaitingForRfidTag(otherCustomer);
+
+        // cleanup
+        this.fixture.endWaitingRfidTagAssignment();
     }
 
 }

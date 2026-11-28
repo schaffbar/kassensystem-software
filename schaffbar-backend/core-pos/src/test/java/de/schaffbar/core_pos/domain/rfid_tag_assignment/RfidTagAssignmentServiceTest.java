@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -269,6 +270,51 @@ class RfidTagAssignmentServiceTest {
         assertThat(thrown) //
                 .isInstanceOf(NoRfidTagAssignmentWaitingException.class) //
                 .hasFieldOrPropertyWithValue("code", NoRfidTagAssignmentWaitingException.CODE);
+        expectNothingDeleted();
+    }
+
+    // ------------------------------------------------------------------------
+    // cancelExpiredRfidTagAssignment
+
+    @Test
+    void cancelExpiredRfidTagAssignment_deletesARequestMadeBeforeTheCutoffWithoutHistory() {
+        // given
+        RfidTagAssignment assignment = givenWaitingRequest();
+        Instant requestedBefore = assignment.getRequestedAt().plusSeconds(1);
+
+        // when
+        this.rfidTagAssignmentService.cancelExpiredRfidTagAssignment(requestedBefore);
+
+        // then
+        expectDeleted(assignment);
+        expectNoHistoryEntry();
+        expectSavedEvent(EventType.RFID_TAG_ASSIGNMENT_CANCELLED, assignment);
+    }
+
+    @Test
+    void cancelExpiredRfidTagAssignment_keepsARequestMadeAtTheCutoff() {
+        // given
+        RfidTagAssignment assignment = givenWaitingRequest();
+        Instant requestedBefore = assignment.getRequestedAt();
+
+        // when
+        this.rfidTagAssignmentService.cancelExpiredRfidTagAssignment(requestedBefore);
+
+        // then
+        assertThat(assignment.isWaitingForAssignment()).isTrue();
+        expectNothingDeleted();
+    }
+
+    @Test
+    void cancelExpiredRfidTagAssignment_withoutWaitingRequest_doesNothing() {
+        // given
+        givenNoRequestWaiting();
+
+        // when
+        Throwable thrown = catchThrowable(() -> this.rfidTagAssignmentService.cancelExpiredRfidTagAssignment(Instant.now()));
+
+        // then
+        assertThat(thrown).isNull();
         expectNothingDeleted();
     }
 
