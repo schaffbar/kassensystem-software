@@ -1,7 +1,5 @@
 # Important
 
-- [Feature] WaitingForAssignment auch im Portal stoppen
-- [Backend] Scheduler to clean up WaitingForAssignment
 - [Frontend] Erfolgsmeldungen nach dem Speichern (Snackbar) – Fehler zeigt der Interceptor schon
 
 ## TODO
