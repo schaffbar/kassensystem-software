@@ -202,7 +202,7 @@ public record RfidTagAssignmentProperties(@NotNull Duration waitingTimeout) {}
   - **`@ConfigurationPropertiesScan` on `CorePosApplication`** binds every such record – a new one is not registered
     anywhere (no `@EnableConfigurationProperties`).
   - In `application.yaml` under `application.<topic>` with an environment variable and a default, like CORS:
-    `waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:10m}`. A value nobody needs to change without a build (the
+    `waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:3m}`. A value nobody needs to change without a build (the
     interval) stays in the code.
 - **One `@Scheduled` method, named after what it does** (`cancelExpiredRfidTagAssignment`), with the rule id above
   it: it computes the value the use case needs from the clock **once** (`Instant.now()` minus the timeout) and calls
