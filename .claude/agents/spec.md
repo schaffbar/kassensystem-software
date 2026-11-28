@@ -64,6 +64,8 @@ the data is not checked.
      named here; the implementing roles change nothing that is not.
      A hint for a later role (a pitfall you found in the code, a constraint of a library or a configuration) goes
      here too, in the role's part – never only into your answer to the main session.
+     Who does what – which role deletes the finished task in `docs/aufgaben.md`, which file gets a test – the roles
+     in `.claude/agents/` and the skills already say: take it over, do not assign it anew.
    - **Offene Fragen** – one checkbox per question: the question, the options, your recommendation with one reason.
      Ask what changes the work, not what a skill already answers.
    - **Freigabe** – leave it empty. Only Piotr writes it.
