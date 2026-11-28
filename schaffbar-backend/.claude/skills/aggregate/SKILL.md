@@ -324,6 +324,8 @@ final class RfidReaderEventFactory {
 - Called by the entity's commands and by the service for create and delete.
 - **Every action with its own meaning has its own event** – `TOOL_WLAN_RELAIS_SET` and `TOOL_WLAN_RELAIS_CLEARED`, not
   one `TOOL_WLAN_RELAIS_UPDATED` for both.
+- **An event type is never renamed** – it is stored in the outbox table. The same holds for stored names in general:
+  `WorkshopUsage` stays (glossary), and its fields `entryTime` / `exitTime` stay although the command is `stop()`.
 
 **A new event:**
 
@@ -439,7 +441,8 @@ public class RfidReaderService {
 
 - `@Slf4j @Service @Validated @RequiredArgsConstructor`, `public class <Aggregate>Service`. Dependencies are
   `private final @NonNull` fields: **its own repository and the `OutboxEventStore` – never another service or a use
-  case or a read facade.** Use cases (changes) and read facades (queries) call the services, never the other way round.
+  case or a read facade.** The `OutboxEventStore` is a component injected into each service, not a base class: the
+  services stay without inheritance and easy to mock. Use cases (changes) and read facades (queries) call the services, never the other way round.
 - **Public queries and public commands, everything else `private`** (helpers like `ensureMacAddressUnused`,
   `throwMacAddressAlreadyUsedException`, `findOrThrow` in `// helper`).
 - **Input is a command or value objects**, never a raw `UUID` or `String`; every object parameter is validated
@@ -564,6 +567,10 @@ Rules".
   - **T-17** – A tool cannot be deleted while it is in use – the usage of the person at the tool would never end
     - Enforced in: `ToolDelete` use case (`ToolInUseException`, `409`)
   ```
+
+- **A decision behind a rule** that the rule does not say – an accepted risk, a path chosen over another, a value
+  that was changed – goes below it as `  - Why: …` with its date (R-6, TA-13, WU-1). A decision of more than one
+  aggregate with consequences for the whole backend is an ADR (`docs/adr/`), not a "Why".
 
 - **Attributes, enums, commands and events are tables** with short cells, **not padded** (`| Field | Type |`,
   `| --- | --- |`) – padded columns change every row when one cell grows.

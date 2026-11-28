@@ -230,8 +230,9 @@ changed together with the backend, so **the fields and answers are a contract**:
   `errorWithoutUseCase`), not `…ApiDto`.
 - The controller converts the strings to value objects (`MacAddress.of(requestBody.MACADDR())`) **inside its `try`**.
 - **Always `200`**, also for a refusal and for an error: a refusal answers with a text from **`DeviceMessages`**
-  (German, short – it fits the display); an unexpected error or a broken request (a MAC address the value object
-  rejects, a blank tag) answers `DeviceMessages.UNEXPECTED`, never Spring's `500`. So `web/device/` is not in
+  (German, short – it fits the display); an unexpected error, broken data (an assignment whose customer does not
+  exist is an `IllegalStateException`) or a broken request (a MAC address the value object rejects, a blank tag)
+  answers `DeviceMessages.UNEXPECTED`, never Spring's `500`. So `web/device/` is not in
   `ApiExceptionHandler`.
 - **`DeviceMessages.BY_CODE`** has a text for every code a use case behind `/device/*` can throw; a new rule that a
   device can hit gets its entry and its device test in the same change. Fixed texts (`UNKNOWN_RFID_READER`,
