@@ -39,7 +39,9 @@ nur sein eigenes Repository und die Outbox. **Jede Änderung ist ein Use Case** 
 Aktion, auch für ein einfaches Anlegen, Ändern oder Löschen, damit jeder Controller gleich aussieht. Ein Use Case
 prüft, was ein zweites Aggregat braucht (es existiert, eine Regel über Aggregate hinweg), und ruft dann den oder die
 Service-Befehle auf. **Jede Abfrage läuft über die Read Facade** ihres Controllers in `read_facade/`. Controller rufen
-nie einen Service auf.
+nie einen Service auf. Neben den Controllern startet ein **Job** in `job/` eine Änderung nach Zeitplan (`@Scheduled`,
+`SchedulingConfiguration`) – auch er ruft nur einen Use Case: `RfidTagAssignmentCancelExpiredJob` bricht jede Minute
+eine Anfrage ab, die länger als die Frist wartet (TA-13).
 
 ### Ereignisgesteuerte Architektur
 
@@ -172,7 +174,8 @@ die der READMEs der Aggregate.
 **Nur das eigene Aggregat** – sie reichen an den Service weiter, der die Regeln des Aggregats prüft: `CustomerCreate`,
 `CustomerUpdate`, `CustomerChangeContact`, `CustomerChangeAddress`, `RfidReaderCreate`, `RfidReaderUpdate`,
 `RfidTagCreate`, `ToolCreate`, `ToolUpdate`, `ToolSetWlanRelais`, `ToolClearWlanRelais`, `ToolCertificationPause`,
-`ToolCertificationReactivate`, `ToolCertificationRevoke`, `ToolCertificationDelete`, `ToolUsageStop`.
+`ToolCertificationReactivate`, `ToolCertificationRevoke`, `ToolCertificationDelete`, `ToolUsageStop`,
+`RfidTagAssignmentCancelExpired` (aufgerufen von `RfidTagAssignmentCancelExpiredJob`, TA-13).
 
 ---
 

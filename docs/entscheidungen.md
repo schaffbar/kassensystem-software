@@ -50,6 +50,18 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 - **Namen der Use Cases ohne ArchUnit-Regel** (23.11.2026): das Präfix allein ließ das falsche Aggregat durch; die
   Regel steht im Skill `use-case`.
 - **Altersgruppe in der Domäne** (22.11.2026): `Customer.getAgeGroupOn(day)`, nicht im API-Modell.
+- **Jobs** (28.11.2026): eine Änderung nach Zeitplan startet ein Job im Paket `job/` (`@Component`, eine
+  `@Scheduled`-Methode, `@EnableScheduling` in `SchedulingConfiguration`) – ein Einstieg wie ein Controller: er ruft
+  nur Use Cases (ArchUnit `jobsKnowOnlyUseCases`), rechnet einen Stichtag aus `Instant.now()` einmal aus und reicht
+  ihn an den Use Case weiter, damit die Tests mit einem festen Stichtag statt der Uhr prüfen. Erster Job:
+  `RfidTagAssignmentCancelExpiredJob` (TA-13).
+- **Property eines Jobs** (28.11.2026, Piotr nach dem Review von TA-13): aus einem Record mit `@Validated` und
+  `@ConfigurationProperties("application.<thema>")`, einer pro Präfix, `<Thema>Properties` neben dem Job in `job/`
+  (`RfidTagAssignmentProperties`), gebunden durch `@ConfigurationPropertiesScan` an `CorePosApplication`; der Job
+  bekommt ihn wie jede Abhängigkeit als `private final`-Feld über `@RequiredArgsConstructor` – kein `@Value` im Job,
+  kein eigener Konstruktor, kein Eintrag in `lombok.config` (dort kopiert, setzte Spring das `final`-Feld nach dem
+  Konstruktor ein zweites Mal per Reflection). Scan statt `@EnableConfigurationProperties`, damit ein neuer Record
+  nirgends eingetragen werden muss.
 
 ## Backend: Namen
 
@@ -94,6 +106,17 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 - **Einweisungen eines gelöschten Einweisers** (24.11.2026): die Einweisungen, die die Person anderen gegeben hat,
   bleiben gültig; `certifiedBy` behält ihre Id und wird nicht geleert – kein Schreiben in fremde Einweisungen, kein
   zusätzliches Event; das Portal zeigt als Einweiser „–“ (C-13, TC-9).
+- **Wartende Tag-Anfrage läuft ab** (28.11.2026, TA-13): eine Anfrage, die länger als die Frist wartet, bricht das
+  Backend selbst ab – derselbe Weg wie „Zuweisung abbrechen“ (TA-10): `cancel()` der Entity, gelöscht ohne Historie,
+  dasselbe Event `RFID_TAG_ASSIGNMENT_CANCELLED` (Vorbild `CustomerDelete`, C-4 – der Auslöser steht nicht im Event,
+  nur im Log). Frist 10 min als Property `application.rfid-tag-assignment.waiting-timeout` mit Umgebungsvariable
+  `RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT`, Lauf jede Minute fest im Code – eine Anfrage endet 10–11 min nach dem
+  Anfragen; TA-3 und TA-4 kennen die Frist nicht (höchstens ein Intervall Unterschied). Der Zeitpunkt der Anfrage ist
+  ein eigenes Feld `requestedAt` (nicht `updatedAt`, die Version fürs Sperren); alte Zeilen hat `V10` aus `updated_at`
+  gefüllt. Kein ShedLock (ein Backend-Container). Hält jemand im selben Augenblick einen Tag an die Theke, gewinnt,
+  wer zuerst schreibt (`@Version`): scheitert der Lauf, steht ein Fehler im Log und die Zuweisung bleibt; scheitert
+  das Auflegen, zeigt die Theke „Unerwarteter Fehler“ – hingenommen wie „Zwei gleichzeitige Anfragen“. Die
+  Entscheidung „„RFID-Tag zuweisen“ wartet“ (09.11.2026) bleibt: Schließen des Dialogs bricht nicht ab.
 - **Kaputte Daten am Gerät** (22.11.2026): eine Zuweisung, deren Person es nicht gibt, ist eine
   `IllegalStateException` – „Unerwarteter Fehler“ am Gerät, ein Fehler im Log.
 
@@ -205,7 +228,8 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 - **Tab „Offene Sitzung“** (11.11.2026): eine Zeitleiste pro Werkstattbesuch, darunter die Werkzeuge nach Startzeit
   statt nach Werkzeug gruppiert.
 - **„RFID-Tag zuweisen“ wartet** (09.11.2026): die Seite fragt die wartende Zuweisung alle 2 Sekunden ab, der Dialog
-  springt selbst auf „Tag zugewiesen“; geschlossen bleibt die Anfrage bestehen.
+  springt selbst auf „Tag zugewiesen“; geschlossen bleibt die Anfrage bestehen – bis das Backend sie nach der Frist
+  abbricht (TA-13, 28.11.2026, unter „Backend: Fehler und Regeln“).
 - **„Zuweisung abbrechen“** (25.11.2026): im Dialog „RFID-Tag zuweisen“ (Schritt „Tag auflegen“) und auf der Karte
   „RFID-Tag“ im Zustand „Wartet auf Tag“, beide Male umrandet und ohne Rückfrage – verloren geht nichts, was zwei
   Klicks nicht wieder anfragen; der Dialog bleibt offen und geht zurück auf „Art wählen“. Der Button auf der Karte ist

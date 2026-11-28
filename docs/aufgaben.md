@@ -130,6 +130,43 @@ Stufen:
    - Verify ließ den Dev-Server auf Port 4200 laufen – festlegen, ob die Rolle ihn am Ende beendet.
    - Die drei Fragen der Spec hatten je eine Empfehlung, Piotr nahm alle an. Die Rolle Spec fand dazu drei
      Kleinigkeiten außerhalb der Aufgabe (u. a. 2 s statt 3 s in einer Entscheidung) und listete sie unter „Nicht dabei“.
+
+   Durchlauf 3, 27.–28.11.2026, nur im Backend: „Wartende Anfragen aufräumen“ der RFID-Tag-Zuweisung, ein Scheduler
+   (`docs/specs/wartende-tag-anfragen-aufraeumen.md`, TA-13) – im Vergleich zu den ersten beiden:
+   - Ohne Portal-Teil: Die Spec entschied „Portal: keine Änderung“ und begründete es mit Pfaden (die Seite der Person
+     fragt alle 3 s ab, der Dialog springt bei `null` auf „Art wählen“). Die Hauptsitzung prüfte das im Code, ließ
+     `implement-portal` und `verify` aus und markierte Abschnitte 3 und 4 als „entfällt“; Review bestätigte es. Der Weg
+     Spec → Backend → Review trägt.
+   - Die Lehre aus Durchlauf 2 wirkte: die Spec übernahm Zuweisungen aus den Rollen (ohne Portal-Teil kürzt das Backend
+     die Zeile in dieser Datei), statt sie neu festzulegen.
+   - Ein neuer Baustein (Job in `job/`, aufgerufen vom Scheduler) kam als Frage an Piotr; die Rolle Backend ergänzte
+     vor dem Code `schaffbar-backend/CLAUDE.md`, die Skills `use-case` und `backend-testing` und eine ArchUnit-Regel,
+     die sie einmal gegen einen absichtlichen Verstoß rot sah. Eine Aufgabe kann also Skills ändern – das muss die Spec
+     als Umfang nennen.
+   - Übergabe über den Chat ging verloren: Die Rolle Spec schrieb einen Hinweis (`lombok.config` überträgt `@Value`
+     nicht auf den Konstruktor) nur in ihre Rückmeldung, nicht in die Datei; die Hauptsitzung verwies die Rolle Backend
+     trotzdem auf „den Hinweis in der Spec“. Die Rolle Backend entschied dann selbst (`lombok.config` geändert) und trug
+     es als Entscheidung in `docs/entscheidungen.md` ein. Review fand es als „muss“ (außerhalb des Umfangs, nicht von
+     Piotr; dazu setzt Spring das `final`-Feld ein zweites Mal per Reflection). Piotr entschied: ein Record mit
+     `@ConfigurationProperties`. Daraus: (1) die Rolle Spec schreibt jeden Hinweis in die Datei (seit 28.11.2026 in der
+     Rolle, „Umfang“ und „Your answer to the main session“), die Hauptsitzung verweist nur auf das, was dort steht; (2) eine Änderung außerhalb des Umfangs (hier Build-Konfiguration) ist für eine
+     implementierende Rolle eine offene Frage, keine Entscheidung – seit 28.11.2026 sagt die Rolle `implement-backend`
+     das ausdrücklich („The scope is fixed too“).
+   - Die Freigabe gab Piotr im Chat; die Hauptsitzung trug sie mit Vermerk ein. Piotrs Entscheidung zum Befund schrieb
+     sie unter den Befund in Abschnitt 5, bevor sie die Rolle Backend für die Nachbesserung neu aufrief – die Rolle las
+     sie aus der Datei. Den Stand der Befunde setzte wieder die Hauptsitzung.
+   - Review las in der verlangten Reihenfolge und nannte sie. Tests ließ es wieder nicht laufen, verglich aber die Zeit
+     der `surefire-reports` mit der letzten geänderten Java-Datei – ein Mittelweg; die Frage aus Durchlauf 1 bleibt
+     offen.
+   - Dauer und Tokens:
+
+     | Rolle | Dauer | Tokens | Tool-Aufrufe |
+     | --- | --- | --- | --- |
+     | spec | 8:14 min, Antworten einarbeiten 1:35 min | 229 k, danach 243 k | 50 + 16 |
+     | implement-backend | 8:44 min | 193 k | 52 |
+     | review | 4:34 min | 164 k | 39 |
+     | implement-backend, Nachbesserung | 4:05 min | 121 k | 24 |
+
 2. [ ] Git-Regel für die Pipeline: ein Agent arbeitet auf seinem eigenen Branch und öffnet einen PR, `main` bleibt bei
    Piotr (Ausnahme zu „nie committen“ in `CLAUDE.md`, nur für die Pipeline).
 3. [ ] Rechte: Prüfbefehle ohne Rückfrage in `.claude/settings.json`, Push und Merge nicht.
@@ -173,8 +210,7 @@ oder tun soll und was das Backend dafür braucht. Ein Punkt mit Regel-Id steht a
 Aggregats. Reihenfolge:
 
 1. Online-Status der Lesegeräte (Heartbeat) – davon hängen Übersicht, Lesegeräte und Werkzeug-Hardware ab.
-2. Wartende Anfragen aufräumen – eine vergessene Anfrage blockiert alle anderen (TA-3).
-3. Der Rest nach Bedarf.
+2. Der Rest nach Bedarf.
 
 ### Übersicht
 
@@ -210,7 +246,7 @@ Aggregats. Reihenfolge:
 
 | Funktion | Beschreibung | Backend |
 | --- | --- | --- |
-| Wartende Anfragen aufräumen | eine vergessene Anfrage blockiert nicht ewig; Anzeige „noch N min“ | ein Scheduler, der alte Anfragen nach einer Frist abbricht |
+| Restzeit einer Anfrage | Anzeige „noch N min“ im Dialog „RFID-Tag zuweisen“, auf der Karte und im Banner | Zeitpunkt der Anfrage oder Ablaufzeit in `GET /rfid-tag-assignments` – die Frist kennt nur das Backend (TA-13) |
 | Tag ersetzen | „Tag ersetzen …“ in einem Schritt – heute erst entfernen, dann neu zuweisen | Endpunkt, der die Zuweisung aufhebt und eine neue Anfrage anlegt |
 | Beim Entfernen deaktivieren | Auswahl „wieder freigeben“ oder „deaktivieren (verloren)“ | TA-9: Option an `PUT /rfid-tag-assignments/unassign`, braucht RT-4 |
 | `/unassign` angleichen | nichts Sichtbares; die API-Schicht im Portal ruft den neuen Pfad ohne Body | `PUT /rfid-tag-assignments/unassign` mit der Person im Body → `PUT /rfid-tag-assignments/{customerId}/unassign` nach dem Skill `rest-api`, wie `…/{customerId}/cancel` (`entscheidungen.md`, „Abbrechen einer Tag-Anfrage“, 25.11.2026); vor oder zusammen mit „Beim Entfernen deaktivieren“ |

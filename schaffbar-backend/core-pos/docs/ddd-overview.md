@@ -38,7 +38,9 @@ All aggregates live in a single bounded context: **Core-POS**. An aggregate chan
 only its own repository and the outbox. **Every change is a use case** in `use_case/` – one class per action, also for
 a plain create, update or delete, so every controller looks the same. A use case checks what needs a second aggregate
 (it exists, a rule across aggregates) and then calls the service command(s). **Every query goes through the read
-facade** of its controller in `read_facade/`. Controllers never call a service.
+facade** of its controller in `read_facade/`. Controllers never call a service. Besides the controllers, a **job**
+in `job/` starts a change on a schedule (`@Scheduled`, `SchedulingConfiguration`) – it too calls only a use case:
+`RfidTagAssignmentCancelExpiredJob` cancels a request that waits longer than the timeout every minute (TA-13).
 
 ### Event-Driven Architecture
 
@@ -170,7 +172,8 @@ the aggregate READMEs.
 **Only their own aggregate** – they forward to the service, which checks the aggregate's own rules: `CustomerCreate`,
 `CustomerUpdate`, `CustomerChangeContact`, `CustomerChangeAddress`, `RfidReaderCreate`, `RfidReaderUpdate`,
 `RfidTagCreate`, `ToolCreate`, `ToolUpdate`, `ToolSetWlanRelais`, `ToolClearWlanRelais`, `ToolCertificationPause`,
-`ToolCertificationReactivate`, `ToolCertificationRevoke`, `ToolCertificationDelete`, `ToolUsageStop`.
+`ToolCertificationReactivate`, `ToolCertificationRevoke`, `ToolCertificationDelete`, `ToolUsageStop`,
+`RfidTagAssignmentCancelExpired` (called by `RfidTagAssignmentCancelExpiredJob`, TA-13).
 
 ---
 
