@@ -59,7 +59,11 @@ the data is not checked.
      rule, a recorded decision, the code (`decided 09.11.2026`, `as R-5`, `the portal has the list`) – or "offen"
      with its question below. The next free rule id comes from the README; an id that was removed is not used again.
    - **Umfang** – what the backend, the portal and the docs change, and what explicitly does not belong to the task
-     (a neighbouring gap you noticed belongs here, not into the work).
+     (a neighbouring gap you noticed belongs here, not into the work). Every file and building block the work will
+     touch beyond the code of the task – a skill, `CLAUDE.md`, an ArchUnit rule, build or tool configuration – is
+     named here; the implementing roles change nothing that is not.
+     A hint for a later role (a pitfall you found in the code, a constraint of a library or a configuration) goes
+     here too, in the role's part – never only into your answer to the main session.
    - **Offene Fragen** – one checkbox per question: the question, the options, your recommendation with one reason.
      Ask what changes the work, not what a skill already answers.
    - **Freigabe** – leave it empty. Only Piotr writes it.
@@ -81,4 +85,6 @@ the contract, and ask a follow-up question only when an answer opens a new point
 ## Your answer to the main session
 
 Short: the path of the spec, the contract in one line per decided row, and the open questions word for word – the
-main session puts them to Piotr. Say what you could not check (prototype, data).
+main session puts them to Piotr. Say what you could not check (prototype, data). Your answer only summarizes the
+file – the next roles read the file, not your answer, so nothing may be in the answer that is not in the file
+(pilot run 3, 28.11.2026: a hint on `lombok.config` was only in the answer and got lost).

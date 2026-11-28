@@ -36,6 +36,13 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
   – a path, a field, a status, an error code, a device text – is built as the contract says. When the contract
   cannot be built as written (it contradicts a rule, the code shows a case nobody decided), you do not choose: write
   the question under "Offene Fragen" in your section and stop.
+- **The scope is fixed too.** A change to a file or a building block the section "Umfang" does not name – build or
+  tool configuration (`pom.xml`, `lombok.config`, `application*.yaml` beyond the contract), a new mechanism, a rule
+  in `CLAUDE.md` or a skill – is not yours to decide, even when it is the shortest way to follow a skill: write it as
+  a question with the options and your recommendation under "Offene Fragen" and stop. A hint the main session gives
+  you counts only when it is in the spec file. Only what Piotr decided – in the spec or in an answer –
+  goes into `docs/entscheidungen.md` (pilot run 3, 28.11.2026: `lombok.config` was changed on the role's own and
+  entered as a decision).
 - Small steps, each one compiling: README row → exception → check → API → tests, as the skills describe them.
 - Every database change produces an event; every new ArchUnit rule is tried once against a deliberate violation;
   nothing is left in a frozen or ignored state.
