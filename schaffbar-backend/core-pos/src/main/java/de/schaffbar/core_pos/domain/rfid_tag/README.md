@@ -6,30 +6,32 @@
 
 ## Attributes
 
-| Field       | Type      | Constraints                    |
-|-------------|-----------|--------------------------------|
-| `id`        | `String`  | PK (hardware tag ID)           |
-| `active`    | `boolean` | defaults to `true` on creation |
-| `createdAt` | `Instant` | `@NotNull`                     |
-| `updatedAt` | `Instant` | `@Version`                     |
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `id` | `String` | PK (hardware tag ID) |
+| `active` | `boolean` | defaults to `true` on creation |
+| `createdAt` | `Instant` | `@NotNull` |
+| `updatedAt` | `Instant` | `@Version` |
 
 ## Commands
 
 No command records – both changes take only the id:
 
-| Change | Input                                | Use case        |
-|--------|--------------------------------------|-----------------|
+| Change | Input | Use case |
+| --- | --- | --- |
 | create | rfidTagId (`RfidTagId` value object) | `RfidTagCreate` |
 | delete | rfidTagId (`RfidTagId` value object) | `RfidTagDelete` |
 
 ## Business Rules / Invariants
 
-| #    | Rule                                                                 | Enforced in                                                                   |
-|------|----------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| RT-1 | RFID Tag ID must not be blank                                        | `RfidTagId` value object, Bean Validation                                     |
-| RT-2 | Newly created tags are always active                                 | `RfidTag.of()` sets `active = true`                                           |
-| RT-3 | An assigned RFID tag cannot be deleted – it must be unassigned first | `RfidTagDelete` use case (`RfidTagAssignedToCustomerException`, `409`)        |
-| RT-5 | A tag (hardware id) is registered only once                          | `RfidTagService.createRfidTag()` (`RfidTagAlreadyRegisteredException`, `409`) |
+- **RT-1** – RFID Tag ID must not be blank
+  - Enforced in: `RfidTagId` value object, Bean Validation
+- **RT-2** – Newly created tags are always active
+  - Enforced in: `RfidTag.of()` sets `active = true`
+- **RT-3** – An assigned RFID tag cannot be deleted – it must be unassigned first
+  - Enforced in: `RfidTagDelete` use case (`RfidTagAssignedToCustomerException`, `409`)
+- **RT-5** – A tag (hardware id) is registered only once
+  - Enforced in: `RfidTagService.createRfidTag()` (`RfidTagAlreadyRegisteredException`, `409`)
 
 ## Open Rules
 
@@ -38,13 +40,13 @@ implemented, move it to "Business Rules / Invariants".
 
 ### Planned (not implemented yet)
 
-| #    | Rule                                                                                                      | Status                                                                                                                                  |
-|------|-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| RT-4 | A tag can be deactivated (lost) and reactivated; a deactivated tag cannot be assigned and unlocks nothing | `active` exists, but there is no endpoint, and `RfidTagAssignmentAssignRfidTag`, `WorkshopUsageStart`, `ToolUsageStart` do not check it |
+- **RT-4** – A tag can be deactivated (lost) and reactivated; a deactivated tag cannot be assigned and unlocks nothing
+  - Status: `active` exists, but there is no endpoint, and `RfidTagAssignmentAssignRfidTag`, `WorkshopUsageStart`,
+    `ToolUsageStart` do not check it
 
 ## Domain Events
 
-| Event              | Payload |
-|--------------------|---------|
-| `RFID_TAG_CREATED` | id      |
-| `RFID_TAG_DELETED` | id      |
+| Event | Payload |
+| --- | --- |
+| `RFID_TAG_CREATED` | id |
+| `RFID_TAG_DELETED` | id |
