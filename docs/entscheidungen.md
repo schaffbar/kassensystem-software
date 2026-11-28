@@ -15,12 +15,36 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
   Implementation Portal, Verify, Review); eine Geschäftsregel setzen sie mit dem Skill `business-rule` um, es gibt
   keinen eigenen Regel-Agenten. Ein Sub-Agent kann keinen Sub-Agenten starten – die Hauptsitzung ruft die Rollen auf.
 - **Backend und Portal getrennt** (23.11.2026): je eine Rolle für Backend und Portal – eigene Skills, Prüfungen und
-  Ordner, kleinerer Kontext; dafür eine Übergabe mehr, die der Pilot prüfen soll.
+  Ordner, kleinerer Kontext; dafür eine Übergabe mehr. Die Piloten (24.–28.11.2026) haben sie bestätigt: das Portal
+  baute allein gegen den Vertrag und den Bericht Backend.
 - **Übergabe in einer Datei pro Aufgabe** (24.11.2026): `docs/specs/<kurzname>.md` nach `docs/specs/vorlage.md`, jede
   Rolle schreibt ihren eigenen Abschnitt – alles zu einer Aufgabe an einem Ort, im PR sichtbar; nach dem Merge
   gelöscht, die Geschichte steht in git und im PR.
 - **Entscheidungen trifft Piotr** (23.11.2026): ein Agent stellt offene Punkte als Frage, statt zu raten – die
   wertvollsten Momente im Redesign waren Entscheidungen (Banner trotz WS-5, Leihtag-Filter, Löschkonzept).
+- **Die Hauptsitzung führt, die Rollen arbeiten** (28.11.2026): wie die Hauptsitzung die Rollen aufruft, Fragen an
+  Piotr gibt und was sie selbst in die Spec-Datei schreibt (die Freigabe auf Piotrs Wort, „Entfällt – …“ für eine
+  ausgelassene Rolle, den Stand der Befunde), steht im Skill `pipeline`. Code schreibt sie nicht.
+- **Nachbesserung durch die Rolle, die den Code geschrieben hat** (25.11.2026): ein Befund aus Abnahme oder Review
+  geht an diese Rolle zurück, erneut aufgerufen nur mit der Spec-Datei und den Nummern der Befunde; sie ergänzt ihren
+  Abschnitt um „Nachbesserung nach dem Review“. Im ersten Pilot hatte die Hauptsitzung nachgebessert – am Autor und
+  seinen Regeln vorbei; im zweiten kostete die Nachbesserung durch die Rolle ein Drittel eines vollen Durchlaufs.
+- **Übergabe nur über die Datei** (28.11.2026): was eine Rolle wissen muss – Piotrs Antwort, eine Entscheidung, ein
+  Hinweis der Spec –, steht in der Spec-Datei, bevor die nächste Rolle aufgerufen wird; die Antwort einer Rolle an die
+  Hauptsitzung ist keine Übergabe. Anlass: Im dritten Pilot stand ein Hinweis zu `lombok.config` nur in der Antwort
+  der Rolle Spec, und die Rolle Backend entschied dann selbst.
+- **Der Umfang ist fest** (28.11.2026): eine Datei oder ein Baustein, den „Umfang“ nicht nennt – Build-Konfiguration,
+  ein neuer Mechanismus, `CLAUDE.md`, ein Skill, eine ArchUnit-Regel –, ist für eine implementierende Rolle eine
+  Frage, keine Entscheidung. Eine Aufgabe darf Skills ändern, wenn die Spec es im Umfang nennt (dritter Pilot: der
+  Job-Baustein in `schaffbar-backend/CLAUDE.md`, den Skills `use-case` und `backend-testing` und einer ArchUnit-Regel).
+- **Wer was macht, sagen die Rollen und Skills** (25.11.2026): welche Rolle die erledigte Aufgabe in `aufgaben.md`
+  löscht oder welche Datei eine Spec bekommt, übernimmt die Spec aus den Rollen und Skills, statt es neu zu verteilen
+  – im zweiten Pilot widersprachen sich Spec und Rolle deshalb zweimal.
+- **Eine Rolle auslassen** (28.11.2026): ohne Portal-Teil laufen `implement-portal` und `verify` nicht; die
+  Hauptsitzung prüft den Grund der Spec vorher im Code und vermerkt „Entfällt – …“ in den Abschnitten (dritter Pilot).
+- **Review liest den Code vor den Berichten** (25.11.2026): erst Abschnitt 1 der Spec, dann den Diff, die Berichte 2–4
+  zuletzt – damit die Begründung der Autoren den Blick nicht lenkt. Die Rolle liest die Spec-Datei dafür zuerst nur
+  bis „2. Bericht Backend“; im ersten Pilot las sie die ganze Datei in einem Zug.
 
 ## Backend: Aufbau
 
