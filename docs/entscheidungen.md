@@ -4,27 +4,14 @@ Was entschieden ist und weiter gilt, mit Datum – damit es niemand aus Versehen
 Prototyp „richtig“ umsetzen will. Die Regeln selbst stehen in den Skills und den `README.md` der Aggregate; hier steht,
 was entschieden wurde, wo es nicht offensichtlich ist, und warum.
 
+Im Umzug (28.11.2026): Entscheidungen mit Tragweite stehen jetzt als ADR in [`adr/`](adr/README.md); die übrigen ziehen
+in die Skills, als „Why“ in die `README.md` der Aggregate und in die `README.md` der Features des Portals.
+
 Pflege: eine neue Entscheidung kommt unter ihr Thema, mit Datum. Eine geänderte Entscheidung ersetzt die alte (beide
 Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md`](aufgaben.md).
 
 ## Zusammenarbeit und Agenten
 
-- **Erst vereinheitlichen, dann Skills** (13.11.2026): Agenten kopieren, was sie im Code vorfinden – deshalb wurde das
-  Backend vereinheitlicht, bevor seine Skills geschrieben wurden.
-- **Rollen statt eines Agenten pro Thema** (23.11.2026): die Pipeline hat Rollen (Spec, Implementation Backend,
-  Implementation Portal, Verify, Review); eine Geschäftsregel setzen sie mit dem Skill `business-rule` um, es gibt
-  keinen eigenen Regel-Agenten. Ein Sub-Agent kann keinen Sub-Agenten starten – die Hauptsitzung ruft die Rollen auf.
-- **Backend und Portal getrennt** (23.11.2026): je eine Rolle für Backend und Portal – eigene Skills, Prüfungen und
-  Ordner, kleinerer Kontext; dafür eine Übergabe mehr. Die Piloten (24.–28.11.2026) haben sie bestätigt: das Portal
-  baute allein gegen den Vertrag und den Bericht Backend.
-- **Übergabe in einer Datei pro Aufgabe** (24.11.2026): `docs/specs/<kurzname>.md` nach `docs/specs/vorlage.md`, jede
-  Rolle schreibt ihren eigenen Abschnitt – alles zu einer Aufgabe an einem Ort, im PR sichtbar; nach dem Merge
-  gelöscht, die Geschichte steht in git und im PR.
-- **Entscheidungen trifft Piotr** (23.11.2026): ein Agent stellt offene Punkte als Frage, statt zu raten – die
-  wertvollsten Momente im Redesign waren Entscheidungen (Banner trotz WS-5, Leihtag-Filter, Löschkonzept).
-- **Die Hauptsitzung führt, die Rollen arbeiten** (28.11.2026): wie die Hauptsitzung die Rollen aufruft, Fragen an
-  Piotr gibt und was sie selbst in die Spec-Datei schreibt (die Freigabe auf Piotrs Wort, „Entfällt – …“ für eine
-  ausgelassene Rolle, den Stand der Befunde), steht im Skill `pipeline`. Code schreibt sie nicht.
 - **Nachbesserung durch die Rolle, die den Code geschrieben hat** (25.11.2026): ein Befund aus Abnahme oder Review
   geht an diese Rolle zurück, erneut aufgerufen nur mit der Spec-Datei und den Nummern der Befunde; sie ergänzt ihren
   Abschnitt um „Nachbesserung nach dem Review“. Im ersten Pilot hatte die Hauptsitzung nachgebessert – am Autor und
@@ -48,22 +35,13 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 
 ## Backend: Aufbau
 
-- **Änderungen über Use Cases, Abfragen über die Read Facade** (13.11.2026, 15.11.2026): jede Änderung geht über einen
-  Use Case, auch eine reine Weiterleitung; jede Abfrage eines Controllers über die eine Read Facade, die nach ihm
-  benannt ist (`read_facade/` neben `use_case/`). Ein fester Ort, an dem später eine Regel mit einem zweiten Aggregat
-  dazukommt, und ein Muster für Agenten.
 - **Controller ohne Aggregat** (21.11.2026): in `web/<object>/` (`web/dashboard/`, `web/device/`) – in `domain/` liegen
   nur Aggregate.
 - **`@Query` und `@Command`** (15.11.2026): jede öffentliche Methode von Services, Use Cases und Read Facades trägt
   genau eine davon – sie sagt, ob gelesen oder geschrieben wird, und bringt die Transaktion; kein direktes
   `@Transactional`, und wo doch, das von Spring, nicht jakarta (13.11.2026).
-- **Jede Datenbankänderung erzeugt ein Event** (16.11.2026): auch Löschen und das Schreiben einer inneren Entity; die
-  Änderung einer inneren Entity steht im Event ihres Aggregats. Feste Regel – die Historie ohne Event war eine
-  Abkürzung.
 - **Outbox als Komponente** (13.11.2026): `OutboxEventStore` wird in jeden Service injiziert, keine Basisklasse –
   Services bleiben ohne Vererbung und leicht zu mocken.
-- **Outbox ohne Relay** (22.11.2026): vorerst ist kein Abnehmer geplant, die Outbox ist das Änderungsprotokoll;
-  `processed`, `processedAt` und `owner` bleiben als Vorbereitung.
 - **Innere Entity** (16.11.2026, 22.11.2026): `RfidTagAssignmentHistory` gehört zum Aggregat `RfidTagAssignment` –
   eigenes Repository, sonst keine eigenen Bausteine; im Web ein Unterpfad des Aggregats
   (`GET /rfid-tag-assignments/history`), kein eigener Controller.
@@ -74,11 +52,6 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 - **Namen der Use Cases ohne ArchUnit-Regel** (23.11.2026): das Präfix allein ließ das falsche Aggregat durch; die
   Regel steht im Skill `use-case`.
 - **Altersgruppe in der Domäne** (22.11.2026): `Customer.getAgeGroupOn(day)`, nicht im API-Modell.
-- **Jobs** (28.11.2026): eine Änderung nach Zeitplan startet ein Job im Paket `job/` (`@Component`, eine
-  `@Scheduled`-Methode, `@EnableScheduling` in `SchedulingConfiguration`) – ein Einstieg wie ein Controller: er ruft
-  nur Use Cases (ArchUnit `jobsKnowOnlyUseCases`), rechnet einen Stichtag aus `Instant.now()` einmal aus und reicht
-  ihn an den Use Case weiter, damit die Tests mit einem festen Stichtag statt der Uhr prüfen. Erster Job:
-  `RfidTagAssignmentCancelExpiredJob` (TA-13).
 - **Property eines Jobs** (28.11.2026, Piotr nach dem Review von TA-13): aus einem Record mit `@Validated` und
   `@ConfigurationProperties("application.<thema>")`, einer pro Präfix, `<Thema>Properties` neben dem Job in `job/`
   (`RfidTagAssignmentProperties`), gebunden durch `@ConfigurationPropertiesScan` an `CorePosApplication`; der Job
@@ -105,10 +78,6 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 
 ## Backend: Fehler und Regeln
 
-- **Fehlercode statt Text** (13.11.2026): das Backend schickt einen stabilen `code`, das Portal übersetzt ihn – die
-  Texte bleiben dort, wo die Sprachen sind; `detail` ist englisch und für das Log.
-- **Drei Arten von Fehlern** (13.11.2026): gibt es nicht `404`, Regel verletzt `409`, Eingabe ungültig `400`; was nicht
-  sein kann, ist eine `IllegalStateException` (`500`), keine eigene Klasse.
 - **Zustandsregel über den Zustand** (22.11.2026): wird ein Aggregat über seinen Zustand gefunden („die offene Sitzung
   der Person“, „die wartende Anfrage“), wirft der Service oder Use Case die Exception der Regel; der Befehl der Entity
   behält eine Absicherung mit `IllegalStateException`.
@@ -152,9 +121,6 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
   `LocalDate` – das JSON bleibt gleich.
 - **Event-Payloads** (22.11.2026): Enums als Enum, Werte als Value Object, Records aus `shared/` erlaubt – nie eine
   Entity oder ein `@Embeddable`.
-- **Zeit der Werkstatt** (23.11.2026): gespeichert wird `Instant`; „heute“ und die Uhrzeit am Gerät kommen aus der
-  festen Zone `Europe/Berlin` (`WorkshopTime`), nie aus der Zeitzone der JVM – unabhängig vom Server, `TZ` in Image
-  oder Compose ist nicht nötig.
 
 ## Backend: REST und Geräte
 
@@ -162,8 +128,6 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 - **Status beim Anlegen** (22.11.2026): `201` mit `Location` auf `GET /{id}` der neuen Ressource; gibt es kein solches
   `GET`, `204`.
 - **Ein `PATCH`** (23.11.2026): `PATCH /rfid-readers/{id}/type` bleibt.
-- **Geräte-API** (13.11.2026): der Vertrag mit der Firmware bleibt (Feldnamen, deutsche Texte, immer `200`), die
-  Logik liegt in Use Cases; im Einzelfall am Endpunkt entscheiden.
 - **Schaltbox ohne Werkzeug (R-8)** (22.11.2026): entscheidet vorerst der `DeviceController`; neu entscheiden, wenn die
   Geräte-Schnittstellen umgebaut werden (Vorschlag: `ToolUsageToggle(customerId, switchBoxId)` mit
   `NoToolAssignedToSwitchBoxException`).
