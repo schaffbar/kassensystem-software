@@ -27,7 +27,7 @@ All source paths below are relative to `core-pos/src/test/java/de/schaffbar/core
 ## Which tests a change needs
 
 - **A rule in an aggregate README** ("Business Rules / Invariants") is tested where it is enforced – the class in the
-  "Enforced in" column – with one test for "allowed" and one per rejection.
+  "Enforced in" line of its entry – with one test for "allowed" and one per rejection.
 - **A rule whose check reads the database** – a second aggregate, a uniqueness, a lookup by something other than the
   id – also gets an **acceptance test**: `r<number>_…` in `integration/<Aggregate>AcceptanceTest`. A rule that lives
   completely in a value object or the entity (R-2, R-7 of `rfid_reader`) does not.

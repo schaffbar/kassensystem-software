@@ -553,9 +553,20 @@ public class ToolId implements ValueObject<ToolId> {
 ## README
 
 Each aggregate has a `README.md`: aggregate root and identity, attributes (field, type, constraints), enums, commands,
-**Business Rules / Invariants** (`#`, rule, where it is enforced), **Open Rules** (enforced only in the portal /
-planned) and **Domain Events**. Changed together with the code: a new rule, event or field is a new row; implementing
-an open rule moves it to "Business Rules".
+**Business Rules / Invariants**, **Open Rules** (enforced only in the portal / planned) and **Domain Events**. Changed
+together with the code: a new rule, event or field is a new entry; implementing an open rule moves it to "Business
+Rules".
+
+- **Rules are a list**, one entry per rule – the id, the rule as one English sentence, and below it where it is
+  enforced (an open rule: its status). A changed rule changes only its entry; lines wrap at 120 like the code:
+
+  ```markdown
+  - **T-17** – A tool cannot be deleted while it is in use – the usage of the person at the tool would never end
+    - Enforced in: `ToolDelete` use case (`ToolInUseException`, `409`)
+  ```
+
+- **Attributes, enums, commands and events are tables** with short cells, **not padded** (`| Field | Type |`,
+  `| --- | --- |`) – padded columns change every row when one cell grows.
 
 ## A new aggregate
 

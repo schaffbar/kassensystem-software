@@ -146,7 +146,7 @@ public class RfidReaderChangeType {
   whole transaction back – `ToolCertificationCreate` certifies all customers or none.
 - **A use case that only forwards** (`RfidReaderCreate`, `ToolUpdate`) is written anyway – one class per change, so
   every controller looks the same. It has one path and no test of its own.
-- A rule a use case enforces is a row in the README of the aggregate it belongs to, "Enforced in"
+- A rule a use case enforces is an entry in the README of the aggregate it belongs to, "Enforced in"
   `` `RfidReaderChangeType` use case ``; implementing an open rule moves it from "Open Rules" to "Business Rules".
 - **A value "until now"** (a cutoff, a point in time to compare with) is a parameter of `process`, `@NotNull
   Instant` – the caller computes it once, so a test can pass a fixed one instead of the clock
@@ -334,4 +334,4 @@ are in this skill and checked when writing and in the review.
 - [ ] Read facade: `@Query` on every public method, views out, never a change; a view of its own in
       `<What it shows>Views`, validated, built in `to<View>` helpers; a precondition throws (`404`, `409`, `500` for
       broken data).
-- [ ] README row "Enforced in … use case" for a new rule; tests as in "Tests"; `mvn -q test` passes.
+- [ ] README entry "Enforced in: … use case" for a new rule; tests as in "Tests"; `mvn -q test` passes.

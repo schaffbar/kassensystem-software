@@ -44,7 +44,7 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
   you counts only when it is in the spec file. Only what Piotr decided – in the spec or in an answer –
   goes into `docs/entscheidungen.md` (pilot run 3, 28.11.2026: `lombok.config` was changed on the role's own and
   entered as a decision).
-- Small steps, each one compiling: README row → exception → check → API → tests, as the skills describe them.
+- Small steps, each one compiling: README entry → exception → check → API → tests, as the skills describe them.
 - Every database change produces an event; every new ArchUnit rule is tried once against a deliberate violation;
   nothing is left in a frozen or ignored state.
 - Tests: on the level the skill `backend-testing` names for each rule, plus the acceptance test of a rule that reads
@@ -62,7 +62,7 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
 
 Fill section 2 of the spec, in German:
 
-- **Geändert** – rules (README rows with id), exceptions and codes, the classes, the Bruno requests.
+- **Geändert** – rules (README entries with id), exceptions and codes, the classes, the Bruno requests.
 - **Vertrag** – "wie in der Spec", or every deviation with its reason. Name everything the portal needs: paths,
   fields with their nullability, codes, the text of a new code is the one from the contract.
 - **Tests** – which tests, the result of `mvn -q test` with the count.

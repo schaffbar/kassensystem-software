@@ -7,7 +7,7 @@ description: How a business rule of SchaffBar goes through backend and portal - 
 
 A business rule is a condition every change has to respect – "an RFID reader assigned to a tool cannot be deleted"
 (R-5), "only an instructor of the tool certifies for it" (TC-8). Each rule has an id (`R-5`: the letters of its
-aggregate, a number) and a row in the `README.md` of its aggregate. A format of one field (a valid email address,
+aggregate, a number) and an entry in the `README.md` of its aggregate. A format of one field (a valid email address,
 C-6) is a rule too, but it lives in Bean Validation and needs only part of this.
 
 This skill is the order of the work and the decisions behind it; how each part is built is in the skills it names:
@@ -49,8 +49,9 @@ these (`docs/entscheidungen.md`). The examples show the kind of answer – they 
 
 In this order, with the skills of the backend; run from `schaffbar-backend/core-pos/`.
 
-1. **README row** in "Business Rules / Invariants" of the aggregate: `| R-6 | <rule> | <Enforced in> |` – the class
-   that checks it (`RfidReaderService.updateRfidReader()`, `` `RfidReaderDelete` use case ``) with exception and status.
+1. **README entry** in "Business Rules / Invariants" of the aggregate – `- **R-6** – <rule>`, below it
+   `  - Enforced in: <class>` (skill `aggregate`, "README"): the class that checks it
+   (`RfidReaderService.updateRfidReader()`, `` `RfidReaderDelete` use case ``) with exception and status.
    A rule that was in "Open Rules" ("Enforced only in the portal", "Planned") moves out of there in the same change.
 2. **The exception** in `shared/exception/` (skill `aggregate`, "Where a rule lives"): extends
    `BusinessRuleViolationException`, `public static final String CODE` in UPPER_SNAKE_CASE, English message with the
@@ -94,7 +95,7 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
 
 ## 4. Docs
 
-- The aggregate `README.md` – the rule row (backend, step 1); a rule the portal checks for the backend stays in
+- The aggregate `README.md` – the rule's entry (backend, step 1); a rule the portal checks for the backend stays in
   "Enforced only in the portal" until the backend enforces it.
 - `docs/entscheidungen.md` – a decision of the contract that is not obvious from the code (the portal behaviour, an
   exception to a rule), with its date.
@@ -105,19 +106,19 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
 
 The same places, from the README on:
 
-- **Changed condition** – the README row, the check, its tests; the code stays when the rule is the same rule, and
+- **Changed condition** – the README entry, the check, its tests; the code stays when the rule is the same rule, and
   the portal's text is checked whether it still fits.
 - **Renamed code** – the exception's `CODE`, the translations (`shared.errors.<NEW>`, the old key removed), the
   device text if any, every test that names it – in one change (the codes `ACTIVE_…` became `RUNNING_…` like this).
-- **Removed rule** – the row, the check, the exception (if nothing else throws it), the translation and the portal's
-  explanation; the id is not given to another rule.
+- **Removed rule** – the README entry, the check, the exception (if nothing else throws it), the translation and the
+  portal's explanation; the id is not given to another rule.
 - **A field that came with the rule** and changes or goes – controller, `…ApiModel`, the Bruno request and the
   portal's schema together (skill `rest-api`, "The contract with the portal").
 
 ## Checklist
 
 - [ ] Contract written down, open points asked – not guessed.
-- [ ] README row with id and "Enforced in"; moved out of "Open Rules".
+- [ ] README entry with id and "Enforced in"; moved out of "Open Rules".
 - [ ] Exception with `CODE` (or an existing one), the check as `ensure…` with the rule id, in its place.
 - [ ] API change of the contract: controller, `…ApiModel`, Bruno request, portal schema and mapper.
 - [ ] Backend tests: allowed + each rejection on its level, acceptance test if it reads the database, controller
