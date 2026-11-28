@@ -1,22 +1,25 @@
 ---
 name: use-case
-description: How the layer between the controllers and the aggregates of the core-pos backend is built – use cases in `use_case/` (one class per change, named after the aggregate whose state changes and its entity's command, one `process(…)` with `@Command`, the order existence → rules with a second aggregate → service calls, a batch all or nothing, an aggregate found by its state, a use case that chooses between two others) and read facades in `read_facade/` (one per controller and named after it, `@Query` only, views of their own that combine several aggregates, a query with a precondition), what both may call and return, their tests and the ArchUnit rules that enforce them. Use when adding or changing a use case or a read facade, when a change or a check needs a second aggregate, when deciding whether something belongs in a use case, a service or a read facade, when a controller needs a new query, or when reviewing any of these.
+description: How the layer between the controllers (and the jobs) and the aggregates of the core-pos backend is built – use cases in `use_case/` (one class per change, named after the aggregate whose state changes and its entity's command, one `process(…)` with `@Command`, the order existence → rules with a second aggregate → service calls, a batch all or nothing, an aggregate found by its state, a use case that chooses between two others), jobs in `job/` (a trigger on a schedule that calls only a use case) and read facades in `read_facade/` (one per controller and named after it, `@Query` only, views of their own that combine several aggregates, a query with a precondition), what they may call and return, their tests and the ArchUnit rules that enforce them. Use when adding or changing a use case, a job or a read facade, when a change or a check needs a second aggregate, when something has to happen on a schedule, when deciding whether something belongs in a use case, a service or a read facade, when a controller needs a new query, or when reviewing any of these.
 ---
 
-# Use cases and read facades in core-pos
+# Use cases, jobs and read facades in core-pos
 
-Between the controllers and the aggregates sit two kinds of classes – one for changes, one for queries:
+Between the controllers and the aggregates sit two kinds of classes – one for changes, one for queries. A change
+that nobody requests but a schedule starts comes from a job, through a use case as well:
 
 ```txt
 controller ── a change ──▶ use_case/<Aggregate><EntityCommand>.process(…)  ──▶ services: queries, then command(s)
            ── a query ───▶ read_facade/<Controller>ReadFacade.get…(…)        ──▶ services: queries only
-                                                                                   │
-                                                          <Aggregate>Service ──────┘ entity, repository, outbox
+job ───────── a change ──▶ use_case/<Aggregate><EntityCommand>.process(…)          │
+  (@Scheduled)                                            <Aggregate>Service ──────┘ entity, repository, outbox
 ```
 
 - **A controller knows only use cases and its read facade** – every change goes through a use case, every query
   through the read facade, also when either only forwards to one service;
   so every controller looks the same.
+- **A job knows only use cases** – it is an entry point like a controller, started by the clock instead of a request
+  (section "Job").
 - **Both call services, never the other way round**, and a service never calls another service
   (skill `aggregate`). Neither sees an entity: services give them views, they give services commands and value objects.
 - Everything that needs a second aggregate – a check, a cleanup, a value from elsewhere – is a use case. What one
@@ -35,6 +38,7 @@ Reference implementations:
 | a batch – all or nobody | `use_case/ToolCertificationCreate` |
 | a rejection, then the cleanup of several aggregates in one transaction | `use_case/CustomerDelete` |
 | choosing between two use cases | `use_case/ToolUsageToggle` |
+| a use case started by a job, with a cutoff and a property | `use_case/RfidTagAssignmentCancelExpired` + `job/RfidTagAssignmentCancelExpiredJob` + `job/RfidTagAssignmentProperties` |
 | a read facade that only forwards | `read_facade/RfidReaderReadFacade` |
 | a read facade with a view of its own over several aggregates | `read_facade/WorkshopSessionReadFacade` + `OpenWorkshopSessionViews` |
 | queries with a precondition | `read_facade/DeviceReadFacade` |
@@ -92,12 +96,19 @@ public class RfidReaderChangeType {
   → use case" in skill `aggregate`, "Service": `ToolCertificationPause`, `RfidReaderChangeType`,
   `ToolAssignRfidReader`, `RfidTagAssignmentAssignRfidTag`; create and delete are `ToolCreate`, `ToolDelete`.
 - A use case that only chooses between two others is named after what it does: `ToolUsageToggle`.
+- **The entity's command already has a use case, and a second one reaches it another way** (another trigger, another
+  selection): the name gets a suffix that says which – `RfidTagAssignmentCancelExpired` (the job cancels the request
+  that waited too long) next to `RfidTagAssignmentCancel` (the portal cancels the request of one person); the service
+  command gets the same word (`cancelExpiredRfidTagAssignment`), the entity's command stays (`cancel()`). A second
+  caller of the same action with the same input (`CustomerDelete` cancels through `cancelRfidTagAssignment`) needs no
+  new name.
 - **No ArchUnit rule checks the name** (decided 23.11.2026: a check of the prefix alone let the wrong aggregate
   through, a full check needs a list of exceptions) – check these points when writing one and in the review.
 
 ### Shape
 
-- `@Service` `@Validated` `@RequiredArgsConstructor`, `public class`. Dependencies are `private final @NonNull`
+- `@Service` `@Validated` `@RequiredArgsConstructor`, `public class`. It is called by a controller or a job (section
+  "Job"), never by a service. Dependencies are `private final @NonNull`
   fields: **the services of any aggregates**, and other use cases only to choose between whole actions with their
   rules (`ToolUsageToggle` → `ToolUsageStart` or `ToolUsageStop`). Never a repository (they are package-private),
   the `OutboxEventStore` or a read facade.
@@ -137,6 +148,71 @@ public class RfidReaderChangeType {
   every controller looks the same. It has one path and no test of its own.
 - A rule a use case enforces is a row in the README of the aggregate it belongs to, "Enforced in"
   `` `RfidReaderChangeType` use case ``; implementing an open rule moves it from "Open Rules" to "Business Rules".
+- **A value "until now"** (a cutoff, a point in time to compare with) is a parameter of `process`, `@NotNull
+  Instant` – the caller computes it once, so a test can pass a fixed one instead of the clock
+  (`RfidTagAssignmentCancelExpired.process(Instant requestedBefore)`).
+
+## Job
+
+A change that happens on a schedule – nobody requests it, the clock starts it:
+
+```java
+@Component
+@RequiredArgsConstructor
+public class RfidTagAssignmentCancelExpiredJob {
+
+    private final @NonNull RfidTagAssignmentCancelExpired rfidTagAssignmentCancelExpired;
+
+    private final @NonNull RfidTagAssignmentProperties rfidTagAssignmentProperties;
+
+    // TA-13 – a request ends at most one run (a minute) after its timeout
+    @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
+    public void cancelExpiredRfidTagAssignment() {
+        Instant requestedBefore = Instant.now().minus(this.rfidTagAssignmentProperties.waitingTimeout());
+
+        this.rfidTagAssignmentCancelExpired.process(requestedBefore);
+    }
+
+}
+```
+
+```java
+// application.rfid-tag-assignment in application.yaml – @Validated: without a value the backend does not start
+@Validated
+@ConfigurationProperties("application.rfid-tag-assignment")
+public record RfidTagAssignmentProperties(@NotNull Duration waitingTimeout) {}
+```
+
+- **In `job/`, named `<UseCase>Job`** – the use case it calls: `RfidTagAssignmentCancelExpiredJob`.
+- **`@Component` `@RequiredArgsConstructor`, `public class`** – no `@Service` (it offers nothing to call) and no
+  `@Validated` (its method takes no parameters). Fields are `private final @NonNull`: **use cases only** – never a
+  service, a read facade or a repository (ArchUnit `jobsKnowOnlyUseCases`) –, and its properties record.
+- **A property comes from a `@ConfigurationProperties` record** (decided 28.11.2026), which the job gets like any
+  dependency – a `private final @NonNull` field through `@RequiredArgsConstructor`. **No `@Value` in a job and no
+  constructor of its own**: Lombok does not copy `@Value` to the constructor parameter (an entry in `lombok.config`
+  was decided against), and with `@Value` on a `final` field Spring would set it a second time by reflection after the
+  constructor.
+  - **One record per prefix `application.<topic>`, named `<Topic>Properties`** – `application.rfid-tag-assignment`
+    → `RfidTagAssignmentProperties`; a component per property, typed (`Duration`, not `String`), in the order of
+    `application.yaml`.
+  - **In `job/`, next to the job that reads it.** It is no `@Component`, so `jobsKnowOnlyUseCases` lets the job
+    depend on it.
+  - **`@Validated` with a constraint per component** (`@NotNull Duration waitingTimeout`): a missing value stops the
+    start instead of failing every run.
+  - **`@ConfigurationPropertiesScan` on `CorePosApplication`** binds every such record – a new one is not registered
+    anywhere (no `@EnableConfigurationProperties`).
+  - In `application.yaml` under `application.<topic>` with an environment variable and a default, like CORS:
+    `waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:10m}`. A value nobody needs to change without a build (the
+    interval) stays in the code.
+- **One `@Scheduled` method, named after what it does** (`cancelExpiredRfidTagAssignment`), with the rule id above
+  it: it computes the value the use case needs from the clock **once** (`Instant.now()` minus the timeout) and calls
+  `process` with it – nothing else: no check, no loop, no `try`/`catch`. A failing run (an optimistic lock) is logged
+  by Spring and the next run starts on time.
+- **`@EnableScheduling`** is in `SchedulingConfiguration` (root package, next to `SecurityConfiguration`); the
+  scheduler runs in every context, also in the integration tests – a job must do nothing to the data of a test that
+  is not old enough (the timeout is real, no test waits that long).
+- One backend container runs (`infrastructure/docker-compose.yml`) – no lock against a second instance (no ShedLock);
+  with several instances a job would run in each.
 
 ## Read facade
 
@@ -208,6 +284,8 @@ A query throws, like a command, when it cannot answer:
 
 The details are in skill `backend-testing`; which tests these classes need:
 
+- **A job** gets a unit test (`job/<Name>Test`, Mockito for the use case): it calls the use case with the value it
+  computes ("now minus the timeout") – skill `backend-testing`, "Job".
 - **A use case with more than one path** – a rule, a lookup, a cleanup – gets a use case test (`use_case/<Name>Test`,
   Mockito for the services): the allowed path, each rejection with its exception, code and "nothing changed", and the
   order of side effects where it matters (`InOrder` in `CustomerDeleteTest`). A use case that only forwards has none.
@@ -229,13 +307,16 @@ ArchUnit in `core-pos/src/test/java/de/schaffbar/core_pos/architecture/`, part o
 | read facades: only `*ReadFacade` and `*Views` in `read_facade/`, public `@Service` + `@Validated`, every public method `@Query`, no `@Command` called, no use case used | `ReadFacadeArchitectureTest` |
 | one read facade per controller, named after it, used only by it | `ReadFacadeArchitectureTest` (`controllersUseTheReadFacadeNamedAfterThem`, `readFacadesServeOnlyTheirController`) |
 | a controller depends on no bean but use cases and read facades | `DependencyArchitectureTest.controllersKnowOnlyUseCasesAndReadFacades` |
+| a job (`job/`) depends on no bean but use cases | `DependencyArchitectureTest.jobsKnowOnlyUseCases` |
 | the domain uses no use case and no read facade | `DependencyArchitectureTest.domainDoesNotUseUseCases` |
 | fields `private final`, no `UUID` / `String` in public methods, every object parameter `@NotNull` / `@NotEmpty` / `@NotBlank` | `BeanArchitectureTest` |
 | a `@Query` writes nothing (also in a lambda) | `QueryCommandArchitectureTest.queriesWriteNothing` |
 | the views of a read facade follow the view rules | `DomainArchitectureTest` (`views…`) |
 
-Not checked by ArchUnit: the name of a use case and the order in `process` – they are in this skill and checked when
-writing and in the review.
+Not checked by ArchUnit: the name of a use case and the order in `process`; the shape of a job (`@Component`, one
+`@Scheduled` method, `@Scheduled` only in `job/`, `private final` fields – `BeanArchitectureTest` checks only
+`@Service` and `@RestController` –, a property from a `@ConfigurationProperties` record instead of `@Value`) – they
+are in this skill and checked when writing and in the review.
 
 ## Checklist
 
@@ -245,6 +326,11 @@ writing and in the review.
       `process(…)` with `@Command`, validated value objects or a command in, `void` or the new id out.
 - [ ] `process`: existence first (a list: all entries), an aggregate found by its state throws the rule's exception,
       then one `ensure…` per rule with its id, then the service call(s); a batch is all or nothing.
+- [ ] Job: in `job/`, `<UseCase>Job`, `@Component @RequiredArgsConstructor`, only use cases and its properties
+      record as `private final @NonNull` fields (no `@Value`), one `@Scheduled` method that computes the value once
+      and calls `process`; a unit test.
+- [ ] A property: in the record `<Topic>Properties` (`@Validated`, `@ConfigurationProperties("application.<topic>")`,
+      in `job/`), in `application.yaml` with an environment variable and a default.
 - [ ] Read facade: `@Query` on every public method, views out, never a change; a view of its own in
       `<What it shows>Views`, validated, built in `to<View>` helpers; a precondition throws (`404`, `409`, `500` for
       broken data).

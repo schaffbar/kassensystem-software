@@ -1,6 +1,6 @@
 ---
 name: backend-testing
-description: How the core-pos backend (Spring Boot, JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit) is tested – the test levels (value object and entity, service, use case, controller, integration as acceptance and technical test, architecture), which level proves which rule, where a test lives and how it is named, the structure of a test (given / when / then, given… and expect… methods), test data (CommandBuilder, ViewBuilder, RandomValues, no data in fields), the integration test setup with @IntegrationTest, SchaffbarFixture (given / api / then), Scenario and RandomValues, and how to run the tests. Use when writing, fixing or reviewing a backend test, when adding a business rule or a use case that needs tests, when extending the integration fixture, when a test needs a database or Docker, or when deciding which kind of test a change needs.
+description: How the core-pos backend (Spring Boot, JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit) is tested – the test levels (value object and entity, service, use case, job, controller, integration as acceptance and technical test, architecture), which level proves which rule, where a test lives and how it is named, the structure of a test (given / when / then, given… and expect… methods), test data (CommandBuilder, ViewBuilder, RandomValues, no data in fields), the integration test setup with @IntegrationTest, SchaffbarFixture (given / api / then), Scenario and RandomValues, and how to run the tests. Use when writing, fixing or reviewing a backend test, when adding a business rule or a use case that needs tests, when extending the integration fixture, when a test needs a database or Docker, or when deciding which kind of test a change needs.
 ---
 
 # Tests in core-pos
@@ -16,6 +16,7 @@ row, so a rule whose check reads the database also gets an acceptance test.
 | Service | rules of one aggregate that need its repository; the events land in the outbox | Mockito for repository and `OutboxEventStore`, real entity and EventFactory | `domain/rfid_reader/RfidReaderServiceTest` |
 | Use case | the paths through one action: allowed, each rejection, order of side effects | Mockito for the services | `use_case/RfidReaderDeleteTest` |
 | Read facade | a view combined from several aggregates (fields, order), each precondition of a query | Mockito for the services | `read_facade/DashboardReadFacadeTest` |
+| Job | the use case is called with the value the job computes ("now minus the timeout") | Mockito for the use case | `job/RfidTagAssignmentCancelExpiredJobTest` |
 | Controller | HTTP: paths, status, JSON, value object conversion, problem codes | standalone MockMvc, mocked use cases and read facade | `domain/rfid_reader/web/RfidReaderControllerTest` |
 | Integration – acceptance | a rule or a flow as the portal sees it, through all layers and the database | `@IntegrationTest` (Spring context, Testcontainers) | `integration/RfidReaderAcceptanceTest` |
 | Integration – technical | what only the database shows: repository queries, migrations, transaction and outbox | `@IntegrationTest` | `domain/workshop_usage/WorkshopUsageRepositoryIntegrationTest` |
@@ -38,6 +39,9 @@ All source paths below are relative to `core-pos/src/test/java/de/schaffbar/core
 - **A new use case** gets its use case test (every path) and, if it has a rule, the acceptance test above. A use case
   that only forwards to one service (`RfidReaderCreate`, `RfidTagCreate`) has one path and needs no test of its own –
   the service and controller tests cover it.
+- **A job** gets a job test – it calls its use case with the value it computes from the clock (section "Job"). The
+  rule it triggers is tested where it is enforced (the service), and – it reads the database – in the acceptance
+  test, triggered by the use case the job calls (section "Acceptance test").
 - **A read facade query that combines, filters or has a precondition** gets a read facade test; one that only
   forwards to one service has none – the controller test covers it (skill `use-case`).
 - **Every endpoint** has controller tests – at least its success (status, the JSON fields the portal reads), and the
@@ -64,8 +68,8 @@ All source paths below are relative to `core-pos/src/test/java/de/schaffbar/core
 ## Where a test lives and how it is named
 
 - A test lives **in the package of the class it tests** – the service test next to the package-private repository
-  and entity (`domain/rfid_reader/`), the controller test in `web/`, the use case test in `use_case/`. Acceptance tests
-  live in `integration/`.
+  and entity (`domain/rfid_reader/`), the controller test in `web/`, the use case test in `use_case/`, the job test in
+  `job/`. Acceptance tests live in `integration/`.
 - Class: `<Class>Test` (`RfidReaderServiceTest`, `RfidReaderDeleteTest`) – **one test class per class**, also when a
   method has many cases: each tested method is a section (`// getBillableDurationUntil` in `ToolUsageTest`), never a
   class of its own (`ToolUsage_GetBillableDurationTest`). Acceptance: `<Aggregate>AcceptanceTest`
@@ -307,6 +311,35 @@ Mockito for the services, like a use case test – see `read_facade/DashboardRea
 - each precondition: the exception, its `code` or `resource`, for broken data the `IllegalStateException` with the ids
   in its message.
 
+## Job
+
+Mockito for the use case; the job is built in the test with `new` – its properties record (the timeout) is test
+data, a local variable built with `new`, not a field and not a mock – see `job/RfidTagAssignmentCancelExpiredJobTest`:
+
+```java
+@Test
+void cancelExpiredRfidTagAssignment_cancelsWhatWasRequestedBeforeNowMinusTheTimeout() {
+    // given
+    Duration waitingTimeout = Duration.ofMinutes(10);
+    RfidTagAssignmentProperties properties = new RfidTagAssignmentProperties(waitingTimeout);
+    RfidTagAssignmentCancelExpiredJob job = new RfidTagAssignmentCancelExpiredJob(this.rfidTagAssignmentCancelExpired, properties);
+    Instant before = Instant.now();
+
+    // when
+    job.cancelExpiredRfidTagAssignment();
+
+    // then
+    Instant requestedBefore = expectCancelExpiredCalled();
+    assertThat(requestedBefore).isBetween(before.minus(waitingTimeout), Instant.now().minus(waitingTimeout));
+}
+```
+
+- The value comes from the clock, so the test brackets it: the clock read before and after the call, minus the
+  timeout – the captor of the use case call in an `expect…` method.
+- No Spring context: the schedule (`@Scheduled`) and the property binding are seen by the integration tests (the
+  context starts with the job and binds its `@ConfigurationProperties` record – `@Validated` stops it without a
+  value). The record has no test of its own.
+
 ## Controller
 
 Standalone MockMvc – no Spring context: the controller is built by hand with mocked use cases and read facade, the
@@ -458,6 +491,11 @@ class RfidReaderAcceptanceTest {
   afterwards.
 - Steps as `// given`, `// when`, `// then`, repeated for the second side; a comment on a step only for what the
   code can't say (`// when – lower case is the same address (R-7)`).
+- **A rule a job triggers** (TA-13) has no endpoint: the acceptance test gets the use case the job calls as a second
+  `@Autowired` field next to the fixture, with a comment why, and calls it with a value it chooses instead of the
+  clock – a cutoff before the request leaves it, a cutoff after it ends it (`rfidTagAssignmentCancelExpired
+  .process(requestedBefore)`); what the portal sees afterwards is read through `then()`. The fixture stays API only
+  (decided 28.11.2026: only one test triggers a job – a fixture method pays off when several do).
 - A side of a rule the API cannot reach (the tool side of WS-5: checking out switches the tools off) is named in a
   comment above the test; its use case test proves it.
 - **A flow** (`WorkshopFlowAcceptanceTest`: check-in, tool on and off, check-out, billing, the next visit) is one
@@ -520,6 +558,8 @@ The whole run takes about 25 seconds, the container start about 10 of them.
 - [ ] A rule that reads the database: `r<number>_…` in its acceptance test, both sides.
 - [ ] Service test with real entity and EventFactory for new command methods; the event in the outbox, the payload of
       every event the service builds itself (created, deleted).
+- [ ] A job: a job test (the use case called with "now minus the timeout"); the rule it triggers in the service test
+      and, through the use case the job calls, in the acceptance test.
 - [ ] Controller tests for every endpoint: at least the success (status, JSON fields), the problem codes, `400` per
       format rule; every request through a method of the `// when` section.
 - [ ] Integration data random (`Scenario`), no cleanup, no assertion on all rows, nothing on the test class except

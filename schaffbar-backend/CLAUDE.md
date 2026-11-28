@@ -52,6 +52,9 @@ core_pos/
                         enums, README.md, web/ (*Controller, *ApiModel)
   use_case/             one class per change (`RfidReaderCreate`, `CustomerDelete`, `WorkshopSessionClose`)
   read_facade/          one class per controller for its queries (`RfidReaderReadFacade`, `DashboardReadFacade`)
+  job/                  triggers on a schedule (`@Scheduled`, `SchedulingConfiguration`) – each calls only a use case
+                        (`RfidTagAssignmentCancelExpiredJob`); their properties as `@ConfigurationProperties` records
+                        (`RfidTagAssignmentProperties`)
   web/<object>/         controllers that belong to no aggregate (*Controller, *ApiModel):
     dashboard/          the overview – who is in the workshop, which tools run
     device/             the endpoints the readers and switch boxes call (`/device/init`, `/counter`, `/card`)
@@ -74,7 +77,8 @@ core_pos/
   together with its events. Everything that needs a second aggregate – a check, a cleanup, an orchestration – is a
   **use case** in `use_case/`; services never call each other. **A controller knows only use cases and read
   facades:** every change goes through a use case, every query through the controller's read facade – also when it
-  only forwards to one service.
+  only forwards to one service. **A job knows only use cases:** a change on a schedule goes through a use case too
+  (ArchUnit `jobsKnowOnlyUseCases`).
 - **Every state change produces events.** Command methods of the entity return `List<SchaffbarEvent>`, the service
   saves them to the outbox in the same transaction. A new event: `EventType`, payload record in
   `shared/event/payload/`, method in the `*PayloadMapper` and the `*EventFactory`, row in the README's "Domain Events".
@@ -103,6 +107,9 @@ core_pos/
   when it only forwards; one `process(…)` with `@Command`, returning `void` or the new id. In it: existence first
   (a list: all entries), then the rules with a second aggregate (`ensure…`), then the service call(s); a batch is all
   or nothing.
+- A use case is called by a controller or by a job in `job/` (`@Component`, a property from a
+  `@ConfigurationProperties` record, one `@Scheduled` method that computes its value – a cutoff from `Instant.now()` –
+  and calls the use case with it).
 - A query is a method of the controller's read facade in `read_facade/` (one per controller, named after it), `@Query`
   only, returning views – a view of its own over several aggregates in `<What it shows>Views`.
 
@@ -128,7 +135,11 @@ core_pos/
 - Spring beans: `@Service` / `@RestController` + `@Validated` + `@RequiredArgsConstructor`, dependencies as
   `private final @NonNull` fields; public methods take no `UUID` or `String` and validate their parameters
   (`@NotNull @Valid CustomerId customerId`) – also a controller's request body; only an optional filter
-  (`@RequestParam(required = false)`) may be `null` (ArchUnit `BeanArchitectureTest`).
+  (`@RequestParam(required = false)`) may be `null` (ArchUnit `BeanArchitectureTest`). A job is a `@Component` +
+  `@RequiredArgsConstructor` with `private final @NonNull` fields as well – its property too: a record
+  `<Topic>Properties` with `@Validated` and `@ConfigurationProperties("application.<topic>")` next to the job
+  (`job/RfidTagAssignmentProperties`), bound by `@ConfigurationPropertiesScan` on `CorePosApplication`; never `@Value`
+  in a job, no constructor of its own (skill `use-case`, "Job").
 - Commands and views are records (`*Commands`, `*Views` with a MapStruct `MAPPER`); no public setters on entities.
 - `Optional` only as a return type ("maybe nothing there") – never as a parameter or a field. A value that can be
   missing is passed as a nullable parameter, with a comment what `null` means.
