@@ -17,7 +17,8 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
 
 - section 1 has no release ("Freigegeben am …") or a question without an answer;
 - the spec has a backend part and section 2 "Bericht Backend" is empty, says "nicht fertig" or has an open question;
-- section 3 "Bericht Portal" is already filled – then ask the main session whether you continue or redo it.
+- section 3 "Bericht Portal" is already filled – unless the main session calls you with findings to fix ("Fixing
+  findings" below) or with Piotr's answer to your question; otherwise ask whether you continue or redo it.
 
 ## Read
 
@@ -58,6 +59,17 @@ Fill section 3 of the spec, in German:
 - **Abweichungen, nicht gemacht, offene Fragen.**
 
 Set the state in the header to "Portal fertig" – or leave it and stop when a question is open.
+
+## Fixing findings
+
+The main session can call you again with the numbers of findings in section 4 "Abnahme im Browser" or 5 "Review"
+that concern portal code. Read each finding and the decision of Piotr under it, if there is one; fix exactly these
+findings, under the same rules as above – a finding that changes what the user sees beyond the spec, or that you think
+is wrong, becomes a question under "Offene Fragen" in your section, and you stop. Run `npm run check` again.
+
+Then add `### Nachbesserung nach dem Review` (or `… nach der Abnahme`) at the end of section 3: per finding what you
+changed, with paths, and the new result of `npm run check`; say whether the fix changes what the user sees. Do not
+rewrite the report above it, and do not set the state of a finding – the main session does that.
 
 ## Boundaries
 

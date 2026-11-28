@@ -18,7 +18,8 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
 
 - section 1 has no release ("Freigegeben am …") – only Piotr releases a spec;
 - a question under "Offene Fragen" has no answer;
-- section 2 "Bericht Backend" is already filled – then ask the main session whether you continue or redo it.
+- section 2 "Bericht Backend" is already filled – unless the main session calls you with findings to fix ("Fixing
+  findings" below) or with Piotr's answer to your question; otherwise ask whether you continue or redo it.
 
 ## Read
 
@@ -69,6 +70,17 @@ Fill section 2 of the spec, in German:
 - **Nicht gemacht, nicht geprüft, offene Fragen.**
 
 Set the state in the header to "Backend fertig" – or leave it and stop when a question is open.
+
+## Fixing findings
+
+The main session can call you again with the numbers of findings in section 4 "Abnahme im Browser" or 5 "Review"
+that concern backend code. Read each finding and the decision of Piotr under it, if there is one; fix exactly these
+findings, under the same rules as above – a finding that needs something outside the contract or the scope, or that
+you think is wrong, becomes a question under "Offene Fragen" in your section, and you stop. Run `mvn -q test` again.
+
+Then add `### Nachbesserung nach dem Review` (or `… nach der Abnahme`) at the end of section 2: per finding what you
+changed, with paths, and the new test result. Do not rewrite the report above it, and do not set the state of a
+finding – the main session does that.
 
 ## Boundaries
 
