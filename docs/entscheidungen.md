@@ -109,9 +109,9 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
 - **Wartende Tag-Anfrage läuft ab** (28.11.2026, TA-13): eine Anfrage, die länger als die Frist wartet, bricht das
   Backend selbst ab – derselbe Weg wie „Zuweisung abbrechen“ (TA-10): `cancel()` der Entity, gelöscht ohne Historie,
   dasselbe Event `RFID_TAG_ASSIGNMENT_CANCELLED` (Vorbild `CustomerDelete`, C-4 – der Auslöser steht nicht im Event,
-  nur im Log). Frist 10 min als Property `application.rfid-tag-assignment.waiting-timeout` mit Umgebungsvariable
-  `RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT`, Lauf jede Minute fest im Code – eine Anfrage endet 10–11 min nach dem
-  Anfragen; TA-3 und TA-4 kennen die Frist nicht (höchstens ein Intervall Unterschied). Der Zeitpunkt der Anfrage ist
+  nur im Log). Frist 3 min als Property `application.rfid-tag-assignment.waiting-timeout` mit Umgebungsvariable
+  `RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT` (zuerst 10 min, nach der Umsetzung am selben Tag auf 3 min gesenkt), Lauf
+  jede Minute fest im Code – eine Anfrage endet 3–4 min nach dem Anfragen; TA-3 und TA-4 kennen die Frist nicht (höchstens ein Intervall Unterschied). Der Zeitpunkt der Anfrage ist
   ein eigenes Feld `requestedAt` (nicht `updatedAt`, die Version fürs Sperren); alte Zeilen hat `V10` aus `updated_at`
   gefüllt. Kein ShedLock (ein Backend-Container). Hält jemand im selben Augenblick einen Tag an die Theke, gewinnt,
   wer zuerst schreibt (`@Version`): scheitert der Lauf, steht ein Fehler im Log und die Zuweisung bleibt; scheitert

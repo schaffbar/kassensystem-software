@@ -574,6 +574,11 @@ als zweites `@Autowired`-Feld und ruft `process(…)` direkt auf. Nur ein Test l
 ohne Ausnahme „nur API“. `SchaffbarFixture` ist wieder auf dem Stand von `HEAD`, Skill `backend-testing` angepasst
 („Which tests a change needs“, „The fixture“, „Acceptance test“, Checkliste). Umgesetzt von der Hauptsitzung.
 
+**Danach, Entscheidung Piotr (im Chat, 28.11.2026):** Die Vorgabe der Frist ist 3 min statt 10 min
+(`${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:3m}`) – eine Anfrage endet 3–4 min nach dem Anfragen. Geändert in
+`application.yaml`, README des Aggregats (TA-13), Skill `use-case` (Beispiel), `docs/entscheidungen.md` und als
+Testwert im Job-Test. Umgesetzt von der Hauptsitzung.
+
 **Nicht geprüft:** dass `jobsKnowOnlyUseCases` gegen einen absichtlichen Verstoß einmal rot war (Behauptung in
 Abschnitt 2, nicht nachgestellt); die doppelte Injektion aus Befund 1 ist aus dem Quelltext von Spring und dem
 Bytecode abgeleitet, nicht in einem Lauf beobachtet; die Daten auf dem Server (`updated_at IS NULL` vor `V10`).
