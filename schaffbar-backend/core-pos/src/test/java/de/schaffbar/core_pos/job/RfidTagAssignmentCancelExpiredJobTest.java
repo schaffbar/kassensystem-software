@@ -27,7 +27,7 @@ class RfidTagAssignmentCancelExpiredJobTest {
     @Test
     void cancelExpiredRfidTagAssignment_cancelsWhatWasRequestedBeforeNowMinusTheTimeout() {
         // given
-        Duration waitingTimeout = Duration.ofMinutes(10);
+        Duration waitingTimeout = Duration.ofMinutes(3);
         RfidTagAssignmentProperties properties = new RfidTagAssignmentProperties(waitingTimeout);
         RfidTagAssignmentCancelExpiredJob job = new RfidTagAssignmentCancelExpiredJob(this.rfidTagAssignmentCancelExpired, properties);
         Instant before = Instant.now();

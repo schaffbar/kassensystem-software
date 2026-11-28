@@ -95,4 +95,4 @@ application:
     allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,PATCH,DELETE,OPTIONS}
     allowed-headers: ${CORS_ALLOWED_HEADERS:*}
   rfid-tag-assignment:
-    waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:10m}
+    waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:3m}
