@@ -1,7 +1,7 @@
 # Schaffbar — Documentation
 
 An overview of the core-pos backend for someone new to it. The rules themselves – how an aggregate, a use case or a
-test is written – are in `schaffbar-backend/CLAUDE.md` and the skills `aggregate` and `backend-testing`; the rules of
+test is written – are in `schaffbar-backend/AGENTS.md` and the skills `aggregate` and `backend-testing`; the rules of
 each aggregate are in its `README.md`. When this overview and they differ, they are right.
 
 ## Table of Contents

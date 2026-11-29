@@ -1,7 +1,7 @@
 # Schaffbar - Dokumentation
 
 Ein Überblick über das Backend core-pos für alle, die neu darin sind. Die Regeln selbst – wie ein Aggregat, ein Use
-Case oder ein Test geschrieben wird – stehen in `schaffbar-backend/CLAUDE.md` und in den Skills `aggregate` und
+Case oder ein Test geschrieben wird – stehen in `schaffbar-backend/AGENTS.md` und in den Skills `aggregate` und
 `backend-testing`; die Regeln jedes Aggregats in seiner `README.md`. Weicht diese Übersicht davon ab, gilt dort.
 
 ## Inhaltsverzeichnis

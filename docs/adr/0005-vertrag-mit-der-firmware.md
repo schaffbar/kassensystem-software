@@ -19,6 +19,8 @@ nicht den Regeln der übrigen API (ADR 0003).
 
 ## Folgen
 
+- Stand der Implementierung: Der Controller beantwortet behandelte Fälle mit `200`. Spring kann Anfragen vorher
+  ablehnen (etwa bei ungültigem JSON oder falschem Content-Type); diese Antworten erfüllen den `200`-Vertrag nicht.
 - Eine Regel, die ein Gerät treffen kann, braucht neben ihrem Code einen Text in `DeviceMessages` und einen Gerätetest
   (Skill `rest-api`).
 - Ein geänderter Text am Display kann die Firmware treffen, wenn sie den Text vergleicht – nach einem Deploy prüfen.

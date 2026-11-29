@@ -21,9 +21,9 @@ Daten), eine aufgehobene wird gelöscht. Offene Aufgaben stehen in [`aufgaben.md
   Hauptsitzung ist keine Übergabe. Anlass: Im dritten Pilot stand ein Hinweis zu `lombok.config` nur in der Antwort
   der Rolle Spec, und die Rolle Backend entschied dann selbst.
 - **Der Umfang ist fest** (28.11.2026): eine Datei oder ein Baustein, den „Umfang“ nicht nennt – Build-Konfiguration,
-  ein neuer Mechanismus, `CLAUDE.md`, ein Skill, eine ArchUnit-Regel –, ist für eine implementierende Rolle eine
+  ein neuer Mechanismus, `AGENTS.md`, ein Skill, eine ArchUnit-Regel –, ist für eine implementierende Rolle eine
   Frage, keine Entscheidung. Eine Aufgabe darf Skills ändern, wenn die Spec es im Umfang nennt (dritter Pilot: der
-  Job-Baustein in `schaffbar-backend/CLAUDE.md`, den Skills `use-case` und `backend-testing` und einer ArchUnit-Regel).
+  Job-Baustein in `schaffbar-backend/AGENTS.md`, den Skills `use-case` und `backend-testing` und einer ArchUnit-Regel).
 - **Wer was macht, sagen die Rollen und Skills** (25.11.2026): welche Rolle die erledigte Aufgabe in `aufgaben.md`
   löscht oder welche Datei eine Spec bekommt, übernimmt die Spec aus den Rollen und Skills, statt es neu zu verteilen
   – im zweiten Pilot widersprachen sich Spec und Rolle deshalb zweimal.
