@@ -6,7 +6,7 @@ dabei fällt, in [`entscheidungen.md`](entscheidungen.md). Lose Ideen des Mainta
 
 Eine Aufgabe durch die Agenten-Pipeline: in einer neuen Session im Repo-Root „Aufgabe … durch die Pipeline“ – die
 Hauptsitzung folgt dem Skill `pipeline`.
-Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): die `CLAUDE.md` im Repo-Root, in
+Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): die `AGENTS.md` im Repo-Root, in
 `schaffbar-backend/` und in `schaffbar-portal/`.
 
 ## Reihenfolge
@@ -35,12 +35,12 @@ Pfade geändert. Auf dem Server prüfen:
 ## Agenten-Pipeline
 
 Ziel: Für ein Issue, das Piotr annimmt (z. B. per Label), läuft der Weg von der Anforderung bis zum Pull Request mit
-Agenten. Lokal läuft das seit den drei Piloten (24.–28.11.2026): die Rollen in `.claude/agents/`, die Hauptsitzung
+Agenten. Lokal läuft das seit den drei Piloten (24.–28.11.2026): die Rollen in `.agents/roles/`, die Hauptsitzung
 führt sie nach dem Skill `pipeline`, die Übergabe steht in `docs/specs/<kurzname>.md`; die Entscheidungen dazu unter
 „Zusammenarbeit und Agenten“ in [`entscheidungen.md`](entscheidungen.md). Offen ist der Weg zur Action:
 
 1. [ ] Git-Regel für die Pipeline: ein Agent arbeitet auf seinem eigenen Branch und öffnet einen PR, `main` bleibt bei
-   Piotr (Ausnahme zu „nie committen“ in `CLAUDE.md`, nur für die Pipeline). Dann vergleicht die Rolle `review` gegen
+   Piotr (Ausnahme zu „nie committen“ in `AGENTS.md`, nur für die Pipeline). Dann vergleicht die Rolle `review` gegen
    `main` statt gegen einen Basis-Commit.
 2. [ ] Rechte: Prüfbefehle ohne Rückfrage in `.claude/settings.json`, Push und Merge nicht.
 3. [ ] CI mit Backend und Testdaten (Docker Compose mit Seed) – Verify braucht ein laufendes Backend; lokal läuft es

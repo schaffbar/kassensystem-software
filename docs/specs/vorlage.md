@@ -85,5 +85,5 @@ geschrieben (Skill verify-ui); Screenshots liegen nicht im Repo. -->
 
 ## 5. Review
 
-<!-- Befunde gegen CLAUDE.md und die Skills: Datei und Zeile, verletzte Regel, muss / sollte, Stand (offen, behoben).
+<!-- Befunde gegen AGENTS.md und die Skills: Datei und Zeile, verletzte Regel, muss / sollte, Stand (offen, behoben).
 Ohne die Begründung des Autors gelesen. -->

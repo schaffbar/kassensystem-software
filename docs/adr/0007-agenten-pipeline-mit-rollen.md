@@ -13,7 +13,7 @@ Agent allein treffen.
 ## Entscheidung
 
 - **Rollen statt eines Agenten pro Thema:** `spec`, `implement-backend`, `implement-portal`, `verify`, `review`
-  (`.claude/agents/`). Das Wissen steckt in den Skills, mehrere Rollen nutzen dieselben (ADR 0008); eine
+  (`.agents/roles/`, mit Adaptern in `.claude/agents/`). Das Wissen steckt in den Skills, mehrere Rollen nutzen dieselben (ADR 0008); eine
   Geschäftsregel setzen sie mit dem Skill `business-rule` um.
 - **Backend und Portal getrennt:** je eine Rolle mit eigenen Skills, Prüfungen und Ordnern und kleinerem Kontext –
   dafür eine Übergabe mehr. Das Portal baut nach dem Backend, gegen den Vertrag der Spec und den Bericht des Backends.

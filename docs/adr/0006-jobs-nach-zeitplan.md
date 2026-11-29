@@ -26,4 +26,4 @@ abbrechen (TA-13) – die erste Änderung im Backend, die kein Mensch und kein G
 - Tests eines Jobs brauchen weder Warten noch eine gestellte Uhr.
 - Gleichzeitig mit einem Menschen oder Gerät gewinnt, wer zuerst schreibt (`@Version`); ein gescheiterter Lauf steht
   als Fehler im Log.
-- Die Regeln im Einzelnen: `schaffbar-backend/CLAUDE.md`, Skills `use-case` und `backend-testing`.
+- Die Regeln im Einzelnen: `schaffbar-backend/AGENTS.md`, Skills `use-case` und `backend-testing`.
