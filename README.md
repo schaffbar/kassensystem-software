@@ -43,36 +43,8 @@ Do not add `-v` to `docker compose down` unless the local database volume may be
 
 ## Development
 
-For development outside Docker, install Node.js 24 and npm for the portal, and JDK 25 and Maven for the backend.
-Backend integration tests also need Docker. Start PostgreSQL using the quick-start configuration above, for example
-with `docker compose up -d postgres` from `infrastructure/`. If the Docker backend is running, stop it before
-starting a local backend so both do not use port 5000.
-
-From `schaffbar-backend/core-pos/`, set the datasource values to match `infrastructure/.env` and start the backend.
-For example, with the unchanged local example values in a Bash shell:
-
-```bash
-cd schaffbar-backend/core-pos
-export SCHAFFBAR_DS_URL=jdbc:postgresql://localhost:5432/schaffbar
-export SCHAFFBAR_DS_USERNAME=schadmin
-export SCHAFFBAR_DS_PASSWORD=change-me
-export SPRING_PROFILES_ACTIVE=dev
-mvn spring-boot:run
-```
-
-In another terminal, install the portal dependencies and start its development server:
-
-```bash
-cd schaffbar-portal
-npm ci
-npm start
-```
-
-The portal development server runs at http://localhost:4200 and expects the backend at
-http://127.0.0.1:5000.
-
-Run checks in separate terminals from the respective project folders: `npm run check` for the portal and
-`mvn -q test` for the backend. `mvn -q compile` compiles the backend without running tests.
+The [development guide](development.md) covers running components outside Docker, checks, optional example data,
+and resetting the local database. The database is left empty by default.
 
 ## Documentation
 
