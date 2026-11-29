@@ -41,8 +41,8 @@ step.
 
 ## Architecture
 
-The structure of an aggregate, the use cases, read models, value objects and events: `core-pos/docs/ddd-overview.md`
-(German: `ddd-uebersicht.md`). The rules of each aggregate: the `README.md` in its package
+The structure of an aggregate, the use cases, read models, value objects and events: `core-pos/docs/ddd-overview.md`.
+The rules of each aggregate: the `README.md` in its package
 (`core-pos/src/main/java/de/schaffbar/core_pos/domain/<aggregate>/README.md`).
 
 ```txt
@@ -231,7 +231,7 @@ Skill `backend-testing` has all rules; the short form:
 
 1. Rule or behaviour in the right place (entity, service or use case), dedicated exception, tests for each path;
    `mvn -q test` passes.
-2. The aggregate README updated (rules moved, new events); `core-pos/docs/ddd-overview.md` (and `ddd-uebersicht.md`)
+2. The aggregate README updated (rules moved, new events); `core-pos/docs/ddd-overview.md`
    when a use case, event or aggregate is added.
 3. Portal impact named: API change → portal `shared/api`; rule the portal checked so far → it may drop a pure
    pre-check (skill `business-rule`).

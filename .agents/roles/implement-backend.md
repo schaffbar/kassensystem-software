@@ -53,7 +53,7 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
   "Billable duration must not be negative" after a backwards jump of the clock in the log (WSL) – an environment
   issue Piotr is watching.
 - Docs of the backend part: the aggregate `README.md` (rule moved out of "Open Rules"), `core-pos/docs/ddd-overview.md`
-  and `ddd-uebersicht.md` when a use case, event or aggregate is added, the Bruno request (`core-pos/api/`) for a
+  when a use case, event or aggregate is added, the Bruno request (`core-pos/api/`) for a
   changed or new endpoint, a backend decision from the spec in `docs/entscheidungen.md`. If the spec has no portal
   part, delete the finished task from `docs/aufgaben.md`; otherwise the portal role does it.
 

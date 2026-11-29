@@ -157,7 +157,7 @@ Gilt für Frage 1 (a) und (b). Bei (c) entfällt alles hier; stattdessen wird R-
 - `docs/entscheidungen.md`, „Backend: Fehler und Regeln“, mit dem Datum der Freigabe: R-4 ist eine Regel mit Zustand
   in `RfidReader.update()` – `409` mit Code statt Bean Validation und `400`, weil nur ein geänderter Socket-Name
   geprüft wird;
-- keine Migration, keine `DeviceMessages`, `core-pos/docs/ddd-overview.md` und `ddd-uebersicht.md` unverändert (kein
+- keine Migration, keine `DeviceMessages`, `core-pos/docs/ddd-overview.md` unverändert (kein
   Use Case, kein Event). Für den Deploy: Neustart des Backends, zusammen mit dem Portal.
 
 **Portal** (`schaffbar-portal/`):

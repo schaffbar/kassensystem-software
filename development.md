@@ -36,6 +36,12 @@ The portal development server runs at http://localhost:4200 and expects the back
 Run checks in separate terminals from the respective project folders: `npm run check` for the portal and `mvn -q test`
 for the backend. `mvn -q compile` compiles the backend without running tests.
 
+## Commit messages
+
+Start each commit subject with a bracketed module name for the primary area changed, followed by a concise description.
+Use labels such as `[docs]`, `[claude]`, `[frontend]` or `[infra]`. For changes spanning multiple modules, choose the
+main module.
+
 ## Optional example data
 
 The database is left empty by default. To populate a **fresh local development database** after starting the backend,
@@ -73,3 +79,37 @@ docker compose up --build -d
 
 The backend creates the schema through Flyway on startup; wait for it to start before using the application or running
 the optional seed. The new database has no example data unless you explicitly add it.
+
+## Portal dependency upgrades
+
+Prerequisite: check the Node.js version required by the target Angular version and upgrade Node first:
+
+```bash
+npm view @angular/core@latest engines
+nvm install 24
+nvm use 24
+npm install -g @angular/cli@latest
+ng version
+```
+
+Start with a clean Git working tree and commit after each step. Replace `<major>` with the target Angular major version,
+for example `22`.
+
+```bash
+cd schaffbar-portal
+
+ng update                                  # list available updates
+npm install -D angular-eslint@latest typescript-eslint@latest
+ng update @angular/core@<major> @angular/cli@<major>
+ng update @angular/material@<major>
+ng update @ngrx/signals@<major>
+npm install @ngrx/operators@^<major>
+
+ng update                                  # should report "everything seems to be in order"
+npm run lint
+npm run build:production
+npm test
+```
+
+Review the [Angular update guide](https://angular.dev/update-guide) for breaking changes and migration instructions
+before completing the upgrade.

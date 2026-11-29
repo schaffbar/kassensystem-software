@@ -52,7 +52,8 @@ and resetting the local database. The database is left empty by default.
 - [Open tasks](docs/aufgaben.md)
 - [Decisions](docs/entscheidungen.md)
 - [Backend domain overview](schaffbar-backend/core-pos/docs/ddd-overview.md)
-- [Database overview (German)](schaffbar-backend/core-pos/docs/datenbank.md)
+- [Database overview](schaffbar-backend/core-pos/docs/database.md)
+- [Portal overview](schaffbar-portal/README.md)
 - [Agent instructions](AGENTS.md)
 
 ## Agent instructions
