@@ -80,6 +80,7 @@ Run checks in separate terminals from the respective project folders: `npm run c
 - [Open tasks](docs/aufgaben.md)
 - [Decisions](docs/entscheidungen.md)
 - [Backend domain overview](schaffbar-backend/core-pos/docs/ddd-overview.md)
+- [Database overview (German)](schaffbar-backend/core-pos/docs/datenbank.md)
 - [Agent instructions](AGENTS.md)
 
 ## Agent instructions

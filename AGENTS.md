@@ -35,12 +35,13 @@ sources of rules. Update the shared files, not their adapters. Claude-specific h
 - Aggregate and feature `README.md` files document domain or feature rules.
 - `docs/` contains tasks, decisions and specifications; `TODO.md` contains loose maintainer ideas.
 - Do not duplicate the same instructions in `README.md` and `AGENTS.md`. Update the document that owns the rule.
+- When a change affects documented behavior, architecture, setup, or workflows, update the authoritative documentation in the same change. Update only the documents affected, and avoid duplicating guidance.
 
 ## Languages
 
 - Code, identifiers, code comments, `AGENTS.md`, skills and the aggregate READMEs: English.
 - The UI is German (English as second language in `schaffbar-portal/public/i18n/`); `docs/` and `TODO.md` are German.
-- Answer in the language of the request.
+- Answer in chat in the language of the request. File contents always follow the language rules above, regardless of the request language.
 
 ## Glossary
 
