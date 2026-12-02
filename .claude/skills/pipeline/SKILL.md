@@ -21,6 +21,11 @@ and decides nothing – a decision is Piotr's.
 Background and the stages still to come (branch, rights, CI, GitHub Action): `docs/tasks.md`, "Agenten-Pipeline";
 the decision behind it: ADR 0007 (`docs/adr/0007-agent-pipeline-with-roles.md`).
 
+**This skill and the skill `business-rule`:** this skill says *who* does what and when – for any task, a rule, a
+feature or backend only; it says nothing about how something is built. `business-rule` says *what* a rule needs and in
+which order it is built; for a rule the roles read their part of it as a file. You do not load it: the main session
+only leads. Without the pipeline – a rule built directly in a session – `business-rule` alone is the guide.
+
 ## The handover is the file
 
 Every role reads the spec file, not the chat – a role knows nothing of this session. So:

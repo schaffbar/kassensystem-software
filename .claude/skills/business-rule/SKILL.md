@@ -10,6 +10,12 @@ A business rule is a condition every change has to respect – "an RFID reader a
 aggregate, a number) and an entry in the `README.md` of its aggregate. A format of one field (a valid email address,
 C-6) is a rule too, but it lives in Bean Validation and needs only part of this.
 
+**This skill and the skill `pipeline`:** this skill says *what* a rule needs and in which order it is built – the
+same with or without the pipeline. `pipeline` says *who* does what when a task runs through the roles; it knows
+nothing about how a rule is built. A rule built directly in a session follows this skill from the contract to the
+browser. In the pipeline the roles read their part of it as a file – `spec` section 1, `implement-backend` section 2,
+`implement-portal` section 3, `review` the checklist – and the main session does not load it.
+
 This skill is the order of the work and the decisions behind it; how each part is built is in the skills it names:
 
 | Part | Skill (path from the repo root) |
