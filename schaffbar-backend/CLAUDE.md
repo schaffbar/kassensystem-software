@@ -24,20 +24,19 @@ collection in `core-pos/api/`.
 
 ## Skills
 
-The rules below are the short form; the skills in `.claude/skills/` have all of them, with examples. Load the skill
-before working on its topic.
+The rules below are the short form; the skills `backend-*` in `.claude/skills/` of the repo root have all of them, with
+examples. Load the skill before working on its topic.
 
-| Task                                                                                                            | Skill             |
-| --------------------------------------------------------------------------------------------------------------- | ----------------- |
-| an aggregate in `domain/<aggregate>/`: entity, commands, events, repository, service, views, where a rule lives | `aggregate`       |
-| tests: which level proves what, naming, service / use case / controller tests, integration fixture, ArchUnit    | `backend-testing` |
-| a use case in `use_case/` or a read facade in `read_facade/`: name, shape, order of checks, views of their own  | `use-case`        |
-| an endpoint: controller, API model, status and error codes, the contract with the portal, the device endpoints  | `rest-api`        |
+| Task                                                                                                            | Skill               |
+| --------------------------------------------------------------------------------------------------------------- | ------------------- |
+| an aggregate in `domain/<aggregate>/`: entity, commands, events, repository, service, views, where a rule lives | `backend-aggregate` |
+| tests: which level proves what, naming, service / use case / controller tests, integration fixture, ArchUnit    | `backend-testing`   |
+| a use case in `use_case/` or a read facade in `read_facade/`: name, shape, order of checks, views of their own  | `backend-use-case`  |
+| an endpoint: controller, API model, status and error codes, the contract with the portal, the device endpoints  | `backend-rest-api`  |
 
-The skill `business-rule` (repo root, `.claude/skills/business-rule/`) takes one rule from the README to the portal
-and names these skills for each step. A skill holds
-every rule of its topic – also those the ArchUnit tests check; a changed ArchUnit rule changes its skill in the same
-step.
+The skill `business-rule` takes one rule from the README to the portal and names these skills for each step. A skill
+holds every rule of its topic – also those the ArchUnit tests check; a changed ArchUnit rule changes its skill in the
+same step.
 
 ## Architecture
 
@@ -97,11 +96,12 @@ core_pos/
   `IllegalStateException` (→ `500`).
 - **Database changes** only through a new Flyway migration `core-pos/src/main/resources/db/migration/V<next>__<what>.sql`
   – never edit an applied one. `ddl-auto: validate`: entity and migration must match.
-- **The API is a contract with the portal** (skill `rest-api`). A field's nullability is its Bean Validation (`@NotNull`, `@NotBlank`)
-  – the portal's zod schemas mirror it (skill `api` of the portal). A changed `*ApiModel` or endpoint needs the
-  portal's `shared/api` changed too, and a gap from `../docs/tasks.md` that is closed is deleted there.
+- **The API is a contract with the portal** (skill `backend-rest-api`). A field's nullability is its Bean Validation
+  (`@NotNull`, `@NotBlank`) – the portal's zod schemas mirror it (skill `portal-api` of the portal). A changed
+  `*ApiModel` or endpoint needs the portal's `shared/api` changed too, and a gap from `../docs/tasks.md` that is closed
+  is deleted there.
 
-### Use cases and read facades (skill `use-case`)
+### Use cases and read facades (skill `backend-use-case`)
 
 - A change is a use case in `use_case/`, `<Aggregate><EntityCommand>` with the aggregate whose state changes – also
   when it only forwards; one `process(…)` with `@Command`, returning `void` or the new id. In it: existence first
@@ -113,7 +113,7 @@ core_pos/
 - A query is a method of the controller's read facade in `read_facade/` (one per controller, named after it), `@Query`
   only, returning views – a view of its own over several aggregates in `<What it shows>Views`.
 
-### Controller and API model (skill `rest-api`)
+### Controller and API model (skill `backend-rest-api`)
 
 - A controller per aggregate in `domain/<aggregate>/web/` (`/api/v1/<aggregates>`), or `web/<object>/` for one of no
   aggregate; it calls its use cases and its read facade, nothing else. An endpoint is a query or a command; a create
@@ -139,12 +139,12 @@ core_pos/
   `@RequiredArgsConstructor` with `private final @NonNull` fields as well – its property too: a record
   `<Topic>Properties` with `@Validated` and `@ConfigurationProperties("application.<topic>")` next to the job
   (`job/RfidTagAssignmentProperties`), bound by `@ConfigurationPropertiesScan` on `CorePosApplication`; never `@Value`
-  in a job, no constructor of its own (skill `use-case`, "Job").
+  in a job, no constructor of its own (skill `backend-use-case`, "Job").
 - Commands and views are records (`*Commands`, `*Views` with a MapStruct `MAPPER`); no public setters on entities.
 - `Optional` only as a return type ("maybe nothing there") – never as a parameter or a field. A value that can be
   missing is passed as a nullable parameter, with a comment what `null` means.
 - A state without an end is *open* for a session and *running* for a workshop or tool usage – never *active* (skill
-  `aggregate`); only the dashboard keeps `active-users` / `active-tools` (23.11.2026).
+  `backend-aggregate`); only the dashboard keeps `active-users` / `active-tools` (23.11.2026).
 - `this.` for fields; section comments `// ------…` (ending at column 79) + `// query` / `// command` / `// helper`;
   `// static constructor` above the one `of(…)` of a class, `// static factories` above several named ones
   (exceptions, `SchaffbarEvent`).

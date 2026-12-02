@@ -1,13 +1,14 @@
 ---
-name: feature
+name: portal-feature
 description: How a feature of schaffbar-portal (Angular 22, NgRx signal store) is built – its folders (model, mapper, store, pages, components), the import boundaries between features and shared/ (enforced by ESLint), its own model per feature, commands, mappers, list and detail stores with httpResource, mutation(), one-off checks and polling, where business rules live, subscriptions, and how to add a new feature. Use when adding or changing a feature, a store, a feature model, a command or a mapper, when deciding where code belongs or whether an import is allowed, when a feature needs data of another resource, or when reviewing any of these.
 ---
 
 # Features in schaffbar-portal
 
 A feature is a folder under `src/app/` – `dashboard`, `users`, `tools`, `rfid-tags`, `rfid-readers`. It owns its
-model, its commands, its mappers and its stores, and talks to the backend only through `shared/api` (skill `api`).
-How its components are built: skill `component`; dialogs: skill `dialog`; look: skill `design`.
+model, its commands, its mappers and its stores, and talks to the backend only through `shared/api` (skill
+`portal-api`). How its components are built: skill `portal-component`; dialogs: skill `portal-dialog`; look: skill
+`portal-design`.
 
 ```
 backend ──JSON──▶ shared/api/<resource>/          <feature>/
@@ -19,12 +20,13 @@ backend ──JSON──▶ shared/api/<resource>/          <feature>/
 
 Reference features:
 
-- [rfid-readers/](../../../src/app/rfid-readers/) – the smallest complete one: list and detail store, model with a
-  rule (`canDeleteRfidReader`), mapper, one-off check (`canChangeRfidReaderType`)
-- [users/](../../../src/app/users/) – several resources joined, a detail store with mutations of five resources,
-  polling, a page service for dialogs, several models of other resources (`tool.model.ts`, `tool-certification.model.ts`)
-- [dashboard/](../../../src/app/dashboard/) – a feature without its own resource: five resources, rules in the model,
-  polling the whole store
+- [rfid-readers/](../../../schaffbar-portal/src/app/rfid-readers/) – the smallest complete one: list and detail store,
+  model with a rule (`canDeleteRfidReader`), mapper, one-off check (`canChangeRfidReaderType`)
+- [users/](../../../schaffbar-portal/src/app/users/) – several resources joined, a detail store with mutations of five
+  resources, polling, a page service for dialogs, several models of other resources (`tool.model.ts`,
+  `tool-certification.model.ts`)
+- [dashboard/](../../../schaffbar-portal/src/app/dashboard/) – a feature without its own resource: five resources, rules
+  in the model, polling the whole store
 
 ## Folders
 
@@ -41,7 +43,7 @@ src/app/<feature>/
     <entity>-detail/
       <entity>-detail.component.* the page (frame)
       <entity>-detail.store.ts    detail store, provided by the page
-      <entity>-detail-dialogs.service.ts   dialogs opened from several places (skill `dialog`)
+      <entity>-detail-dialogs.service.ts   dialogs opened from several places (skill `portal-dialog`)
       <entity>-detail-tab-<name>/ one smart component per tab
   components/
     <name>/                       dumb components, form dialogs (<name>-form/)
@@ -120,8 +122,8 @@ export interface UpdateRfidReaderCommand {
 A rule is a **pure, exported function in the model** (`canDeleteTool`, `hasStayedOvernight`, `isHardwareSetUp`,
 `canCloseWorkshopSession`), with a comment saying **why** and, if it only lives in the portal, the rule number of the
 backend README (`T-17, only in the portal`). The store uses it in `withComputed` (`canDeleteUser`,
-`toolsWithoutHardware`), the page passes the result on. Components never decide a rule (skill `component`). Each rule
-gets a spec in `<entity>.model.spec.ts`.
+`toolsWithoutHardware`), the page passes the result on. Components never decide a rule (skill `portal-component`). Each
+rule gets a spec in `<entity>.model.spec.ts`.
 
 When the portal checks a rule the backend does not enforce yet, it goes into the aggregate's `README.md`, section
 "Enforced only in the portal".
@@ -265,12 +267,12 @@ export const RfidReaderDetailStore = signalStore(
 ## A new feature
 
 1. Folder `src/app/<feature>/`, add it to the feature list in `eslint.config.js`.
-2. API: `shared/api/<resource>/` for every controller it needs (skill `api`).
+2. API: `shared/api/<resource>/` for every controller it needs (skill `portal-api`).
 3. Model with commands and rules, mapper + spec, store + spec.
 4. Route in `app.routes.ts` (`ROUTE.<FEATURE>`, `title` = translation key), entry in the navigation
    (`core/navigation/navigation.component.ts`, group "Betrieb" or "Hardware").
 5. Translations under `<feature>.*` in `public/i18n/de.json` and `en.json`.
-6. Pages and components (skills `component`, `design`, `dialog`), specs (skill `testing`).
+6. Pages and components (skills `portal-component`, `portal-design`, `portal-dialog`), specs (skill `portal-testing`).
 
 ## Checklist
 
@@ -282,4 +284,4 @@ export const RfidReaderDetailStore = signalStore(
 - [ ] Mapper: every field explicit, dates with `parseISO`, `?? null`; spec per function
 - [ ] Store: resources in `withProps`, mapping in `withComputed`, every change a `mutation` that reloads exactly what
       changed; polling only via `rxMethod`, `isLoading` without the polls
-- [ ] Store spec with every resource flushed and each mutation's request and reload checked (skill `testing`)
+- [ ] Store spec with every resource flushed and each mutation's request and reload checked (skill `portal-testing`)

@@ -1,5 +1,5 @@
 ---
-name: component
+name: portal-component
 description: How to split a screen in schaffbar-portal (Angular 22) into smart components (pages – store, router, dialogs) and dumb components (inputs/outputs only), how a dumb component defines its ViewModel in its own file and how the page fills it (passing the feature model directly or mapping), where business rules belong, and how to test both. Use when adding or changing a page or a component, writing a ViewModel, deciding whether something is a page or a component, moving logic between them, extracting part of a template into a component, or reviewing or testing a component.
 ---
 
@@ -14,7 +14,7 @@ Every component is one of these:
 | **form dialog** | `src/app/<feature>/components/<name>-form/`                          | `new-tool-form`, `update-user-form`               |
 | shell           | `app.component`, `src/app/core/`                                     | `navigation`, `not-found`                         |
 
-Shared dialogs (modal = dumb, container = smart) follow the same split; their details are in skill `dialog`.
+Shared dialogs (modal = dumb, container = smart) follow the same split; their details are in skill `portal-dialog`.
 
 The split in one sentence: **smart knows where data comes from and where commands go, dumb knows how it looks and
 what the user can do.** Neither holds business rules – those live in the store, the mapper or a function in the
@@ -22,27 +22,32 @@ feature model (`hasRunningUsage` in `workshop-session.model.ts`).
 
 Reference implementations:
 
-- smart with tabs: [tool-detail/](../../../src/app/tools/pages/tool-detail/) – the page as frame, three tab
-  components with mappings and command handlers, a spec per tab
-- smart, small: [dashboard/](../../../src/app/dashboard/pages/dashboard/) – mappings that join store data, links in
-  the dumb children
-- dumb with a ViewModel the page fills with the feature model directly: [user-contact-card/](../../../src/app/users/components/user-contact-card/)
-- dumb with a ViewModel, a confirmation and a command: [user-rfid-tag-card/](../../../src/app/users/components/user-rfid-tag-card/)
-- dumb with a form (`linkedSignal` from the input) and a ViewModel: [tool-wlan-relais/](../../../src/app/tools/components/tool-wlan-relais/)
-- dumb with a main and a further ViewModel: [tool-rfid-reader-assignment/](../../../src/app/tools/components/tool-rfid-reader-assignment/)
-- dumb with further ViewModels only (rows, options) and a plain id: [tool-certifications/](../../../src/app/tools/components/tool-certifications/)
+- smart with tabs: [tool-detail/](../../../schaffbar-portal/src/app/tools/pages/tool-detail/) – the page as frame, three
+  tab components with mappings and command handlers, a spec per tab
+- smart, small: [dashboard/](../../../schaffbar-portal/src/app/dashboard/pages/dashboard/) – mappings that join store
+  data, links in the dumb children
+- dumb with a ViewModel the page fills with the feature model directly:
+  [user-contact-card/](../../../schaffbar-portal/src/app/users/components/user-contact-card/)
+- dumb with a ViewModel, a confirmation and a command:
+  [user-rfid-tag-card/](../../../schaffbar-portal/src/app/users/components/user-rfid-tag-card/)
+- dumb with a form (`linkedSignal` from the input) and a ViewModel:
+  [tool-wlan-relais/](../../../schaffbar-portal/src/app/tools/components/tool-wlan-relais/)
+- dumb with a main and a further ViewModel:
+  [tool-rfid-reader-assignment/](../../../schaffbar-portal/src/app/tools/components/tool-rfid-reader-assignment/)
+- dumb with further ViewModels only (rows, options) and a plain id:
+  [tool-certifications/](../../../schaffbar-portal/src/app/tools/components/tool-certifications/)
 
 ## What goes where
 
 | Concern                                                        | Where                                                                  |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| loading, reloading, backend changes                            | store (skill `feature`), called by the smart component                 |
+| loading, reloading, backend changes                            | store (skill `portal-feature`), called by the smart component                 |
 | business rules (which readers are assignable, who may certify) | store `withComputed` / feature model function                          |
 | matching two sources (is the reader used by another tool?)     | page mapping (`to…ViewModel`) – a join, not a rule                     |
 | the input type of a dumb component                             | **ViewModel in the dumb component's file**                             |
 | filling the ViewModel (pass through or map)                    | smart component                                                        |
 | navigation, opening a feature dialog, snackbar                 | smart component                                                        |
-| building a command                                             | the component that knows the ids (skill `feature`) – usually dumb    |
+| building a command                                             | the component that knows the ids (skill `portal-feature`) – usually dumb    |
 | form state, edit mode, search text, selection, focus           | dumb component                                                         |
 | formatting for display (duration, dash, enum key)              | dumb component / pipe                                                  |
 
@@ -70,8 +75,9 @@ Rules:
   - The **main ViewModel** is named after the component: `<ComponentName>ViewModel`, its input
     `<componentName>` – `user-contact-card` → `UserContactCardViewModel`, `userContactCard`; `tool-detail-info` →
     `ToolDetailInfoViewModel`, `toolDetailInfo`. Never after the entity it happens to come from (`tool`, `user`).
-  - A **modal of a shared dialog** follows skill `dialog` instead: input `viewModel`, type `<Name>DialogViewModel`
-    (`ConfirmDeleteDialogViewModel`, `CloseSessionDialogViewModel`) – the service binds it by that name.
+  - A **modal of a shared dialog** follows skill `portal-dialog` instead: input `viewModel`, type
+    `<Name>DialogViewModel` (`ConfirmDeleteDialogViewModel`, `CloseSessionDialogViewModel`) – the service binds it by
+    that name.
   - **Further ViewModels** (rows, options, nested parts, a second input) are named after what they describe:
     `ToolCertificationRowViewModel`, `UserOptionViewModel`, `AddressViewModel`; their inputs likewise
     (`certifications`, `certifiers`). A row of a table ends in `RowViewModel`.
@@ -90,12 +96,12 @@ Rules:
 - The store never imports a ViewModel – it doesn't know the components. It may provide feature-model lists that a
   rule or several children need (`instructors`, reused as `certifiers`; `certifiableUsers`) – the page passes them
   directly. Any reshaping into a ViewModel happens in the page.
-- A form dialog's ViewModel is its `<Name>DialogData` (same rules, skill `dialog`), e.g.
+- A form dialog's ViewModel is its `<Name>DialogData` (same rules, skill `portal-dialog`), e.g.
   `{ rfidReader: ChangeRfidReaderTypeViewModel }`.
   Data the dialog has to follow while it is open comes as a `Signal` of the ViewModel – the page passes the store
   signal itself (`NewToolDialogData { existingTools: Signal<ExistingToolViewModel[]> }`, `this.store.tools`).
-- Outputs: a feature component keeps emitting the **commands** of its feature (skill `feature`). A component in
-  `shared/` imports no feature (ESLint), so its outputs emit `void` or a result type of its own (skill `dialog`).
+- Outputs: a feature component keeps emitting the **commands** of its feature (skill `portal-feature`). A component in
+  `shared/` imports no feature (ESLint), so its outputs emit `void` or a result type of its own (skill `portal-dialog`).
   A feature component needed by a second feature moves to `shared/components/` and switches its outputs then.
 - Never an API model as input (ESLint).
 
@@ -121,7 +127,7 @@ smart:  (rfidTagUnassigned)="unassignRfidTag($event)"
   search finds exactly one place.
 - No `on…` prefix (it names the trigger, not the action), no `…Dialog` suffix (the dialog is part of the action).
 - An output is never named like a method of the same class – that is why outputs are events and methods verbs.
-- Outputs of shared dialogs stay `confirmed` / `cancelled` (skill `dialog`).
+- Outputs of shared dialogs stay `confirmed` / `cancelled` (skill `portal-dialog`).
 - A mapping function (pure, after the class) is `to` + the exact target type, plural for a list:
   `toWlanRelaisFormModel`, `toToolCertificationRowViewModels` – like the mappers of a feature (`toTool`).
 
@@ -213,7 +219,7 @@ component** in the page's folder:
 users/pages/user-detail/
   user-detail.component.*            frame
   user-detail.store.ts
-  user-detail-dialogs.service.ts     dialogs opened by the header and several tabs (skill `dialog`)
+  user-detail-dialogs.service.ts     dialogs opened by the header and several tabs (skill `portal-dialog`)
   user-detail-tab-overview/          UserDetailTabOverviewComponent        schbar-user-detail-tab-overview
   user-detail-tab-certifications/    UserDetailTabCertificationsComponent  schbar-user-detail-tab-certifications
   user-detail-tab-session/           UserDetailTabSessionComponent         schbar-user-detail-tab-session
@@ -286,7 +292,7 @@ The ViewModel combines the user and the assignment, so the tab maps it in a `com
 passes it directly: `<schbar-user-contact-card [userContactCard]="user" (editRequested)="editUser()" />`.
 
 A dumb component with a form keeps the form model local and follows its input with `linkedSignal`
-([tool-wlan-relais](../../../src/app/tools/components/tool-wlan-relais/tool-wlan-relais.component.ts):
+([tool-wlan-relais](../../../schaffbar-portal/src/app/tools/components/tool-wlan-relais/tool-wlan-relais.component.ts):
 `model = linkedSignal(() => toWlanRelaisFormModel(this.toolWlanRelais()))`).
 
 Rules:
@@ -294,7 +300,7 @@ Rules:
 - Lives in `components/` (or `shared/components/`). Talks to the outside **only through `input()` and `output()`**.
 - Input types: a ViewModel from its own file or plain values (see "ViewModel").
 - **What it may inject**: nothing – with two exceptions:
-  - a form dialog: `MAT_DIALOG_DATA` and `MatDialogRef` (skill `dialog`, "Form dialogs");
+  - a form dialog: `MAT_DIALOG_DATA` and `MatDialogRef` (skill `portal-dialog`, "Form dialogs");
   - a confirmation before it emits: `ConfirmDeleteDialogService` / `ConfirmActionDialogService` (shared, stateless,
     yes/no). The question belongs to the button the component renders.
 
@@ -305,7 +311,7 @@ Rules:
   instead of `allUsers` + a `userNameMap`). Data for a validator comes as an input too
   (`existingTools = input.required<ExistingToolViewModel[]>()` for `validateUniqueToolName`), not from a store.
 - Filtering by what the user typed (autocomplete search text) is UI logic and stays in the component.
-- Every output for a backend change emits a **command** (skill `feature`). Outputs without a backend change
+- Every output for a backend change emits a **command** (skill `portal-feature`). Outputs without a backend change
   (`editRequested`, `assignmentRequested`, `openSessionRequested`) emit `void` or the id.
 - Local UI state in signals (`isEditing`, `searchText`, `selectedUsers`, the area filter of `tool-status-card`), form models local (CLAUDE.md "Forms"),
   pure helpers after the class.
@@ -322,8 +328,9 @@ Dumb component – ViewModel in, command out, no store:
 - `fixture.componentRef.setInput('userRfidTagCard', assigned)`, `await fixture.whenStable()`; subscribe a `vi.fn()` to each
   output and expect the command (`toHaveBeenCalledExactlyOnceWith({ id: 'user-1', … })`).
 - Material harnesses for fields and buttons (`MatInputHarness`, `MatButtonHarness`) –
-  see [update-user-form.component.spec.ts](../../../src/app/users/components/update-user-form/update-user-form.component.spec.ts).
-  More test patterns: skill `testing`.
+  see
+  [update-user-form.component.spec.ts](../../../schaffbar-portal/src/app/users/components/update-user-form/update-user-form.component.spec.ts).
+  More test patterns: skill `portal-testing`.
 
 Smart component – store mocked, children real (a tab component the same way, but it has no `providers` of its own:
 the store mock goes into the `TestBed` providers):
@@ -340,7 +347,8 @@ the store mock goes into the `TestBed` providers):
   tab animation ends.)
 - A child's output calls the store method with the command: emit it on the child instance
   (`child(UserRfidTagCardComponent).rfidTagUnassigned.emit({ userId: 'user-1' })` with a small `child()` helper
-  around `By.directive`, see [user-detail-tab-overview.component.spec.ts](../../../src/app/users/pages/user-detail/user-detail-tab-overview/user-detail-tab-overview.component.spec.ts))
+  around `By.directive`, see
+  [user-detail-tab-overview.component.spec.ts](../../../schaffbar-portal/src/app/users/pages/user-detail/user-detail-tab-overview/user-detail-tab-overview.component.spec.ts))
   and expect the store / router call.
 - Business rules are tested in the **store spec**, not in the page.
 

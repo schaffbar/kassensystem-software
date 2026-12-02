@@ -89,9 +89,9 @@ questions" in its section and stops. Put it to Piotr word for word, write his an
 
 1. **Piotr decides when a finding needs it** – it lies outside the task (pilot run 1: dialogs on the phone, a task of
    its own), it changes the contract or the scope, or it is a gap in a skill (pilot run 2: a test pattern missing in
-   the skill `testing`). Write the decision under the finding: `Decision Piotr (in the chat, <date>): …`. A finding
-   that only asks to build what the contract and the skills already say needs no decision – still tell Piotr which
-   findings you send back.
+   the skill `portal-testing`). Write the decision under the finding: `Decision Piotr (in the chat, <date>): …`. A
+   finding that only asks to build what the contract and the skills already say needs no decision – still tell Piotr
+   which findings you send back.
 2. **The role that wrote the code fixes it**, called again with the spec file and the numbers of the findings
    (backend code → `implement-backend`, portal code → `implement-portal`). It adds "Fix after the review" (or
    "… after the browser check") to its section, without rewriting it, and runs its tests again (pilot run 2: a third of
@@ -113,7 +113,7 @@ his call.
 | the state of each finding | `git commit`, `git push` |
 
 The rules of every role hold for the main session too: never start, restart or migrate the running backend, never
-write to its database; the browser only with the skill `verify-ui`.
+write to its database; the browser only with the skill `portal-verify-ui`.
 
 ## Checklist
 

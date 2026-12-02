@@ -1,5 +1,5 @@
 ---
-name: dialog
+name: portal-dialog
 description: How to write or change a dialog in schaffbar-portal (Angular 22, Angular Material) – a shared dialog in `src/app/shared/dialogs/` built as modal (+ container if it loads data) + service, or a form dialog in a feature. Use when adding a new dialog or confirmation, a dialog that has to load data, opening a dialog from a page, changing dialog options, or reviewing or testing a dialog.
 ---
 
@@ -19,10 +19,12 @@ only – it stays one component (see "Form dialogs" at the end).
 
 Reference implementations:
 
-- [confirm-delete-dialog/](../../../src/app/shared/dialogs/confirm-delete-dialog/) – nothing to load: modal + service
-- [confirm-action-dialog/](../../../src/app/shared/dialogs/confirm-action-dialog/) – same, with a `destructive` flag
-- [close-session-dialog/](../../../src/app/shared/dialogs/close-session-dialog/) – loads data: container + modal +
-  service
+- [confirm-delete-dialog/](../../../schaffbar-portal/src/app/shared/dialogs/confirm-delete-dialog/) – nothing to load:
+  modal + service
+- [confirm-action-dialog/](../../../schaffbar-portal/src/app/shared/dialogs/confirm-action-dialog/) – same, with a
+  `destructive` flag
+- [close-session-dialog/](../../../schaffbar-portal/src/app/shared/dialogs/close-session-dialog/) – loads data:
+  container + modal + service
 
 ## Shared dialog: the parts
 
@@ -46,7 +48,7 @@ Without loading the service plays the container's part: it opens the modal direc
 
 A shared dialog belongs to no feature, so it doesn't reach into one:
 
-- It imports only from `shared/` – the container from `shared/api` (API service and API model, see skill `api`),
+- It imports only from `shared/` – the container from `shared/api` (API service and API model, see skill `portal-api`),
   everything from `shared/models` (enums). **Nothing from a feature**: no feature model, no command, no store.
 - It therefore never builds or returns a command. It returns **yes/no** (`Observable<boolean>`) or, if the user
   chooses something, a result type of its own exported from the modal file. The caller builds the command from what
@@ -197,7 +199,7 @@ Rules:
   else; no `styleUrl`.
 - Gets **only ids**, as `input.required()` – never whole entities (they could be outdated, which is why the dialog
   loads in the first place).
-- Loads with the `httpResource` of the API service (see skill `api`) and passes the input signal itself
+- Loads with the `httpResource` of the API service (see skill `portal-api`) and passes the input signal itself
   as the getter: `openWorkshopSessionResource(this.customerId)`. The container holds the resource directly, **no store** –
   it is a single resource that lives exactly as long as the dialog. It loads on every open, so the data is current.
 - The resource holds the **API model**; the container maps it straight to the view model with a pure, unexported
@@ -291,7 +293,7 @@ closeWorkshopSession(): void {
 ```
 
 - The caller passes what it has (ids, texts), subscribes and – on `true` – **builds the command** from its own inputs
-  (skill `feature`, "Commands": the component that knows the ids builds the command) and hands it to its store's
+  (skill `portal-feature`, "Commands": the component that knows the ids builds the command) and hands it to its store's
   `mutation()`, which reloads on success.
 - If the dialog loaded data itself, the caller reloads its own data **also on cancel** – the dialog may have shown a
   newer state than the page.
@@ -300,7 +302,7 @@ closeWorkshopSession(): void {
 
 ## Testing
 
-General patterns (trigger/settle, harnesses, overlays, timers, locale): skill `testing`.
+General patterns (trigger/settle, harnesses, overlays, timers, locale): skill `portal-testing`.
 
 Modal – a presentational component, set inputs, subscribe to outputs:
 

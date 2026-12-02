@@ -24,12 +24,12 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 
 - the whole spec, section 2 above all;
 - `CLAUDE.md` and `schaffbar-portal/CLAUDE.md` – the rules and the Definition of Done;
-- the skills as files: `schaffbar-portal/.claude/skills/<name>/SKILL.md` for `api`, `feature`, `component`, `dialog`,
-  `design` – the ones the change touches – and `testing` right before you write a spec;
+- the skills as files: `.claude/skills/<name>/SKILL.md` for `portal-api`, `portal-feature`, `portal-component`,
+  `portal-dialog`, `portal-design` – the ones the change touches – and `portal-testing` right before you write a spec;
 - for a business rule: `.claude/skills/business-rule/SKILL.md`, section "3. Portal" is your order of work;
 - the `README.md` of every feature you change (`schaffbar-portal/src/app/<feature>/README.md`) – a deviation from the
   prototype recorded there stays;
-- the backend's controller and `…ApiModel.java` for every endpoint you call (skill `api`, "Before writing code").
+- the backend's controller and `…ApiModel.java` for every endpoint you call (skill `portal-api`, "Before writing code").
 
 ## Work
 
@@ -42,8 +42,8 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
   `shared.errors.<CODE>` with the text of the contract.
 - A rule the portal explains before the action is a function of the feature model or a computed of the store, never
   in a component.
-- Specs for the changed model, store and components (skill `testing`); then `npm run check` – lint, Prettier, types of
-  the specs, all tests, build. A file you changed with a script is formatted with `npx prettier --write`.
+- Specs for the changed model, store and components (skill `portal-testing`); then `npm run check` – lint, Prettier,
+  types of the specs, all tests, build. A file you changed with a script is formatted with `npx prettier --write`.
 - Docs of the portal part: a decision about the portal behaviour in the feature's `README.md` with its date, a rule the
   portal checks for the backend in the aggregate's README ("Enforced only in the portal"), a closed gap and the
   finished task deleted from `docs/tasks.md`.

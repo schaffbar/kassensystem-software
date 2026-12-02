@@ -24,8 +24,8 @@ state in the header is already "review done" (ask whether you redo it).
 2. **The change:** `git status` and `git diff` (the working tree), and `git diff main...HEAD` when the task has its
    own branch – every changed and new file, completely, not only the diff lines around a change.
 3. **The rules** for what changed, as files: `CLAUDE.md`, `schaffbar-backend/CLAUDE.md`, `schaffbar-portal/CLAUDE.md`;
-   the skills of the touched parts – `schaffbar-backend/.claude/skills/{aggregate,use-case,rest-api,backend-testing}/`,
-   `schaffbar-portal/.claude/skills/{api,feature,component,dialog,design,testing}/`, and for a rule
+   the skills of the touched parts – `.claude/skills/backend-{aggregate,use-case,rest-api,testing}/`,
+   `.claude/skills/portal-{api,feature,component,dialog,design,testing}/`, and for a rule
    `.claude/skills/business-rule/`, whose checklist covers the whole way of a rule; the ADRs in `docs/adr/` and the
    `README.md` of the touched features.
 4. **Only then sections 2–4** – to compare what they claim with what you found.

@@ -25,7 +25,7 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 
 - the whole spec;
 - `CLAUDE.md` and `schaffbar-backend/CLAUDE.md` – the rules and the Definition of Done;
-- the skills as files (they are not offered to you as skills): `schaffbar-backend/.claude/skills/aggregate/SKILL.md`,
+- the skills as files (they are not offered to you as skills): `.claude/skills/backend-aggregate/SKILL.md`,
   `use-case/SKILL.md`, `rest-api/SKILL.md`, `backend-testing/SKILL.md` – read `backend-testing` again right before
   you write a test, and follow it instead of copying a neighbouring test;
 - for a business rule: `.claude/skills/business-rule/SKILL.md`, section "2. Backend" is your order of work;

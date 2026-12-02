@@ -1,5 +1,5 @@
 ---
-name: use-case
+name: backend-use-case
 description: How the layer between the controllers (and the jobs) and the aggregates of the core-pos backend is built – use cases in `use_case/` (one class per change, named after the aggregate whose state changes and its entity's command, one `process(…)` with `@Command`, the order existence → rules with a second aggregate → service calls, a batch all or nothing, an aggregate found by its state, a use case that chooses between two others), jobs in `job/` (a trigger on a schedule that calls only a use case) and read facades in `read_facade/` (one per controller and named after it, `@Query` only, views of their own that combine several aggregates, a query with a precondition), what they may call and return, their tests and the ArchUnit rules that enforce them. Use when adding or changing a use case, a job or a read facade, when a change or a check needs a second aggregate, when something has to happen on a schedule, when deciding whether something belongs in a use case, a service or a read facade, when a controller needs a new query, or when reviewing any of these.
 ---
 
@@ -21,12 +21,13 @@ job ───────── a change ──▶ use_case/<Aggregate><EntityCo
 - **A job knows only use cases** – it is an entry point like a controller, started by the clock instead of a request
   (section "Job").
 - **Both call services, never the other way round**, and a service never calls another service
-  (skill `aggregate`). Neither sees an entity: services give them views, they give services commands and value objects.
+  (skill `backend-aggregate`). Neither sees an entity: services give them views, they give services commands and value
+  objects.
 - Everything that needs a second aggregate – a check, a cleanup, a value from elsewhere – is a use case. What one
-  aggregate can check alone stays in its service or entity (skill `aggregate`, "Where a rule lives").
+  aggregate can check alone stays in its service or entity (skill `backend-aggregate`, "Where a rule lives").
 
 Project rules: `schaffbar-backend/CLAUDE.md`. Tests: skill `backend-testing`. Controllers and API models: until the
-skill `rest-api`, `schaffbar-backend/CLAUDE.md`, "Controller and API model".
+skill `backend-rest-api`, `schaffbar-backend/CLAUDE.md`, "Controller and API model".
 
 Reference implementations:
 
@@ -93,7 +94,7 @@ public class RfidReaderChangeType {
   assignment, so it is `RfidTagAssignmentRequest`, not `CustomerRequestRfidTagAssignment`. The whole name tells two
   aggregates with the same start apart – `ToolUsageStart` belongs to `ToolUsage`, not `Tool`.
 - **The action is the entity's command** without the aggregate's name – the table "entity command → service command
-  → use case" in skill `aggregate`, "Service": `ToolCertificationPause`, `RfidReaderChangeType`,
+  → use case" in skill `backend-aggregate`, "Service": `ToolCertificationPause`, `RfidReaderChangeType`,
   `ToolAssignRfidReader`, `RfidTagAssignmentAssignRfidTag`; create and delete are `ToolCreate`, `ToolDelete`.
 - A use case that only chooses between two others is named after what it does: `ToolUsageToggle`.
 - **The entity's command already has a use case, and a second one reaches it another way** (another trigger, another
@@ -134,7 +135,7 @@ public class RfidReaderChangeType {
      id: `getOpenWorkshopSession(customerId).map(WorkshopSessionView::id).orElseThrow(() -> new
      NoOpenWorkshopSessionException(customerId))` in `WorkshopSessionClose`, with the rule id in a comment.
 2. **The rules with a second aggregate** – one `ensure…(…)` each, with the rule id above it and the `throw` in a
-   `throw…` helper; the same as in a service (skill `aggregate`, "How a check is written"). A rule that only one
+   `throw…` helper; the same as in a service (skill `backend-aggregate`, "How a check is written"). A rule that only one
    aggregate needs is not repeated here – the service or entity checks it, the exception passes through.
 3. **The change** – the service command(s). A use case builds the command a service needs from what it gathered
    (`WorkshopSessionClose`: `CloseWorkshopSessionCommand` with both totals; `ToolUsageStart`: `StartToolUsageCommand`

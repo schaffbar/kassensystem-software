@@ -1,5 +1,5 @@
 ---
-name: rest-api
+name: backend-rest-api
 description: How the HTTP side of the core-pos backend is built and answers – REST controllers in `domain/<aggregate>/web/` and `web/<object>/` (paths, methods, status codes, value objects as path variables and request parameters, one endpoint = one query or one command), the `*ApiModel` (MapStruct mapper, `…ApiDto` responses with ids as strings, `…RequestBody` requests with value objects, nullability as the contract with the portal), the error answers (`ResourceNotFoundException` → 404, `BusinessRuleViolationException` → 409 with its `code`, format errors → 400, bugs → 500 – `ApiExceptionHandler`, `ProblemDetail`, the translation in the portal), and the device endpoints in `web/device/` (the firmware's contract, `*Response` records, always 200 with a text from `DeviceMessages`). Use when adding or changing an endpoint, a request or response field, a status code or an error code, when an exception has to reach the portal or a device, when a device answer changes, or when reviewing a controller or an API model.
 ---
 
@@ -9,11 +9,11 @@ Two kinds of clients call the backend, each with its own contract:
 
 | Client | Controllers | Contract | Errors |
 | --- | --- | --- | --- |
-| the portal (staff at the counter) | `domain/<aggregate>/web/<Aggregate>Controller`, `web/<object>/<Object>Controller`, path `/api/v1/…` | JSON as the `…ApiDto` / `…RequestBody` records; the portal's zod schemas mirror them (portal skill `api`) | `ProblemDetail` (RFC 9457) with a stable `code` the portal translates |
+| the portal (staff at the counter) | `domain/<aggregate>/web/<Aggregate>Controller`, `web/<object>/<Object>Controller`, path `/api/v1/…` | JSON as the `…ApiDto` / `…RequestBody` records; the portal's zod schemas mirror them (portal skill `portal-api`) | `ProblemDetail` (RFC 9457) with a stable `code` the portal translates |
 | the devices (RFID readers, switch boxes) | `web/device/DeviceController`, path `/device/…` | the firmware's field names, unchanged since the firmware cannot change with the backend | always `200`, the text for the display in the body |
 
 A controller only translates between HTTP and the application: a change goes to a use case, a query to its read
-facade (skill `use-case`) – never a service, no logic of its own beyond choosing which call to make.
+facade (skill `backend-use-case`) – never a service, no logic of its own beyond choosing which call to make.
 
 Reference implementations: `domain/rfid_reader/web/` (`RfidReaderController`, `RfidReaderApiModel`) – query, filter,
 create with `Location`, update, change of one field, delete; `shared/web/ApiExceptionHandler`; `web/device/`
@@ -196,8 +196,8 @@ public interface RfidReaderApiModel extends ValueObjectMapper {
 
 ## Errors
 
-Where a rule lives and how its exception is written (message, `CODE`, static factories): skill `aggregate`, "Where a
-rule lives". This is what the portal gets:
+Where a rule lives and how its exception is written (message, `CODE`, static factories): skill `backend-aggregate`,
+"Where a rule lives". This is what the portal gets:
 
 | Situation | Thrown | Answer |
 | --- | --- | --- |
@@ -211,9 +211,9 @@ rule lives". This is what the portal gets:
   (`application/problem+json`). It logs `404`, `409` and its own `400`s at `info`, a `500` at `error` with the stack
   trace; the `500` answer carries no detail of the exception.
 - **The `code` is part of the API.** The portal's error interceptor shows the translation `shared.errors.<CODE>` from
-  `de.json` and `en.json` (portal skill `api`, "Errors from the backend"); without one it shows a general message.
-  **A new or renamed code gets its translation in the portal in the same change** – a text that says what blocks the
-  action and what to do, fitting every variant of the exception.
+  `de.json` and `en.json` (portal skill `portal-api`, "Errors from the backend"); without one it shows a general
+  message. **A new or renamed code gets its translation in the portal in the same change** – a text that says what
+  blocks the action and what to do, fitting every variant of the exception.
 - `detail` is English and for the log – the portal never shows it.
 - Never a generic exception (`RuntimeException`, `Exception`) and never a `ResponseEntity` with an error status built
   by hand – the exception decides the answer.
@@ -238,7 +238,7 @@ changed together with the backend, so **the fields and answers are a contract**:
   device can hit gets its entry and its device test in the same change. Fixed texts (`UNKNOWN_RFID_READER`,
   `WRONG_RFID_READER`, `RFID_READER_WITHOUT_TYPE`, `NO_TOOL`, …) are constants there, never literals in the controller.
 - **One endpoint may change and answer** – `/device/card` checks in and returns the stay. The change is a use case,
-  the answer comes from `DeviceReadFacade` after it (skill `use-case`): a use case returns no view.
+  the answer comes from `DeviceReadFacade` after it (skill `backend-use-case`): a use case returns no view.
 - Logging: a refusal at `info`, an unexpected error at `error` with the stack trace.
 - Times on the display are those of the workshop (`WorkshopTime.ZONE`), never of the JVM.
 
@@ -247,7 +247,7 @@ changed together with the backend, so **the fields and answers are a contract**:
 A change of an endpoint or an `*ApiModel` is a change of the portal too – in the same step:
 
 - the portal's `shared/api/<resource>/` (zod schema, `…ApiModel`, `…Request`, API service) and its feature (portal
-  skills `api`, `feature`);
+  skills `portal-api`, `portal-feature`);
 - a new error code: its translation (`shared.errors.<CODE>`, `de.json` and `en.json`);
 - the request in the Bruno collection (`core-pos/api/<folder>/`, one folder per controller, also `dashboard/` and
   `device/`) for manual testing – every endpoint has one;

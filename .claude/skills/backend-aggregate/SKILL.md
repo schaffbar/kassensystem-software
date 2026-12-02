@@ -1,5 +1,5 @@
 ---
-name: aggregate
+name: backend-aggregate
 description: How an aggregate of the core-pos backend (Spring Boot, JPA, MapStruct, Lombok) is built in `domain/<aggregate>/` – the aggregate root entity and inner entities, *Commands, *EventFactory, *PayloadMapper, *Repository, *Service and *Views, which rule lives where (entity, service or use case), domain events and the outbox, value objects, the aggregate README, and the ArchUnit tests that enforce part of it. Use when adding or changing an aggregate, an entity, a command, a domain event, a repository query, a service method or a view, when adding a business rule to the domain, or when reviewing any of these or an ArchUnit failure in DomainArchitectureTest.
 ---
 
@@ -9,8 +9,8 @@ An aggregate is a folder in `core-pos/src/main/java/de/schaffbar/core_pos/domain
 `rfid_reader`, … It owns its table, its state changes and its events. Nothing outside the folder sees the entity:
 others get **views** from the service, and changes come in as **commands** or value objects.
 
-Everything that needs a second aggregate is a **use case** in `use_case/` (skill `use-case`); the REST controller and
-its API model live in `domain/<aggregate>/web/`. Project rules, commands and the Definition of Done:
+Everything that needs a second aggregate is a **use case** in `use_case/` (skill `backend-use-case`); the REST
+controller and its API model live in `domain/<aggregate>/web/`. Project rules, commands and the Definition of Done:
 `schaffbar-backend/CLAUDE.md`.
 
 Reference implementation: `domain/rfid_reader/` – small, complete, and the pilot of the backend consistency work.
@@ -459,7 +459,7 @@ public class RfidReaderService {
 - **Commands** are `@Command` and return `void` – only a create returns the new id. **A service command is the
   entity's command; where the entity leaves out the aggregate's name, it stands after the verb**. The use case
   is named `<Aggregate><EntityCommand>` – the prefix is the aggregate whose state changes (the rules and the
-  reasons in skill `use-case`, "Name"):
+  reasons in skill `backend-use-case`, "Name"):
 
   | Entity command | Service command | Use case |
   | --- | --- | --- |
@@ -635,7 +635,7 @@ Every rule is strict (no `freeze(…)`): a violation is fixed, never excepted to
       bug says who checks before.
 - [ ] Each check an `ensure…` with its rule id; `throw` in a `throw…` helper, never inside a lambda.
 - [ ] Names: service command = entity command (+ aggregate where the entity leaves it out); use case
-      `<Aggregate><EntityCommand>` (skill `use-case`); open / running, never active.
+      `<Aggregate><EntityCommand>` (skill `backend-use-case`); open / running, never active.
 - [ ] Delete: load the entity, `delete(entity)`, the deleted event – no `deleteById` (ArchUnit).
 - [ ] New event: EventType, payload (enums as enum, values as value objects, no entity or embeddable inside), mapper,
       factory, README.

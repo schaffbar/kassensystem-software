@@ -1,5 +1,5 @@
 ---
-name: verify-ui
+name: portal-verify-ui
 description: How to check a change of schaffbar-portal in the real browser without touching the database – start the dev server, drive it with the Playwright MCP server, block every write request to the backend, simulate states with intercepted responses (open session, waiting RFID tag, tool in use, new reader), take screenshots on desktop and phone, and check for horizontal scrolling and misplaced elements. Use after changing a page, component, style or dialog of the portal, when asked to look at, screenshot or click through the portal, or when a UI change must be verified before handing it over.
 ---
 
@@ -12,7 +12,7 @@ before it is handed over.
 **The database is the real one** (the backend at `http://127.0.0.1:5000/api/v1`, `environment.apiBaseUrl`). Nothing
 may be changed there: every request except `GET` is intercepted – aborted, or answered by the test itself.
 
-Setup of Playwright under WSL: [`docs/playwright-wsl.md`](../../../../docs/playwright-wsl.md). The tools are those of the
+Setup of Playwright under WSL: [`docs/playwright-wsl.md`](../../../docs/playwright-wsl.md). The tools are those of the
 MCP server `playwright` (`mcp__playwright__browser_*`); most work goes through `browser_run_code_unsafe`, which gets
 the Playwright `page`.
 
@@ -137,7 +137,7 @@ the order of elements. Screenshots go into the scratchpad, never into the repo.
 ## What to look for
 
 - Header meta (badges) next to the title, not among the actions – content projection into nested control flow
-  (skill `design`).
+  (skill `portal-design`).
 - Nothing scrolls sideways on the phone except a table inside `table-scroll`; badges not cut off; columns wrap.
 - A disabled button explains why next to it; a dialog fits without scrolling where it should.
 - Texts are German and translated (no `users.pages.…` keys on screen).

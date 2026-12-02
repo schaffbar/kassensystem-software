@@ -1,13 +1,13 @@
 ---
-name: testing
+name: portal-testing
 description: How to write and run the unit tests of schaffbar-portal (Angular 22, Vitest, zoneless) – store specs with HttpTestingController (trigger/settle, flushing every resource, mutations, polling), component and page specs (ViewModel in, command out, store mocks with signals, child() helper), Material harnesses for forms, menus in the overlay, dialogs, fake timers, the German locale for times, translations in tests, and the pitfalls that make tests hang or flicker. Use when writing, fixing or reviewing a *.spec.ts, when a test hangs, times out or fails only in the full run, or when testing a store, page, component, dialog, pipe or mapper.
 ---
 
 # Tests in schaffbar-portal
 
 Vitest through the Angular builder (`@angular/build:unit-test`), zoneless, no global setup file – every spec imports
-from `vitest` itself. What to test where (store vs. page vs. dumb component) is in skill `component` ("Testing") and
-skill `dialog`; this skill is the how.
+from `vitest` itself. What to test where (store vs. page vs. dumb component) is in skill `portal-component` ("Testing")
+and skill `portal-dialog`; this skill is the how.
 
 ```bash
 npm run check                                                      # everything before handing over: lint, prettier,
@@ -22,13 +22,20 @@ A failure that makes no sense right after an edit: run again – the test build 
 
 Reference specs:
 
-- store with resources, mutations and polling: [user-detail.store.spec.ts](../../../src/app/users/pages/user-detail/user-detail.store.spec.ts)
-- page with tabs, header menu and banner: [user-detail.component.spec.ts](../../../src/app/users/pages/user-detail/user-detail.component.spec.ts)
-- tab component: [user-detail-tab-overview.component.spec.ts](../../../src/app/users/pages/user-detail/user-detail-tab-overview/user-detail-tab-overview.component.spec.ts)
-- form dialog with harnesses: [update-user-form.component.spec.ts](../../../src/app/users/components/update-user-form/update-user-form.component.spec.ts)
-- dialog fed by bindings: [assign-rfid-tag-dialog.component.spec.ts](../../../src/app/users/components/assign-rfid-tag-dialog/assign-rfid-tag-dialog.component.spec.ts)
-- row menu in the overlay: [user-tool-certifications.component.spec.ts](../../../src/app/users/components/user-tool-certifications/user-tool-certifications.component.spec.ts)
-- page service opening dialogs: [user-detail-dialogs.service.spec.ts](../../../src/app/users/pages/user-detail/user-detail-dialogs.service.spec.ts)
+- store with resources, mutations and polling:
+  [user-detail.store.spec.ts](../../../schaffbar-portal/src/app/users/pages/user-detail/user-detail.store.spec.ts)
+- page with tabs, header menu and banner:
+  [user-detail.component.spec.ts](../../../schaffbar-portal/src/app/users/pages/user-detail/user-detail.component.spec.ts)
+- tab component:
+  [user-detail-tab-overview.component.spec.ts](../../../schaffbar-portal/src/app/users/pages/user-detail/user-detail-tab-overview/user-detail-tab-overview.component.spec.ts)
+- form dialog with harnesses:
+  [update-user-form.component.spec.ts](../../../schaffbar-portal/src/app/users/components/update-user-form/update-user-form.component.spec.ts)
+- dialog fed by bindings:
+  [assign-rfid-tag-dialog.component.spec.ts](../../../schaffbar-portal/src/app/users/components/assign-rfid-tag-dialog/assign-rfid-tag-dialog.component.spec.ts)
+- row menu in the overlay:
+  [user-tool-certifications.component.spec.ts](../../../schaffbar-portal/src/app/users/components/user-tool-certifications/user-tool-certifications.component.spec.ts)
+- page service opening dialogs:
+  [user-detail-dialogs.service.spec.ts](../../../schaffbar-portal/src/app/users/pages/user-detail/user-detail-dialogs.service.spec.ts)
 
 ## Basics
 
@@ -47,7 +54,8 @@ TestBed.configureTestingModule({
   parameters: expect `'users.pages.userDetails.registeredOn'`, not the German text. Where a parameter is the point of
   the test (a list of names, a count), load a translation in the spec:
   `TestBed.inject(TranslateService).setTranslation('de', { … }); TestBed.inject(TranslateService).use('de');`
-  ([dashboard-attention spec](../../../src/app/dashboard/components/dashboard-attention/dashboard-attention.component.spec.ts)).
+  ([dashboard-attention
+  spec](../../../schaffbar-portal/src/app/dashboard/components/dashboard-attention/dashboard-attention.component.spec.ts)).
 - **Text content** of an element: normalize whitespace – `textContent.replace(/\s+/g, ' ').trim()`. A Material icon is
   text too: a status badge reads `'play_circle dashboard.toolStatus.statuses.inUse'`, a menu item
   `'deleteusers.menu.delete'` (no space). Adjacent elements without whitespace between them join
@@ -279,7 +287,7 @@ await (await loader.getHarness(MatButtonHarness.with({ text: 'shared.actions.sav
 | "Cannot configure the test module when the test module has already been instantiated" | a previous test of the file failed mid-way – fix the first error |
 | `2:05 PM` instead of `14:05` | `LOCALE_ID` `de-DE` missing |
 | a date where only a time was expected | `timeWithDay` and test data of another day – fake `Date` |
-| badge or meta in the wrong place of the header | content projection into nested `@switch` (skill `design`) – a real bug, not a test problem |
+| badge or meta in the wrong place of the header | content projection into nested `@switch` (skill `portal-design`) – a real bug, not a test problem |
 | a `computed` based on `linkedSignal` does not update | the linked signal is only evaluated when read – read it on every evaluation or derive without it |
 
 ## Checklist

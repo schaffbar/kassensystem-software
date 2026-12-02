@@ -8,10 +8,10 @@ Staff run it at the counter with the portal.
 
 | Folder | What |
 | --- | --- |
-| `schaffbar-portal/` | the staff portal – Angular 22, Material M3, NgRx signal store; own `CLAUDE.md` and skills in `.claude/skills/` |
-| `schaffbar-backend/core-pos/` | the backend – Spring Boot 3.5, Java 25, PostgreSQL with Flyway; one aggregate per folder in `domain/` with a `README.md` of its rules, use cases in `use_case/`; Bruno collection in `api/`, DDD overview in `docs/`; `CLAUDE.md` and skills in `schaffbar-backend/` |
+| `schaffbar-portal/` | the staff portal – Angular 22, Material M3, NgRx signal store; own `CLAUDE.md`, skills `portal-*` |
+| `schaffbar-backend/core-pos/` | the backend – Spring Boot 3.5, Java 25, PostgreSQL with Flyway; one aggregate per folder in `domain/` with a `README.md` of its rules, use cases in `use_case/`; Bruno collection in `api/`, DDD overview in `docs/`; `CLAUDE.md` in `schaffbar-backend/`, skills `backend-*` |
 | `infrastructure/` | `docker-compose.yml` and the database init |
-| `.claude/skills/` | skills across backend and portal: `business-rule` (one rule from the README to the portal), `pipeline` (how the main session runs a task through the roles) |
+| `.claude/skills/` | all skills: `backend-*` and `portal-*` for one part, across both `business-rule` (one rule from the README to the portal) and `pipeline` (how the main session runs a task through the roles); `angular-*` installed from outside (`skills-lock.json`) |
 | `.claude/agents/` | the roles of the agent pipeline – `spec`, `implement-backend`, `implement-portal`, `verify`, `review` (skill `pipeline`); they hand over through `docs/specs/<name>.md` |
 | `docs/` | `tasks.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/template.md`, deleted after the merge), setup notes (`playwright-wsl.md`, …) |
 | `TODO.md` | loose tasks and ideas of the maintainer |
@@ -74,7 +74,7 @@ A decision is recorded with its date where the next person – or agent – work
 | --- | --- |
 | consequences for several parts, an alternative ruled out (a building block, a contract, the pipeline) | an ADR in `docs/adr/` – English, `docs/adr/README.md` |
 | a convention – how something is built here | the rule in its skill, the reason in one sentence |
-| a business decision of the backend – an accepted risk, a path chosen, a value | `- Why: …` below its rule in the aggregate `README.md` (skill `aggregate`, "README") |
+| a business decision of the backend – an accepted risk, a path chosen, a value | `- Why: …` below its rule in the aggregate `README.md` (skill `backend-aggregate`, "README") |
 | what the portal shows, above all a deviation from the prototype | the feature's `README.md`, `schaffbar-portal/src/app/<feature>/README.md` |
 
 A changed decision replaces the old one (both dates); an ADR is not rewritten but replaced by a new one.

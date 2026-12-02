@@ -1,5 +1,5 @@
 ---
-name: design
+name: portal-design
 description: The design system of schaffbar-portal (Angular 22, Angular Material M3) and how pages are laid out – color tokens, the shared building blocks (page header, status badge, row menu, filter chips, empty state, danger zone, …), global layout classes, how a list page, a detail page and the overview are built, status vs. text vs. dash, buttons, phone layout, and the workflow for building a page from the prototype. Use when building or changing the look of a page, card, list, table, badge or button, choosing a building block, styling a component, converting a page to the prototype, or reviewing the UI.
 ---
 
@@ -13,11 +13,13 @@ building block, which layout. Where the portal deviates from the prototype on pu
 
 Reference pages:
 
-- list: [user-list/](../../../src/app/users/pages/user-list/), [rfid-reader-list/](../../../src/app/rfid-readers/pages/rfid-reader-list/)
-- detail with tabs and two columns: [user-detail/](../../../src/app/users/pages/user-detail/),
-  [tool-detail/](../../../src/app/tools/pages/tool-detail/)
-- detail without tabs, one column: [rfid-reader-detail/](../../../src/app/rfid-readers/pages/rfid-reader-detail/)
-- overview: [dashboard/](../../../src/app/dashboard/pages/dashboard/)
+- list: [user-list/](../../../schaffbar-portal/src/app/users/pages/user-list/),
+  [rfid-reader-list/](../../../schaffbar-portal/src/app/rfid-readers/pages/rfid-reader-list/)
+- detail with tabs and two columns: [user-detail/](../../../schaffbar-portal/src/app/users/pages/user-detail/),
+  [tool-detail/](../../../schaffbar-portal/src/app/tools/pages/tool-detail/)
+- detail without tabs, one column:
+  [rfid-reader-detail/](../../../schaffbar-portal/src/app/rfid-readers/pages/rfid-reader-detail/)
+- overview: [dashboard/](../../../schaffbar-portal/src/app/dashboard/pages/dashboard/)
 
 ## The prototype
 
@@ -51,19 +53,19 @@ Reference pages:
 1. **Read the artboard first** – the page's `.dc.html` and the artboards of its dialogs, not only the row's note.
    Take sizes, colors, texts and order from it; never copy its inline-style HTML.
 2. Map every part to a building block or global class below. A part without one: a dumb component in the feature
-   (skill `component`), styled with tokens.
+   (skill `portal-component`), styled with tokens.
 3. **Check the data.** What the backend does not deliver yet is left out, not faked. Collect the gaps and ask before
    building when the prototype contradicts the backend (e.g. "close the session" while the backend forbids it).
 4. Record every decision with its date in the feature's `README.md` (`src/app/<feature>/README.md`, under its
-   page), backend gaps in [`docs/tasks.md`](../../../../docs/tasks.md) ("Backend-Funktionen für das
+   page), backend gaps in [`docs/tasks.md`](../../../docs/tasks.md) ("Backend-Funktionen für das
    Portal"), rules the portal checks for the backend in the
    aggregate's `README.md` ("Enforced only in the portal").
-5. Look at it in the browser on desktop and phone (skill `verify-ui`).
+5. Look at it in the browser on desktop and phone (skill `portal-verify-ui`).
 
 ## Tokens
 
-Defined on `:root` in [`src/styles.scss`](../../../src/styles.scss) with `light-dark()` – dark mode needs only
-`color-scheme: dark`. **Component styles use tokens only, never hex values.**
+Defined on `:root` in [`src/styles.scss`](../../../schaffbar-portal/src/styles.scss) with `light-dark()` – dark mode
+needs only `color-scheme: dark`. **Component styles use tokens only, never hex values.**
 
 | Token | Use |
 | --- | --- |
@@ -116,7 +118,7 @@ content area.
   in a card header ("Bearbeiten" in a card), `matIconButton` with a translated `aria-label` – the attribute syntax,
   not `mat-flat-button` / `mat-stroked-button` / `mat-icon-button`. No `color="…"`: it has no effect in the M3 theme.
 - Destructive: global class `danger-button` (any button variant) and `danger-menu-item` (menu entry) – both always
-  ask first (skill `dialog`).
+  ask first (skill `portal-dialog`).
 
 ## Building blocks (`src/app/shared/components/`)
 
@@ -133,7 +135,7 @@ Their texts are passed **translated**.
 | `schbar-segmented-control` | one choice out of a few (area, cards / list) with optional counts; inside a card for a local filter (tool status of the overview) |
 | `schbar-empty-state` | instead of an empty list or table (`icon`, `title`, `message`); also for "no results" of a search |
 | `schbar-danger-zone` | last card of a detail page (see below) |
-| `schbar-field-error` | the error text of a form field (skill `dialog`) |
+| `schbar-field-error` | the error text of a form field (skill `portal-dialog`) |
 
 Pipes (`src/app/shared/pipes/`): `orDash` (missing value), `timeWithDay` (time of a session: `17:50` today,
 `10.11.26, 17:50` otherwise), `rfidTagId` (`04A3 1F9C`, with class `mono`), `ageGroupKey`, `toolAreaKey`,
@@ -151,7 +153,7 @@ Pipes (`src/app/shared/pipes/`): `orDash` (missing value), `timeWithDay` (time o
 | `chip`, `chip-count` | look of the filter chips (used by the blocks) |
 | `radio-card`, `radio-card-text`, `radio-card-label`, `radio-card-description` | a choice with an explanation instead of a `mat-select` |
 | `mono`, `mono-field` | IDs, MAC / IP addresses, tag IDs |
-| `form-dialog`, `compact-form`, `field-label`, `form-row`, `form-col`, `form-actions`, `full-width`, `readonly-field` | forms (skill `dialog`) |
+| `form-dialog`, `compact-form`, `field-label`, `form-row`, `form-col`, `form-actions`, `full-width`, `readonly-field` | forms (skill `portal-dialog`) |
 
 ## Status, text or dash
 
@@ -188,9 +190,9 @@ mat-tab-group        mat-stretch-tabs="false" mat-align-tabs="start", count in t
   When a rule forbids deleting (open session, tool in use, reader assigned to a tool) the card explains why – with a
   link to where it can be resolved – instead of the button, and the menu hides the entry.
 - **Editing:** values are read-only in a card (`detail-list` or a list with icons); "Bearbeiten" opens a form dialog.
-- **Dialogs opened from several places** (header, menu, banner, tabs): a page service (skill `dialog`).
+- **Dialogs opened from several places** (header, menu, banner, tabs): a page service (skill `portal-dialog`).
 - **Live data:** a page that stays open (overview, a waiting RFID tag) reloads with `rxMethod` + `interval`, and its
-  `isLoading` only counts the first load, so the progress bar does not flicker (skill `feature`).
+  `isLoading` only counts the first load, so the progress bar does not flicker (skill `portal-feature`).
 
 ## Overview
 
@@ -222,4 +224,4 @@ badges below the name, not between name and time, so they never squeeze it; time
 - [ ] Status = icon + text; missing value = dash or a highlighted hint, as above
 - [ ] Every `matIconButton` has a translated `aria-label`; destructive actions ask first
 - [ ] Danger zone last on the first tab, over the full width
-- [ ] Desktop and phone looked at in the browser (skill `verify-ui`)
+- [ ] Desktop and phone looked at in the browser (skill `portal-verify-ui`)

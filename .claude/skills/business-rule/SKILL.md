@@ -20,14 +20,14 @@ This skill is the order of the work and the decisions behind it; how each part i
 
 | Part | Skill (path from the repo root) |
 | --- | --- |
-| where a rule lives, the exception and its code, the check in entity or service | `aggregate` – `schaffbar-backend/.claude/skills/aggregate/SKILL.md` |
-| a check with a second aggregate, the use case | `use-case` – `schaffbar-backend/.claude/skills/use-case/SKILL.md` |
-| the error answer (`409` with `code`), endpoints and the Bruno collection, devices | `rest-api` – `schaffbar-backend/.claude/skills/rest-api/SKILL.md` |
-| the backend tests on each level | `backend-testing` – `schaffbar-backend/.claude/skills/backend-testing/SKILL.md` |
-| the translation of the code, the API layer | `api` – `schaffbar-portal/.claude/skills/api/SKILL.md` |
-| the rule in the portal's feature model or store | `feature` – `schaffbar-portal/.claude/skills/feature/SKILL.md` |
-| the explanation on the page: hint, danger zone, form error | `component`, `dialog`, `design` – `schaffbar-portal/.claude/skills/…` |
-| the portal specs, the check in the browser | `testing`, `verify-ui` – `schaffbar-portal/.claude/skills/…` |
+| where a rule lives, the exception and its code, the check in entity or service | `backend-aggregate` – `.claude/skills/backend-aggregate/SKILL.md` |
+| a check with a second aggregate, the use case | `backend-use-case` – `.claude/skills/backend-use-case/SKILL.md` |
+| the error answer (`409` with `code`), endpoints and the Bruno collection, devices | `backend-rest-api` – `.claude/skills/backend-rest-api/SKILL.md` |
+| the backend tests on each level | `backend-testing` – `.claude/skills/backend-testing/SKILL.md` |
+| the translation of the code, the API layer | `portal-api` – `.claude/skills/portal-api/SKILL.md` |
+| the rule in the portal's feature model or store | `portal-feature` – `.claude/skills/portal-feature/SKILL.md` |
+| the explanation on the page: hint, danger zone, form error | `portal-component`, `portal-dialog`, `portal-design` – `.claude/skills/portal-…` |
+| the portal specs, the check in the browser | `portal-testing`, `portal-verify-ui` – `.claude/skills/portal-…` |
 
 Project rules: `CLAUDE.md` (glossary, languages, git), `schaffbar-backend/CLAUDE.md`, `schaffbar-portal/CLAUDE.md`.
 
@@ -45,7 +45,7 @@ decisions for R-6.
 | the exact condition | what counts as equal, what is excluded | ignoring case? a reader without a name? |
 | when it is checked | which actions (create, update, a type change, a device) | on update of the name – a new reader registers itself without one |
 | existing data | data that already breaks it: stays, gets cleaned, or blocks the start (a migration) | two readers with the same name today? |
-| where it lives | the row of "Where a rule lives" (skill `aggregate`) | other rows of the same aggregate → the service command |
+| where it lives | the row of "Where a rule lives" (skill `backend-aggregate`) | other rows of the same aggregate → the service command |
 | exception and code | the class in `shared/exception/` and its `CODE` – a new one or an existing one that fits | `RfidReaderNameAlreadyUsedException`, `RFID_READER_NAME_ALREADY_USED`, `409` |
 | error text | German and English for `shared.errors.<CODE>`: what blocks, what to do – no "du" or "Sie" | „Der Name wird schon von einem anderen Lesegerät verwendet. Bitte einen anderen Namen wählen.“ |
 | API change | none, or a new field the portal needs to explain the rule before the action | none – the portal has the list of readers |
@@ -57,24 +57,24 @@ decisions for R-6.
 In this order, with the skills of the backend; run from `schaffbar-backend/core-pos/`.
 
 1. **README entry** in "Business Rules / Invariants" of the aggregate – `- **R-6** – <rule>`, below it
-   `  - Enforced in: <class>` (skill `aggregate`, "README"): the class that checks it
+   `  - Enforced in: <class>` (skill `backend-aggregate`, "README"): the class that checks it
    (`RfidReaderService.updateRfidReader()`, `` `RfidReaderDelete` use case ``) with exception and status.
    A rule that was in "Open Rules" ("Enforced only in the portal", "Planned") moves out of there in the same change.
-2. **The exception** in `shared/exception/` (skill `aggregate`, "Where a rule lives"): extends
+2. **The exception** in `shared/exception/` (skill `backend-aggregate`, "Where a rule lives"): extends
    `BusinessRuleViolationException`, `public static final String CODE` in UPPER_SNAKE_CASE, English message with the
    ids, static factories for variants. An existing exception whose code and portal text fit is used instead.
 3. **The check** where the rule lives – an entity command, a service command or a use case – as an `ensure…(…)` with
-   the rule id in a comment above it and the `throw` in a `throw…` helper (skill `aggregate`, "How a check is
-   written"; a second aggregate: skill `use-case`).
+   the rule id in a comment above it and the `throw` in a `throw…` helper (skill `backend-aggregate`, "How a check is
+   written"; a second aggregate: skill `backend-use-case`).
 4. **The API change** of the contract, if there is one (a new field, a changed body, a new endpoint): controller,
-   `…ApiModel` and the request in the Bruno collection (`core-pos/api/<folder>/`) – skill `rest-api`, "The contract
-   with the portal". A rule that only adds a `409` changes no Bruno request: the collection holds requests, not the
-   expected answers.
+   `…ApiModel` and the request in the Bruno collection (`core-pos/api/<folder>/`) – skill `backend-rest-api`, "The
+   contract with the portal". A rule that only adds a `409` changes no Bruno request: the collection holds requests, not
+   the expected answers.
 5. **Tests** (skill `backend-testing`): on the level where it is enforced, one test for "allowed" and one per
    rejection (exception, `code`, nothing changed); a rule whose check reads the database also an acceptance test
    `<id in lower case without dash>_<the rule as a sentence>` (`r6_readerNamesAreUnique`) with both sides; the
    controller test of each endpoint that can hit it expects `409` with the code. A device can hit it: the code in
-   `DeviceMessages.BY_CODE` and a device test in `integration/device/` (skill `rest-api`).
+   `DeviceMessages.BY_CODE` and a device test in `integration/device/` (skill `backend-rest-api`).
 6. **Format rule only** (one field, no other rows): a Bean Validation annotation or an own constraint on command and
    request body, the controller test `…_with<WhatIsWrong>_is400` – no exception, no code.
 7. `mvn -q test` passes.
@@ -86,19 +86,20 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
 1. **The translation** `shared.errors.<CODE>` in `public/i18n/de.json` and `en.json` – the text of the contract. The
    error interceptor shows it for every action that hits the rule; nothing else is needed for that.
 2. **The API change** of the contract, if there is one: `shared/api/<resource>/` (zod schema, `…Request`), the
-   mapper and the feature model (skills `api`, `feature`).
+   mapper and the feature model (skills `portal-api`, `portal-feature`).
 3. **The explanation before the action**, where the portal can know it from data it has:
    - the decision is a function of the feature model or a computed of the store (`canDeleteRfidReader(…)` in
-     `rfid-reader.model.ts`) – never in a component (skill `feature`);
+     `rfid-reader.model.ts`) – never in a component (skill `portal-feature`);
    - the page shows it: a disabled button with its hint next to it, the reason in `schbar-danger-zone` instead of the
-     delete button, an error on the field of a form dialog (skills `component`, `dialog`, `design`).
+     delete button, an error on the field of a form dialog (skills `portal-component`, `portal-dialog`,
+     `portal-design`).
    When the portal cannot know it before (another person's data, a race), the error of the backend is the explanation.
 4. **A rule that was enforced only in the portal** keeps its check in the portal where it explains before the action –
    the backend is now the guarantee, the portal the early hint. A pure pre-check that only duplicates the backend's
    answer may go.
-5. **Specs** for the changed model, store and component (skill `testing`); `npm run check` passes.
-6. **In the browser** (skill `verify-ui`): the explanation before the action, and the error message – the `409` with
-   the code simulated with `route.fulfill`, nothing written to the database; desktop and phone.
+5. **Specs** for the changed model, store and component (skill `portal-testing`); `npm run check` passes.
+6. **In the browser** (skill `portal-verify-ui`): the explanation before the action, and the error message – the `409`
+   with the code simulated with `route.fulfill`, nothing written to the database; desktop and phone.
 
 ## 4. Docs
 
@@ -120,7 +121,7 @@ The same places, from the README on:
 - **Removed rule** – the README entry, the check, the exception (if nothing else throws it), the translation and the
   portal's explanation; the id is not given to another rule.
 - **A field that came with the rule** and changes or goes – controller, `…ApiModel`, the Bruno request and the
-  portal's schema together (skill `rest-api`, "The contract with the portal").
+  portal's schema together (skill `backend-rest-api`, "The contract with the portal").
 
 ## Checklist
 

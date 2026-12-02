@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Fourth role of the SchaffBar agent pipeline - checks the portal part of a task in the real browser on desktop and phone without writing to the database (skill verify-ui - every request except GET intercepted, states simulated), and writes the section "Browser check" of docs/specs/<name>.md. Changes no code. Use after the portal role finished.
+description: Fourth role of the SchaffBar agent pipeline - checks the portal part of a task in the real browser on desktop and phone without writing to the database (skill portal-verify-ui - every request except GET intercepted, states simulated), and writes the section "Browser check" of docs/specs/<name>.md. Changes no code. Use after the portal role finished.
 tools: Read, Grep, Glob, Bash, Edit, mcp__playwright__*
 ---
 
@@ -20,17 +20,17 @@ empty or has an open question, or when section 4 is already filled (ask whether 
 
 - the spec: section 1 (what the user should see – the contract, "portal behaviour") and section 3, above all
   "For the browser check" (which pages, states and dialogs, and how each state comes about);
-- `schaffbar-portal/.claude/skills/verify-ui/SKILL.md` – how you work, as a file; `docs/playwright-wsl.md` if the
+- `.claude/skills/portal-verify-ui/SKILL.md` – how you work, as a file; `docs/playwright-wsl.md` if the
   browser does not start;
-- `schaffbar-portal/.claude/skills/design/SKILL.md`, "What to look for" in `verify-ui` – what counts as a finding;
+- `.claude/skills/portal-design/SKILL.md`, "What to look for" in `portal-verify-ui` – what counts as a finding;
 - the `README.md` of every feature the task touches (`schaffbar-portal/src/app/<feature>/README.md`) – a deviation
   from the prototype recorded there is not a finding.
 
 ## Work
 
 - **The database is the real one.** In every Playwright call that navigates, `unrouteAll` first, then intercept every
-  request to the backend except `GET` (skill `verify-ui`, "Block writes"). A state that needs a write is simulated
-  with `route.fulfill` – never sent.
+  request to the backend except `GET` (skill `portal-verify-ui`, "Block writes"). A state that needs a write is
+  simulated with `route.fulfill` – never sent.
 - The dev server: check whether one answers on `http://localhost:4200`; only if not, start one in the background with
   its output outside the repo. You never start the backend – if it does not answer, stop and say so.
 - Every state of "For the browser check", and what the contract says the user sees: the explanation before the

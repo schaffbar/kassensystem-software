@@ -1,6 +1,6 @@
 ---
-name: api
-description: How schaffbar-portal (Angular 22) talks to the schaffbar-backend – the API layer in `src/app/shared/api/<resource>/` (zod schema, `…ApiModel`, `…Request`, `…ApiService` with `httpResource` / `HttpClient`, `parseWith`, fixtures), how to read an endpoint in the Spring controller and turn it into a schema, enums in `shared/models`. Use when adding or changing an endpoint (query or command), adding a field or enum from the backend, when a page says "load failed" because of a schema error, or when reviewing or testing the API layer. The feature side (model, mapper, store) is skill `feature`.
+name: portal-api
+description: How schaffbar-portal (Angular 22) talks to the schaffbar-backend – the API layer in `src/app/shared/api/<resource>/` (zod schema, `…ApiModel`, `…Request`, `…ApiService` with `httpResource` / `HttpClient`, `parseWith`, fixtures), how to read an endpoint in the Spring controller and turn it into a schema, enums in `shared/models`. Use when adding or changing an endpoint (query or command), adding a field or enum from the backend, when a page says "load failed" because of a schema error, or when reviewing or testing the API layer. The feature side (model, mapper, store) is skill `portal-feature`.
 ---
 
 # API layer in schaffbar-portal
@@ -19,15 +19,16 @@ backend ──JSON──▶ shared/api/<resource>/            feature (<feature>
 - **API layer** (`shared/api/<resource>/`, this skill): what goes over the wire. The zod schema validates every
   response at runtime, so a changed backend contract shows up as a clear error instead of `undefined` somewhere in a
   template.
-- **Feature** (`<feature>/`, skill `feature`): what the feature works with – its model, its commands, its mapper, its
-  store.
+- **Feature** (`<feature>/`, skill `portal-feature`): what the feature works with – its model, its commands, its mapper,
+  its store.
 - **Shared vocabulary** (`shared/models/`): enums, one file per enum. Used by API models and features alike.
 
 Reference implementations:
-[shared/api/rfid-readers/](../../../src/app/shared/api/rfid-readers/) +
-[rfid-readers/](../../../src/app/rfid-readers/) (resource + detail resource, enum with `null`, date, commands with
-body), [shared/api/rfid-tags/](../../../src/app/shared/api/rfid-tags/) + [rfid-tags/](../../../src/app/rfid-tags/)
-(a list joined from three resources: tags, assignments and users in one mapper).
+[shared/api/rfid-readers/](../../../schaffbar-portal/src/app/shared/api/rfid-readers/) +
+[rfid-readers/](../../../schaffbar-portal/src/app/rfid-readers/) (resource + detail resource, enum with `null`, date,
+commands with body), [shared/api/rfid-tags/](../../../schaffbar-portal/src/app/shared/api/rfid-tags/) +
+[rfid-tags/](../../../schaffbar-portal/src/app/rfid-tags/) (a list joined from three resources: tags, assignments and
+users in one mapper).
 
 ## Who may import what
 
@@ -38,7 +39,8 @@ body), [shared/api/rfid-tags/](../../../src/app/shared/api/rfid-tags/) + [rfid-t
 | components, pages (`*.component.ts`), pipes, their specs | **no** (ESLint)         | yes                        |
 
 Components get feature models from the store and emit commands – they don't know the API exists. ESLint enforces it
-(`no-restricted-imports` for `**/shared/api/**` in `eslint.config.js`). The other import boundaries: skill `feature`.
+(`no-restricted-imports` for `**/shared/api/**` in `eslint.config.js`). The other import boundaries: skill
+`portal-feature`.
 
 ## Before writing code
 
@@ -65,7 +67,7 @@ src/app/shared/api/
     <x>.api-fixtures.ts                 complete, valid test objects with overrides (see "Testing")
 ```
 
-The model, mapper and store that use it live in the feature (skill `feature`).
+The model, mapper and store that use it live in the feature (skill `portal-feature`).
 
 Names: folder = the backend path (`rfid-readers`), files `rfid-reader.api-model.ts` / `rfid-readers.api-service.ts`,
 class `RfidReadersApiService`, schema `rfidReaderSchema`, type `RfidReaderApiModel`, request
@@ -194,8 +196,8 @@ errors.
   (`RFID_READER_HAS_TOOL_ASSIGNED`), `404` with `RESOURCE_NOT_FOUND`. The interceptor shows the translation
   `shared.errors.<CODE>`.
 - **A new code from the backend gets its text in `de.json` and `en.json` in the same change** (backend skill
-  `aggregate`, "Where a rule lives"). The text explains what blocks the action and what to do – it fits every action
-  that can hit it (deleting and changing the type of a reader share one code).
+  `backend-aggregate`, "Where a rule lives"). The text explains what blocks the action and what to do – it fits every
+  action that can hit it (deleting and changing the type of a reader share one code).
 - Without a code, or for a code without translation, the message depends on the request: `loadFailed` (GET),
   `saveFailed` (others), `serverUnreachable` (no response).
 - `detail` is English and meant for the log – never shown.
@@ -245,7 +247,7 @@ getToolsByRfidReader(rfidReaderId: string): Observable<ToolApiModel[]> {
 Prefix `get…`, plain value parameters. If you are unsure → it is displayed data → resource.
 
 The component can't call it (no `shared/api` in components) – the **store** wraps it and returns only what the
-component needs (`canChangeRfidReaderType(): Observable<boolean>`, skill `feature`).
+component needs (`canChangeRfidReaderType(): Observable<boolean>`, skill `portal-feature`).
 
 ### Commands → `Observable<void>`
 
@@ -265,9 +267,10 @@ component needs (`canChangeRfidReaderType(): Observable<boolean>`, skill `featur
 
 ## Testing
 
-General patterns (trigger/settle, harnesses, overlays, timers, locale): skill `testing`.
+General patterns (trigger/settle, harnesses, overlays, timers, locale): skill `portal-testing`.
 
-No spec for the API service – it is tested through the store spec (skill `testing`); mapper specs: skill `feature`.
+No spec for the API service – it is tested through the store spec (skill `portal-testing`); mapper specs: skill
+`portal-feature`.
 
 Store spec (`HttpTestingController`):
 
@@ -293,7 +296,7 @@ Component specs use feature models (`createdAt: new Date(…)`) and never API mo
 1. Backend: controller + `…ApiModel.java` → schema and requests (table above).
 2. New enums → `shared/models/<enum-name>.ts`.
 3. `shared/api/<resource>/`: api model + api service (+ `<x>.api-fixtures.ts` if several specs need the model).
-4. Feature side – model, mapper + spec, store with resource and `mutation()`: skill `feature`.
+4. Feature side – model, mapper + spec, store with resource and `mutation()`: skill `portal-feature`.
 5. Store spec: test data as complete API models, expectations via the mapper, body checks, one schema-error test.
 
 ## Checklist
@@ -306,4 +309,4 @@ Component specs use feature models (`createdAt: new Date(…)`) and never API mo
       no JSDoc
 - [ ] No component, page or pipe imports `shared/api` (`npx ng lint`)
 - [ ] Store spec: complete API-model test data, body checks, schema-error test
-- [ ] Feature side done (skill `feature`), `npm run check` passes
+- [ ] Feature side done (skill `portal-feature`), `npm run check` passes

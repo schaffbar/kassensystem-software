@@ -21,18 +21,18 @@ a file changed by a script or `sed` is not covered – run `npx prettier --write
 
 ## Skills
 
-The rules below are the short form; the skills have the details, skeletons, references and tests. Load the skill
-before working on its topic.
+The rules below are the short form; the skills `portal-*` in `.claude/skills/` of the repo root have the details,
+skeletons, references and tests. Load the skill before working on its topic.
 
 | Task | Skill |
 | --- | --- |
-| where code belongs, feature folders, import boundaries, feature model, commands, mappers, stores, polling | `feature` |
-| an endpoint: zod schema, `…ApiModel`, `…Request`, API service, fixtures | `api` |
-| a page or component: smart / dumb, ViewModel, names, tabs | `component` |
-| a dialog: shared dialog, confirmation, form dialog, page dialog service | `dialog` |
-| how it looks: tokens, building blocks, list / detail page, status vs. dash, phone | `design` |
-| writing or fixing specs | `testing` |
-| looking at a change in the browser without touching the database | `verify-ui` |
+| where code belongs, feature folders, import boundaries, feature model, commands, mappers, stores, polling | `portal-feature` |
+| an endpoint: zod schema, `…ApiModel`, `…Request`, API service, fixtures | `portal-api` |
+| a page or component: smart / dumb, ViewModel, names, tabs | `portal-component` |
+| a dialog: shared dialog, confirmation, form dialog, page dialog service | `portal-dialog` |
+| how it looks: tokens, building blocks, list / detail page, status vs. dash, phone | `portal-design` |
+| writing or fixing specs | `portal-testing` |
+| looking at a change in the browser without touching the database | `portal-verify-ui` |
 
 ## Code
 
@@ -67,7 +67,7 @@ before working on its topic.
   JSDoc that repeats a name or signature; a method that seems to need one gets a better name.
 - **Commands** carry the ids named after their entity (`toolId`, never `id`), are built by the component that knows
   the ids as a typed variable and passed on unchanged by pages; every backend change is a store `mutation<Command>`
-  (skill `feature`).
+  (skill `portal-feature`).
 - **Subscriptions:** `subscribe()` only on observables that complete (`afterClosed()`, dialog services, one-off
   checks); never on `interval` / `valueChanges` / router events – `toSignal()` in a component, `rxMethod` in a store.
 
@@ -96,7 +96,7 @@ before working on its topic.
 - Form models (`<Name>FormModel`) stay local in the component. A date field is `Date | null`; the datepicker uses the
   date-fns adapter with the German locale, typing (`31.1.1990`) and picking both work – no `readonly`.
 - Layout with the global classes `form-row`, `form-col`, `form-actions`, `full-width`, `readonly-field`; compact fields
-  with the label above in form dialogs and `compact-form` (skill `dialog`).
+  with the label above in form dialogs and `compact-form` (skill `portal-dialog`).
 - A detail page shows values read-only in a card and edits them in a form dialog opened by "Bearbeiten".
 
 ## Missing values
@@ -105,7 +105,7 @@ before working on its topic.
 - A missing value is shown with the `orDash` pipe, not `?? '-'` – only for display; editable fields stay empty.
 - An enum's translation key comes from a small pure pipe (`rfidReaderTypeKey`), including the `null` case – never
   built in the template.
-- Dash, highlighted hint, badge or plain text: skill `design` ("Status, text or dash").
+- Dash, highlighted hint, badge or plain text: skill `portal-design` ("Status, text or dash").
 
 ## Design
 
@@ -145,9 +145,9 @@ before working on its topic.
 
 ## Definition of done
 
-1. The change follows the rules above and its skills; specs for new or changed behaviour (skill `testing`).
+1. The change follows the rules above and its skills; specs for new or changed behaviour (skill `portal-testing`).
 2. `npm run check` passes.
-3. A UI change is looked at on desktop and phone without writing to the database (skill `verify-ui`).
+3. A UI change is looked at on desktop and phone without writing to the database (skill `portal-verify-ui`).
 4. Decisions with their date in the feature's `README.md` (`src/app/<feature>/README.md`; `../CLAUDE.md`,
    "Decisions"); a rule the portal checks for the backend in the
    aggregate's `README.md` ("Enforced only in the portal"); backend gaps in `../docs/tasks.md`; a finished task

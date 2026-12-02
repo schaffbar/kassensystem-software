@@ -21,8 +21,7 @@ calls you again with Piotr's answers – then you work them into the existing sp
 ## Read first
 
 All paths are relative to the repo root (`git rev-parse --show-toplevel`) – you start in the folder of the main
-session. The skills of `schaffbar-backend/` and `schaffbar-portal/` are not offered to you from the start – read
-every skill as a file:
+session. The skills in `.claude/skills/` are not offered to you as skills – read every one you need as a file:
 
 - `CLAUDE.md`, `schaffbar-backend/CLAUDE.md`, `schaffbar-portal/CLAUDE.md`;
 - `docs/tasks.md` (where the task comes from) and the decisions – the ADRs in `docs/adr/`, the "Why" below the
@@ -31,11 +30,11 @@ every skill as a file:
 - the `README.md` of every aggregate the task touches
   (`schaffbar-backend/core-pos/src/main/java/de/schaffbar/core_pos/domain/<aggregate>/README.md`);
 - for a business rule: `.claude/skills/business-rule/SKILL.md` – its section "The contract" is the list of what the
-  spec decides – and `schaffbar-backend/.claude/skills/aggregate/SKILL.md` ("Where a rule lives");
-- for an endpoint or a changed API: `schaffbar-backend/.claude/skills/rest-api/SKILL.md`;
-- for anything the portal shows: `schaffbar-portal/.claude/skills/feature/SKILL.md` and
-  `schaffbar-portal/.claude/skills/design/SKILL.md`, and the artboard of the page in the prototype (link in the skill
-  `design`; read it with the Artifact tool – if you cannot, say so in the spec).
+  spec decides – and `.claude/skills/backend-aggregate/SKILL.md` ("Where a rule lives");
+- for an endpoint or a changed API: `.claude/skills/backend-rest-api/SKILL.md`;
+- for anything the portal shows: `.claude/skills/portal-feature/SKILL.md` and
+  `.claude/skills/portal-design/SKILL.md`, and the artboard of the page in the prototype (link in the skill
+  `portal-design`; read it with the Artifact tool – if you cannot, say so in the spec).
 
 Then the code itself: entity, service, use case, controller and API model of the backend; model, store, page, dialog
 and `public/i18n/de.json` of the portal. Name what you found with its path.

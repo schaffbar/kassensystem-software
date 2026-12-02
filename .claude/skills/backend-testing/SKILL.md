@@ -43,7 +43,7 @@ All source paths below are relative to `core-pos/src/test/java/de/schaffbar/core
   rule it triggers is tested where it is enforced (the service), and – it reads the database – in the acceptance
   test, triggered by the use case the job calls (section "Acceptance test").
 - **A read facade query that combines, filters or has a precondition** gets a read facade test; one that only
-  forwards to one service has none – the controller test covers it (skill `use-case`).
+  forwards to one service has none – the controller test covers it (skill `backend-use-case`).
 - **Every endpoint** has controller tests – at least its success (status, the JSON fields the portal reads), and the
   problem code of each rejection. A new endpoint or a changed `*ApiModel` gets them in the same step.
 - **The device endpoints** (`/device/init`, `/counter`, `/card`) are tested in `integration/device/` instead – one
@@ -158,8 +158,8 @@ void createRfidReader_rejectsAUsedMacAddress() {
   A new command gets its two methods there, in the section of its aggregate.
 - **Random values wherever the value itself is not the subject:** ids with `XyzId.random()`, device values from
   `builder/RandomValues` (`RandomValues.macAddress()`) – value objects of devices have no `random()` (skill
-  `aggregate`, "Value objects"). A fixed value only where the test is about it: the formats in `MacAddressTest`, an
-  invalid input (`"34-CD-B0-D3-A9-30"`). Integration tests take theirs from `Scenario` (below).
+  `backend-aggregate`, "Value objects"). A fixed value only where the test is about it: the formats in `MacAddressTest`,
+  an invalid input (`"34-CD-B0-D3-A9-30"`). Integration tests take theirs from `Scenario` (below).
 - **Views come from `builder/ViewBuilder`**, the same way – never `XyzView.builder()`, `new XyzView(…)` or
   `mock(XyzView.class)` in a test. Two methods for a view with an id (`rfidReaderView()`,
   `rfidReaderView(rfidReaderId)`, `toolView()`, `toolView(toolId)`), one for a view without an id of its own
