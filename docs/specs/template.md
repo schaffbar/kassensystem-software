@@ -1,9 +1,9 @@
 # {Aufgabe in einem Satz}
 
 <!--
-Übergabedatei der Agenten-Pipeline (docs/aufgaben.md, „Agenten-Pipeline“): eine Datei pro Aufgabe, angelegt von der
-Rolle Spec als Kopie dieser Vorlage – docs/specs/<kurzname>.md, Kurzname auf Deutsch in kebab-case
-(r6-lesegeraete-namen-eindeutig.md). Sie liegt auf dem Branch der Aufgabe und wird nach dem Merge gelöscht.
+Übergabedatei der Agenten-Pipeline (docs/tasks.md, „Agenten-Pipeline“): eine Datei pro Aufgabe, angelegt von der
+Rolle Spec als Kopie dieser Vorlage – docs/specs/<kurzname>.md, Kurzname auf Englisch in kebab-case
+(r6-reader-names-unique.md). Sie liegt auf dem Branch der Aufgabe und wird nach dem Merge gelöscht.
 
 - Jede Rolle schreibt nur ihren eigenen Abschnitt; die Abschnitte davor liest sie, ändert sie aber nicht.
 - Was eine Rolle wissen muss, steht in dieser Datei – nicht im Chat-Verlauf.
@@ -13,7 +13,7 @@ Rolle Spec als Kopie dieser Vorlage – docs/specs/<kurzname>.md, Kurzname auf D
 - Die Kommentare dieser Vorlage dürfen stehen bleiben.
 -->
 
-- **Quelle:** {Issue, Abschnitt in docs/aufgaben.md, Artboard des Prototyps}
+- **Quelle:** {Issue, Abschnitt in docs/tasks.md, Artboard des Prototyps}
 - **Branch:** {Name}
 - **Stand:** Spec – wartet auf Freigabe | freigegeben | Backend fertig | Portal fertig | abgenommen | Review fertig
 
@@ -42,7 +42,7 @@ Felder, Fehlercodes, Verhalten im Portal, Geräte. Jede Zeile entschieden oder a
 
 ### Umfang
 
-<!-- Was Backend, Portal und Doku ändern (Klassen, Seiten, README, ADR, aufgaben.md) – und was
+<!-- Was Backend, Portal und Doku ändern (Klassen, Seiten, README, ADR, tasks.md) – und was
 ausdrücklich nicht dazugehört. -->
 
 ### Offene Fragen

@@ -9,17 +9,17 @@ Was nicht hierher gehört:
 - eine fachliche Entscheidung des Backends – sie steht als „Why“ unter ihrer Regel in der `README.md` des Aggregats;
 - ein Verhalten des Portals – es steht in der `README.md` des Features (`schaffbar-portal/src/app/<feature>/`).
 
-Pflege: eine neue ADR bekommt die nächste Nummer (`NNNN-titel-in-kebab-case.md`) und eine Zeile unten. Eine ADR wird
-nicht umgeschrieben, wenn sich die Entscheidung ändert: die neue ADR ersetzt sie, die alte bekommt den Status
-„ersetzt durch NNNN“. Eine Ergänzung, die die Entscheidung nicht ändert, kommt mit Datum dazu.
+Pflege: eine neue ADR bekommt die nächste Nummer (`NNNN-title-in-kebab-case.md`, Dateiname englisch) und eine Zeile
+unten. Eine ADR wird nicht umgeschrieben, wenn sich die Entscheidung ändert: die neue ADR ersetzt sie, die alte bekommt
+den Status „ersetzt durch NNNN“. Eine Ergänzung, die die Entscheidung nicht ändert, kommt mit Datum dazu.
 
 | Nr. | Entscheidung | Status |
 | --- | --- | --- |
-| [0001](0001-use-cases-und-read-facade.md) | Änderungen über Use Cases, Abfragen über die Read Facade | angenommen |
-| [0002](0002-event-fuer-jede-datenbankaenderung.md) | Jede Datenbankänderung erzeugt ein Event, die Outbox ist das Änderungsprotokoll | angenommen |
-| [0003](0003-fehler-als-code-und-status.md) | Fehler als Code und Status | angenommen |
-| [0004](0004-zeit-der-werkstatt.md) | Zeit der Werkstatt in `Europe/Berlin` | angenommen |
-| [0005](0005-vertrag-mit-der-firmware.md) | Der Vertrag mit der Firmware bleibt | angenommen |
-| [0006](0006-jobs-nach-zeitplan.md) | Jobs für Änderungen nach Zeitplan | angenommen |
-| [0007](0007-agenten-pipeline-mit-rollen.md) | Agenten-Pipeline mit Rollen | angenommen |
-| [0008](0008-skills-sind-das-wissen.md) | Skills sind das Wissen – erst vereinheitlichen | angenommen |
+| [0001](0001-use-cases-and-read-facade.md) | Änderungen über Use Cases, Abfragen über die Read Facade | angenommen |
+| [0002](0002-event-for-every-database-change.md) | Jede Datenbankänderung erzeugt ein Event, die Outbox ist das Änderungsprotokoll | angenommen |
+| [0003](0003-errors-as-code-and-status.md) | Fehler als Code und Status | angenommen |
+| [0004](0004-workshop-time.md) | Zeit der Werkstatt in `Europe/Berlin` | angenommen |
+| [0005](0005-firmware-contract.md) | Der Vertrag mit der Firmware bleibt | angenommen |
+| [0006](0006-scheduled-jobs.md) | Jobs für Änderungen nach Zeitplan | angenommen |
+| [0007](0007-agent-pipeline-with-roles.md) | Agenten-Pipeline mit Rollen | angenommen |
+| [0008](0008-skills-are-the-knowledge.md) | Skills sind das Wissen – erst vereinheitlichen | angenommen |

@@ -150,7 +150,7 @@ before working on its topic.
 3. A UI change is looked at on desktop and phone without writing to the database (skill `verify-ui`).
 4. Decisions with their date in the feature's `README.md` (`src/app/<feature>/README.md`; `../CLAUDE.md`,
    "Decisions"); a rule the portal checks for the backend in the
-   aggregate's `README.md` ("Enforced only in the portal"); backend gaps in `../docs/aufgaben.md`; a finished task
+   aggregate's `README.md` ("Enforced only in the portal"); backend gaps in `../docs/tasks.md`; a finished task
    deleted there.
 5. Nothing committed (`../CLAUDE.md`).
 6. The report says what was checked and what was not.

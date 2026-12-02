@@ -46,7 +46,7 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
   the specs, all tests, build. A file you changed with a script is formatted with `npx prettier --write`.
 - Docs of the portal part: a decision about the portal behaviour in the feature's `README.md` with its date, a rule the
   portal checks for the backend in the aggregate's README ("Enforced only in the portal"), a closed gap and the
-  finished task deleted from `docs/aufgaben.md`.
+  finished task deleted from `docs/tasks.md`.
 
 ## Bericht Portal
 

@@ -251,7 +251,7 @@ A change of an endpoint or an `*ApiModel` is a change of the portal too – in t
 - a new error code: its translation (`shared.errors.<CODE>`, `de.json` and `en.json`);
 - the request in the Bruno collection (`core-pos/api/<folder>/`, one folder per controller, also `dashboard/` and
   `device/`) for manual testing – every endpoint has one;
-- a gap of `docs/aufgaben.md` ("Backend-Funktionen für das Portal") that is closed is deleted there.
+- a gap of `docs/tasks.md` ("Backend-Funktionen für das Portal") that is closed is deleted there.
 
 Backend and portal are deployed together; an agent does not deploy – it says that both need it.
 
@@ -297,5 +297,5 @@ translation – they are in this skill and in the review.
       with value objects and the command's constraints; mapping in MapStruct.
 - [ ] New error code: translation in the portal (`de.json`, `en.json`); reachable from a device: `DeviceMessages`.
 - [ ] Device endpoint: firmware names, always `200`, texts from `DeviceMessages`, device tests changed with it.
-- [ ] Portal `shared/api` and feature, Bruno, `docs/aufgaben.md` in the same step; controller tests;
+- [ ] Portal `shared/api` and feature, Bruno, `docs/tasks.md` in the same step; controller tests;
       `mvn -q test` passes.

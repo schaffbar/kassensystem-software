@@ -55,7 +55,7 @@ Reference pages:
 3. **Check the data.** What the backend does not deliver yet is left out, not faked. Collect the gaps and ask before
    building when the prototype contradicts the backend (e.g. "close the session" while the backend forbids it).
 4. Record every decision with its date in the feature's `README.md` (`src/app/<feature>/README.md`, under its
-   page), backend gaps in [`docs/aufgaben.md`](../../../../docs/aufgaben.md) ("Backend-Funktionen für das
+   page), backend gaps in [`docs/tasks.md`](../../../../docs/tasks.md) ("Backend-Funktionen für das
    Portal"), rules the portal checks for the backend in the
    aggregate's `README.md` ("Enforced only in the portal").
 5. Look at it in the browser on desktop and phone (skill `verify-ui`).

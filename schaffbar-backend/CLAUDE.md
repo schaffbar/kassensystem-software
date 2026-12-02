@@ -41,8 +41,8 @@ step.
 
 ## Architecture
 
-The structure of an aggregate, the use cases, read models, value objects and events: `core-pos/docs/ddd-overview.md`
-(German: `ddd-uebersicht.md`). The rules of each aggregate: the `README.md` in its package
+The structure of an aggregate, the use cases, read models, value objects and events: `core-pos/docs/ddd-overview.md`.
+The rules of each aggregate: the `README.md` in its package
 (`core-pos/src/main/java/de/schaffbar/core_pos/domain/<aggregate>/README.md`).
 
 ```txt
@@ -99,7 +99,7 @@ core_pos/
   – never edit an applied one. `ddl-auto: validate`: entity and migration must match.
 - **The API is a contract with the portal** (skill `rest-api`). A field's nullability is its Bean Validation (`@NotNull`, `@NotBlank`)
   – the portal's zod schemas mirror it (skill `api` of the portal). A changed `*ApiModel` or endpoint needs the
-  portal's `shared/api` changed too, and a gap from `../docs/aufgaben.md` that is closed is deleted there.
+  portal's `shared/api` changed too, and a gap from `../docs/tasks.md` that is closed is deleted there.
 
 ### Use cases and read facades (skill `use-case`)
 
@@ -230,10 +230,10 @@ Skill `backend-testing` has all rules; the short form:
 
 1. Rule or behaviour in the right place (entity, service or use case), dedicated exception, tests for each path;
    `mvn -q test` passes.
-2. The aggregate README updated (rules moved, new events); `core-pos/docs/ddd-overview.md` (and `ddd-uebersicht.md`)
-   when a use case, event or aggregate is added.
+2. The aggregate README updated (rules moved, new events); `core-pos/docs/ddd-overview.md` when a
+   use case, event or aggregate is added.
 3. Portal impact named: API change → portal `shared/api`; rule the portal checked so far → it may drop a pure
    pre-check (skill `business-rule`).
-4. A finished task deleted from `../docs/aufgaben.md`, a decision with its date where `../CLAUDE.md` ("Decisions")
+4. A finished task deleted from `../docs/tasks.md`, a decision with its date where `../CLAUDE.md` ("Decisions")
    puts it; nothing committed (`../CLAUDE.md`).
 5. The report says what was tested, what needs a restart or a migration, and what was not checked.

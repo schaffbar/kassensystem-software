@@ -596,7 +596,7 @@ Besides the folder, a new aggregate touches `shared/`, the migrations and the do
    `GRANT ALL ON TABLE schaffbar.<aggregate> TO schadmin;`. **No foreign keys** – not to other aggregates (they are
    checked in use cases) and not inside the aggregate either (`@ElementCollection` tables are managed by JPA).
 7. **Use cases, controller and API model** – `schaffbar-backend/CLAUDE.md` until their skills exist.
-8. **Docs**: the README of the aggregate; in `core-pos/docs/ddd-overview.md` and `ddd-uebersicht.md` the domain
+8. **Docs**: the README of the aggregate; in `core-pos/docs/ddd-overview.md` the domain
    overview, the aggregate catalog (link to the README), the use cases, value objects and the event list.
 
 ## Code style

@@ -14,7 +14,6 @@
 
 ## Architecture
 
-- [Docs] ADR instead of entscheidung.md
 - [Backend] LocalDateTime instead of Instant? (WorkshopSession, WorkshopUsage, ToolUsage)
 - [Backend] HTTP response - missing values as null or NON_NULL option -> adapt ApiModels in portal
 - [Backend] Open Telemetry

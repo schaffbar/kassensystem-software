@@ -1,9 +1,9 @@
 # Der Socket-Name besteht nur aus a–z, 0–9 und „-“ (R-4)
 
 <!--
-Übergabedatei der Agenten-Pipeline (docs/aufgaben.md, „Agenten-Pipeline“): eine Datei pro Aufgabe, angelegt von der
-Rolle Spec als Kopie dieser Vorlage – docs/specs/<kurzname>.md, Kurzname auf Deutsch in kebab-case
-(r6-lesegeraete-namen-eindeutig.md). Sie liegt auf dem Branch der Aufgabe und wird nach dem Merge gelöscht.
+Übergabedatei der Agenten-Pipeline (docs/tasks.md, „Agenten-Pipeline“): eine Datei pro Aufgabe, angelegt von der
+Rolle Spec als Kopie dieser Vorlage – docs/specs/<kurzname>.md, Kurzname auf Englisch in kebab-case
+(r6-reader-names-unique.md). Sie liegt auf dem Branch der Aufgabe und wird nach dem Merge gelöscht.
 
 - Jede Rolle schreibt nur ihren eigenen Abschnitt; die Abschnitte davor liest sie, ändert sie aber nicht.
 - Was eine Rolle wissen muss, steht in dieser Datei – nicht im Chat-Verlauf.
@@ -13,7 +13,7 @@ Rolle Spec als Kopie dieser Vorlage – docs/specs/<kurzname>.md, Kurzname auf D
 - Die Kommentare dieser Vorlage dürfen stehen bleiben.
 -->
 
-- **Quelle:** `docs/aufgaben.md`, Abschnitt „Regeln, die nur das Portal prüft“, Zeile R-4, und die letzte Frage unter
+- **Quelle:** `docs/tasks.md`, Abschnitt „Regeln, die nur das Portal prüft“, Zeile R-4, und die letzte Frage unter
   „Fachlich zu klären“ (Socket-Name) – zweiter Pilot der Agenten-Pipeline (Stufe 1); Artboard „RFID-Lesegeräte –
   Dialog: Bearbeiten“ des Prototyps (`project/ReaderEditDialog.dc.html`)
 - **Branch:** –
@@ -99,7 +99,7 @@ Socket-Namen reparieren muss.
 - keine Prüfung, ob ein Socket-Name schon vergeben ist; in den Beispieldaten sind alle verschieden (`gate-in`,
   `gate-out`, `desk-register`, `box-hobel`, …).
 - Abweichungen des Portals – nur bei einer Änderung geprüft, leer erlaubt – stehen nicht in `docs/entscheidungen.md`
-  (die erste steht in der README und in `docs/aufgaben.md`; eingeführt am 08.11.2026 mit `d83425e`).
+  (die erste steht in der README und in `docs/tasks.md`; eingeführt am 08.11.2026 mit `d83425e`).
 
 **Daten** (lesend `GET http://127.0.0.1:5000/api/v1/rfid-readers` am 25.11.2026, lokales Backend): 6 Lesegeräte,
 5 ohne Socket-Namen; „Switch Kreissäge“ hat „Socket 43“ – verletzt R-4 und bleibt laut Regel gültig. Kein Socket-Name
@@ -118,7 +118,7 @@ Felder, Fehlercodes, Verhalten im Portal, Geräte. Jede Zeile entschieden oder a
 | Entscheidung | Festgelegt |
 | --- | --- |
 | Id und Regel | `R-4` – behält die Id aus „Enforced only in the portal“ (README). Satz für die README: "A new or changed socket name contains only lowercase letters, digits and hyphens (`^[a-z0-9-]+$`); an unchanged one stays as it is (existing names like "Socket 43"), and a reader without a socket name is not checked". Steht unter dem Vorbehalt von Frage 1 (c). |
-| Genaue Bedingung | Geprüft wird ein Socket-Name, der im Request nicht `null` ist und sich vom gespeicherten unterscheidet – genauer Vergleich, mit Groß-/Kleinschreibung, ohne Trimmen (wie das Portal heute: `===` gegen den gespeicherten Wert). Er muss als ganze Zeichenkette `^[a-z0-9-]+$` erfüllen: nur ASCII `a–z`, `0–9`, `-`, mindestens ein Zeichen – Umlaute, Großbuchstaben, Leerzeichen sind ungültig; Bindestriche am Anfang, Ende oder doppelt erlaubt (wie das Muster in README und Portal). Nicht geprüft: `null` (kein Socket-Name, auch das Entfernen eines vorhandenen) und ein unveränderter Wert („Socket 43“ bleibt, auch wenn im selben Request der Name geändert wird). Beispiele: „Socket 43“ → „socket 43“ abgelehnt (Leerzeichen), → „socket-43“ erlaubt; ohne → „Socket 43“ abgelehnt. Ein leerer String `""` ist ein Socket-Name und ungültig, wenn er sich vom gespeicherten unterscheidet – das Portal schickt für ein leeres Feld weiter `null`. Quelle: README R-4 und der Hinweis in `docs/aufgaben.md` („nur bei einer Änderung prüfen – bestehende Namen wie „Socket 43“ bleiben gültig (wie im Portal)“). Optional bleibt der Socket-Name unter dem Vorbehalt von Frage 3. |
+| Genaue Bedingung | Geprüft wird ein Socket-Name, der im Request nicht `null` ist und sich vom gespeicherten unterscheidet – genauer Vergleich, mit Groß-/Kleinschreibung, ohne Trimmen (wie das Portal heute: `===` gegen den gespeicherten Wert). Er muss als ganze Zeichenkette `^[a-z0-9-]+$` erfüllen: nur ASCII `a–z`, `0–9`, `-`, mindestens ein Zeichen – Umlaute, Großbuchstaben, Leerzeichen sind ungültig; Bindestriche am Anfang, Ende oder doppelt erlaubt (wie das Muster in README und Portal). Nicht geprüft: `null` (kein Socket-Name, auch das Entfernen eines vorhandenen) und ein unveränderter Wert („Socket 43“ bleibt, auch wenn im selben Request der Name geändert wird). Beispiele: „Socket 43“ → „socket 43“ abgelehnt (Leerzeichen), → „socket-43“ erlaubt; ohne → „Socket 43“ abgelehnt. Ein leerer String `""` ist ein Socket-Name und ungültig, wenn er sich vom gespeicherten unterscheidet – das Portal schickt für ein leeres Feld weiter `null`. Quelle: README R-4 und der Hinweis in `docs/tasks.md` („nur bei einer Änderung prüfen – bestehende Namen wie „Socket 43“ bleiben gültig (wie im Portal)“). Optional bleibt der Socket-Name unter dem Vorbehalt von Frage 3. |
 | Wann geprüft | Bei jedem `PUT /api/v1/rfid-readers/{rfidReaderId}` mit geändertem Socket-Namen – der einzige Weg zu einem Socket-Namen (Code: Anlegen und `/device/init` ohne, Typwechsel ohne). |
 | Bestehende Daten | Bleiben, wie sie sind: keine Migration, kein Bereinigen – ein alter Name wird erst geprüft, wenn ihn jemand ändert (Quelle wie oben). Lokal verletzt einer („Socket 43“), Testdaten `data/users.sql` „Socket 6“, „Socket 48“ bleiben; Server nicht geprüft, nicht nötig. |
 | Ort der Regel | Der Befehl der Entity `RfidReader.update(command)`, vor dem Setzen der Felder, mit `// R-4` – Skill `aggregate`, „Where a rule lives“: „the aggregate's own state, the aggregate loaded by its id → the entity's command method, throws a dedicated exception“; die Regel braucht den gespeicherten Socket-Namen. Keine Bean-Validation-Annotation: sie sieht den gespeicherten Wert nicht und lehnte jedes `PUT` mit unverändertem „Socket 43“ ab – das Portal schickt Name und Socket-Name immer zusammen, ein Lesegerät mit altem Socket-Namen ließe sich dann nicht mehr umbenennen. Entscheidung „Formatregeln an den Commands“ (13.11.2026): „Regeln mit Zustand … im Service oder Use Case“ – hier die Entity, die der Service per Id lädt. Kein Value Object `SocketName`: es prüfte sich beim Erzeugen (Skill `aggregate`, „Value objects“) und ginge an „Socket 43“ kaputt; View, API und Event-Payload bleiben `String`. Service, Use Case `RfidReaderUpdate` und Controller bleiben unverändert. |
@@ -130,7 +130,7 @@ Felder, Fehlercodes, Verhalten im Portal, Geräte. Jede Zeile entschieden oder a
 
 ### Umfang
 
-<!-- Was Backend, Portal und Doku ändern (Klassen, Seiten, README, entscheidungen.md, aufgaben.md) – und was
+<!-- Was Backend, Portal und Doku ändern (Klassen, Seiten, README, entscheidungen.md, tasks.md) – und was
 ausdrücklich nicht dazugehört. -->
 
 Gilt für Frage 1 (a) und (b). Bei (c) entfällt alles hier; stattdessen wird R-4 entfernt (Skill `business-rule`,
@@ -157,7 +157,7 @@ Gilt für Frage 1 (a) und (b). Bei (c) entfällt alles hier; stattdessen wird R-
 - `docs/entscheidungen.md`, „Backend: Fehler und Regeln“, mit dem Datum der Freigabe: R-4 ist eine Regel mit Zustand
   in `RfidReader.update()` – `409` mit Code statt Bean Validation und `400`, weil nur ein geänderter Socket-Name
   geprüft wird;
-- keine Migration, keine `DeviceMessages`, `core-pos/docs/ddd-overview.md` und `ddd-uebersicht.md` unverändert (kein
+- keine Migration, keine `DeviceMessages`, `core-pos/docs/ddd-overview.md` unverändert (kein
   Use Case, kein Event). Für den Deploy: Neustart des Backends, zusammen mit dem Portal.
 
 **Portal** (`schaffbar-portal/`):
@@ -176,7 +176,7 @@ Gilt für Frage 1 (a) und (b). Bei (c) entfällt alles hier; stattdessen wird R-
 
 **Doku:**
 
-- `docs/aufgaben.md`: die Zeile R-4 in „Regeln, die nur das Portal prüft“ löschen – die Tabelle ist danach leer: den
+- `docs/tasks.md`: die Zeile R-4 in „Regeln, die nur das Portal prüft“ löschen – die Tabelle ist danach leer: den
   Abschnitt und Punkt 3 der „Reihenfolge“ entfernen oder anpassen; die Frage zum Socket-Namen unter „Fachlich zu
   klären“ nach den Antworten auf Frage 1 und 2 löschen oder kürzen; bei Frage 2 (a) eine Zeile für die neue Regel.
   Stufe 1 der „Agenten-Pipeline“ bleibt, bis Piotr den Pilot auswertet.
@@ -206,7 +206,7 @@ Freigabe. -->
   Konfiguration auf dem Gerät übereinstimmen“ und warnt nach einer Änderung „Das Gerät verbindet sich erst wieder,
   wenn der Socket-Name auch auf dem Gerät geändert wurde“ (beides aus dem Prototyp). – Möglichkeiten:
   (a) er ist auf dem Gerät oder anderswo außerhalb dieses Codes eingestellt und muss passen – R-4 wie im Vertrag,
-  Hinweis und Warnung bleiben; Piotr sagt in einem Satz, was er ist (für die README und `docs/aufgaben.md`);
+  Hinweis und Warnung bleiben; Piotr sagt in einem Satz, was er ist (für die README und `docs/tasks.md`);
   (b) er ist nur eine Beschriftung ohne Wirkung am Gerät – R-4 wie im Vertrag, dazu in dieser Aufgabe den Hinweis ohne
   den Satz zur Gerätekonfiguration und die Warnung weg (Umfang);
   (c) er wird nicht gebraucht – R-4 kommt nicht ins Backend, sondern fällt weg: die Prüfung im Portal und die Zeile
@@ -218,7 +218,7 @@ Freigabe. -->
 - [ ] **2. Muss der Socket-Name eindeutig sein?** Im Redesign geplant, in keiner README; der Prototyp prüft es nicht,
   seine Beispieldaten sind alle verschieden; lokal gibt es nur einen Socket-Namen. – Möglichkeiten:
   (a) ja, als eigene Regel `R-10` in einer eigenen Aufgabe (Zeile unter „Planned“ in der README und in
-  `docs/aufgaben.md`) – mit eigenem Vertrag: Vergleich mit alten Namen wie „Socket 43“, Groß-/Kleinschreibung,
+  `docs/tasks.md`) – mit eigenem Vertrag: Vergleich mit alten Namen wie „Socket 43“, Groß-/Kleinschreibung,
   Lesegeräte ohne Socket-Namen;
   (b) ja, in dieser Aufgabe als `R-10` – wie R-6: Prüfung in `RfidReaderService.updateRfidReader()`, eigener Code
   `409`, Fehler am Feld gegen die geladene Liste; die Rolle Spec ergänzt dann den Vertrag;

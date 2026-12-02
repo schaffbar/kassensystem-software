@@ -13,13 +13,15 @@ Staff run it at the counter with the portal.
 | `infrastructure/` | `docker-compose.yml` and the database init |
 | `.claude/skills/` | skills across backend and portal: `business-rule` (one rule from the README to the portal), `pipeline` (how the main session runs a task through the roles) |
 | `.claude/agents/` | the roles of the agent pipeline – `spec`, `implement-backend`, `implement-portal`, `verify`, `review` (skill `pipeline`); they hand over through `docs/specs/<name>.md` |
-| `docs/` | `aufgaben.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/vorlage.md`, deleted after the merge), setup notes (`playwright-wsl.md`, …) |
+| `docs/` | `tasks.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/template.md`, deleted after the merge), setup notes (`playwright-wsl.md`, …) |
 | `TODO.md` | loose tasks and ideas of the maintainer |
 | `deployment.md` | deployment on the workshop server |
 
 ## Languages
 
 - Code, identifiers, code comments, `CLAUDE.md`, skills and the aggregate READMEs: English.
+- File and folder names: English, also in `docs/` (`docs/tasks.md`, an ADR `0004-workshop-time.md`) – the content
+  keeps the language of its place.
 - The UI is German (English as second language in `schaffbar-portal/public/i18n/`); `docs/` and `TODO.md` are German.
 - Answer in the language of the request.
 
@@ -58,7 +60,7 @@ The UI speaks German, the code English – and not always word for word.
 
 ## Open tasks
 
-- The open tasks and their order: `docs/aufgaben.md`. A finished task is deleted there – git keeps the history; a
+- The open tasks and their order: `docs/tasks.md`. A finished task is deleted there – git keeps the history; a
   decision made on the way goes where "Decisions" says.
 - Tasks have no numbers or abbreviations – they are named by what they are about. Rule ids (`R-6`, `TA-3`) stay: they
   live in the aggregate READMEs and the test names.

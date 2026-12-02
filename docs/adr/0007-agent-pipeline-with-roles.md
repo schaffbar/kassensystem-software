@@ -17,7 +17,7 @@ Agent allein treffen.
   Geschäftsregel setzen sie mit dem Skill `business-rule` um.
 - **Backend und Portal getrennt:** je eine Rolle mit eigenen Skills, Prüfungen und Ordnern und kleinerem Kontext –
   dafür eine Übergabe mehr. Das Portal baut nach dem Backend, gegen den Vertrag der Spec und den Bericht des Backends.
-- **Übergabe in einer Datei pro Aufgabe:** `docs/specs/<kurzname>.md` nach `docs/specs/vorlage.md`, jede Rolle schreibt
+- **Übergabe in einer Datei pro Aufgabe:** `docs/specs/<kurzname>.md` nach `docs/specs/template.md`, jede Rolle schreibt
   ihren Abschnitt; was eine Rolle wissen muss, steht dort und nicht im Chat. Nach dem Merge gelöscht.
 - **Entscheidungen trifft Piotr:** eine Rolle stellt offene Punkte als Frage und hält an, statt zu raten; nur Piotr
   gibt eine Spec frei.
@@ -31,4 +31,4 @@ Agent allein treffen.
   wo alles in der Datei stand – ein Hinweis nur im Chat ging verloren.
 - Je Rolle 3–9 min und 120–240 k Tokens; eine Aufgabe mit allen Rollen etwa 0,9 M Tokens.
 - Die Regeln der Hauptsitzung stehen im Skill `pipeline`, die der Rollen in ihren Definitionen; offen ist der Weg zur
-  GitHub Action (`docs/aufgaben.md`, „Agenten-Pipeline“).
+  GitHub Action (`docs/tasks.md`, „Agenten-Pipeline“).

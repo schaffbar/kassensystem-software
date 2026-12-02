@@ -5,7 +5,7 @@ description: How the main session runs one task of SchaffBar through the agent p
 
 # Running a task through the agent pipeline
 
-The pipeline turns one task – a row of `docs/aufgaben.md`, an issue, a rule id – into a change that Piotr merges.
+The pipeline turns one task – a row of `docs/tasks.md`, an issue, a rule id – into a change that Piotr merges.
 The work is done by five roles (subagents in `.claude/agents/`); **the main session only leads**: it calls the roles
 in their order, puts their questions to Piotr and writes into the spec file what belongs to no role. It writes no code
 and decides nothing – a decision is Piotr's.
@@ -18,8 +18,8 @@ and decides nothing – a decision is Piotr's.
 | `verify` | section 4 "Abnahme im Browser" | "abgenommen" (without a "muss") |
 | `review` | section 5 "Review" | "Review fertig" |
 
-Background and the stages still to come (branch, rights, CI, GitHub Action): `docs/aufgaben.md`, "Agenten-Pipeline";
-the decision behind it: ADR 0007 (`docs/adr/0007-agenten-pipeline-mit-rollen.md`).
+Background and the stages still to come (branch, rights, CI, GitHub Action): `docs/tasks.md`, "Agenten-Pipeline";
+the decision behind it: ADR 0007 (`docs/adr/0007-agent-pipeline-with-roles.md`).
 
 ## The handover is the file
 
@@ -41,7 +41,7 @@ compares against it, also when Piotr commits between the roles.
 questions word for word, what it did not check, and its duration and tokens (from the end of the call). Go on only
 when Piotr says so.
 
-1. **`spec`** with the task (the section or row of `docs/aufgaben.md`, the issue text, the rule id). Put its open
+1. **`spec`** with the task (the section or row of `docs/tasks.md`, the issue text, the rule id). Put its open
    questions to Piotr word for word, each with the options and the recommendation of the spec.
 2. **Piotr's answers:** call `spec` again with the answers word for word – it writes them under its questions and
    carries them into the contract. Continue its run (`SendMessage` to the role) when that is possible; a new call
@@ -70,7 +70,7 @@ nicht (Hauptsitzung, 28.11.2026).
 ```
 
 Without a portal part `verify` is left out as well. Without a portal part the backend role deletes the finished task
-in `docs/aufgaben.md`, otherwise the portal role does.
+in `docs/tasks.md`, otherwise the portal role does.
 
 ### A role stops with a question
 
@@ -94,7 +94,7 @@ Fragen" in its section and stops. Put it to Piotr word for word, write his answe
 3. **You set the state of each finding** under it: `Stand: behoben (Rolle Portal, erneut aufgerufen, <Datum> –
    „Nachbesserung nach dem Review“ in Abschnitt 3)`, or `Stand: nicht behoben – <Piotrs Entscheidung>`.
 
-What no role owns – a change to a skill, a row in `docs/aufgaben.md` Piotr asks for – you do only on Piotr's word, and
+What no role owns – a change to a skill, a row in `docs/tasks.md` Piotr asks for – you do only on Piotr's word, and
 note it under the finding. A fix that changes what the user sees is shown to Piotr; whether `verify` looks again is
 his call.
 

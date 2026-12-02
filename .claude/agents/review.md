@@ -40,7 +40,7 @@ state in the header is already "Review fertig" (ask whether you redo it).
   test of a rule that reads the database; a test that proves nothing (it would pass without the change) is a finding.
 - **The docs:** aggregate README (rule moved out of "Open Rules"), Bruno, the decisions where `CLAUDE.md`
   ("Decisions") puts them, the finished task
-  deleted from `docs/aufgaben.md`, the DDD overviews when a use case or event was added.
+  deleted from `docs/tasks.md`, the DDD overviews when a use case or event was added.
 - **The reports:** a claim in sections 2–4 that the code does not hold (a test count, "wie in der Spec", a state
   "checked") is a finding.
 
