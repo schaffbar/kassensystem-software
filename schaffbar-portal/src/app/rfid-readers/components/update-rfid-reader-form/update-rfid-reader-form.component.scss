@@ -10,23 +10,6 @@ mat-dialog-content {
   gap: 16px;
 }
 
-.socket-name-changed {
-  display: flex;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--warn-soft);
-  color: var(--text);
-
-  mat-icon {
-    flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
-    color: var(--warn);
-    font-size: 18px;
-  }
-}
-
 .fixed-values {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

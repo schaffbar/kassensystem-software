@@ -797,14 +797,11 @@
         "title": "Edit RFID Reader",
         "hints": {
           "name": "This is how the device appears in lists and messages, e.g. \"Gate Out\".",
-          "socketName": "Lowercase letters, digits and hyphens only. Must match the configuration on the device.",
-          "socketNameChanged": "The device only connects again once the socket name has been changed on the device as well:",
           "macAddressFixed": "MAC address (fixed)",
           "type": "change it in the \"Device Type\" section"
         },
         "errors": {
-          "nameExists": "Another device already has this name",
-          "socketNameFormat": "Invalid character – allowed are a–z, 0–9 and \"-\""
+          "nameExists": "Another device already has this name"
         }
       }
     },

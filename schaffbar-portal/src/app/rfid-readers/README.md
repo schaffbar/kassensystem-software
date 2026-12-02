@@ -24,3 +24,6 @@ deleted.
 - **Name comparison without trimming** (2026-11-24) – the error "Ein anderes Gerät heißt bereits so" compares like the
   backend (R-6): ignoring case, spaces at the edges count – "Theke " is another name than "Theke", a name of spaces
   only is compared. The prototype trims; the same as for tool names (T-15).
+- **Socket name without format** (2026-12-02) – free text, optional, no hint and no warning; the prototype allows only
+  `a–z`, `0–9`, `-`, says "Muss mit der Konfiguration auf dem Gerät übereinstimmen" and warns after a change. The
+  socket is not part of the reader, and there is no rule for its name (R-4 removed).

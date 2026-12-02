@@ -132,25 +132,14 @@ describe('UpdateRfidReaderFormComponent', () => {
       });
     });
 
-    it('should reject a socket name with other characters than a–z, 0–9 and "-"', async () => {
-      await setValue('socketName', 'Gate Out');
-
-      await save();
-
-      expect(dialogRef.close).not.toHaveBeenCalled();
-      expect(await errors('socketName')).toEqual(['rfidReaders.dialogs.updateRfidReader.errors.socketNameFormat']);
-    });
-
-    it('should keep an unchanged socket name in an older format', async () => {
-      TestBed.resetTestingModule();
-      await setUp({ ...rfidReader, socketName: 'Socket 43' });
-      await setValue('name', 'Kreissäge');
+    it('should save a socket name in any format', async () => {
+      await setValue('socketName', 'Socket 43');
 
       await save();
 
       expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith({
         rfidReaderId: 'reader-1',
-        name: 'Kreissäge',
+        name: undefined,
         socketName: 'Socket 43',
       });
     });
@@ -206,16 +195,6 @@ describe('UpdateRfidReaderFormComponent', () => {
       await fixture.whenStable();
 
       expect(await errors('name')).toEqual(['rfidReaders.dialogs.updateRfidReader.errors.nameExists']);
-    });
-
-    it('should warn only when the socket name was changed to a valid one', async () => {
-      expect(query('.socket-name-changed')).toBeNull();
-
-      await setValue('socketName', 'gate-out-2');
-      expect(query('.socket-name-changed strong')?.textContent).toBe('gate-out-2');
-
-      await setValue('socketName', 'Gate');
-      expect(query('.socket-name-changed')).toBeNull();
     });
   });
 

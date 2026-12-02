@@ -1,9 +1,8 @@
-import { Component, computed, inject, Signal, signal } from '@angular/core';
-import { form, FormField, FormRoot, submit, validate } from '@angular/forms/signals';
+import { Component, inject, Signal, signal } from '@angular/core';
+import { form, FormField, FormRoot, submit } from '@angular/forms/signals';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -39,8 +38,6 @@ interface UpdateRfidReaderFormModel {
   socketName: string;
 }
 
-const SOCKET_NAME_PATTERN = /^[a-z0-9-]+$/;
-
 @Component({
   selector: 'schbar-update-rfid-reader-form',
   templateUrl: './update-rfid-reader-form.component.html',
@@ -53,7 +50,6 @@ const SOCKET_NAME_PATTERN = /^[a-z0-9-]+$/;
     MatInputModule,
     MatButtonModule,
     MatDialogModule,
-    MatIconModule,
     TranslatePipe,
     RfidReaderTypeKeyPipe,
   ],
@@ -67,21 +63,6 @@ export class UpdateRfidReaderFormComponent {
 
   protected readonly rfidReaderForm = form(this.model, (schema) => {
     validateUniqueRfidReaderName(schema.name, this.data.rfidReader.id, this.data.existingRfidReaders);
-    // only a changed socket name is checked – existing readers may have older names, e.g. "Socket 43"
-    validate(schema.socketName, ({ value }) => {
-      const socketName = value();
-      if (!socketName || socketName === (this.data.rfidReader.socketName ?? '')) return undefined;
-      return SOCKET_NAME_PATTERN.test(socketName)
-        ? undefined
-        : { kind: 'socketNameFormat', message: 'rfidReaders.dialogs.updateRfidReader.errors.socketNameFormat' };
-    });
-  });
-
-  // the device keeps connecting with its old socket name until someone changes it there as well
-  protected readonly changedSocketName = computed(() => {
-    const field = this.rfidReaderForm.socketName();
-    const socketName = field.value();
-    return socketName && field.valid() && socketName !== (this.data.rfidReader.socketName ?? '') ? socketName : null;
   });
 
   // --------------------------------------------------------------------------

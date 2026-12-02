@@ -797,14 +797,11 @@
         "title": "Lesegerät bearbeiten",
         "hints": {
           "name": "So erscheint das Gerät in Listen und Meldungen, z. B. „Tor Ausgang“.",
-          "socketName": "Nur Kleinbuchstaben, Ziffern und Bindestriche. Muss mit der Konfiguration auf dem Gerät übereinstimmen.",
-          "socketNameChanged": "Das Gerät verbindet sich erst wieder, wenn der Socket-Name auch auf dem Gerät geändert wurde:",
           "macAddressFixed": "MAC-Adresse (fest)",
           "type": "im Abschnitt „Gerätetyp“ ändern"
         },
         "errors": {
-          "nameExists": "Ein anderes Gerät heißt bereits so",
-          "socketNameFormat": "Ungültiges Zeichen – erlaubt sind a–z, 0–9 und „-“"
+          "nameExists": "Ein anderes Gerät heißt bereits so"
         }
       }
     },

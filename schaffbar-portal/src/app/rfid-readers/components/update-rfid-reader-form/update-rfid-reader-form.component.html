@@ -23,24 +23,8 @@
       </label>
       <mat-form-field class="full-width mono-field" subscriptSizing="dynamic">
         <input id="socketName" matInput spellcheck="false" [formField]="rfidReaderForm.socketName" />
-        <mat-hint>{{ 'rfidReaders.dialogs.updateRfidReader.hints.socketName' | translate }}</mat-hint>
-        <mat-error>
-          <schbar-field-error
-            [field]="rfidReaderForm.socketName"
-            label="rfidReaders.shared.rfidReaderProperties.socketName" />
-        </mat-error>
       </mat-form-field>
     </div>
-
-    @if (changedSocketName(); as socketName) {
-      <div class="socket-name-changed" role="status">
-        <mat-icon aria-hidden="true">warning</mat-icon>
-        <span>
-          {{ 'rfidReaders.dialogs.updateRfidReader.hints.socketNameChanged' | translate }}
-          <strong class="mono">{{ socketName }}</strong>
-        </span>
-      </div>
-    }
 
     <dl class="fixed-values">
       <div>
