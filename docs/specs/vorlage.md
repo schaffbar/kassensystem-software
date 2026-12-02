@@ -42,7 +42,7 @@ Felder, Fehlercodes, Verhalten im Portal, Geräte. Jede Zeile entschieden oder a
 
 ### Umfang
 
-<!-- Was Backend, Portal und Doku ändern (Klassen, Seiten, README, entscheidungen.md, aufgaben.md) – und was
+<!-- Was Backend, Portal und Doku ändern (Klassen, Seiten, README, ADR, aufgaben.md) – und was
 ausdrücklich nicht dazugehört. -->
 
 ### Offene Fragen
@@ -71,7 +71,7 @@ Freigabe. -->
 
 <!--
 - Geändert: API-Schicht, Feature, Seiten und Dialoge, Übersetzungen de/en.
-- Entscheidungen, die in docs/entscheidungen.md eingetragen wurden.
+- Entscheidungen, die in der README.md eines Features eingetragen wurden.
 - Specs, Ergebnis von `npm run check`.
 - Für die Abnahme: welche Seiten, Zustände und Dialoge im Browser anzusehen sind und wie jeder Zustand entsteht
   (welche Anfrage mit welcher Antwort simuliert wird).
