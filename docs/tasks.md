@@ -14,11 +14,10 @@ Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): d
 
 1. [Nach dem nächsten Deploy prüfen](#nach-dem-nächsten-deploy-prüfen) – sobald Backend und Portal auf dem Server
    laufen.
-2. [Regeln, die nur das Portal prüft](#regeln-die-nur-das-portal-prüft) – das Format des Socket-Namens (R-4).
-3. [Portal ohne Backend](#portal-ohne-backend).
-4. [Backend-Funktionen für das Portal](#backend-funktionen-für-das-portal) – vorher das
+2. [Portal ohne Backend](#portal-ohne-backend).
+3. [Backend-Funktionen für das Portal](#backend-funktionen-für-das-portal) – vorher das
    [fachlich zu Klärende](#fachlich-zu-klären).
-5. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
+4. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
 
 ## Nach dem nächsten Deploy prüfen
 
@@ -59,15 +58,6 @@ Noch offen aus den Piloten:
   weiter.
 - [ ] Last unter WSL: Unter hoher Last (≈ 39 bei 4 Kernen) brach `npm run check` mit Zeitüberschreitungen in fremden
   Specs ab, und WSL stürzte einmal während der Rolle Portal ab – beobachten.
-
-## Regeln, die nur das Portal prüft
-
-Aus den Abschnitten „Open Rules“ der `README.md` der Aggregate. Jede Regel mit dem Skill `business-rule`, vom Vertrag
-bis zur Erklärung im Portal; danach steht sie unter „Business Rules / Invariants“ und fällt hier weg.
-
-| Regel | Was | Hinweis |
-| --- | --- | --- |
-| R-4 | Socket-Name nur `a–z`, `0–9`, `-` | nur bei einer Änderung prüfen – bestehende Namen wie „Socket 43“ bleiben gültig (wie im Portal) |
 
 ## Portal ohne Backend
 
@@ -194,5 +184,3 @@ Fragen an die Werkstatt, nicht an den Code – vor den Funktionen, die davon abh
   wenn das Tor am Ausgang offline war?
 - [ ] Tag-IDs: immer 4 oder 7 Byte (8 bzw. 14 Hex-Zeichen)? – für „Tag manuell erfassen“.
 - [ ] Gibt es einen Leihtag-Kasten mit nummerierten Tags? – für die Leihtag-Nummer.
-- [ ] Was ist der Socket-Name genau, muss er auf dem Gerät gleich sein? Muss er eindeutig sein (im Redesign geplant,
-  steht in keiner README)? – für R-4.
