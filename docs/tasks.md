@@ -37,7 +37,7 @@ Pfade geändert. Auf dem Server prüfen:
 
 Ziel: Für ein Issue, das Piotr annimmt (z. B. per Label), läuft der Weg von der Anforderung bis zum Pull Request mit
 Agenten. Lokal läuft das seit den drei Piloten (24.–28.11.2026): die Rollen in `.claude/agents/`, die Hauptsitzung
-führt sie nach dem Skill `pipeline`, die Übergabe steht in `docs/specs/<kurzname>.md`; die Entscheidung dazu in
+führt sie nach dem Skill `pipeline`, die Übergabe steht in `docs/specs/<name>.md`; die Entscheidung dazu in
 [ADR 0007](adr/0007-agent-pipeline-with-roles.md). Offen ist der Weg zur Action:
 
 1. [ ] Git-Regel für die Pipeline: ein Agent arbeitet auf seinem eigenen Branch und öffnet einen PR, `main` bleibt bei

@@ -18,7 +18,7 @@ may take those alone.
 - **Backend and portal separate:** one role each, with its own skills, checks and folders and a smaller context – at
   the price of one more handover. The portal builds after the backend, against the contract of the spec and the
   backend's report.
-- **Handover in one file per task:** `docs/specs/<kurzname>.md` from `docs/specs/template.md`, each role writes its
+- **Handover in one file per task:** `docs/specs/<name>.md` from `docs/specs/template.md`, each role writes its
   section; what a role has to know is there, not in the chat. Deleted after the merge.
 - **Piotr makes the decisions:** a role puts open points as a question and stops instead of guessing; only Piotr
   releases a spec.

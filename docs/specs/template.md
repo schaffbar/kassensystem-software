@@ -1,89 +1,89 @@
-# {Aufgabe in einem Satz}
+# {The task in one sentence}
 
 <!--
-Übergabedatei der Agenten-Pipeline (docs/tasks.md, „Agenten-Pipeline“): eine Datei pro Aufgabe, angelegt von der
-Rolle Spec als Kopie dieser Vorlage – docs/specs/<kurzname>.md, Kurzname auf Englisch in kebab-case
-(r6-reader-names-unique.md). Sie liegt auf dem Branch der Aufgabe und wird nach dem Merge gelöscht.
+Handover file of the agent pipeline (docs/tasks.md, "Agenten-Pipeline"): one file per task, created by the role spec as
+a copy of this template – docs/specs/<name>.md, the name in English kebab-case (r6-reader-names-unique.md). It lives
+on the task's branch and is deleted after the merge.
 
-- Jede Rolle schreibt nur ihren eigenen Abschnitt; die Abschnitte davor liest sie, ändert sie aber nicht.
-- Was eine Rolle wissen muss, steht in dieser Datei – nicht im Chat-Verlauf.
-- Eine Frage, die erst später auftaucht (das Backend findet einen Widerspruch zur Spec), kommt unter „Offene Fragen“
-  im eigenen Abschnitt – und die Rolle hält an, statt zu raten.
-- Nur Piotr beantwortet Fragen und gibt frei.
-- Die Kommentare dieser Vorlage dürfen stehen bleiben.
+- Each role writes only its own section; it reads the sections before it but does not change them.
+- What a role has to know is in this file – not in the chat history.
+- A question that comes up only later (the backend finds a contradiction to the spec) goes under "Open questions" in
+  the role's own section – and the role stops instead of guessing.
+- Only Piotr answers questions and releases.
+- The comments of this template may stay.
 -->
 
-- **Quelle:** {Issue, Abschnitt in docs/tasks.md, Artboard des Prototyps}
-- **Branch:** {Name}
-- **Stand:** Spec – wartet auf Freigabe | freigegeben | Backend fertig | Portal fertig | abgenommen | Review fertig
+- **Source:** {issue, section in docs/tasks.md, artboard of the prototype}
+- **Branch:** {name}
+- **State:** spec – waiting for release | released | backend done | portal done | checked | review done
 
 ## 1. Spec
 
-### Auftrag
+### Task
 
-<!-- Was soll sich ändern und warum – zwei, drei Sätze, aus Sicht der Werkstatt. -->
+<!-- What should change and why – two, three sentences, from the workshop's view. -->
 
-### Heute
+### Today
 
-<!-- Was es schon gibt: Regeln in den README der Aggregate, Endpunkte, Seiten und Dialoge im Portal, mit Pfaden. -->
+<!-- What already exists: rules in the aggregate READMEs, endpoints, pages and dialogs in the portal, with paths. -->
 
-### Vertrag
+### Contract
 
 <!--
-Die Entscheidungen, gegen die Backend und Portal bauen. Für eine Geschäftsregel die Tabelle aus dem Skill
-business-rule („The contract“): Id und Regel, genaue Bedingung, wann geprüft wird, bestehende Daten, Ort der Regel,
-Exception und Code, Fehlertext de/en, API-Änderung, Verhalten im Portal, Geräte. Für anderes: geänderte Endpunkte und
-Felder, Fehlercodes, Verhalten im Portal, Geräte. Jede Zeile entschieden oder als offene Frage unten.
+The decisions backend and portal build against. For a business rule the table from the skill business-rule ("The
+contract"): id and rule, exact condition, when it is checked, existing data, where the rule lives, exception and code,
+error text de/en, API change, portal behaviour, devices. For anything else: changed endpoints and fields, error codes,
+portal behaviour, devices. Every row decided or an open question below.
 -->
 
-| Entscheidung | Festgelegt |
+| Decision | Settled |
 | --- | --- |
 | | |
 
-### Umfang
+### Scope
 
-<!-- Was Backend, Portal und Doku ändern (Klassen, Seiten, README, ADR, tasks.md) – und was
-ausdrücklich nicht dazugehört. -->
+<!-- What backend, portal and docs change (classes, pages, README, ADR, tasks.md) – and what explicitly does not
+belong to it. -->
 
-### Offene Fragen
+### Open questions
 
-<!-- Jede Frage mit den Möglichkeiten und einer Empfehlung; Piotr antwortet darunter. Ohne beantwortete Fragen keine
-Freigabe. -->
+<!-- Each question with the options and a recommendation; Piotr answers below it. No release without answered
+questions. -->
 
-- [ ] {Frage} – Möglichkeiten: … – Empfehlung: …
-  Antwort:
+- [ ] {question} – options: … – recommendation: …
+  Answer:
 
-### Freigabe
+### Release
 
-<!-- Nur Piotr: „Freigegeben am <Datum>“. Erst danach beginnt das Backend. -->
+<!-- Only Piotr: "Released on <date>". Only then the backend starts. -->
 
-## 2. Bericht Backend
-
-<!--
-- Geändert: Regeln (README-Zeilen), Exceptions und Codes, Klassen.
-- Vertrag: wie in der Spec – oder jede Abweichung mit Grund (das Portal baut auf diesem Abschnitt).
-- Tests: welche, Ergebnis von `mvn -q test` (Anzahl).
-- Für den Deploy: Neustart, Migration.
-- Nicht gemacht, nicht geprüft, offene Fragen.
--->
-
-## 3. Bericht Portal
+## 2. Backend report
 
 <!--
-- Geändert: API-Schicht, Feature, Seiten und Dialoge, Übersetzungen de/en.
-- Entscheidungen, die in der README.md eines Features eingetragen wurden.
-- Specs, Ergebnis von `npm run check`.
-- Für die Abnahme: welche Seiten, Zustände und Dialoge im Browser anzusehen sind und wie jeder Zustand entsteht
-  (welche Anfrage mit welcher Antwort simuliert wird).
-- Abweichungen vom Vertrag, nicht gemacht, offene Fragen.
+- Changed: rules (README rows), exceptions and codes, classes.
+- Contract: as in the spec – or every deviation with its reason (the portal builds on this section).
+- Tests: which ones, result of `mvn -q test` (count).
+- For the deploy: restart, migration.
+- Not done, not checked, open questions.
 -->
 
-## 4. Abnahme im Browser
+## 3. Portal report
 
-<!-- Seiten, Zustände (auch simulierte Antworten), Desktop und Handy; was gefunden wurde. Nichts in die Datenbank
-geschrieben (Skill verify-ui); Screenshots liegen nicht im Repo. -->
+<!--
+- Changed: API layer, feature, pages and dialogs, translations de/en.
+- Decisions entered in a feature's README.md.
+- Specs, result of `npm run check`.
+- For the browser check: which pages, states and dialogs to look at in the browser and how each state comes about
+  (which request is simulated with which response).
+- Deviations from the contract, not done, open questions.
+-->
+
+## 4. Browser check
+
+<!-- Pages, states (simulated responses too), desktop and phone; what was found. Nothing written to the database
+(skill verify-ui); screenshots are not in the repo. -->
 
 ## 5. Review
 
-<!-- Befunde gegen CLAUDE.md und die Skills: Datei und Zeile, verletzte Regel, muss / sollte, Stand (offen, behoben).
-Ohne die Begründung des Autors gelesen. -->
+<!-- Findings against CLAUDE.md and the skills: file and line, rule broken, must / should, state (open, fixed). Read
+without the author's reasoning. -->

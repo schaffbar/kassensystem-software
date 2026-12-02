@@ -19,5 +19,5 @@ patterns for the same thing, it picks one – or a third. Checks (ArchUnit, ESLi
 
 - A skill refers to real code as its model; the code does not contradict it.
 - A new rule goes into the skill in the same change as the code; a task may change a skill when the spec names it in
-  its scope ("Umfang").
+  its scope.
 - Agents and humans read the same rules; a gap in a skill shows up as a finding in the review.
