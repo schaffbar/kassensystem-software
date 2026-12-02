@@ -1,25 +1,25 @@
-# 0005 – Der Vertrag mit der Firmware bleibt
+# 0005 – The contract with the firmware stays
 
-- **Status:** angenommen
-- **Datum:** 13.11.2026
+- **Status:** accepted
+- **Date:** 13.11.2026
 
-## Kontext
+## Context
 
-Die RFID-Lesegeräte (Türwächter, Schaltbox, Theke) sprechen mit dem Backend über eigene Endpunkte (`/device/…`). Ihre
-Firmware ist ausgeliefert und lässt sich nicht im selben Schritt wie das Backend ändern. Die Geräte-API folgt deshalb
-nicht den Regeln der übrigen API (ADR 0003).
+The RFID readers (gate keeper, switch box, counter) talk to the backend through endpoints of their own (`/device/…`).
+Their firmware is deployed and cannot be changed in the same step as the backend. The device API therefore does not
+follow the rules of the rest of the API (ADR 0003).
 
-## Entscheidung
+## Decision
 
-- **Der Vertrag mit der Firmware bleibt:** Feldnamen, deutsche Texte für das Display, immer `200` – auch bei einer
-  abgelehnten Aktion.
-- **Die Logik liegt in Use Cases** wie bei jeder Änderung (ADR 0001); der `DeviceController` übersetzt nur.
-- Wo das nicht passt, wird am einzelnen Endpunkt entschieden (Beispiel: die Schaltbox ohne Werkzeug, R-8, prüft
-  vorerst der Controller).
+- **The contract with the firmware stays:** field names, German texts for the display, always `200` – also for a
+  rejected action.
+- **The logic lives in use cases** as for every change (ADR 0001); the `DeviceController` only translates.
+- Where that does not fit, it is decided at the single endpoint (example: the switch box without a tool, R-8, is
+  checked by the controller for now).
 
-## Folgen
+## Consequences
 
-- Eine Regel, die ein Gerät treffen kann, braucht neben ihrem Code einen Text in `DeviceMessages` und einen Gerätetest
-  (Skill `rest-api`).
-- Ein geänderter Text am Display kann die Firmware treffen, wenn sie den Text vergleicht – nach einem Deploy prüfen.
-- Ein Umbau der Geräte-Schnittstellen ist eine eigene Aufgabe, zusammen mit der Firmware.
+- A rule that can hit a device needs, besides its code, a text in `DeviceMessages` and a device test (skill
+  `rest-api`).
+- A changed text on the display can hit the firmware if it compares the text – check after a deploy.
+- Rebuilding the device interfaces is a task of its own, together with the firmware.

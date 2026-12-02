@@ -1,25 +1,24 @@
-# 0002 – Jede Datenbankänderung erzeugt ein Event, die Outbox ist das Änderungsprotokoll
+# 0002 – Every database change creates an event, the outbox is the change log
 
-- **Status:** angenommen
-- **Datum:** 16.11.2026, ergänzt 22.11.2026
+- **Status:** accepted
+- **Date:** 16.11.2026, amended 22.11.2026
 
-## Kontext
+## Context
 
-Die Services schreiben zu ihren Änderungen ein Event in die Outbox-Tabelle (`OutboxEventStore`). Die Historie einer
-Tag-Zuweisung (`RfidTagAssignmentHistory`) wurde ohne Event geschrieben – eine Abkürzung, keine Absicht. Einen Abnehmer
-der Events gibt es nicht.
+The services write an event for their changes into the outbox table (`OutboxEventStore`). The history of a tag
+assignment (`RfidTagAssignmentHistory`) was written without an event – a shortcut, not an intention. There is no
+consumer of the events.
 
-## Entscheidung
+## Decision
 
-- **Jede Änderung in der Datenbank erzeugt ein Event**, auch Löschen und das Schreiben einer inneren Entity. Die
-  Änderung einer inneren Entity steht im Event ihres Aggregats.
-- **Die Outbox bleibt ohne Relay** (22.11.2026): vorerst liest niemand die Events; die Outbox ist das
-  Änderungsprotokoll. Die Spalten `processed`, `processedAt` und `owner` bleiben als Vorbereitung für einen späteren
-  Abnehmer.
+- **Every change in the database creates an event**, deleting and writing an inner entity as well. The change of an
+  inner entity is in the event of its aggregate.
+- **The outbox stays without a relay** (22.11.2026): for now nobody reads the events; the outbox is the change log. The
+  columns `processed`, `processedAt` and `owner` stay as preparation for a later consumer.
 
-## Folgen
+## Consequences
 
-- Jede Änderung ist im Nachhinein nachvollziehbar – wer, was, wann – auch ein automatischer Abbruch durch einen Job.
-- Eine Änderung ohne Event ist ein Fehler, keine Ermessensfrage; neue Use Cases und Jobs müssen ein Event erzeugen.
-- Ein späterer Abnehmer (Relay) kann ohne Änderung an den Services dazukommen.
-- Wie Events und Payloads gebaut werden: Skill `aggregate`.
+- Every change can be traced afterwards – who, what, when – an automatic cancellation by a job as well.
+- A change without an event is a bug, not a judgement call; new use cases and jobs have to create an event.
+- A later consumer (relay) can be added without changing the services.
+- How events and payloads are built: skill `aggregate`.

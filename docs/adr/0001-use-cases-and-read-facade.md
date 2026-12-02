@@ -1,25 +1,24 @@
-# 0001 – Änderungen über Use Cases, Abfragen über die Read Facade
+# 0001 – Changes through use cases, queries through the read facade
 
-- **Status:** angenommen
-- **Datum:** 13.11.2026, ergänzt 15.11.2026
+- **Status:** accepted
+- **Date:** 13.11.2026, amended 15.11.2026
 
-## Kontext
+## Context
 
-Eine Regel, die ein zweites Aggregat braucht („ein Lesegerät mit Werkzeug kann nicht gelöscht werden“), braucht einen
-Ort zwischen Controller und Service. Ruft ein Controller mal einen Service, mal einen Use Case auf, muss für jede neue
-Regel erst der Controller umgebaut werden – und Agenten kopieren, was sie im Code vorfinden, auch zwei Muster für
-dasselbe.
+A rule that needs a second aggregate ("a reader with a tool cannot be deleted") needs a place between controller and
+service. If a controller calls a service one time and a use case the next, the controller has to be rebuilt for every
+new rule first – and agents copy what they find in the code, two patterns for the same thing as well.
 
-## Entscheidung
+## Decision
 
-- **Jede Änderung geht über einen Use Case** (`use_case/`), auch eine reine Weiterleitung an einen Service.
-- **Jede Abfrage eines Controllers geht über seine Read Facade** (`read_facade/`, nach dem Controller benannt) – eine
-  pro Controller.
-- Ein Controller kennt keine Services und keine Repositories.
+- **Every change goes through a use case** (`use_case/`), even one that only forwards to a service.
+- **Every query of a controller goes through its read facade** (`read_facade/`, named after the controller) – one per
+  controller.
+- A controller knows no services and no repositories.
 
-## Folgen
+## Consequences
 
-- Eine Regel mit einem zweiten Aggregat kommt in den Use Case, der schon da ist – kein Umbau des Controllers.
-- Jeder Controller sieht gleich aus; das Muster ist für Mensch und Agent eindeutig.
-- Mehr Klassen: ein Use Case, der nur weiterleitet, hat einen Pfad und keinen eigenen Test.
-- Die Regeln im Einzelnen: Skills `use-case` und `rest-api`.
+- A rule with a second aggregate goes into the use case that is already there – no rebuilding of the controller.
+- Every controller looks the same; the pattern is unambiguous for humans and agents.
+- More classes: a use case that only forwards has one path and no test of its own.
+- The rules in detail: skills `use-case` and `rest-api`.

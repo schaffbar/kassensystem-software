@@ -1,24 +1,23 @@
-# 0008 – Skills sind das Wissen – erst vereinheitlichen
+# 0008 – Skills are the knowledge – unify first
 
-- **Status:** angenommen
-- **Datum:** 13.11.2026
+- **Status:** accepted
+- **Date:** 13.11.2026
 
-## Kontext
+## Context
 
-Agenten schreiben Code nach dem, was sie im Projekt vorfinden: eine Regel im Text, ein Beispiel im Code. Findet ein
-Agent zwei Muster für dasselbe, wählt er eines – oder ein drittes. Prüfungen (ArchUnit, ESLint) fangen nur einen Teil
-der Regeln ab.
+Agents write code after what they find in the project: a rule in a text, an example in the code. If an agent finds two
+patterns for the same thing, it picks one – or a third. Checks (ArchUnit, ESLint) catch only part of the rules.
 
-## Entscheidung
+## Decision
 
-- **Die Skills sind die Dokumentation des Teams:** jede Regel, wie etwas hier gebaut wird, steht in einem Skill – mit
-  Grund und Beispiel; ArchUnit und ESLint setzen nur einen Teil davon durch.
-- **Erst vereinheitlichen, dann Skills:** bevor ein Skill geschrieben wird, wird der Code auf ein Muster gebracht – das
-  Backend wurde vereinheitlicht, bevor seine Skills entstanden.
+- **The skills are the documentation of the team:** every rule of how something is built here is in a skill – with a
+  reason and an example; ArchUnit and ESLint enforce only part of it.
+- **Unify first, then skills:** before a skill is written, the code is brought to one pattern – the backend was unified
+  before its skills were written.
 
-## Folgen
+## Consequences
 
-- Ein Skill verweist auf echten Code als Vorbild; der Code widerspricht ihm nicht.
-- Eine neue Regel kommt in den Skill im selben Change wie der Code; eine Aufgabe darf einen Skill ändern, wenn die
-  Spec es im Umfang nennt.
-- Agenten und Menschen lesen dieselben Regeln; eine Lücke im Skill zeigt sich als Befund im Review.
+- A skill refers to real code as its model; the code does not contradict it.
+- A new rule goes into the skill in the same change as the code; a task may change a skill when the spec names it in
+  its scope ("Umfang").
+- Agents and humans read the same rules; a gap in a skill shows up as a finding in the review.

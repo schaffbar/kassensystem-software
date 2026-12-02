@@ -1,26 +1,25 @@
-# 0003 – Fehler als Code und Status
+# 0003 – Errors as code and status
 
-- **Status:** angenommen
-- **Datum:** 13.11.2026
+- **Status:** accepted
+- **Date:** 13.11.2026
 
-## Kontext
+## Context
 
-Das Portal ist zweisprachig (Deutsch, Englisch) und soll bei einer abgelehnten Aktion erklären, was sie sperrt und was
-zu tun ist. Ein Text aus dem Backend wäre nur in einer Sprache und ließe sich nicht von einem anderen Fehler
-unterscheiden.
+The portal is bilingual (German, English) and is meant to explain, for a rejected action, what blocks it and what to
+do. A text from the backend would be in one language only and could not be told apart from another error.
 
-## Entscheidung
+## Decision
 
-- **Das Backend schickt einen stabilen `code`**, das Portal übersetzt ihn (`shared.errors.<CODE>`). Die Texte bleiben
-  dort, wo die Sprachen sind; `detail` ist englisch und nur für das Log.
-- **Drei Arten von Fehlern:** gibt es nicht → `404`, Regel verletzt → `409`, Eingabe ungültig → `400`. Was nicht sein
-  kann, ist eine `IllegalStateException` (`500`), keine eigene Klasse.
-- Die Antwort ist ein Problem Detail (RFC 9457) mit `code`.
+- **The backend sends a stable `code`**, the portal translates it (`shared.errors.<CODE>`). The texts stay where the
+  languages are; `detail` is English and only for the log.
+- **Three kinds of errors:** does not exist → `404`, rule broken → `409`, invalid input → `400`. What cannot happen is
+  an `IllegalStateException` (`500`), not a class of its own.
+- The response is a problem detail (RFC 9457) with `code`.
 
-## Folgen
+## Consequences
 
-- Jede Regel hat eine eigene Exception mit `CODE`, und jeder neue Code braucht im selben Change seine Übersetzung im
-  Portal – sonst zeigt das Portal die allgemeine Meldung.
-- Ein Code wird wie ein Teil der API behandelt: umbenennen nur zusammen mit dem Portal (Skill `business-rule`).
-- Die Geräte bekommen ihre Texte weiter vom Backend (ADR 0005, `DeviceMessages`).
-- Wie Exceptions und Antworten gebaut werden: Skills `aggregate` und `rest-api`.
+- Every rule has an exception of its own with a `CODE`, and every new code needs its translation in the portal in the
+  same change – otherwise the portal shows the general message.
+- A code is treated like a part of the API: renamed only together with the portal (skill `business-rule`).
+- The devices still get their texts from the backend (ADR 0005, `DeviceMessages`).
+- How exceptions and responses are built: skills `aggregate` and `rest-api`.

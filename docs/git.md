@@ -1,24 +1,24 @@
 # Git
 
-## Teile vom branch zu neuen repository verschieben
+## Move parts of a branch to a new repository
 
-### Phase 1: Temporären Clone vorbereiten
+### Phase 1: Prepare a temporary clone
 
-`kassensystem` in ein temporäres Verzeichnis klonen (Branch `piotr`):
+Clone `kassensystem` into a temporary directory (branch `piotr`):
 
 ```bash
 git clone --branch piotr /Users/krantzp/source/private/kassensystem /tmp/kassensystem-migrate
 ```
 
-`git-filter-repo` installieren (falls nicht vorhanden):
+Install `git-filter-repo` (if not present):
 
 ```bash
 brew install git-filter-repo
 ```
 
-### Phase 2: History filtern
+### Phase 2: Filter the history
 
-Nur die gewünschten Pfade behalten — alle anderen Commits/Dateien werden entfernt:
+Keep only the wanted paths — all other commits/files are removed:
 
 ```bash
 cd /tmp/kassensystem-migrate
@@ -31,11 +31,11 @@ git filter-repo \
   --path workshop-usage.md
 ```
 
-Commits, die _nur_ Hardware-Dateien berührt haben, werden automatisch gedroppt.
+Commits that touched _only_ hardware files are dropped automatically.
 
-### Phase 3: In kassensystem-software mergen
+### Phase 3: Merge into kassensystem-software
 
-Den gefilterten Clone als Remote hinzufügen:
+Add the filtered clone as a remote:
 
 ```bash
 cd /Users/krantzp/source/private/kassensystem-software
@@ -43,33 +43,33 @@ git remote add migration /tmp/kassensystem-migrate
 git fetch migration
 ```
 
-Merge mit `--allow-unrelated-histories` (da unterschiedliche Repo-Wurzeln):
+Merge with `--allow-unrelated-histories` (the repo roots differ):
 
 ```bash
 git merge migration/piotr --allow-unrelated-histories
 ```
 
-Temporären Remote entfernen:
+Remove the temporary remote:
 
 ```bash
 git remote remove migration
 ```
 
-### Phase 4: Aufräumen
+### Phase 4: Clean up
 
-Temporären Clone löschen: `rm -rf /tmp/kassensystem-migrate`
+Delete the temporary clone: `rm -rf /tmp/kassensystem-migrate`
 Push: `git push origin main`
 
 ### Verification
 
-1. Nach filter-repo: `git log --oneline` im Temp-Clone → nur relevante Commits vorhanden
-2. Nach Merge: `git log --oneline` in kassensystem-software → History ist vollständig
-3. `ls` zeigt schaffbar-backend, schaffbar-portal und die Doku-Dateien
-4. Keine Hardware-Dateien vorhanden: `find . -path './platine*' -o -path './ArduinoIDE*'` → leer
+1. After filter-repo: `git log --oneline` in the temp clone → only relevant commits present
+2. After the merge: `git log --oneline` in kassensystem-software → the history is complete
+3. `ls` shows schaffbar-backend, schaffbar-portal and the doc files
+4. No hardware files present: `find . -path './platine*' -o -path './ArduinoIDE*'` → empty
 
 ### Decisions
 
-- timeMachine wird **nicht** migriert
-- Commits die ausschließlich ausgeschlossene Dateien betrafen, fallen weg (gewollt)
-- Original-Repo `kassensystem` bleibt vollständig unverändert
-- Verzeichnisstruktur bleibt identisch
+- timeMachine is **not** migrated
+- Commits that only touched excluded files are dropped (intended)
+- The original repo `kassensystem` stays completely unchanged
+- The directory structure stays identical

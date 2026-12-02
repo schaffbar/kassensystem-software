@@ -1,23 +1,23 @@
-# 0004 – Zeit der Werkstatt in `Europe/Berlin`
+# 0004 – Workshop time in `Europe/Berlin`
 
-- **Status:** angenommen
-- **Datum:** 23.11.2026
+- **Status:** accepted
+- **Date:** 23.11.2026
 
-## Kontext
+## Context
 
-„Heute“ (für die Altersgruppe und die Prüfung des Geburtsdatums) und die Uhrzeit am Display der Geräte kamen aus der
-Zeitzone der JVM – also aus dem Server, dem Docker-Image oder einer Variablen `TZ`. Das Ergebnis hing davon ab, wo das
-Backend läuft.
+"Today" (for the age group and the check of the date of birth) and the time on the devices' display came from the time
+zone of the JVM – that is, from the server, the Docker image or a variable `TZ`. The result depended on where the
+backend runs.
 
-## Entscheidung
+## Decision
 
-- **Gespeichert wird `Instant`.**
-- **„Heute“ und die Uhrzeit am Gerät kommen aus der festen Zone `Europe/Berlin`** (`shared/time/WorkshopTime`), nie
-  aus der Zeitzone der JVM.
+- **`Instant` is stored.**
+- **"Today" and the time on the device come from the fixed zone `Europe/Berlin`** (`shared/time/WorkshopTime`), never
+  from the time zone of the JVM.
 
-## Folgen
+## Consequences
 
-- Das Verhalten hängt nicht vom Server ab; `TZ` in Image oder Compose ist nicht nötig.
-- Jede Stelle, die einen Tag oder eine Uhrzeit der Werkstatt braucht, nimmt `WorkshopTime` – nie `LocalDate.now()`
-  oder `ZoneId.systemDefault()`.
-- Eine zweite Werkstatt in einer anderen Zone würde die Zone zu einer Einstellung machen.
+- The behaviour does not depend on the server; `TZ` in the image or in compose is not needed.
+- Every place that needs a day or a time of the workshop takes `WorkshopTime` – never `LocalDate.now()` or
+  `ZoneId.systemDefault()`.
+- A second workshop in another zone would turn the zone into a setting.

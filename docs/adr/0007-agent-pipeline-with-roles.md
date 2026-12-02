@@ -1,34 +1,35 @@
-# 0007 – Agenten-Pipeline mit Rollen
+# 0007 – Agent pipeline with roles
 
-- **Status:** angenommen
-- **Datum:** 23.11.2026, ergänzt 24.11.2026 und nach den Piloten 28.11.2026
+- **Status:** accepted
+- **Date:** 23.11.2026, amended 24.11.2026 and after the pilots 28.11.2026
 
-## Kontext
+## Context
 
-Aufgaben sollen von der Anforderung bis zum Pull Request mit Agenten laufen. Zur Wahl standen ein Agent pro Thema (etwa
-ein Regel-Agent) oder wenige Rollen entlang des Weges. Jede Übergabe zwischen Agenten verliert Wissen, und die
-wertvollsten Momente im Redesign waren Entscheidungen (Banner trotz WS-5, Leihtag-Filter, Löschkonzept) – die darf kein
-Agent allein treffen.
+Tasks are meant to run with agents from the requirement to the pull request. The choice was one agent per topic (a
+rule agent, say) or a few roles along the way. Every handover between agents loses knowledge, and the most valuable
+moments of the redesign were decisions (the banner despite WS-5, the loan tag filter, the deletion concept) – no agent
+may take those alone.
 
-## Entscheidung
+## Decision
 
-- **Rollen statt eines Agenten pro Thema:** `spec`, `implement-backend`, `implement-portal`, `verify`, `review`
-  (`.claude/agents/`). Das Wissen steckt in den Skills, mehrere Rollen nutzen dieselben (ADR 0008); eine
-  Geschäftsregel setzen sie mit dem Skill `business-rule` um.
-- **Backend und Portal getrennt:** je eine Rolle mit eigenen Skills, Prüfungen und Ordnern und kleinerem Kontext –
-  dafür eine Übergabe mehr. Das Portal baut nach dem Backend, gegen den Vertrag der Spec und den Bericht des Backends.
-- **Übergabe in einer Datei pro Aufgabe:** `docs/specs/<kurzname>.md` nach `docs/specs/template.md`, jede Rolle schreibt
-  ihren Abschnitt; was eine Rolle wissen muss, steht dort und nicht im Chat. Nach dem Merge gelöscht.
-- **Entscheidungen trifft Piotr:** eine Rolle stellt offene Punkte als Frage und hält an, statt zu raten; nur Piotr
-  gibt eine Spec frei.
-- **Die Hauptsitzung führt:** ein Sub-Agent kann keinen Sub-Agenten starten – die Hauptsitzung ruft die Rollen
-  nacheinander auf, legt Piotr die Fragen vor und schreibt nur, was keiner Rolle gehört (Skill `pipeline`). Einen
-  Befund behebt die Rolle, die den Code geschrieben hat.
+- **Roles instead of one agent per topic:** `spec`, `implement-backend`, `implement-portal`, `verify`, `review`
+  (`.claude/agents/`). The knowledge is in the skills, several roles use the same ones (ADR 0008); a business rule is
+  built with the skill `business-rule`.
+- **Backend and portal separate:** one role each, with its own skills, checks and folders and a smaller context – at
+  the price of one more handover. The portal builds after the backend, against the contract of the spec and the
+  backend's report.
+- **Handover in one file per task:** `docs/specs/<kurzname>.md` from `docs/specs/template.md`, each role writes its
+  section; what a role has to know is there, not in the chat. Deleted after the merge.
+- **Piotr makes the decisions:** a role puts open points as a question and stops instead of guessing; only Piotr
+  releases a spec.
+- **The main session leads:** a subagent cannot start a subagent – the main session calls the roles one after the
+  other, puts the questions to Piotr and writes only what belongs to no role (skill `pipeline`). A finding is fixed by
+  the role that wrote the code.
 
-## Folgen
+## Consequences
 
-- Drei Piloten (24.–28.11.2026: eine Regel, eine Funktion, nur Backend) liefen durch; die Übergabe über die Datei trug,
-  wo alles in der Datei stand – ein Hinweis nur im Chat ging verloren.
-- Je Rolle 3–9 min und 120–240 k Tokens; eine Aufgabe mit allen Rollen etwa 0,9 M Tokens.
-- Die Regeln der Hauptsitzung stehen im Skill `pipeline`, die der Rollen in ihren Definitionen; offen ist der Weg zur
-  GitHub Action (`docs/tasks.md`, „Agenten-Pipeline“).
+- Three pilots (24.–28.11.2026: a rule, a feature, backend only) went through; the handover through the file held
+  where everything was in the file – a hint that was only in the chat got lost.
+- 3–9 min and 120–240 k tokens per role; a task with all roles about 0.9 M tokens.
+- The rules of the main session are in the skill `pipeline`, those of the roles in their definitions; the way to the
+  GitHub Action is open (`docs/tasks.md`, "Agenten-Pipeline").

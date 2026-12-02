@@ -1,25 +1,25 @@
-# Architekturentscheidungen (ADR)
+# Architecture decisions (ADR)
 
-Entscheidungen mit Tragweite – solche, die mehrere Teile prägen, eine Alternative ausschließen und teuer zurückzudrehen
-sind. Jede in einer eigenen Datei, kurz nach Michael Nygard: Status, Kontext, Entscheidung, Folgen.
+Decisions with reach – those that shape several parts, rule out an alternative and are expensive to turn back. Each in
+a file of its own, short, after Michael Nygard: status, context, decision, consequences.
 
-Was nicht hierher gehört:
+What does not belong here:
 
-- eine Konvention (Namen, Pfade, Testmuster) – sie steht als Regel im Skill, ihr Grund dort in einem Satz;
-- eine fachliche Entscheidung des Backends – sie steht als „Why“ unter ihrer Regel in der `README.md` des Aggregats;
-- ein Verhalten des Portals – es steht in der `README.md` des Features (`schaffbar-portal/src/app/<feature>/`).
+- a convention (names, paths, test patterns) – it is a rule in the skill, its reason there in one sentence;
+- a business decision of the backend – it is the "Why" below its rule in the aggregate's `README.md`;
+- a behaviour of the portal – it is in the feature's `README.md` (`schaffbar-portal/src/app/<feature>/`).
 
-Pflege: eine neue ADR bekommt die nächste Nummer (`NNNN-title-in-kebab-case.md`, Dateiname englisch) und eine Zeile
-unten. Eine ADR wird nicht umgeschrieben, wenn sich die Entscheidung ändert: die neue ADR ersetzt sie, die alte bekommt
-den Status „ersetzt durch NNNN“. Eine Ergänzung, die die Entscheidung nicht ändert, kommt mit Datum dazu.
+Maintenance: a new ADR gets the next number (`NNNN-title-in-kebab-case.md`) and a row below. An ADR is not rewritten
+when the decision changes: the new ADR supersedes it, the old one gets the status "superseded by NNNN". An addition
+that does not change the decision is added with its date.
 
-| Nr. | Entscheidung | Status |
+| No. | Decision | Status |
 | --- | --- | --- |
-| [0001](0001-use-cases-and-read-facade.md) | Änderungen über Use Cases, Abfragen über die Read Facade | angenommen |
-| [0002](0002-event-for-every-database-change.md) | Jede Datenbankänderung erzeugt ein Event, die Outbox ist das Änderungsprotokoll | angenommen |
-| [0003](0003-errors-as-code-and-status.md) | Fehler als Code und Status | angenommen |
-| [0004](0004-workshop-time.md) | Zeit der Werkstatt in `Europe/Berlin` | angenommen |
-| [0005](0005-firmware-contract.md) | Der Vertrag mit der Firmware bleibt | angenommen |
-| [0006](0006-scheduled-jobs.md) | Jobs für Änderungen nach Zeitplan | angenommen |
-| [0007](0007-agent-pipeline-with-roles.md) | Agenten-Pipeline mit Rollen | angenommen |
-| [0008](0008-skills-are-the-knowledge.md) | Skills sind das Wissen – erst vereinheitlichen | angenommen |
+| [0001](0001-use-cases-and-read-facade.md) | Changes through use cases, queries through the read facade | accepted |
+| [0002](0002-event-for-every-database-change.md) | Every database change creates an event, the outbox is the change log | accepted |
+| [0003](0003-errors-as-code-and-status.md) | Errors as code and status | accepted |
+| [0004](0004-workshop-time.md) | Workshop time in `Europe/Berlin` | accepted |
+| [0005](0005-firmware-contract.md) | The contract with the firmware stays | accepted |
+| [0006](0006-scheduled-jobs.md) | Jobs for scheduled changes | accepted |
+| [0007](0007-agent-pipeline-with-roles.md) | Agent pipeline with roles | accepted |
+| [0008](0008-skills-are-the-knowledge.md) | Skills are the knowledge – unify first | accepted |

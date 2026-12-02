@@ -1,29 +1,29 @@
-# 0006 – Jobs für Änderungen nach Zeitplan
+# 0006 – Jobs for scheduled changes
 
-- **Status:** angenommen
-- **Datum:** 28.11.2026
+- **Status:** accepted
+- **Date:** 28.11.2026
 
-## Kontext
+## Context
 
-Eine wartende Tag-Anfrage, die niemand abschließt, blockiert alle anderen (TA-3). Sie soll nach einer Frist von selbst
-abbrechen (TA-13) – die erste Änderung im Backend, die kein Mensch und kein Gerät auslöst. Bis dahin gab es weder
-`@Scheduled` noch einen Ort dafür.
+A waiting tag request that nobody completes blocks all others (TA-3). It is meant to cancel itself after a deadline
+(TA-13) – the first change in the backend that neither a human nor a device triggers. Until then there was neither
+`@Scheduled` nor a place for it.
 
-## Entscheidung
+## Decision
 
-- **Eine Änderung nach Zeitplan startet ein Job** im Paket `job/`: `@Component` mit einer `@Scheduled`-Methode,
+- **A scheduled change is started by a job** in the package `job/`: a `@Component` with a `@Scheduled` method,
   `@EnableScheduling` in `SchedulingConfiguration`.
-- **Ein Job ist ein Einstieg wie ein Controller:** er ruft nur Use Cases (ArchUnit `jobsKnowOnlyUseCases`), die Logik
-  und das Event liegen dort (ADR 0001, 0002).
-- **Der Job rechnet den Stichtag einmal aus `Instant.now()` aus** und gibt ihn dem Use Case – getestet wird mit einem
-  festen Stichtag, nicht mit der Uhr.
-- **Kein ShedLock:** es läuft ein Backend-Container; mit einem zweiten müsste der Lauf gesperrt werden.
-- Einstellungen eines Jobs (die Frist) kommen aus einem Record mit `@ConfigurationProperties` neben dem Job.
+- **A job is an entry point like a controller:** it calls only use cases (ArchUnit `jobsKnowOnlyUseCases`), the logic
+  and the event live there (ADR 0001, 0002).
+- **The job computes the cutoff once from `Instant.now()`** and passes it to the use case – tests use a fixed cutoff,
+  not the clock.
+- **No ShedLock:** one backend container runs; with a second one the run would have to be locked.
+- Settings of a job (the deadline) come from a record with `@ConfigurationProperties` next to the job.
 
-## Folgen
+## Consequences
 
-- Erster Job: `RfidTagAssignmentCancelExpiredJob` (TA-13).
-- Tests eines Jobs brauchen weder Warten noch eine gestellte Uhr.
-- Gleichzeitig mit einem Menschen oder Gerät gewinnt, wer zuerst schreibt (`@Version`); ein gescheiterter Lauf steht
-  als Fehler im Log.
-- Die Regeln im Einzelnen: `schaffbar-backend/CLAUDE.md`, Skills `use-case` und `backend-testing`.
+- First job: `RfidTagAssignmentCancelExpiredJob` (TA-13).
+- Tests of a job need neither waiting nor a fixed clock.
+- Running at the same time as a human or a device, whoever writes first wins (`@Version`); a failed run is logged as
+  an error.
+- The rules in detail: `schaffbar-backend/CLAUDE.md`, skills `use-case` and `backend-testing`.
