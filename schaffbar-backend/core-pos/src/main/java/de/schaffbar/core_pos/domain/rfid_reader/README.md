@@ -12,7 +12,7 @@
 | `macAddress` | `String` | `@NotBlank`, `@Column(unique = true)` |
 | `type` | `RfidReaderType` | optional enum |
 | `name` | `String` | optional, unique ignoring case (R-6) |
-| `socketName` | `String` | optional |
+| `socketName` | `String` | optional, free text – no format rule (R-4 removed 2026-12-02: the socket is not part of the reader; the id is not reused) |
 | `createdAt` | `Instant` | `@NotNull` |
 | `updatedAt` | `Instant` | `@Version` |
 
@@ -71,9 +71,7 @@ implemented, move it to "Business Rules / Invariants".
 
 ### Enforced only in the portal
 
-- **R-4** – A socket name contains only lowercase letters, digits and hyphens (`^[a-z0-9-]+$`)
-  - Status: Portal: checked only when the socket name changes – existing names like "Socket 43" stay valid. Backend
-    accepts anything
+None.
 
 ### Planned (not implemented yet)
 
