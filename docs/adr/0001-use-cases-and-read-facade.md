@@ -21,4 +21,4 @@ new rule first – and agents copy what they find in the code, two patterns for 
 - A rule with a second aggregate goes into the use case that is already there – no rebuilding of the controller.
 - Every controller looks the same; the pattern is unambiguous for humans and agents.
 - More classes: a use case that only forwards has one path and no test of its own.
-- The rules in detail: skills `use-case` and `rest-api`.
+- The rules in detail: skills `backend-use-case` and `backend-rest-api`.

@@ -20,6 +20,6 @@ follow the rules of the rest of the API (ADR 0003).
 ## Consequences
 
 - A rule that can hit a device needs, besides its code, a text in `DeviceMessages` and a device test (skill
-  `rest-api`).
+  `backend-rest-api`).
 - A changed text on the display can hit the firmware if it compares the text – check after a deploy.
 - Rebuilding the device interfaces is a task of its own, together with the firmware.

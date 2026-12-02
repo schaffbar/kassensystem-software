@@ -21,4 +21,4 @@ consumer of the events.
 - Every change can be traced afterwards – who, what, when – an automatic cancellation by a job as well.
 - A change without an event is a bug, not a judgement call; new use cases and jobs have to create an event.
 - A later consumer (relay) can be added without changing the services.
-- How events and payloads are built: skill `aggregate`.
+- How events and payloads are built: skill `backend-aggregate`.

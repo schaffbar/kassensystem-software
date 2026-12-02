@@ -47,7 +47,7 @@ und Portal), nicht nebenbei. Es bleiben die deutschen UI-Texte („WLAN-Relais�
     (Flyway-Migration), die Bruno-Requests in `core-pos/api/tool/`, die `README.md` des Aggregats `tool`.
   - Portal: `shared/api/tools`, das Feature `tools` (Komponente `tool-wlan-relais`), `dashboard`, die
     Übersetzungsschlüssel `…wlanRelais…` in `de.json` und `en.json`, Kommentare und Testnamen („WLAN relais“), die
-    Skills `feature` und `component`.
+    Skills `portal-feature` und `portal-component`.
   - Die Firmware ist nicht betroffen: Die Antwort an die Schaltbox (`/device/init`) hat eigene Feldnamen
     (`STARTHTTP`, `DEVIP`, `SWITCHON`, `SWITCHOFF`).
 - [ ] **Bereiche** `HOLZ`, `METALL`, `KREATIV` (`FABLAB` passt schon; etwa 20 Dateien): `ToolArea`, die Werte der
@@ -93,13 +93,13 @@ Noch offen aus den Piloten:
 
 | Aufgabe | Notiz |
 | --- | --- |
-| Dialoge auf dem Handy | Formulardialoge sind auf dem Handy abgeschnitten: `minWidth: DIALOG_WIDTH.medium` (600 px) ragt bei 390 px links und rechts je 105 px über den Bildschirm – „Lesegerät bearbeiten“, „Werkzeug bearbeiten“ und wohl alle mit `DIALOG_WIDTH`; in `shared/dialogs/dialog-constants.ts` und im Skill `dialog` lösen, alle Dialoge auf dem Handy prüfen. Gefunden bei der Abnahme von R-6 (24.11.2026) |
+| Dialoge auf dem Handy | Formulardialoge sind auf dem Handy abgeschnitten: `minWidth: DIALOG_WIDTH.medium` (600 px) ragt bei 390 px links und rechts je 105 px über den Bildschirm – „Lesegerät bearbeiten“, „Werkzeug bearbeiten“ und wohl alle mit `DIALOG_WIDTH`; in `shared/dialogs/dialog-constants.ts` und im Skill `portal-dialog` lösen, alle Dialoge auf dem Handy prüfen. Gefunden bei der Abnahme von R-6 (24.11.2026) |
 | Erfolgsmeldungen | Snackbar nach dem Speichern („Bandsäge gespeichert“); Fehler zeigt der Interceptor schon |
 | Bestätigungsdialoge | Titel als Frage, Folgen erklären, beim Löschen Häkchen „nicht rückgängig“ oder den Namen eintippen (Prototyp `UserDeleteDialog`), ein gesperrter Zustand bietet den nächsten Schritt an |
 | Dunkel-Modus | Tokens sind mit `light-dark()` vorbereitet, der Umschalter fehlt; alle Seiten prüfen |
 | Tab-Leiste unten auf dem Handy | statt des Menü-Buttons, Prototyp „Übersicht – Mobil“ |
 | Sprachumschalter DE/EN | in der Seitenleiste |
-| Seiten aktualisieren sich selbst | Listen und Detailseiten wie die Übersicht per Polling statt Neu-laden-Button (Skill `feature`); sofort erst mit SSE/WebSocket (Backend) |
+| Seiten aktualisieren sich selbst | Listen und Detailseiten wie die Übersicht per Polling statt Neu-laden-Button (Skill `portal-feature`); sofort erst mit SSE/WebSocket (Backend) |
 | Live-Dauer im Banner | „In der Werkstatt seit 14:05 · 1 h 23 min“ – die Startzeit ist da |
 | Tag manuell erfassen | Dialog „ID manuell eingeben“ auf der Seite RFID-Tags; `POST /rfid-tags` gibt es; vorher das Format der Tag-ID klären ([fachlich zu klären](#fachlich-zu-klären)) |
 | Werkzeug vom Lesegerät aus zuordnen | „Werkzeug zuordnen …“ in der Liste der Lesegeräte und am Status „Nicht zugeordnet“; `PUT /tools/{toolId}/rfid-reader/{rfidReaderId}` gibt es |
@@ -107,7 +107,7 @@ Noch offen aus den Piloten:
 | Personenauswahl zusammenführen | „Einweisungen eintragen“ und „Einweiser hinzufügen“ haben je eine eigene Suche mit Häkchen-Liste – eine gemeinsame dumb component mit ViewModel; wer wählbar ist, entscheidet weiter der Store. Ob nicht wählbare Personen ausgegraut erscheinen (Prototyp) oder fehlen (heute, siehe Entscheidung „Einweiser hinzufügen“), vorher klären |
 | Weitere Filter | z. B. „Unter 18“, „Ohne RFID-Tag“ in der Benutzerliste – nach Bedarf |
 | Vorab-Prüfungen überprüfen | seit das Backend jede Regel mit Code ablehnt, kann eine reine Vorab-Prüfung gehen, die nur seine Antwort vorwegnimmt (`getToolsByRfidReader` vor dem Typwechsel, `canDeleteUser` in der Benutzerliste); sie bleibt, wo sie den Button schon vorher erklärt |
-| Skill `forms` | wenn mehr Formulare kommen: Signal Forms, kompakte Felder, Zähler „N ungespeicherte Änderungen“, „Bitte N Felder prüfen“ – teils schon im Skill `dialog` |
+| Skill `forms` | wenn mehr Formulare kommen: Signal Forms, kompakte Felder, Zähler „N ungespeicherte Änderungen“, „Bitte N Felder prüfen“ – teils schon im Skill `portal-dialog` |
 
 ## Backend-Funktionen für das Portal
 
@@ -155,7 +155,7 @@ Aggregats. Reihenfolge:
 | Restzeit einer Anfrage | Anzeige „noch N min“ im Dialog „RFID-Tag zuweisen“, auf der Karte und im Banner | Zeitpunkt der Anfrage oder Ablaufzeit in `GET /rfid-tag-assignments` – die Frist kennt nur das Backend (TA-13) |
 | Tag ersetzen | „Tag ersetzen …“ in einem Schritt – heute erst entfernen, dann neu zuweisen | Endpunkt, der die Zuweisung aufhebt und eine neue Anfrage anlegt |
 | Beim Entfernen deaktivieren | Auswahl „wieder freigeben“ oder „deaktivieren (verloren)“ | TA-9: Option an `PUT /rfid-tag-assignments/unassign`, braucht RT-4 |
-| `/unassign` angleichen | nichts Sichtbares; die API-Schicht im Portal ruft den neuen Pfad ohne Body | `PUT /rfid-tag-assignments/unassign` mit der Person im Body → `PUT /rfid-tag-assignments/{customerId}/unassign` nach dem Skill `rest-api`, wie `…/{customerId}/cancel` (`entscheidungen.md`, „Abbrechen einer Tag-Anfrage“, 25.11.2026); vor oder zusammen mit „Beim Entfernen deaktivieren“ |
+| `/unassign` angleichen | nichts Sichtbares; die API-Schicht im Portal ruft den neuen Pfad ohne Body | `PUT /rfid-tag-assignments/unassign` mit der Person im Body → `PUT /rfid-tag-assignments/{customerId}/unassign` nach dem Skill `backend-rest-api`, wie `…/{customerId}/cancel` (`entscheidungen.md`, „Abbrechen einer Tag-Anfrage“, 25.11.2026); vor oder zusammen mit „Beim Entfernen deaktivieren“ |
 | Zuweisung vom Tag aus | auf der Seite RFID-Tags einem freien Tag eine Person zuweisen, ohne das Lesegerät an der Theke | Endpunkt Tag → Person |
 
 ### Einweisungen

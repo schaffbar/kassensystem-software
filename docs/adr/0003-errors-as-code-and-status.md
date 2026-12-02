@@ -22,4 +22,4 @@ do. A text from the backend would be in one language only and could not be told 
   same change – otherwise the portal shows the general message.
 - A code is treated like a part of the API: renamed only together with the portal (skill `business-rule`).
 - The devices still get their texts from the backend (ADR 0005, `DeviceMessages`).
-- How exceptions and responses are built: skills `aggregate` and `rest-api`.
+- How exceptions and responses are built: skills `backend-aggregate` and `backend-rest-api`.

@@ -26,4 +26,4 @@ A waiting tag request that nobody completes blocks all others (TA-3). It is mean
 - Tests of a job need neither waiting nor a fixed clock.
 - Running at the same time as a human or a device, whoever writes first wins (`@Version`); a failed run is logged as
   an error.
-- The rules in detail: `schaffbar-backend/CLAUDE.md`, skills `use-case` and `backend-testing`.
+- The rules in detail: `schaffbar-backend/CLAUDE.md`, skills `backend-use-case` and `backend-testing`.

@@ -81,7 +81,7 @@ questions. -->
 ## 4. Browser check
 
 <!-- Pages, states (simulated responses too), desktop and phone; what was found. Nothing written to the database
-(skill verify-ui); screenshots are not in the repo. -->
+(skill portal-verify-ui); screenshots are not in the repo. -->
 
 ## 5. Review
 
