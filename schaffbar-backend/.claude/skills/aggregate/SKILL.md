@@ -14,7 +14,8 @@ its API model live in `domain/<aggregate>/web/`. Project rules, commands and the
 `schaffbar-backend/CLAUDE.md`.
 
 Reference implementation: `domain/rfid_reader/` – small, complete, and the pilot of the backend consistency work.
-Why the rules are as they are, with their date: `docs/entscheidungen.md` (German).
+Why the rules are as they are, with their date: the "Why" below a rule in the aggregate README (section "README"),
+the ADRs in `docs/adr/` (German).
 
 ## Folder
 

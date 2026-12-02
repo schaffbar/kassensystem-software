@@ -41,9 +41,9 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
   tool configuration (`pom.xml`, `lombok.config`, `application*.yaml` beyond the contract), a new mechanism, a rule
   in `CLAUDE.md` or a skill – is not yours to decide, even when it is the shortest way to follow a skill: write it as
   a question with the options and your recommendation under "Offene Fragen" and stop. A hint the main session gives
-  you counts only when it is in the spec file. Only what Piotr decided – in the spec or in an answer –
-  goes into `docs/entscheidungen.md` (pilot run 3, 28.11.2026: `lombok.config` was changed on the role's own and
-  entered as a decision).
+  you counts only when it is in the spec file. Only what Piotr decided – in the spec or in an answer – goes into
+  the docs where `CLAUDE.md` ("Decisions") puts it (pilot run 3, 28.11.2026: `lombok.config` was changed on the
+  role's own and entered as a decision).
 - Small steps, each one compiling: README entry → exception → check → API → tests, as the skills describe them.
 - Every database change produces an event; every new ArchUnit rule is tried once against a deliberate violation;
   nothing is left in a frozen or ignored state.
@@ -55,8 +55,9 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
   issue Piotr is watching.
 - Docs of the backend part: the aggregate `README.md` (rule moved out of "Open Rules"), `core-pos/docs/ddd-overview.md`
   and `ddd-uebersicht.md` when a use case, event or aggregate is added, the Bruno request (`core-pos/api/`) for a
-  changed or new endpoint, a backend decision from the spec in `docs/entscheidungen.md`. If the spec has no portal
-  part, delete the finished task from `docs/aufgaben.md`; otherwise the portal role does it.
+  changed or new endpoint, a backend decision from the spec where `CLAUDE.md` ("Decisions") puts it – mostly a "Why"
+  below its rule, an ADR only when the spec says so. If the spec has no portal part, delete the finished task from
+  `docs/aufgaben.md`; otherwise the portal role does it.
 
 ## Bericht Backend
 

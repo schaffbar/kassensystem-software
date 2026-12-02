@@ -30,6 +30,7 @@ Reference features:
 
 ```
 src/app/<feature>/
+  README.md                       what was decided about its pages, above all deviations from the prototype
   <entity>.model.ts               feature model, rules (pure functions), commands
   <entity>.mapper.ts (+ .spec)    API model → feature model, command → request
   <entities>.store.ts (+ .spec)   list store (signalStore, providedIn: 'root' when several pages share it)

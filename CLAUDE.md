@@ -13,7 +13,7 @@ Staff run it at the counter with the portal.
 | `infrastructure/` | `docker-compose.yml` and the database init |
 | `.claude/skills/` | skills across backend and portal: `business-rule` (one rule from the README to the portal), `pipeline` (how the main session runs a task through the roles) |
 | `.claude/agents/` | the roles of the agent pipeline – `spec`, `implement-backend`, `implement-portal`, `verify`, `review` (skill `pipeline`); they hand over through `docs/specs/<name>.md` |
-| `docs/` | `aufgaben.md` (open tasks in their order, what the portal still needs from the backend), `entscheidungen.md` (decisions with their date, backend and portal), `specs/` (the handover file of a task in the agent pipeline, from `specs/vorlage.md`, deleted after the merge), setup notes (`playwright-wsl.md`, …) |
+| `docs/` | `aufgaben.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/vorlage.md`, deleted after the merge), setup notes (`playwright-wsl.md`, …) |
 | `TODO.md` | loose tasks and ideas of the maintainer |
 | `deployment.md` | deployment on the workshop server |
 
@@ -59,6 +59,19 @@ The UI speaks German, the code English – and not always word for word.
 ## Open tasks
 
 - The open tasks and their order: `docs/aufgaben.md`. A finished task is deleted there – git keeps the history; a
-  decision made on the way goes into `docs/entscheidungen.md` with its date.
+  decision made on the way goes where "Decisions" says.
 - Tasks have no numbers or abbreviations – they are named by what they are about. Rule ids (`R-6`, `TA-3`) stay: they
   live in the aggregate READMEs and the test names.
+
+## Decisions
+
+A decision is recorded with its date where the next person – or agent – working on that part reads it:
+
+| Decision | Where |
+| --- | --- |
+| consequences for several parts, an alternative ruled out (a building block, a contract, the pipeline) | an ADR in `docs/adr/` – German, `docs/adr/README.md` |
+| a convention – how something is built here | the rule in its skill, the reason in one sentence |
+| a business decision of the backend – an accepted risk, a path chosen, a value | `- Why: …` below its rule in the aggregate `README.md` (skill `aggregate`, "README") |
+| what the portal shows, above all a deviation from the prototype | the feature's `README.md`, `schaffbar-portal/src/app/<feature>/README.md` |
+
+A changed decision replaces the old one (both dates); an ADR is not rewritten but replaced by a new one.

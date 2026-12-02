@@ -19,7 +19,7 @@ and decides nothing – a decision is Piotr's.
 | `review` | section 5 "Review" | "Review fertig" |
 
 Background and the stages still to come (branch, rights, CI, GitHub Action): `docs/aufgaben.md`, "Agenten-Pipeline";
-decisions about the collaboration: `docs/entscheidungen.md`, "Zusammenarbeit und Agenten".
+the decision behind it: ADR 0007 (`docs/adr/0007-agenten-pipeline-mit-rollen.md`).
 
 ## The handover is the file
 

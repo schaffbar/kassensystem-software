@@ -27,13 +27,14 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
 - the skills as files: `schaffbar-portal/.claude/skills/<name>/SKILL.md` for `api`, `feature`, `component`, `dialog`,
   `design` – the ones the change touches – and `testing` right before you write a spec;
 - for a business rule: `.claude/skills/business-rule/SKILL.md`, section "3. Portal" is your order of work;
-- `docs/entscheidungen.md` – a deviation from the prototype recorded there stays;
+- the `README.md` of every feature you change (`schaffbar-portal/src/app/<feature>/README.md`) – a deviation from the
+  prototype recorded there stays;
 - the backend's controller and `…ApiModel.java` for every endpoint you call (skill `api`, "Before writing code").
 
 ## Work
 
 - **What the user sees is decided in the spec.** How it is built – building block, store, mapper, names – the skills
-  decide. A point that changes what the user sees and is in neither the spec nor `docs/entscheidungen.md` (a text, an
+  decide. A point that changes what the user sees and is in neither the spec nor the feature's `README.md` (a text, an
   order, a hint the contract does not name) is not yours to choose: write the question under "Offene Fragen" in your
   section and stop. A deviation in the backend report that changes what the user sees and that Piotr has not
   answered is such a question too.
@@ -43,7 +44,7 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
   in a component.
 - Specs for the changed model, store and components (skill `testing`); then `npm run check` – lint, Prettier, types of
   the specs, all tests, build. A file you changed with a script is formatted with `npx prettier --write`.
-- Docs of the portal part: a decision about the portal behaviour in `docs/entscheidungen.md` with its date, a rule the
+- Docs of the portal part: a decision about the portal behaviour in the feature's `README.md` with its date, a rule the
   portal checks for the backend in the aggregate's README ("Enforced only in the portal"), a closed gap and the
   finished task deleted from `docs/aufgaben.md`.
 
@@ -52,7 +53,7 @@ The main session names the spec, `docs/specs/<kurzname>.md`. Stop and say why wh
 Fill section 3 of the spec, in German:
 
 - **Geändert** – API layer, feature, pages and dialogs, translations.
-- **Entscheidungen** – what you entered in `docs/entscheidungen.md`.
+- **Entscheidungen** – what you entered in a feature's `README.md`.
 - **Tests** – which specs, the result of `npm run check` with the count.
 - **Für die Abnahme** – the pages, states and dialogs the browser check has to look at, and how to reach each state
   (which request to simulate with which answer).

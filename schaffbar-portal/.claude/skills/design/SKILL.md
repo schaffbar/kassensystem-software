@@ -8,8 +8,8 @@ description: The design system of schaffbar-portal (Angular 22, Angular Material
 The design comes from the prototype (artifact <https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM>, one artboard
 `project/<Page>.dc.html` per page and dialog), derived from the website schaffbar-bb.de: dark navy, the neon green of
 the logo, blue / amber / orange accents. This skill is the design and its Angular side: principles, which token, which
-building block, which layout. Where the portal deviates from the prototype on purpose, it is recorded in
-[`docs/entscheidungen.md`](../../../../docs/entscheidungen.md) – read it before "fixing" a page towards the prototype.
+building block, which layout. Where the portal deviates from the prototype on purpose, it is recorded in the
+`README.md` of its feature (`src/app/<feature>/README.md`) – read it before "fixing" a page towards the prototype.
 
 Reference pages:
 
@@ -54,8 +54,8 @@ Reference pages:
    (skill `component`), styled with tokens.
 3. **Check the data.** What the backend does not deliver yet is left out, not faked. Collect the gaps and ask before
    building when the prototype contradicts the backend (e.g. "close the session" while the backend forbids it).
-4. Record every decision with its date in [`docs/entscheidungen.md`](../../../../docs/entscheidungen.md) (section of
-   the feature), backend gaps in [`docs/aufgaben.md`](../../../../docs/aufgaben.md) ("Backend-Funktionen für das
+4. Record every decision with its date in the feature's `README.md` (`src/app/<feature>/README.md`, under its
+   page), backend gaps in [`docs/aufgaben.md`](../../../../docs/aufgaben.md) ("Backend-Funktionen für das
    Portal"), rules the portal checks for the backend in the
    aggregate's `README.md` ("Enforced only in the portal").
 5. Look at it in the browser on desktop and phone (skill `verify-ui`).

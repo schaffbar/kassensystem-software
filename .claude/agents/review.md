@@ -26,7 +26,8 @@ state in the header is already "Review fertig" (ask whether you redo it).
 3. **The rules** for what changed, as files: `CLAUDE.md`, `schaffbar-backend/CLAUDE.md`, `schaffbar-portal/CLAUDE.md`;
    the skills of the touched parts – `schaffbar-backend/.claude/skills/{aggregate,use-case,rest-api,backend-testing}/`,
    `schaffbar-portal/.claude/skills/{api,feature,component,dialog,design,testing}/`, and for a rule
-   `.claude/skills/business-rule/`, whose checklist covers the whole way of a rule; `docs/entscheidungen.md`.
+   `.claude/skills/business-rule/`, whose checklist covers the whole way of a rule; the ADRs in `docs/adr/` and the
+   `README.md` of the touched features.
 4. **Only then sections 2–4** – to compare what they claim with what you found.
 
 ## What you check
@@ -37,7 +38,8 @@ state in the header is already "Review fertig" (ask whether you redo it).
   explanation before the action, building blocks and tokens, translations in both languages.
 - **The tests:** each rule on the level the testing skills name, the allowed side and every rejection, the acceptance
   test of a rule that reads the database; a test that proves nothing (it would pass without the change) is a finding.
-- **The docs:** aggregate README (rule moved out of "Open Rules"), Bruno, `docs/entscheidungen.md`, the finished task
+- **The docs:** aggregate README (rule moved out of "Open Rules"), Bruno, the decisions where `CLAUDE.md`
+  ("Decisions") puts them, the finished task
   deleted from `docs/aufgaben.md`, the DDD overviews when a use case or event was added.
 - **The reports:** a claim in sections 2–4 that the code does not hold (a test count, "wie in der Spec", a state
   "checked") is a finding.

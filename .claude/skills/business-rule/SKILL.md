@@ -30,7 +30,8 @@ Project rules: `CLAUDE.md` (glossary, languages, git), `schaffbar-backend/CLAUDE
 Backend and portal are built against the same decisions. They are written down first – in the spec of the task,
 section "Vertrag" of `docs/specs/<name>.md` (template `docs/specs/vorlage.md`) – and
 **every open point is a question for Piotr – never guessed**; the important decisions of the project were exactly
-these (`docs/entscheidungen.md`). The examples show the kind of answer – they are not the decisions for R-6.
+these (`docs/adr/`, the feature READMEs of the portal). The examples show the kind of answer – they are not the
+decisions for R-6.
 
 | Decision | What to write down | Example (R-6, reader names unique) |
 | --- | --- | --- |
@@ -97,8 +98,8 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
 
 - The aggregate `README.md` – the rule's entry (backend, step 1); a rule the portal checks for the backend stays in
   "Enforced only in the portal" until the backend enforces it.
-- `docs/entscheidungen.md` – a decision of the contract that is not obvious from the code (the portal behaviour, an
-  exception to a rule), with its date.
+- A decision of the contract that is not obvious from the code, with its date, where `CLAUDE.md` ("Decisions") puts
+  it: the portal behaviour in the feature's `README.md`, an exception or an accepted risk as "Why" below the rule.
 - `docs/aufgaben.md` – the finished task deleted: the row of the rule in "Regeln, die nur das Portal prüft", a closed
   gap in "Backend-Funktionen für das Portal".
 
@@ -125,4 +126,4 @@ The same places, from the README on:
       tests expect the code, device text and test if a device can hit it; `mvn -q test`.
 - [ ] Portal: translation de/en, explanation before the action from the feature model or store, specs,
       `npm run check`, checked in the browser.
-- [ ] `docs/entscheidungen.md` and `docs/aufgaben.md` as far as they are touched.
+- [ ] Decisions (`CLAUDE.md`, "Decisions") and `docs/aufgaben.md` as far as they are touched.

@@ -23,7 +23,8 @@ empty or has an open question, or when section 4 is already filled (ask whether 
 - `schaffbar-portal/.claude/skills/verify-ui/SKILL.md` – how you work, as a file; `docs/playwright-wsl.md` if the
   browser does not start;
 - `schaffbar-portal/.claude/skills/design/SKILL.md`, "What to look for" in `verify-ui` – what counts as a finding;
-- `docs/entscheidungen.md` – a deviation from the prototype recorded there is not a finding.
+- the `README.md` of every feature the task touches (`schaffbar-portal/src/app/<feature>/README.md`) – a deviation
+  from the prototype recorded there is not a finding.
 
 ## Work
 

@@ -119,7 +119,7 @@ before working on its topic.
 - Every detail page that can delete its entity ends its first tab with `schbar-danger-zone` over the full width; a
   rule that forbids deleting is explained there instead of the button.
 - Times of a session use `timeWithDay`, not `date: 'shortTime'` – except the table of the close-session dialog
-  (start with date, end with date only when the times lie on several days; `../docs/entscheidungen.md`).
+  (start with date, end with date only when the times lie on several days; `src/app/users/README.md`).
 
 ## Dialogs
 
@@ -148,7 +148,8 @@ before working on its topic.
 1. The change follows the rules above and its skills; specs for new or changed behaviour (skill `testing`).
 2. `npm run check` passes.
 3. A UI change is looked at on desktop and phone without writing to the database (skill `verify-ui`).
-4. Decisions with their date in `../docs/entscheidungen.md`; a rule the portal checks for the backend in the
+4. Decisions with their date in the feature's `README.md` (`src/app/<feature>/README.md`; `../CLAUDE.md`,
+   "Decisions"); a rule the portal checks for the backend in the
    aggregate's `README.md` ("Enforced only in the portal"); backend gaps in `../docs/aufgaben.md`; a finished task
    deleted there.
 5. Nothing committed (`../CLAUDE.md`).

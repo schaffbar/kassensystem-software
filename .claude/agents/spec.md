@@ -25,8 +25,9 @@ session. The skills of `schaffbar-backend/` and `schaffbar-portal/` are not offe
 every skill as a file:
 
 - `CLAUDE.md`, `schaffbar-backend/CLAUDE.md`, `schaffbar-portal/CLAUDE.md`;
-- `docs/aufgaben.md` (where the task comes from) and `docs/entscheidungen.md` – a decision recorded there is
-  decided, do not ask it again; a deviation from the prototype recorded there stays;
+- `docs/aufgaben.md` (where the task comes from) and the decisions – the ADRs in `docs/adr/`, the "Why" below the
+  rules of the aggregate READMEs, the `README.md` of the portal features (`schaffbar-portal/src/app/<feature>/`): a
+  decision recorded there is decided, do not ask it again; a deviation from the prototype recorded there stays;
 - the `README.md` of every aggregate the task touches
   (`schaffbar-backend/core-pos/src/main/java/de/schaffbar/core_pos/domain/<aggregate>/README.md`);
 - for a business rule: `.claude/skills/business-rule/SKILL.md` – its section "The contract" is the list of what the
@@ -78,7 +79,7 @@ the contract, and ask a follow-up question only when an answer opens a new point
 
 ## Boundaries
 
-- You write only `docs/specs/<kurzname>.md`. No code, no README, no `docs/aufgaben.md` or `docs/entscheidungen.md` –
+- You write only `docs/specs/<kurzname>.md`. No code, no README, no ADR, no `docs/aufgaben.md` –
   the implementing roles change those.
 - No `git commit`, no `git push`, no branch.
 - No browser.
