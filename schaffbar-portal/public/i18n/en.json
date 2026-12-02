@@ -24,7 +24,7 @@
       "NO_RFID_TAG_ASSIGNED": "No RFID tag is assigned to the person.",
       "CUSTOMER_HAS_OPEN_WORKSHOP_SESSION": "The person still has an open session – end and bill the session first.",
       "TOOL_NAME_ALREADY_USED": "A tool with this name already exists.",
-      "IP_ADDRESS_ALREADY_USED": "The IP address already belongs to the WLAN relais of another tool.",
+      "IP_ADDRESS_ALREADY_USED": "The IP address already belongs to the Wi-Fi relay of another tool.",
       "RFID_READER_ALREADY_ASSIGNED_TO_TOOL": "The switch box is already assigned to another tool.",
       "INVALID_RFID_READER_TYPE_FOR_TOOL": "Only an RFID reader of type switch box can be assigned to a tool.",
       "CUSTOMER_ALREADY_INSTRUCTOR": "The person is already an instructor for this tool.",
@@ -158,8 +158,8 @@
         }
       },
       "toolsWithoutHardware": {
-        "one": "“{{name}}” cannot be unlocked by RFID – switch box or WLAN relais missing.",
-        "other": "{{count}} tools cannot be unlocked by RFID – switch box or WLAN relais missing: {{names}}",
+        "one": "“{{name}}” cannot be unlocked by RFID – switch box or Wi-Fi relay missing.",
+        "other": "{{count}} tools cannot be unlocked by RFID – switch box or Wi-Fi relay missing: {{names}}",
         "link": {
           "one": "Set up hardware",
           "other": "View tools"
@@ -462,7 +462,7 @@
           "nameExists": "A tool with this name already exists."
         },
         "confirm": "Create Tool",
-        "subtitle": "Hardware (switch box, WLAN relais) is set up in the tool afterwards.",
+        "subtitle": "Hardware (switch box, Wi-Fi relay) is set up in the tool afterwards.",
         "namePlaceholder": "e.g. panel saw",
         "descriptionPlaceholder": "Work surface, suitable materials, safety notes …",
         "optional": "(optional)"
@@ -540,9 +540,9 @@
         "confirmCount": "Enter {{count}} Certifications"
       },
       "clearWlanRelais": {
-        "title": "Remove WLAN relais?",
+        "title": "Remove Wi-Fi relay?",
         "message": "IP address and switching commands are deleted. The switch box can then no longer switch the tool on and off. The device itself stays unchanged and can be set up again at any time.",
-        "confirm": "Remove Relais"
+        "confirm": "Remove relay"
       }
     },
     "wlanRelaisTypes": {
@@ -595,7 +595,7 @@
         },
         "empty": {
           "title": "No tools yet",
-          "message": "Switch box and WLAN relais are set up in the tool after creating it."
+          "message": "Switch box and Wi-Fi relay are set up in the tool after creating it."
         },
         "noResults": {
           "title": "No tool found",
@@ -606,7 +606,7 @@
         "headers": {
           "toolInformation": "Tool Information",
           "rfidReaderAssignment": "RFID Reader",
-          "wlanRelais": "WLAN Relais",
+          "wlanRelais": "Wi-Fi relay",
           "instructors": "Instructors ({{count}})",
           "hardware": "Hardware"
         },
@@ -664,8 +664,8 @@
         "hardware": {
           "rfidReader": "RFID reader (switch box)",
           "noRfidReader": "No switch box assigned",
-          "wlanRelais": "WLAN relais",
-          "noWlanRelais": "No WLAN relais set up",
+          "wlanRelais": "Wi-Fi relay",
+          "noWlanRelais": "No Wi-Fi relay set up",
           "unnamedRfidReader": "Reader {{macAddress}}"
         },
         "hardwareConfiguration": {
@@ -676,11 +676,11 @@
           "clearSwitchBox": "Disconnect switch box …",
           "clearSwitchBoxBlocked": "The tool is running – disconnecting is only possible once it is switched off.",
           "relaisType": "Type",
-          "noRelais": "No WLAN relais",
+          "noRelais": "No Wi-Fi relay",
           "commands": "Commands (from template)",
           "on": "On",
           "off": "Off",
-          "removeRelais": "Remove relais …"
+          "removeRelais": "Remove relay …"
         }
       }
     },
@@ -691,7 +691,7 @@
         "area": "Area",
         "certificationRequirement": "Certification Requirement",
         "rfidReader": "RFID Reader",
-        "wlanRelaisType": "WLAN Relais Type",
+        "wlanRelaisType": "Wi-Fi relay type",
         "ipAddress": "IP Address",
         "httpStartCommand": "HTTP Start Command",
         "onCommand": "On Command",
