@@ -47,19 +47,18 @@ the data is not checked.
 
 ## Write the spec
 
-1. Copy `docs/specs/template.md` to `docs/specs/<kurzname>.md` – English, kebab-case, from the task
-   (`r6-reader-names-unique.md`). The spec is written in German like all of `docs/`; a rule sentence for a
-   README stays English.
+1. Copy `docs/specs/template.md` to `docs/specs/<name>.md` – English, kebab-case, from the task
+   (`r6-reader-names-unique.md`). The spec is written in English.
 2. Fill **only section 1 "Spec"** and the header (source; branch "–" until the pipeline has its git rule; state
-   "Spec – wartet auf Freigabe"):
-   - **Auftrag** – what changes and why, from the workshop's view, in two or three sentences.
-   - **Heute** – what exists: rules with their ids, endpoints, pages and dialogs, data you checked; with paths.
-   - **Vertrag** – one row per decision. For a business rule every row of "The contract" in the skill
+   "spec – waiting for release"):
+   - **Task** – what changes and why, from the workshop's view, in two or three sentences.
+   - **Today** – what exists: rules with their ids, endpoints, pages and dialogs, data you checked; with paths.
+   - **Contract** – one row per decision. For a business rule every row of "The contract" in the skill
      `business-rule` (id and rule, exact condition, when it is checked, existing data, where it lives, exception and
      code, error text de/en, API change, portal behaviour, devices). Each row is either decided – say from what: a
-     rule, a recorded decision, the code (`decided 09.11.2026`, `as R-5`, `the portal has the list`) – or "offen"
+     rule, a recorded decision, the code (`decided 09.11.2026`, `as R-5`, `the portal has the list`) – or "open"
      with its question below. The next free rule id comes from the README; an id that was removed is not used again.
-   - **Umfang** – what the backend, the portal and the docs change, and what explicitly does not belong to the task
+   - **Scope** – what the backend, the portal and the docs change, and what explicitly does not belong to the task
      (a neighbouring gap you noticed belongs here, not into the work). Every file and building block the work will
      touch beyond the code of the task – a skill, `CLAUDE.md`, an ArchUnit rule, build or tool configuration – is
      named here; the implementing roles change nothing that is not.
@@ -67,9 +66,9 @@ the data is not checked.
      here too, in the role's part – never only into your answer to the main session.
      Who does what – which role deletes the finished task in `docs/tasks.md`, which file gets a test – the roles
      in `.claude/agents/` and the skills already say: take it over, do not assign it anew.
-   - **Offene Fragen** – one checkbox per question: the question, the options, your recommendation with one reason.
+   - **Open questions** – one checkbox per question: the question, the options, your recommendation with one reason.
      Ask what changes the work, not what a skill already answers.
-   - **Freigabe** – leave it empty. Only Piotr writes it.
+   - **Release** – leave it empty. Only Piotr writes it.
 3. Sections 2–5 stay as in the template – they belong to the other roles.
 
 ## Piotr's answers
@@ -79,7 +78,7 @@ the contract, and ask a follow-up question only when an answer opens a new point
 
 ## Boundaries
 
-- You write only `docs/specs/<kurzname>.md`. No code, no README, no ADR, no `docs/tasks.md` –
+- You write only `docs/specs/<name>.md`. No code, no README, no ADR, no `docs/tasks.md` –
   the implementing roles change those.
 - No `git commit`, no `git push`, no branch.
 - No browser.

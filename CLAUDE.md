@@ -19,11 +19,11 @@ Staff run it at the counter with the portal.
 
 ## Languages
 
-- Code, identifiers, code comments, `CLAUDE.md`, skills, the aggregate READMEs and the technical docs – the ADRs in
-  `docs/adr/`, the setup notes in `docs/` (`playwright-wsl.md`, …): English.
+- Code, identifiers, code comments, `CLAUDE.md`, skills, the aggregate READMEs and the technical docs – the specs in
+  `docs/specs/`, the ADRs in `docs/adr/`, the setup notes in `docs/` (`playwright-wsl.md`, …): English.
 - File and folder names: English, also where the content is German (`docs/tasks.md`).
-- The UI is German (English as second language in `schaffbar-portal/public/i18n/`); `docs/tasks.md`, `docs/specs/`
-  and `TODO.md` are German.
+- The UI is German (English as second language in `schaffbar-portal/public/i18n/`); `docs/tasks.md` and `TODO.md`
+  are German (both to be replaced by GitHub issues).
 - Answer in the language of the request.
 
 ## Glossary
