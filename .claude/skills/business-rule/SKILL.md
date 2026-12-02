@@ -100,8 +100,8 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
   "Enforced only in the portal" until the backend enforces it.
 - A decision of the contract that is not obvious from the code, with its date, where `CLAUDE.md` ("Decisions") puts
   it: the portal behaviour in the feature's `README.md`, an exception or an accepted risk as "Why" below the rule.
-- `docs/tasks.md` – the finished task deleted: the row of the rule in "Regeln, die nur das Portal prüft", a closed
-  gap in "Backend-Funktionen für das Portal".
+- `docs/tasks.md` – the finished task deleted: the row or task of the rule, a closed gap in "Backend-Funktionen für
+  das Portal".
 
 ## Changing or removing a rule
 
