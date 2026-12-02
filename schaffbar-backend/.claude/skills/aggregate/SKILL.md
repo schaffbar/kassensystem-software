@@ -15,7 +15,7 @@ its API model live in `domain/<aggregate>/web/`. Project rules, commands and the
 
 Reference implementation: `domain/rfid_reader/` – small, complete, and the pilot of the backend consistency work.
 Why the rules are as they are, with their date: the "Why" below a rule in the aggregate README (section "README"),
-the ADRs in `docs/adr/` (German).
+the ADRs in `docs/adr/`.
 
 ## Folder
 

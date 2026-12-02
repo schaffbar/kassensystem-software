@@ -19,10 +19,11 @@ Staff run it at the counter with the portal.
 
 ## Languages
 
-- Code, identifiers, code comments, `CLAUDE.md`, skills and the aggregate READMEs: English.
-- File and folder names: English, also in `docs/` (`docs/tasks.md`, an ADR `0004-workshop-time.md`) – the content
-  keeps the language of its place.
-- The UI is German (English as second language in `schaffbar-portal/public/i18n/`); `docs/` and `TODO.md` are German.
+- Code, identifiers, code comments, `CLAUDE.md`, skills, the aggregate READMEs and the technical docs – the ADRs in
+  `docs/adr/`, the setup notes in `docs/` (`playwright-wsl.md`, …): English.
+- File and folder names: English, also where the content is German (`docs/tasks.md`).
+- The UI is German (English as second language in `schaffbar-portal/public/i18n/`); `docs/tasks.md`, `docs/specs/`
+  and `TODO.md` are German.
 - Answer in the language of the request.
 
 ## Glossary
@@ -71,7 +72,7 @@ A decision is recorded with its date where the next person – or agent – work
 
 | Decision | Where |
 | --- | --- |
-| consequences for several parts, an alternative ruled out (a building block, a contract, the pipeline) | an ADR in `docs/adr/` – German, `docs/adr/README.md` |
+| consequences for several parts, an alternative ruled out (a building block, a contract, the pipeline) | an ADR in `docs/adr/` – English, `docs/adr/README.md` |
 | a convention – how something is built here | the rule in its skill, the reason in one sentence |
 | a business decision of the backend – an accepted risk, a path chosen, a value | `- Why: …` below its rule in the aggregate `README.md` (skill `aggregate`, "README") |
 | what the portal shows, above all a deviation from the prototype | the feature's `README.md`, `schaffbar-portal/src/app/<feature>/README.md` |
