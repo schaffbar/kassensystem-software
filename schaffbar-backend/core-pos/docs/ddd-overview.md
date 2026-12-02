@@ -1,8 +1,8 @@
 # Schaffbar — Documentation
 
 An overview of the core-pos backend for someone new to it. The rules themselves – how an aggregate, a use case or a
-test is written – are in `schaffbar-backend/CLAUDE.md` and the skills `aggregate` and `backend-testing`; the rules of
-each aggregate are in its `README.md`. When this overview and they differ, they are right.
+test is written – are in `schaffbar-backend/CLAUDE.md` and the skills `backend-aggregate` and `backend-testing`; the
+rules of each aggregate are in its `README.md`. When this overview and they differ, they are right.
 
 ## Table of Contents
 
@@ -53,7 +53,7 @@ at all. Today the outbox is the **change log** of the system: no process reads o
 
 ## 2. Aggregate Structure Pattern
 
-Every aggregate is a folder in `domain/` with the same building blocks (skill `aggregate`, "Folder"):
+Every aggregate is a folder in `domain/` with the same building blocks (skill `backend-aggregate`, "Folder"):
 
 ```txt
 domain/<aggregate>/
@@ -142,7 +142,7 @@ inside its package. This keeps the documentation close to the code it describes.
 ## 4. Use Cases
 
 One class per action in `use_case/`, named `<Aggregate><EntityCommand>`: the prefix is the aggregate whose state
-changes, the action is the command of its entity (skill `aggregate`, "Service"). The rule ids are those of
+changes, the action is the command of its entity (skill `backend-aggregate`, "Service"). The rule ids are those of
 the aggregate READMEs.
 
 **With a second aggregate** – the use case reads or changes more than its own aggregate:
