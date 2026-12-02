@@ -17,7 +17,8 @@ Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): d
 2. [Portal ohne Backend](#portal-ohne-backend).
 3. [Backend-Funktionen für das Portal](#backend-funktionen-für-das-portal) – vorher das
    [fachlich zu Klärende](#fachlich-zu-klären).
-4. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
+4. [Englische Bezeichner im Code](#englische-bezeichner-im-code) – über die Pipeline.
+5. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
 
 ## Nach dem nächsten Deploy prüfen
 
@@ -31,6 +32,35 @@ Pfade geändert. Auf dem Server prüfen:
   nicht mehr aus der Zeitzone des Servers.
 - [ ] Fehlermeldungen gegen das echte Backend: eine Aktion, die das Backend ablehnt, zeigt im Portal den übersetzten
   Text des Codes, nicht die allgemeine Meldung „Speichern fehlgeschlagen“.
+
+## Englische Bezeichner im Code
+
+Code und Bezeichner sind englisch (`CLAUDE.md`, „Languages“) – zwei Begriffe sind es nicht. Beide sind Teil der API,
+der Datenbank und der Events: Die Umbenennung ändert den Vertrag mit dem Portal und gehört durch die Pipeline (Backend
+und Portal), nicht nebenbei. Es bleiben die deutschen UI-Texte („WLAN-Relais“, „Holz“) und der Text am Display
+(„Kein WLAN-Relais“, ADR 0005). Die englische UI sagt seit dem 02.12.2026 schon „Wi-Fi relay“.
+
+- [ ] **WLAN-Relais** (`WlanRelais…`, etwa 65 Dateien):
+  - Backend: `WlanRelaisType`, das Feld `wlanRelaisType`, `SetWlanRelaisCommand`, die Use Cases `ToolSetWlanRelais`
+    und `ToolClearWlanRelais`, die Endpunkte `PUT` / `DELETE /tools/{toolId}/wlan-relais`, die Events
+    `TOOL_WLAN_RELAIS_SET` / `TOOL_WLAN_RELAIS_CLEARED` mit ihren Payloads, die Spalte `tool.wlan_relais_type`
+    (Flyway-Migration), die Bruno-Requests in `core-pos/api/tool/`, die `README.md` des Aggregats `tool`.
+  - Portal: `shared/api/tools`, das Feature `tools` (Komponente `tool-wlan-relais`), `dashboard`, die
+    Übersetzungsschlüssel `…wlanRelais…` in `de.json` und `en.json`, Kommentare und Testnamen („WLAN relais“), die
+    Skills `feature` und `component`.
+  - Die Firmware ist nicht betroffen: Die Antwort an die Schaltbox (`/device/init`) hat eigene Feldnamen
+    (`STARTHTTP`, `DEVIP`, `SWITCHON`, `SWITCHOFF`).
+- [ ] **Bereiche** `HOLZ`, `METALL`, `KREATIV` (`FABLAB` passt schon; etwa 20 Dateien): `ToolArea`, die Werte der
+  Spalte `tool.area` (Migration), `POST` / `PUT /tools`, Bruno, im Portal `shared/models/tool-area.ts`, die
+  Schlüssel `shared.toolAreas.*` und Testdaten.
+- [ ] Beides auch im Glossar von `CLAUDE.md`.
+
+Vorher klären:
+
+- [ ] Die neuen Namen: `WifiRelay…` oder nur `Relay…`? `WOOD`, `METAL`, `CREATIVE`, `FABLAB`?
+- [ ] Alte Events in der Outbox behalten ihren Typ und ihre Felder (`TOOL_WLAN_RELAIS_SET`, `wlanRelaisType`, `area`
+  mit `HOLZ`): stehen lassen – die Outbox ist das Änderungsprotokoll (ADR 0002) – oder per Migration umschreiben?
+- [ ] Eine Aufgabe für beides oder zwei?
 
 ## Agenten-Pipeline
 
