@@ -139,7 +139,7 @@ describe('UpdateRfidReaderFormComponent', () => {
 
       expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith({
         rfidReaderId: 'reader-1',
-        name: undefined,
+        name: 'Tor Ausgang',
         socketName: 'Socket 43',
       });
     });
