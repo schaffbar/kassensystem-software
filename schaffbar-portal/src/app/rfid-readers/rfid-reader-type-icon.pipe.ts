@@ -10,12 +10,6 @@ const ICONS: Record<RfidReaderType, string> = {
   [RfidReaderType.SwitchBox]: 'electrical_services',
 };
 
-/**
- * Material icon of a reader type, like in the prototype: a door for the gates, a tag at the counter, a plug for a
- * switch box – the general reader icon for a reader without type.
- *
- * `<mat-icon>{{ reader.type | rfidReaderTypeIcon }}</mat-icon>`
- */
 @Pipe({ name: 'rfidReaderTypeIcon' })
 export class RfidReaderTypeIconPipe implements PipeTransform {
   transform(type: RfidReaderType | null): string {

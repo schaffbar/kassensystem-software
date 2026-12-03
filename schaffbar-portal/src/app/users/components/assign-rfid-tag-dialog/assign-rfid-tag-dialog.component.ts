@@ -30,11 +30,6 @@ type Step = 'choose' | 'wait' | 'done';
 
 const STEPS: Step[] = ['choose', 'wait', 'done'];
 
-/**
- * Requests a tag and follows the request until the tag has been held to the reader at the counter. The page passes
- * the assignment of its store (reloaded every few seconds while waiting) and the pending state of the request with
- * `inputBinding`, and executes the command from `assignmentRequested` with `outputBinding`.
- */
 @Component({
   selector: 'schbar-assign-rfid-tag-dialog',
   templateUrl: './assign-rfid-tag-dialog.component.html',
@@ -54,6 +49,8 @@ const STEPS: Step[] = ['choose', 'wait', 'done'];
   host: { class: 'form-dialog' },
 })
 export class AssignRfidTagDialogComponent {
+  // a dialog with inputs and outputs: the page binds them with `inputBinding` / `outputBinding`, so the assignment
+  // its store reloads every few seconds while waiting reaches the open dialog
   readonly userId = input.required<string>();
   readonly userName = input.required<string>();
   // null = no tag and none requested

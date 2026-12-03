@@ -7,13 +7,9 @@ export function validateToolDescription(path: SchemaPath<string>): void {
   maxLength(path, TOOL_DESCRIPTION_MAX_LENGTH);
 }
 
-/**
- * Validates that no other tool already uses the name (case-insensitive).
- * The backend rejects duplicate names as well (`ToolNameAlreadyUsedException`, unique constraint on `tool.name`).
- *
- * @param tools all tools – read inside the validator, so with a signal the check re-runs when the tool list changes
- * @param ownToolId when editing an existing tool: its id, so the tool does not conflict with its own name
- */
+// the backend rejects a used name as well (`ToolNameAlreadyUsedException`, unique constraint on `tool.name`);
+// `tools` is read inside the validator, so with a signal the check runs again when the list changes; `ownToolId` when
+// editing, so a tool does not conflict with its own name
 export function validateUniqueToolName(
   path: SchemaPath<string>,
   tools: () => { id: string; name: string }[],

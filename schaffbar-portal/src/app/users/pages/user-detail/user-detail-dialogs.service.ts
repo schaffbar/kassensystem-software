@@ -15,10 +15,6 @@ import { DeleteUserCommand, UpdateUserCommand } from '../../user.model';
 import { CloseWorkshopSessionCommand } from '../../workshop-session.model';
 import { UserDetailStore } from './user-detail.store';
 
-/**
- * The dialogs of the user page – the header, its menu, the banner and the tabs open the same ones. Provided by the
- * page next to its store.
- */
 @Service({ autoProvided: false })
 export class UserDetailDialogsService {
   private readonly dialog = inject(MatDialog);

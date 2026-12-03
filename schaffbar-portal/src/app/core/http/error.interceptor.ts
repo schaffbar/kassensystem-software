@@ -8,12 +8,6 @@ import { catchError, throwError } from 'rxjs';
 
 import { SNACKBAR_DURATION_MS } from '../../shared/snack-bar/snack-bar-constants';
 
-/**
- * Shows a snackbar for every failed HTTP request and passes the error on, so stores and resources still get it.
- * A rule the backend rejects comes as a problem detail (RFC 9457) with a stable `code` – its translation
- * `shared.errors.<CODE>` explains it. Without a code, or for a code the portal does not translate yet, the message
- * depends on the kind of failure: server not reachable, loading (GET) or saving (all other methods).
- */
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   // resolved lazily, only when an error occurs: the translation files are loaded via HttpClient (and this interceptor)
   // while TranslateService is being created – injecting it here directly coincided with translations not loading
@@ -28,6 +22,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
           duration: SNACKBAR_DURATION_MS,
         });
       }
+      // passed on, so stores and resources still get the error
       return throwError(() => error);
     }),
   );

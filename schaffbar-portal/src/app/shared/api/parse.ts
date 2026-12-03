@@ -7,9 +7,11 @@ import * as z from 'zod';
  */
 export function parseWith<T>(schema: z.ZodType<T>, endpoint: string): (response: unknown) => T {
   return (response) => {
+    // unknown fields are dropped
     const result = schema.safeParse(response);
     if (!result.success) {
       console.error(`Unexpected response from ${endpoint}:\n${z.prettifyError(result.error)}`);
+      // thrown, so a resource ends up in its error state
       throw result.error;
     }
     return result.data;

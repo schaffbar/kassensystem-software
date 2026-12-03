@@ -15,15 +15,6 @@ interface ErrorMessage {
   value?: number;
 }
 
-/**
- * Shows the first validation error of a signal form field as translated text.
- *
- * Place it inside `<mat-error>` – Material only renders the error slot while the field is invalid and touched:
- * `<mat-error><schbar-field-error [field]="myForm.name" label="..." /></mat-error>`
- *
- * Built-in validators are translated by their `kind` (`shared.errors.*`). Custom errors provide their own
- * translation key via `message`, e.g. `{ kind: 'nameExists', message: 'tools.dialogs.addTool.errors.nameExists' }`.
- */
 @Component({
   selector: 'schbar-field-error',
   templateUrl: './field-error.component.html',
@@ -32,11 +23,11 @@ interface ErrorMessage {
 })
 export class FieldErrorComponent {
   readonly field = input.required<ReadonlyFieldTree<unknown>>();
-  /** Translation key of the field label, used in messages like "<label> ist erforderlich". */
+  // translation key of the field's label – the messages read "Vorname ist erforderlich"
   readonly label = input.required<string>();
 
   protected readonly message = computed(() => {
-    const fieldTree = this.field(); // read the input signal, e.g. `toolForm.name`
+    const fieldTree = this.field();
     const fieldState = fieldTree(); // calling a field tree returns its state (errors, touched, …)
     const error = fieldState.errors()[0];
     return error ? toErrorMessage(error) : undefined;

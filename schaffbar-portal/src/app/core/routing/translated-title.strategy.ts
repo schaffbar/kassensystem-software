@@ -6,16 +6,13 @@ import { TranslateService } from '@ngx-translate/core';
 
 const APP_NAME = 'Schaffbar';
 
-/**
- * Sets the browser tab title from the `title` of the active route. The route title is a translation key
- * (e.g. `title: 'sidebar.tools'`), the tab shows "Werkzeuge · Schaffbar".
- */
 @Service()
 export class TranslatedTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
   private readonly translate = inject(TranslateService);
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
+    // the `title` of a route is a translation key (`title: 'sidebar.tools'`)
     const titleKey = this.buildTitle(snapshot);
     if (!titleKey) {
       this.title.setTitle(APP_NAME);
