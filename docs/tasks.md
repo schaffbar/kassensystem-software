@@ -107,7 +107,6 @@ Noch offen aus den Piloten:
 | Personenauswahl zusammenführen | „Einweisungen eintragen“ und „Einweiser hinzufügen“ haben je eine eigene Suche mit Häkchen-Liste – eine gemeinsame dumb component mit ViewModel; wer wählbar ist, entscheidet weiter der Store. Ob nicht wählbare Personen ausgegraut erscheinen (Prototyp) oder fehlen (heute, siehe Entscheidung „Einweiser hinzufügen“), vorher klären |
 | Weitere Filter | z. B. „Unter 18“, „Ohne RFID-Tag“ in der Benutzerliste – nach Bedarf |
 | Vorab-Prüfungen überprüfen | seit das Backend jede Regel mit Code ablehnt, kann eine reine Vorab-Prüfung gehen, die nur seine Antwort vorwegnimmt (`getToolsByRfidReader` vor dem Typwechsel, `canDeleteUser` in der Benutzerliste); sie bleibt, wo sie den Button schon vorher erklärt |
-| Skill `forms` | wenn mehr Formulare kommen: Signal Forms, kompakte Felder, Zähler „N ungespeicherte Änderungen“, „Bitte N Felder prüfen“ – teils schon im Skill `portal-dialog` |
 
 ## Backend-Funktionen für das Portal
 

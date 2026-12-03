@@ -1,5 +1,6 @@
 # Important
 
+- [Backend] Werkstatt Nutzung wird für jede andgefangene Stunde abgerechnet nicht 6 min.
 - [Frontend] Erfolgsmeldungen nach dem Speichern (Snackbar) – Fehler zeigt der Interceptor schon
 
 ## TODO

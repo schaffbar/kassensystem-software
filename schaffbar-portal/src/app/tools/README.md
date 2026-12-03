@@ -21,7 +21,7 @@ deleted.
 - **Description at most 255 characters** (2026-11-08) – `tool.description` is `VARCHAR(255)` (T-16); the prototype
   says 500.
 - **Danger zone** (2026-11-10) – also on the tool's detail page, although the prototype has none there
-  (`schaffbar-portal/CLAUDE.md`, "Design").
+  (skill `portal-design`, "Detail page").
 - **Tab Hardware** (2026-11-09) – only free switch boxes and the tool's own are offered; "Relais entfernen …" with a
   confirmation instead of an option "--" in the type.
 - **Every person can become an instructor** (2026-11-09) – the filter "Nur Personen mit aktiver Einweisung" in the
