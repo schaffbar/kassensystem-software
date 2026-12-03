@@ -336,8 +336,8 @@ Caller – mock the service: `{ provide: CloseSessionDialogService, useValue: { 
 ## Form dialogs
 
 A dialog whose content is a form (`new-tool-form`, `update-user-form`, …) lives in the feature
-(`<feature>/components/<name>-form/`) and is opened directly by the one page that needs it. It keeps the form rules
-from CLAUDE.md "Forms" and closes itself:
+(`<feature>/components/<name>-form/`) and is opened directly by the one page that needs it. The form itself – model,
+validation, fields, buttons, `submit` – follows skill `portal-form`; the dialog around it closes itself:
 
 - data via `MAT_DIALOG_DATA`, `inject(MatDialogRef<…, Result>)`, `this.dialogRef.close(command)` in `save<Subject>()` (`saveTool()`);
 - cancel: `<button matButton="outlined" type="button" [mat-dialog-close]="undefined">` (not `mat-dialog-close`

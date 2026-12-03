@@ -92,7 +92,7 @@ Rules:
 - No ids "for later" that the component doesn't use – but the ids the component needs for its commands are part of
   the ViewModel (`UserRfidTagCardViewModel.userId` for `UnassignRfidTagCommand`).
 - Not to be confused with the **form model** (`WlanRelaisFormModel`): local, not exported, describes what is edited
-  (CLAUDE.md "Forms"). The ViewModel describes what comes in.
+  (skill `portal-form`). The ViewModel describes what comes in.
 - The store never imports a ViewModel – it doesn't know the components. It may provide feature-model lists that a
   rule or several children need (`instructors`, reused as `certifiers`; `certifiableUsers`) – the page passes them
   directly. Any reshaping into a ViewModel happens in the page.
@@ -293,7 +293,7 @@ passes it directly: `<schbar-user-contact-card [userContactCard]="user" (editReq
 
 A dumb component with a form keeps the form model local and follows its input with `linkedSignal`
 ([tool-wlan-relais](../../../schaffbar-portal/src/app/tools/components/tool-wlan-relais/tool-wlan-relais.component.ts):
-`model = linkedSignal(() => toWlanRelaisFormModel(this.toolWlanRelais()))`).
+`model = linkedSignal(() => toWlanRelaisFormModel(this.toolWlanRelais()))`; skill `portal-form`).
 
 Rules:
 
@@ -313,7 +313,7 @@ Rules:
 - Filtering by what the user typed (autocomplete search text) is UI logic and stays in the component.
 - Every output for a backend change emits a **command** (skill `portal-feature`). Outputs without a backend change
   (`editRequested`, `assignmentRequested`, `openSessionRequested`) emit `void` or the id.
-- Local UI state in signals (`isEditing`, `searchText`, `selectedUsers`, the area filter of `tool-status-card`), form models local (CLAUDE.md "Forms"),
+- Local UI state in signals (`isEditing`, `searchText`, `selectedUsers`, the area filter of `tool-status-card`), form models local (skill `portal-form`),
   pure helpers after the class.
 
 ## Testing

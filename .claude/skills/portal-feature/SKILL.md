@@ -36,7 +36,7 @@ src/app/<feature>/
   <entity>.model.ts               feature model, rules (pure functions), commands
   <entity>.mapper.ts (+ .spec)    API model → feature model, command → request
   <entities>.store.ts (+ .spec)   list store (signalStore, providedIn: 'root' when several pages share it)
-  <entity>.validators.ts          form validators of the feature
+  <entity>.validators.ts          form validators of the feature (skill `portal-form`)
   <x>-key.pipe.ts                 enum → translation key, only used by this feature (shared ones: shared/pipes)
   pages/
     <entity>-list/                list page

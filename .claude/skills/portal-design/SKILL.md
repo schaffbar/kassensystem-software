@@ -135,11 +135,14 @@ Their texts are passed **translated**.
 | `schbar-segmented-control` | one choice out of a few (area, cards / list) with optional counts; inside a card for a local filter (tool status of the overview) |
 | `schbar-empty-state` | instead of an empty list or table (`icon`, `title`, `message`); also for "no results" of a search |
 | `schbar-danger-zone` | last card of a detail page (see below) |
-| `schbar-field-error` | the error text of a form field (skill `portal-dialog`) |
+| `schbar-field-error` | the error text of a form field (skill `portal-form`) |
 
 Pipes (`src/app/shared/pipes/`): `orDash` (missing value), `timeWithDay` (time of a session: `17:50` today,
 `10.11.26, 17:50` otherwise), `rfidTagId` (`04A3 1F9C`, with class `mono`), `ageGroupKey`, `toolAreaKey`,
 `certificationRequirementKey` (enum → translation key).
+
+Times of a session always use `timeWithDay`, not `date: 'shortTime'` – except the table of the close-session dialog
+(start with date, end with date only when the times lie on several days; `src/app/users/README.md`).
 
 ## Global classes (`src/styles.scss`)
 
@@ -153,7 +156,7 @@ Pipes (`src/app/shared/pipes/`): `orDash` (missing value), `timeWithDay` (time o
 | `chip`, `chip-count` | look of the filter chips (used by the blocks) |
 | `radio-card`, `radio-card-text`, `radio-card-label`, `radio-card-description` | a choice with an explanation instead of a `mat-select` |
 | `mono`, `mono-field` | IDs, MAC / IP addresses, tag IDs |
-| `form-dialog`, `compact-form`, `field-label`, `form-row`, `form-col`, `form-actions`, `full-width`, `readonly-field` | forms (skill `portal-dialog`) |
+| `form-dialog`, `compact-form`, `field-label`, `form-row`, `form-col`, `form-actions`, `full-width`, `readonly-field` | forms (skill `portal-form`) |
 
 ## Status, text or dash
 

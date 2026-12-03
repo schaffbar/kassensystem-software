@@ -26,7 +26,7 @@ This skill is the order of the work and the decisions behind it; how each part i
 | the backend tests on each level | `backend-testing` – `.claude/skills/backend-testing/SKILL.md` |
 | the translation of the code, the API layer | `portal-api` – `.claude/skills/portal-api/SKILL.md` |
 | the rule in the portal's feature model or store | `portal-feature` – `.claude/skills/portal-feature/SKILL.md` |
-| the explanation on the page: hint, danger zone, form error | `portal-component`, `portal-dialog`, `portal-design` – `.claude/skills/portal-…` |
+| the explanation on the page: hint, danger zone, form error | `portal-component`, `portal-dialog`, `portal-form`, `portal-design` – `.claude/skills/portal-…` |
 | the portal specs, the check in the browser | `portal-testing`, `portal-verify-ui` – `.claude/skills/portal-…` |
 
 Project rules: `CLAUDE.md` (glossary, languages, git), `schaffbar-backend/CLAUDE.md`, `schaffbar-portal/CLAUDE.md`.
@@ -91,7 +91,7 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
    - the decision is a function of the feature model or a computed of the store (`canDeleteRfidReader(…)` in
      `rfid-reader.model.ts`) – never in a component (skill `portal-feature`);
    - the page shows it: a disabled button with its hint next to it, the reason in `schbar-danger-zone` instead of the
-     delete button, an error on the field of a form dialog (skills `portal-component`, `portal-dialog`,
+     delete button, an error on the field of a form dialog (skills `portal-component`, `portal-form`,
      `portal-design`).
    When the portal cannot know it before (another person's data, a race), the error of the backend is the explanation.
 4. **A rule that was enforced only in the portal** keeps its check in the portal where it explains before the action –

@@ -25,7 +25,8 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 - the whole spec, section 2 above all;
 - `CLAUDE.md` and `schaffbar-portal/CLAUDE.md` – the rules and the Definition of Done;
 - the skills as files: `.claude/skills/<name>/SKILL.md` for `portal-api`, `portal-feature`, `portal-component`,
-  `portal-dialog`, `portal-design` – the ones the change touches – and `portal-testing` right before you write a spec;
+  `portal-dialog`, `portal-form`, `portal-design` – the ones the change touches – and `portal-testing` right before
+  you write a spec;
 - for a business rule: `.claude/skills/business-rule/SKILL.md`, section "3. Portal" is your order of work;
 - the `README.md` of every feature you change (`schaffbar-portal/src/app/<feature>/README.md`) – a deviation from the
   prototype recorded there stays;
