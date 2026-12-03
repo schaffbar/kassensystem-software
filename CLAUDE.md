@@ -40,7 +40,7 @@ The UI speaks German, the code English – and not always word for word.
 | Werkzeugnutzung, läuft | `ToolUsage` | switched on and off at the tool's switch box |
 | Einheiten | units | what is billed: each started 6 minutes are one unit (`BillableDuration`), for the stay and for each tool |
 | Einweisung | `ToolCertification` (`ACTIVE`, `PAUSED`, `REVOKED`) | permission of a person to use a tool; pausieren, reaktivieren, entziehen |
-| Einweiser | instructor (`Tool.instructors`) | may certify others for the tool |
+| Einweiser | instructor (`Tool.instructorIds`) | may certify others for the tool |
 | Einweisung empfohlen / Pflicht | `CertificationRequirement` `YELLOW` / `RED` | only `RED` blocks the switch box without certification |
 | RFID-Tag | `RfidTag` | the physical tag; id = hex string (`04A31F9C`, shown `04A3 1F9C`) |
 | Leihtag / fester Tag | `RfidTagAssignmentType` `TEMPORARY` / `FIXED` | a loan tag is given back at the counter when leaving |
