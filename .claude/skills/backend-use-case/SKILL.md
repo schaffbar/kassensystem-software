@@ -26,8 +26,8 @@ job ───────── a change ──▶ use_case/<Aggregate><EntityCo
 - Everything that needs a second aggregate – a check, a cleanup, a value from elsewhere – is a use case. What one
   aggregate can check alone stays in its service or entity (skill `backend-aggregate`, "Where a rule lives").
 
-Project rules: `schaffbar-backend/CLAUDE.md`. Tests: skill `backend-testing`. Controllers and API models: until the
-skill `backend-rest-api`, `schaffbar-backend/CLAUDE.md`, "Controller and API model".
+Project rules: `schaffbar-backend/CLAUDE.md`. Tests: skill `backend-testing`. Controllers and API models: skill
+`backend-rest-api`.
 
 Reference implementations:
 

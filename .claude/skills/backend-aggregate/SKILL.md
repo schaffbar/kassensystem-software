@@ -452,6 +452,10 @@ public class RfidReaderService {
   `@Query`). They bring the transaction: `@Query` is `@Transactional(readOnly = true)`, `@Command` is
   `@Transactional`. A service never uses `@Transactional` itself – what all queries or all commands need is added to
   the annotation, in one place.
+- **A `@Query` writes nothing** – no `@Command`, no entity command, no `save` / `delete` of a repository, no
+  `OutboxEventStore`, also not in a lambda (ArchUnit `queriesWriteNothing`): in a read-only transaction the change would
+  not be written. The one `@Transactional` of the backend is `OutboxEventStore.save` with `Propagation.MANDATORY` –
+  outside a command's transaction it fails, so an event is never saved without its change.
 - **Queries** (`@Query`) are named `get…` (`is…` / `has…` for a yes/no answer) and return views – `Optional<View>`,
   `List<View>` – or a plain answer (`boolean`, value object), never `void`. Never an entity, also not inside
   `Optional` or `List`. They map with `<Aggregate>Views.MAPPER`. Called from a use case they join its writing
@@ -595,7 +599,7 @@ Besides the folder, a new aggregate touches `shared/`, the migrations and the do
    schaffbar.<aggregate> (…)` with primary key, constraints and indexes, then
    `GRANT ALL ON TABLE schaffbar.<aggregate> TO schadmin;`. **No foreign keys** – not to other aggregates (they are
    checked in use cases) and not inside the aggregate either (`@ElementCollection` tables are managed by JPA).
-7. **Use cases, controller and API model** – `schaffbar-backend/CLAUDE.md` until their skills exist.
+7. **Use cases, controller and API model** – skills `backend-use-case` and `backend-rest-api`.
 8. **Docs**: the README of the aggregate; in `core-pos/docs/ddd-overview.md` the domain
    overview, the aggregate catalog (link to the README), the use cases, value objects and the event list.
 
