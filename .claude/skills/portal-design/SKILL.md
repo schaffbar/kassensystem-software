@@ -156,7 +156,7 @@ Times of a session always use `timeWithDay`, not `date: 'shortTime'` – except 
 | `chip`, `chip-count` | look of the filter chips (used by the blocks) |
 | `radio-card`, `radio-card-text`, `radio-card-label`, `radio-card-description` | a choice with an explanation instead of a `mat-select` |
 | `mono`, `mono-field` | IDs, MAC / IP addresses, tag IDs |
-| `form-dialog`, `compact-form`, `field-label`, `form-row`, `form-col`, `form-actions`, `full-width`, `readonly-field` | forms (skill `portal-form`) |
+| `form-dialog`, `compact-form`, `field-label`, `form-actions`, `full-width`, `readonly-field` | forms (skill `portal-form`) |
 
 ## Status, text or dash
 

@@ -491,18 +491,6 @@ body {
   );
 }
 
-// form layout: a row of fields, the columns share the width equally
-.form-row {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 0.5rem;
-}
-
-.form-col {
-  flex: 1;
-  min-width: 0;
-}
-
 .form-actions {
   display: flex;
   gap: 1rem;
