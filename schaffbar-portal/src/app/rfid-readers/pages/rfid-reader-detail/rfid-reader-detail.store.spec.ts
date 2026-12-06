@@ -4,8 +4,11 @@ import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { RfidReaderApiModel } from '../../../shared/api/rfid-readers/rfid-reader.api-model';
@@ -29,19 +32,25 @@ describe('RfidReaderDetailStore', () => {
 
   let store: InstanceType<typeof RfidReaderDetailStore>;
   let httpMock: HttpTestingController;
+  let openSnackBar: Mock;
+  let instant: MockInstance<TranslateService['instant']>;
 
   beforeEach(() => {
+    openSnackBar = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
         provideRouter([]),
         RfidReaderDetailStore,
       ],
     });
     store = TestBed.inject(RfidReaderDetailStore);
     httpMock = TestBed.inject(HttpTestingController);
+    instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
   });
 
   afterEach(() => {
@@ -57,6 +66,12 @@ describe('RfidReaderDetailStore', () => {
   // processes the flushed response
   async function settle(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  // the key and the parameters the store chooses – showing and translating it is tested in mutation.spec.ts
+  function expectSuccessMessage(key: string, params?: Record<string, unknown>): void {
+    expect(instant).toHaveBeenCalledExactlyOnceWith(key, params);
+    expect(openSnackBar).toHaveBeenCalledOnce();
   }
 
   const expectToolsOf = () =>
@@ -117,6 +132,21 @@ describe('RfidReaderDetailStore', () => {
     httpMock.expectOne((req) => req.method === 'GET' && req.url === `${url}/reader-1`).flush(reader);
     await settle();
     expect(store.updateRfidReader.isPending()).toBe(false);
+    // the new name – the store still holds the old one until the reload
+    expectSuccessMessage('rfidReaders.messages.updateRfidReader', { name: 'Neuer Name' });
+  });
+
+  it('should name the reader by its MAC address when its name was cleared', async () => {
+    await loadReader();
+
+    store.updateRfidReader({ rfidReaderId: 'reader-1' });
+    trigger();
+    httpMock.expectOne({ method: 'PUT', url: `${url}/reader-1` }).flush(null);
+    trigger();
+
+    httpMock.expectOne({ method: 'GET', url: `${url}/reader-1` }).flush({ ...reader, name: null });
+    await settle();
+    expectSuccessMessage('rfidReaders.messages.updateRfidReader', { name: 'AA:BB' });
   });
 
   it('should send only the type when changing it', async () => {
@@ -133,9 +163,10 @@ describe('RfidReaderDetailStore', () => {
     httpMock.expectOne(`${url}/reader-1`).flush({ ...reader, type: RfidReaderType.GateKeeperIn });
     await settle();
     expect(store.rfidReader()?.type).toBe(RfidReaderType.GateKeeperIn);
+    expectSuccessMessage('rfidReaders.messages.changeRfidReaderType');
   });
 
-  it('should go back to the list after deleting the reader', async () => {
+  it('should go back to the list after deleting the reader and name the deleted reader', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     await loadReader();
 
@@ -147,6 +178,7 @@ describe('RfidReaderDetailStore', () => {
     await settle();
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['rfid-readers']);
+    expectSuccessMessage('rfidReaders.messages.deleteRfidReader', { name: 'Reader 1' });
   });
 
   it('should stay on the page when deleting fails', async () => {
@@ -159,6 +191,7 @@ describe('RfidReaderDetailStore', () => {
     await settle();
 
     expect(navigate).not.toHaveBeenCalled();
+    expect(openSnackBar).not.toHaveBeenCalled();
   });
 
   describe('canChangeRfidReaderType', () => {

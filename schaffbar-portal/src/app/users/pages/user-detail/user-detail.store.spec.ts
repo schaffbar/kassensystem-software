@@ -4,7 +4,10 @@ import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { customerFixture } from '../../../shared/api/customers/customer.api-fixtures';
@@ -62,19 +65,25 @@ describe('UserDetailStore', () => {
 
   let store: InstanceType<typeof UserDetailStore>;
   let httpMock: HttpTestingController;
+  let openSnackBar: Mock;
+  let instant: MockInstance<TranslateService['instant']>;
 
   beforeEach(() => {
+    openSnackBar = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
         provideRouter([]),
         UserDetailStore,
       ],
     });
     store = TestBed.inject(UserDetailStore);
     httpMock = TestBed.inject(HttpTestingController);
+    instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
   });
 
   afterEach(() => {
@@ -91,6 +100,12 @@ describe('UserDetailStore', () => {
   // processes the flushed responses
   async function settle(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  // the key and the parameters the store chooses – showing and translating it is tested in mutation.spec.ts
+  function expectSuccessMessage(key: string, params?: Record<string, unknown>): void {
+    expect(instant).toHaveBeenCalledExactlyOnceWith(key, params);
+    expect(openSnackBar).toHaveBeenCalledOnce();
   }
 
   const expectGet = (url: string, param?: [string, string]): TestRequest =>
@@ -206,6 +221,8 @@ describe('UserDetailStore', () => {
 
     expectUser().flush(user);
     await settle();
+    // the new name – the store still holds the old one until the reload
+    expectSuccessMessage('users.messages.updateUser', { name: 'Moritz Mustermann' });
   });
 
   it('should send contact and address one after the other when both changed', async () => {
@@ -218,6 +235,7 @@ describe('UserDetailStore', () => {
     // the address waits for the contact
     httpMock.expectNone(`${api}/customers/user-1/address`);
     contact.flush(null);
+    expect(openSnackBar).not.toHaveBeenCalled();
 
     const address = expectPut('/customers/user-1/address');
     expect(address.request.body).toEqual({
@@ -227,14 +245,17 @@ describe('UserDetailStore', () => {
       city: 'Berlin',
       country: 'Deutschland',
     });
+    // one message for the whole command, after its last request
+    expect(openSnackBar).not.toHaveBeenCalled();
     address.flush(null);
     trigger();
 
     expectUser().flush(user);
     await settle();
+    expectSuccessMessage('users.messages.updateUser', { name: 'Max Mustermann' });
   });
 
-  it('should go back to the user list after deleting the user', async () => {
+  it('should go back to the user list after deleting the user and name the deleted user', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     await loadUser({ session: null });
 
@@ -244,6 +265,7 @@ describe('UserDetailStore', () => {
     await settle();
 
     expect(navigate).toHaveBeenCalledWith(['users']);
+    expectSuccessMessage('users.messages.deleteUser', { name: 'Max Mustermann' });
   });
 
   it('should only reload the assignment after assigning an RFID tag', async () => {
@@ -259,6 +281,8 @@ describe('UserDetailStore', () => {
     expectAssignment().flush([assignment]);
     await settle();
     expect(store.rfidTagAssignment()).toEqual(toRfidTagAssignment(assignment));
+    // the dialog "RFID-Tag zuweisen" shows the next step itself
+    expect(openSnackBar).not.toHaveBeenCalled();
   });
 
   it('should only reload the assignment after unassigning the RFID tag', async () => {
@@ -276,6 +300,7 @@ describe('UserDetailStore', () => {
     expectAssignment().flush([]);
     await settle();
     expect(store.rfidTagAssignment()).toBeNull();
+    expectSuccessMessage('users.messages.unassignRfidTag');
   });
 
   it('should cancel the waiting request without a body and only reload the assignment', async () => {
@@ -293,6 +318,8 @@ describe('UserDetailStore', () => {
     await settle();
     expect(store.rfidTagAssignment()).toBeNull();
     expect(store.isWaitingForRfidTag()).toBe(false);
+    // the dialog goes back to "Art wählen" and the card changes by themselves
+    expect(openSnackBar).not.toHaveBeenCalled();
   });
 
   it('should reload the assignment when cancelling fails – the tag may just have been assigned', async () => {
@@ -311,6 +338,7 @@ describe('UserDetailStore', () => {
     await settle();
     expect(store.rfidTagAssignment()).toEqual(toRfidTagAssignment(assignment));
     expect(store.cancelRfidTagAssignment.isPending()).toBe(false);
+    expect(openSnackBar).not.toHaveBeenCalled();
   });
 
   it('should only reload the open session after closing it', async () => {
@@ -326,16 +354,22 @@ describe('UserDetailStore', () => {
     expectSession().flush(null);
     await settle();
     expect(store.openSession()).toBeNull();
+    expectSuccessMessage('users.messages.closeWorkshopSession');
   });
 
-  it('should only reload the certifications after pausing one', async () => {
+  it.each([
+    ['pause', 'pauseToolCertification'],
+    ['reactivate', 'reactivateToolCertification'],
+    ['revoke', 'revokeToolCertification'],
+  ] as const)('should %s a certification and only reload the certifications', async (action, method) => {
     await loadUser();
 
-    store.pauseToolCertification({ userId: 'user-1', toolId: 'tool-1' });
+    store[method]({ userId: 'user-1', toolId: 'tool-1' });
     trigger();
     httpMock
       .expectOne(
-        (req) => req.method === 'PUT' && req.url === `${api}/tool-certifications/customers/user-1/tools/tool-1/pause`,
+        (req) =>
+          req.method === 'PUT' && req.url === `${api}/tool-certifications/customers/user-1/tools/tool-1/${action}`,
       )
       .flush(null);
     trigger();
@@ -343,6 +377,7 @@ describe('UserDetailStore', () => {
     expectCertifications().flush([]);
     await settle();
     expect(store.toolCertifications()).toEqual([]);
+    expectSuccessMessage(`shared.messages.${method}`);
   });
 
   it('should reload the assignment every 2 seconds while the tag is waiting, without showing a load', async () => {
@@ -383,6 +418,7 @@ describe('UserDetailStore', () => {
     expectCertifications().flush([]);
     await settle();
     expect(store.toolCertifications()).toEqual([]);
+    expectSuccessMessage('shared.messages.deleteToolCertification');
   });
 
   it('should expose a load error for a session that does not match the schema', async () => {

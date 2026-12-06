@@ -159,10 +159,18 @@ export const UserDetailStore = signalStore(
     updateUser: mutation<UpdateUserCommand>({
       request: (command) => concat(...updateUserRequests(store, command)).pipe(toArray()),
       onSuccess: () => store._userResource.reload(),
+      successMessage: (command) => ({
+        key: 'users.messages.updateUser',
+        params: { name: `${command.firstName} ${command.lastName}` },
+      }),
     }),
     deleteUser: mutation<DeleteUserCommand>({
       request: (command) => store._customersApi.deleteCustomer(command.userId),
       onSuccess: () => void store._router.navigate([ROUTE.USERS]),
+      successMessage: () => {
+        const user = store.user();
+        return { key: 'users.messages.deleteUser', params: { name: user ? `${user.firstName} ${user.lastName}` : '' } };
+      },
     }),
   })),
   // mutations of the RFID tag assignment – reload the assignment on success
@@ -175,6 +183,7 @@ export const UserDetailStore = signalStore(
     unassignRfidTag: mutation<UnassignRfidTagCommand>({
       request: (command) => store._rfidTagAssignmentsApi.unassignRfidTag(toUnassignRfidTagRequest(command)),
       onSuccess: () => store._assignmentResource.reload(),
+      successMessage: () => ({ key: 'users.messages.unassignRfidTag' }),
     }),
     cancelRfidTagAssignment: mutation<CancelRfidTagAssignmentCommand>({
       request: (command) => store._rfidTagAssignmentsApi.cancelRfidTagAssignment(command.userId),
@@ -189,6 +198,7 @@ export const UserDetailStore = signalStore(
     closeWorkshopSession: mutation<CloseWorkshopSessionCommand>({
       request: (command) => store._workshopSessionsApi.closeWorkshopSession(command.userId),
       onSuccess: () => store._openSessionResource.reload(),
+      successMessage: () => ({ key: 'users.messages.closeWorkshopSession' }),
     }),
   })),
   // mutations of the certifications – reload the certifications on success
@@ -196,18 +206,22 @@ export const UserDetailStore = signalStore(
     pauseToolCertification: mutation<PauseToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.pauseToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.pauseToolCertification' }),
     }),
     reactivateToolCertification: mutation<ReactivateToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.reactivateToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.reactivateToolCertification' }),
     }),
     revokeToolCertification: mutation<RevokeToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.revokeToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.revokeToolCertification' }),
     }),
     deleteToolCertification: mutation<DeleteToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.deleteToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.deleteToolCertification' }),
     }),
   })),
 );

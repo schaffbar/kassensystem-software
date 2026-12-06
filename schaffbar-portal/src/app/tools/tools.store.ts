@@ -37,10 +37,16 @@ export const ToolsStore = signalStore(
     createTool: mutation<CreateToolCommand>({
       request: (command) => store._toolsApi.createTool(toCreateToolRequest(command)),
       onSuccess: () => store._toolsResource.reload(),
+      successMessage: (command) => ({ key: 'tools.messages.createTool', params: { name: command.name } }),
     }),
     deleteTool: mutation<DeleteToolCommand>({
       request: (command) => store._toolsApi.deleteTool(command.toolId),
       onSuccess: () => store._toolsResource.reload(),
+      // the row that is deleted – a delete is only started from a row of the list
+      successMessage: (command) => ({
+        key: 'tools.messages.deleteTool',
+        params: { name: store.tools().find((tool) => tool.id === command.toolId)?.name ?? '' },
+      }),
     }),
   })),
 );

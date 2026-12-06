@@ -3,8 +3,11 @@ import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@a
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../environments/environment';
 import { customerFixture } from '../shared/api/customers/customer.api-fixtures';
@@ -31,13 +34,23 @@ describe('UsersStore', () => {
 
   let store: InstanceType<typeof UsersStore>;
   let httpMock: HttpTestingController;
+  let openSnackBar: Mock;
+  let instant: MockInstance<TranslateService['instant']>;
 
   beforeEach(() => {
+    openSnackBar = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
+      ],
     });
     store = TestBed.inject(UsersStore);
     httpMock = TestBed.inject(HttpTestingController);
+    instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
   });
 
   afterEach(() => {
@@ -53,6 +66,12 @@ describe('UsersStore', () => {
   // processes the flushed response
   async function settle(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  // the key and the parameters the store chooses – showing and translating it is tested in mutation.spec.ts
+  function expectSuccessMessage(key: string, params?: Record<string, unknown>): void {
+    expect(instant).toHaveBeenCalledExactlyOnceWith(key, params);
+    expect(openSnackBar).toHaveBeenCalledOnce();
   }
 
   const expectLoad = (): TestRequest => httpMock.expectOne((req) => req.method === 'GET' && req.url === url);
@@ -138,9 +157,10 @@ describe('UsersStore', () => {
     expectLoad().flush([...users, customerFixture({ id: 'user-2' })]);
     await settle();
     expect(store.users()).toHaveLength(2);
+    expectSuccessMessage('users.messages.createUser', { name: 'Erika Musterfrau' });
   });
 
-  it('should reload the users after deleting one', async () => {
+  it('should reload the users after deleting one and name the deleted user', async () => {
     await load();
 
     store.deleteUser({ userId: 'user-1' });
@@ -151,6 +171,20 @@ describe('UsersStore', () => {
     expectLoad().flush([]);
     await settle();
     expect(store.users()).toEqual([]);
+    expectSuccessMessage('users.messages.deleteUser', { name: 'Max Mustermann' });
+  });
+
+  it('should show no success message when deleting fails', async () => {
+    await load();
+
+    store.deleteUser({ userId: 'user-1' });
+    trigger();
+    httpMock
+      .expectOne({ method: 'DELETE', url: `${url}/user-1` })
+      .flush({ code: 'CUSTOMER_HAS_OPEN_WORKSHOP_SESSION' }, { status: 409, statusText: 'Conflict' });
+    await settle();
+
+    expect(openSnackBar).not.toHaveBeenCalled();
   });
 
   it('should expose a load error for a response that does not match the schema', async () => {

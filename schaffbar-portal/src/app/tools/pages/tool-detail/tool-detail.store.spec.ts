@@ -4,7 +4,10 @@ import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
 import { customerFixture } from '../../../shared/api/customers/customer.api-fixtures';
@@ -65,19 +68,25 @@ describe('ToolDetailStore', () => {
 
   let store: InstanceType<typeof ToolDetailStore>;
   let httpMock: HttpTestingController;
+  let openSnackBar: Mock;
+  let instant: MockInstance<TranslateService['instant']>;
 
   beforeEach(() => {
+    openSnackBar = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
         provideRouter([]),
         ToolDetailStore,
       ],
     });
     store = TestBed.inject(ToolDetailStore);
     httpMock = TestBed.inject(HttpTestingController);
+    instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
   });
 
   afterEach(() => {
@@ -93,6 +102,12 @@ describe('ToolDetailStore', () => {
   // processes the flushed responses
   async function settle(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  // the key and the parameters the store chooses – showing and translating it is tested in mutation.spec.ts
+  function expectSuccessMessage(key: string, params?: Record<string, unknown>): void {
+    expect(instant).toHaveBeenCalledExactlyOnceWith(key, params);
+    expect(openSnackBar).toHaveBeenCalledOnce();
   }
 
   function expectToolRequest(): TestRequest {
@@ -208,7 +223,7 @@ describe('ToolDetailStore', () => {
     });
   });
 
-  it('should go back to the list after deleting the tool', async () => {
+  it('should go back to the list after deleting the tool and name the deleted tool', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     await loadTool();
 
@@ -218,6 +233,22 @@ describe('ToolDetailStore', () => {
     await settle();
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['tools']);
+    expectSuccessMessage('tools.messages.deleteTool', { name: 'Bandsäge' });
+  });
+
+  it('should stay on the page without a success message when deleting fails', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await loadTool();
+
+    store.deleteTool({ toolId: 'tool-1' });
+    trigger();
+    httpMock
+      .expectOne({ method: 'DELETE', url: `${toolsUrl}/tool-1` })
+      .flush({ code: 'TOOL_IN_USE' }, { status: 409, statusText: 'Conflict' });
+    await settle();
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(openSnackBar).not.toHaveBeenCalled();
   });
 
   it('should reload both on request', async () => {
@@ -248,6 +279,20 @@ describe('ToolDetailStore', () => {
     expectToolRequest().flush({ ...tool, instructors: ['user-1'] });
     await settle();
     expect(store.tool()?.instructors).toEqual(['user-1']);
+    expectSuccessMessage('tools.messages.addToolInstructors.one', { count: 1 });
+  });
+
+  it('should count the instructors added in the success message', async () => {
+    await loadTool();
+
+    store.addToolInstructors({ toolId: 'tool-1', instructorIds: ['user-1', 'user-2'] });
+    trigger();
+    httpMock.expectOne(`${toolsUrl}/tool-1/instructors`).flush(null);
+    trigger();
+
+    expectToolRequest().flush({ ...tool, instructors: ['user-1', 'user-2'] });
+    await settle();
+    expectSuccessMessage('tools.messages.addToolInstructors.other', { count: 2 });
   });
 
   it('should send the tool fields without the id when updating', async () => {
@@ -273,9 +318,11 @@ describe('ToolDetailStore', () => {
 
     expectToolRequest().flush(tool);
     await settle();
+    // the new name – the store still holds the old one until the reload
+    expectSuccessMessage('tools.messages.updateTool', { name: 'Bandsäge groß' });
   });
 
-  it('should assign the RFID reader via the path and set the WLAN relais via the body', async () => {
+  it('should assign the RFID reader via the path', async () => {
     await loadTool();
 
     store.changeRfidReader({ toolId: 'tool-1', rfidReaderId: 'reader-1' });
@@ -287,6 +334,11 @@ describe('ToolDetailStore', () => {
     trigger();
     expectToolRequest().flush(tool);
     await settle();
+    expectSuccessMessage('tools.messages.changeRfidReader');
+  });
+
+  it('should set the WLAN relais via the body', async () => {
+    await loadTool();
 
     store.setWlanRelais({ toolId: 'tool-1', wlanRelaisType: WlanRelaisType.Shelly1, ipAddress: '192.168.0.10' });
     trigger();
@@ -297,6 +349,23 @@ describe('ToolDetailStore', () => {
     trigger();
     expectToolRequest().flush(tool);
     await settle();
+    expectSuccessMessage('tools.messages.setWlanRelais');
+  });
+
+  it.each([
+    ['rfid-reader', 'clearRfidReader'],
+    ['wlan-relais', 'clearWlanRelais'],
+  ] as const)('should delete the %s of the tool and reload the tool', async (path, method) => {
+    await loadTool();
+
+    store[method]({ toolId: 'tool-1' });
+    trigger();
+    httpMock.expectOne({ method: 'DELETE', url: `${toolsUrl}/tool-1/${path}` }).flush(null);
+    trigger();
+
+    expectToolRequest().flush(tool);
+    await settle();
+    expectSuccessMessage(`tools.messages.${method}`);
   });
 
   it('should send the instructor ids as body of the DELETE when removing instructors', async () => {
@@ -312,6 +381,7 @@ describe('ToolDetailStore', () => {
 
     expectToolRequest().flush(tool);
     await settle();
+    expectSuccessMessage('tools.messages.removeToolInstructors.one', { count: 1 });
   });
 
   it('should only reload the certifications after certifying several users', async () => {
@@ -328,6 +398,7 @@ describe('ToolDetailStore', () => {
     expectCertificationsRequest().flush(certifications);
     await settle();
     expect(store.toolCertifications()).toEqual(certifications.map(toToolCertification));
+    expectSuccessMessage('tools.messages.batchCreateToolCertifications.other', { count: 2 });
   });
 
   it('should only reload the certifications after deleting one', async () => {
@@ -343,6 +414,7 @@ describe('ToolDetailStore', () => {
     expectCertificationsRequest().flush([]);
     await settle();
     expect(store.toolCertifications()).toEqual([]);
+    expectSuccessMessage('shared.messages.deleteToolCertification');
   });
 
   it.each([
@@ -361,6 +433,7 @@ describe('ToolDetailStore', () => {
 
     expectCertificationsRequest().flush(certifications);
     await settle();
+    expectSuccessMessage(`shared.messages.${method}`);
   });
 
   it('should expose a load error for a response that does not match the schema', async () => {

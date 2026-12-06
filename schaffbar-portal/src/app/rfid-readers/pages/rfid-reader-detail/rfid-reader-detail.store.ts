@@ -63,16 +63,29 @@ export const RfidReaderDetailStore = signalStore(
       request: (command) =>
         store._rfidReadersApi.updateRfidReader(command.rfidReaderId, toUpdateRfidReaderRequest(command)),
       onSuccess: () => store._rfidReaderResource.reload(),
+      // the name may be cleared – then the reader is known by its MAC address
+      successMessage: (command) => ({
+        key: 'rfidReaders.messages.updateRfidReader',
+        params: { name: command.name || (store.rfidReader()?.macAddress ?? '') },
+      }),
     }),
     changeRfidReaderType: mutation<ChangeRfidReaderTypeCommand>({
       request: (command) =>
         store._rfidReadersApi.changeRfidReaderType(command.rfidReaderId, toChangeRfidReaderTypeRequest(command)),
       onSuccess: () => store._rfidReaderResource.reload(),
+      successMessage: () => ({ key: 'rfidReaders.messages.changeRfidReaderType' }),
     }),
     // the page has nothing left to show, so it goes back to the list
     deleteRfidReader: mutation<DeleteRfidReaderCommand>({
       request: (command) => store._rfidReadersApi.deleteRfidReader(command.rfidReaderId),
       onSuccess: () => void store._router.navigate([ROUTE.RFID_READERS]),
+      successMessage: () => {
+        const rfidReader = store.rfidReader();
+        return {
+          key: 'rfidReaders.messages.deleteRfidReader',
+          params: { name: rfidReader ? rfidReader.name || rfidReader.macAddress : '' },
+        };
+      },
     }),
   })),
 );

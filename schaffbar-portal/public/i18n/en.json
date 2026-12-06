@@ -128,6 +128,12 @@
     },
     "dangerZone": {
       "title": "Danger Zone"
+    },
+    "messages": {
+      "pauseToolCertification": "Certification paused",
+      "reactivateToolCertification": "Certification reactivated",
+      "revokeToolCertification": "Certification revoked",
+      "deleteToolCertification": "Certification deleted"
     }
   },
   "sidebar": {
@@ -448,6 +454,13 @@
         "city": "City",
         "country": "Country"
       }
+    },
+    "messages": {
+      "createUser": "{{name}} added",
+      "updateUser": "{{name}} saved",
+      "deleteUser": "{{name}} deleted",
+      "unassignRfidTag": "RFID tag removed",
+      "closeWorkshopSession": "Session closed & billed"
     }
   },
   "tools": {
@@ -701,6 +714,27 @@
     "certificationRequirementDescriptions": {
       "YELLOW": "Anyone may use the tool. A certification is recommended and shown.",
       "RED": "Only people with an active certification can unlock the tool at the switch box."
+    },
+    "messages": {
+      "createTool": "{{name}} created",
+      "updateTool": "{{name}} saved",
+      "deleteTool": "{{name}} deleted",
+      "changeRfidReader": "Switch box assigned",
+      "clearRfidReader": "Switch box disconnected",
+      "setWlanRelais": "Wi-Fi relay saved",
+      "clearWlanRelais": "Wi-Fi relay removed",
+      "addToolInstructors": {
+        "one": "Instructor added",
+        "other": "{{count}} instructors added"
+      },
+      "removeToolInstructors": {
+        "one": "Instructor removed",
+        "other": "{{count}} instructors removed"
+      },
+      "batchCreateToolCertifications": {
+        "one": "Certification entered",
+        "other": "{{count}} certifications entered"
+      }
     }
   },
   "rfidTags": {
@@ -778,6 +812,10 @@
           "temporary": "for guests, returned when checking out at the \"Gate Keeper Out\"."
         }
       }
+    },
+    "messages": {
+      "unassignRfidTag": "Assignment cleared",
+      "deleteRfidTag": "RFID tag deleted"
     }
   },
   "rfidReaders": {
@@ -882,6 +920,11 @@
         "socketName": "Socket-Name",
         "createdAt": "Registered on"
       }
+    },
+    "messages": {
+      "updateRfidReader": "{{name}} saved",
+      "changeRfidReaderType": "Device type saved",
+      "deleteRfidReader": "{{name}} deleted"
     }
   },
   "notFound": {

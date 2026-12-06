@@ -1,10 +1,14 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { MatSnackBar } from '@angular/material/snack-bar';
+
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { config, exhaustMap, Observable, pipe, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
+import { SUCCESS_SNACKBAR_DURATION_MS } from '../snack-bar/snack-bar-constants';
 import { Mutation, mutation } from './mutation';
 
 describe('mutation', () => {
@@ -13,9 +17,17 @@ describe('mutation', () => {
   let request: Mock<(command: string) => Observable<void>>;
   let onSuccess: Mock<() => void>;
   let createItem: Mutation<string>;
+  let openSnackBar: Mock;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    openSnackBar = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideTranslateService(),
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
+      ],
+    });
     responses = [];
     request = vi.fn(() => {
       const response = new Subject<void>();
@@ -76,6 +88,70 @@ describe('mutation', () => {
 
     withOnError('B');
     expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  describe('success message', () => {
+    let itemName: string;
+    let withMessage: Mutation<string>;
+
+    beforeEach(() => {
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('de', { items: { created: '{{name}} angelegt' } });
+      translate.use('de');
+      itemName = 'Bandsäge';
+      // the name comes from outside the command, like a store reads it from its loaded data
+      withMessage = TestBed.runInInjectionContext(() =>
+        mutation<string>({
+          request,
+          onSuccess,
+          successMessage: () => ({ key: 'items.created', params: { name: itemName } }),
+        }),
+      );
+    });
+
+    it('should show the translated message after onSuccess, for 4 seconds and without a button', () => {
+      withMessage('A');
+      expect(openSnackBar).not.toHaveBeenCalled();
+      succeed(0);
+
+      expect(openSnackBar).toHaveBeenCalledExactlyOnceWith('Bandsäge angelegt', undefined, {
+        duration: SUCCESS_SNACKBAR_DURATION_MS,
+      });
+      expect(onSuccess.mock.invocationCallOrder[0]).toBeLessThan(openSnackBar.mock.invocationCallOrder[0]);
+    });
+
+    it('should take the parameters when the command arrives, not when it has succeeded', () => {
+      withMessage('A');
+      itemName = 'Kreissäge';
+      succeed(0);
+
+      expect(openSnackBar).toHaveBeenCalledExactlyOnceWith('Bandsäge angelegt', undefined, {
+        duration: SUCCESS_SNACKBAR_DURATION_MS,
+      });
+    });
+
+    it('should show no message when the request fails', () => {
+      withMessage('A');
+      responses[0].error(new Error('500'));
+
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
+
+    it('should show one message for a call ignored while the request runs (double click)', () => {
+      withMessage('A');
+      withMessage('A');
+      succeed(0);
+
+      expect(openSnackBar).toHaveBeenCalledOnce();
+    });
+
+    it('should show no message for a mutation without one', () => {
+      createItem('A');
+      succeed(0);
+
+      expect(onSuccess).toHaveBeenCalledOnce();
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
   });
 
   it('illustrates why the error has to be handled: without it the rxMethod stops after the first error', async () => {

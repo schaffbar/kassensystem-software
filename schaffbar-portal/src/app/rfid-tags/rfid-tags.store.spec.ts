@@ -3,7 +3,10 @@ import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@a
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../environments/environment';
 import { customerFixture } from '../shared/api/customers/customer.api-fixtures';
@@ -45,13 +48,23 @@ describe('RfidTagsStore', () => {
 
   let store: InstanceType<typeof RfidTagsStore>;
   let httpMock: HttpTestingController;
+  let openSnackBar: Mock;
+  let instant: MockInstance<TranslateService['instant']>;
 
   beforeEach(() => {
+    openSnackBar = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
+      ],
     });
     store = TestBed.inject(RfidTagsStore);
     httpMock = TestBed.inject(HttpTestingController);
+    instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
   });
 
   afterEach(() => {
@@ -67,6 +80,12 @@ describe('RfidTagsStore', () => {
   // processes the flushed response
   async function settle(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  // the key and the parameters the store chooses – showing and translating it is tested in mutation.spec.ts
+  function expectSuccessMessage(key: string, params?: Record<string, unknown>): void {
+    expect(instant).toHaveBeenCalledExactlyOnceWith(key, params);
+    expect(openSnackBar).toHaveBeenCalledOnce();
   }
 
   const expectGet = (requestUrl: string): TestRequest =>
@@ -116,6 +135,7 @@ describe('RfidTagsStore', () => {
     expectGet(assignmentsUrl).flush([assignments[1]]);
     await settle();
     expect(store.rfidTags()[0].state).toBe('free');
+    expectSuccessMessage('rfidTags.messages.unassignRfidTag');
   });
 
   it('should reload the tags after deleting one', async () => {
@@ -131,6 +151,7 @@ describe('RfidTagsStore', () => {
     await settle();
     expect(store.rfidTags()).toEqual(toRfidTags([entities[1]], assignments, users));
     expect(store.deleteRfidTag.isPending()).toBe(false);
+    expectSuccessMessage('rfidTags.messages.deleteRfidTag');
   });
 
   it('should expose a load error for a response that does not match the schema', async () => {

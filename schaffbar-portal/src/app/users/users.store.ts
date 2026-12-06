@@ -9,7 +9,7 @@ import { RfidTagAssignmentsApiService } from '../shared/api/rfid-tag-assignments
 import { WorkshopSessionsApiService } from '../shared/api/workshop-sessions/workshop-sessions.api-service';
 import { mutation } from '../shared/state/mutation';
 import { toCreateCustomerRequest, toUserListItems } from './user.mapper';
-import { CreateUserCommand, DeleteUserCommand } from './user.model';
+import { CreateUserCommand, DeleteUserCommand, UserListItem } from './user.model';
 
 export const UsersStore = signalStore(
   { providedIn: 'root' },
@@ -55,10 +55,27 @@ export const UsersStore = signalStore(
     createUser: mutation<CreateUserCommand>({
       request: (command) => store._customersApi.createCustomer(toCreateCustomerRequest(command)),
       onSuccess: () => store._usersResource.reload(),
+      successMessage: (command) => ({
+        key: 'users.messages.createUser',
+        params: { name: `${command.firstName} ${command.lastName}` },
+      }),
     }),
     deleteUser: mutation<DeleteUserCommand>({
       request: (command) => store._customersApi.deleteCustomer(command.userId),
       onSuccess: () => store._usersResource.reload(),
+      successMessage: (command) => ({
+        key: 'users.messages.deleteUser',
+        params: { name: findUserName(store.users(), command.userId) },
+      }),
     }),
   })),
 );
+
+// ----------------------------------------------------------------------------
+// helper
+
+// the row that is deleted – a delete is only started from a row of the list
+function findUserName(users: UserListItem[], userId: string): string {
+  const user = users.find((candidate) => candidate.id === userId);
+  return user ? `${user.firstName} ${user.lastName}` : '';
+}

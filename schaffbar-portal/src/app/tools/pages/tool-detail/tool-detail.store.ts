@@ -10,7 +10,7 @@ import { ToolCertificationsApiService } from '../../../shared/api/tool-certifica
 import { ToolsApiService } from '../../../shared/api/tools/tools.api-service';
 import { RfidReaderType } from '../../../shared/models/rfid-reader-type';
 import { ToolCertificationStatus } from '../../../shared/models/tool-certification-status';
-import { mutation } from '../../../shared/state/mutation';
+import { mutation, SuccessMessage } from '../../../shared/state/mutation';
 import { toRfidReader } from '../../rfid-reader.mapper';
 import { toBatchCertifyRequest, toToolCertification } from '../../tool-certification.mapper';
 import {
@@ -134,35 +134,43 @@ export const ToolDetailStore = signalStore(
     updateTool: mutation<UpdateToolCommand>({
       request: (command) => store._toolsApi.updateTool(command.toolId, toUpdateToolRequest(command)),
       onSuccess: () => store._toolResource.reload(),
+      successMessage: (command) => ({ key: 'tools.messages.updateTool', params: { name: command.name } }),
     }),
     changeRfidReader: mutation<ChangeRfidReaderCommand>({
       request: (command) => store._toolsApi.assignRfidReader(command.toolId, command.rfidReaderId),
       onSuccess: () => store._toolResource.reload(),
+      successMessage: () => ({ key: 'tools.messages.changeRfidReader' }),
     }),
     clearRfidReader: mutation<ClearRfidReaderCommand>({
       request: (command) => store._toolsApi.clearRfidReader(command.toolId),
       onSuccess: () => store._toolResource.reload(),
+      successMessage: () => ({ key: 'tools.messages.clearRfidReader' }),
     }),
     setWlanRelais: mutation<SetWlanRelaisCommand>({
       request: (command) => store._toolsApi.setWlanRelais(command.toolId, toSetWlanRelaisRequest(command)),
       onSuccess: () => store._toolResource.reload(),
+      successMessage: () => ({ key: 'tools.messages.setWlanRelais' }),
     }),
     clearWlanRelais: mutation<ClearWlanRelaisCommand>({
       request: (command) => store._toolsApi.clearWlanRelais(command.toolId),
       onSuccess: () => store._toolResource.reload(),
+      successMessage: () => ({ key: 'tools.messages.clearWlanRelais' }),
     }),
     addToolInstructors: mutation<AddToolInstructorsCommand>({
       request: (command) => store._toolsApi.addInstructors(command.toolId, toInstructorsRequest(command)),
       onSuccess: () => store._toolResource.reload(),
+      successMessage: (command) => toCountMessage('tools.messages.addToolInstructors', command.instructorIds.length),
     }),
     removeToolInstructors: mutation<RemoveToolInstructorsCommand>({
       request: (command) => store._toolsApi.removeInstructors(command.toolId, toInstructorsRequest(command)),
       onSuccess: () => store._toolResource.reload(),
+      successMessage: (command) => toCountMessage('tools.messages.removeToolInstructors', command.instructorIds.length),
     }),
     // the page has nothing left to show, so it goes back to the list
     deleteTool: mutation<DeleteToolCommand>({
       request: (command) => store._toolsApi.deleteTool(command.toolId),
       onSuccess: () => void store._router.navigate([ROUTE.TOOLS]),
+      successMessage: () => ({ key: 'tools.messages.deleteTool', params: { name: store.tool()?.name ?? '' } }),
     }),
   })),
   // mutations of the certifications – reload the certifications on success
@@ -170,22 +178,36 @@ export const ToolDetailStore = signalStore(
     batchCreateToolCertifications: mutation<BatchCreateToolCertificationsCommand>({
       request: (command) => store._toolCertificationsApi.certifyCustomers(toBatchCertifyRequest(command)),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: (command) =>
+        toCountMessage('tools.messages.batchCreateToolCertifications', command.userIds.length),
     }),
     pauseToolCertification: mutation<PauseToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.pauseToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.pauseToolCertification' }),
     }),
     reactivateToolCertification: mutation<ReactivateToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.reactivateToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.reactivateToolCertification' }),
     }),
     revokeToolCertification: mutation<RevokeToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.revokeToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.revokeToolCertification' }),
     }),
     deleteToolCertification: mutation<DeleteToolCertificationCommand>({
       request: (command) => store._toolCertificationsApi.deleteToolCertification(command.userId, command.toolId),
       onSuccess: () => store._certificationsResource.reload(),
+      successMessage: () => ({ key: 'shared.messages.deleteToolCertification' }),
     }),
   })),
 );
+
+// ----------------------------------------------------------------------------
+// helper
+
+// singular and plural as `<key>.one` / `<key>.other`
+function toCountMessage(key: string, count: number): SuccessMessage {
+  return { key: `${key}.${count === 1 ? 'one' : 'other'}`, params: { count } };
+}

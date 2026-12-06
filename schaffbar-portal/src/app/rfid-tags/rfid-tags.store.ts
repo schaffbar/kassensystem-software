@@ -49,10 +49,12 @@ export const RfidTagsStore = signalStore(
     unassignRfidTag: mutation<UnassignRfidTagCommand>({
       request: (command) => store._rfidTagAssignmentsApi.unassignRfidTag(toUnassignRfidTagRequest(command)),
       onSuccess: () => store._assignmentsResource.reload(),
+      successMessage: () => ({ key: 'rfidTags.messages.unassignRfidTag' }),
     }),
     deleteRfidTag: mutation<DeleteRfidTagCommand>({
       request: (command) => store._rfidTagsApi.deleteRfidTag(command.rfidTagId),
       onSuccess: () => store._rfidTagsResource.reload(),
+      successMessage: () => ({ key: 'rfidTags.messages.deleteRfidTag' }),
     }),
   })),
 );

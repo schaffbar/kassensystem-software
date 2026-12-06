@@ -128,6 +128,12 @@
     },
     "dangerZone": {
       "title": "Gefahrenzone"
+    },
+    "messages": {
+      "pauseToolCertification": "Einweisung pausiert",
+      "reactivateToolCertification": "Einweisung reaktiviert",
+      "revokeToolCertification": "Einweisung entzogen",
+      "deleteToolCertification": "Einweisung gelöscht"
     }
   },
   "sidebar": {
@@ -448,6 +454,13 @@
         "city": "Ort",
         "country": "Land"
       }
+    },
+    "messages": {
+      "createUser": "{{name}} hinzugefügt",
+      "updateUser": "{{name}} gespeichert",
+      "deleteUser": "{{name}} gelöscht",
+      "unassignRfidTag": "RFID-Tag entfernt",
+      "closeWorkshopSession": "Sitzung beendet & abgerechnet"
     }
   },
   "tools": {
@@ -701,6 +714,27 @@
     "certificationRequirementDescriptions": {
       "YELLOW": "Jeder darf das Werkzeug nutzen. Eine Einweisung wird empfohlen und angezeigt.",
       "RED": "Nur Personen mit aktiver Einweisung können das Werkzeug an der Schaltbox freischalten."
+    },
+    "messages": {
+      "createTool": "{{name}} angelegt",
+      "updateTool": "{{name}} gespeichert",
+      "deleteTool": "{{name}} gelöscht",
+      "changeRfidReader": "Schaltbox zugeordnet",
+      "clearRfidReader": "Schaltbox getrennt",
+      "setWlanRelais": "WLAN-Relais gespeichert",
+      "clearWlanRelais": "WLAN-Relais entfernt",
+      "addToolInstructors": {
+        "one": "Einweiser hinzugefügt",
+        "other": "{{count}} Einweiser hinzugefügt"
+      },
+      "removeToolInstructors": {
+        "one": "Einweiser entfernt",
+        "other": "{{count}} Einweiser entfernt"
+      },
+      "batchCreateToolCertifications": {
+        "one": "Einweisung eingetragen",
+        "other": "{{count}} Einweisungen eingetragen"
+      }
     }
   },
   "rfidTags": {
@@ -778,6 +812,10 @@
           "temporary": "für Gäste, wird beim Auschecken am „Türwächter Ausgang“ zurückgegeben."
         }
       }
+    },
+    "messages": {
+      "unassignRfidTag": "Zuweisung aufgehoben",
+      "deleteRfidTag": "RFID-Tag gelöscht"
     }
   },
   "rfidReaders": {
@@ -882,6 +920,11 @@
         "socketName": "Socket-Name",
         "createdAt": "Registriert am"
       }
+    },
+    "messages": {
+      "updateRfidReader": "{{name}} gespeichert",
+      "changeRfidReaderType": "Gerätetyp gespeichert",
+      "deleteRfidReader": "{{name}} gelöscht"
     }
   },
   "notFound": {

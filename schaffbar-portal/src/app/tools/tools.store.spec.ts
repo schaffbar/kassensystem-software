@@ -3,7 +3,10 @@ import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@a
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../environments/environment';
 import { ActiveToolUsageApiModel } from '../shared/api/dashboard/dashboard.api-model';
@@ -23,13 +26,23 @@ describe('ToolsStore', () => {
 
   let store: InstanceType<typeof ToolsStore>;
   let httpMock: HttpTestingController;
+  let openSnackBar: Mock;
+  let instant: MockInstance<TranslateService['instant']>;
 
   beforeEach(() => {
+    openSnackBar = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
+      ],
     });
     store = TestBed.inject(ToolsStore);
     httpMock = TestBed.inject(HttpTestingController);
+    instant = vi.spyOn(TestBed.inject(TranslateService), 'instant');
   });
 
   afterEach(() => {
@@ -45,6 +58,12 @@ describe('ToolsStore', () => {
   // processes the flushed response
   async function settle(): Promise<void> {
     await TestBed.inject(ApplicationRef).whenStable();
+  }
+
+  // the key and the parameters the store chooses – showing and translating it is tested in mutation.spec.ts
+  function expectSuccessMessage(key: string, params?: Record<string, unknown>): void {
+    expect(instant).toHaveBeenCalledExactlyOnceWith(key, params);
+    expect(openSnackBar).toHaveBeenCalledOnce();
   }
 
   const expectLoad = (): TestRequest => httpMock.expectOne((req) => req.method === 'GET' && req.url === url);
@@ -102,6 +121,21 @@ describe('ToolsStore', () => {
     await settle();
     expect(store.tools()).toHaveLength(2);
     expect(store.createTool.isPending()).toBe(false);
+    expectSuccessMessage('tools.messages.createTool', { name: 'Drechselbank' });
+  });
+
+  it('should reload the tools after deleting one and name the deleted tool', async () => {
+    await load();
+
+    store.deleteTool({ toolId: 'tool-1' });
+    trigger();
+    httpMock.expectOne({ method: 'DELETE', url: `${url}/tool-1` }).flush(null);
+    trigger();
+
+    expectLoad().flush([]);
+    await settle();
+    expect(store.tools()).toEqual([]);
+    expectSuccessMessage('tools.messages.deleteTool', { name: 'Bandsäge' });
   });
 
   it('should expose a load error for a response that does not match the schema', async () => {

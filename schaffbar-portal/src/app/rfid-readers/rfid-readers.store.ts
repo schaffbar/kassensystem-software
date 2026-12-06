@@ -6,7 +6,7 @@ import { RfidReadersApiService } from '../shared/api/rfid-readers/rfid-readers.a
 import { ToolsApiService } from '../shared/api/tools/tools.api-service';
 import { mutation } from '../shared/state/mutation';
 import { toRfidReaderListItems } from './rfid-reader.mapper';
-import { DeleteRfidReaderCommand } from './rfid-reader.model';
+import { DeleteRfidReaderCommand, RfidReaderListItem } from './rfid-reader.model';
 
 export const RfidReadersStore = signalStore(
   { providedIn: 'root' },
@@ -37,6 +37,20 @@ export const RfidReadersStore = signalStore(
     deleteRfidReader: mutation<DeleteRfidReaderCommand>({
       request: (command) => store._rfidReadersApi.deleteRfidReader(command.rfidReaderId),
       onSuccess: () => store._rfidReadersResource.reload(),
+      successMessage: (command) => ({
+        key: 'rfidReaders.messages.deleteRfidReader',
+        params: { name: findRfidReaderName(store.rfidReaders(), command.rfidReaderId) },
+      }),
     }),
   })),
 );
+
+// ----------------------------------------------------------------------------
+// helper
+
+// the row that is deleted – a delete is only started from a row of the list; a reader without a name is known by its
+// MAC address
+function findRfidReaderName(rfidReaders: RfidReaderListItem[], rfidReaderId: string): string {
+  const rfidReader = rfidReaders.find((candidate) => candidate.id === rfidReaderId);
+  return rfidReader ? rfidReader.name || rfidReader.macAddress : '';
+}
