@@ -45,7 +45,10 @@ Reference pages:
 10. **Validation live** at the field plus a summary on submit ("Bitte 2 Felder prüfen"); optional fields say
     "(optional)" instead of a star on the required ones.
 11. **Count unsaved changes**; "Speichern" is enabled only after a change.
-12. **Accessibility:** real `<button>` / `<a>` / `<label>`, dialogs with their role, `aria-expanded` on menus, a visible
+12. **Confirm a saved change** in a short snackbar ("Bandsäge gespeichert", 4 s, no button) – staff at the counter
+    otherwise do not know whether the dialog that closed at once has saved; errors come from the error interceptor
+    (skill `portal-feature`, "Store").
+13. **Accessibility:** real `<button>` / `<a>` / `<label>`, dialogs with their role, `aria-expanded` on menus, a visible
     focus ring, touch targets of at least 44 × 44 px (tablet at the counter).
 
 ## Building a page from the prototype

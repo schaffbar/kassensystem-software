@@ -210,10 +210,19 @@ export const RfidReaderDetailStore = signalStore(
       request: (command) =>
         store._rfidReadersApi.updateRfidReader(command.rfidReaderId, toUpdateRfidReaderRequest(command)),
       onSuccess: () => store._rfidReaderResource.reload(),
+      successMessage: (command) => ({
+        key: 'rfidReaders.messages.updateRfidReader',
+        params: { name: command.name || (store.rfidReader()?.macAddress ?? '') },
+      }),
     }),
     deleteRfidReader: mutation<DeleteRfidReaderCommand>({
       request: (command) => store._rfidReadersApi.deleteRfidReader(command.rfidReaderId),
       onSuccess: () => void store._router.navigate([ROUTE.RFID_READERS]),
+      // a reader without a name is known by its MAC address
+      successMessage: () => ({
+        key: 'rfidReaders.messages.deleteRfidReader',
+        params: { name: store.rfidReader()?.name || (store.rfidReader()?.macAddress ?? '') },
+      }),
     }),
   })),
 );
@@ -230,6 +239,14 @@ export const RfidReaderDetailStore = signalStore(
   own `isPending`, `onSuccess` reloads exactly the affected resource (or navigates after a delete). Errors are shown
   by the error interceptor; the callbacks must not throw. Named like the command without `Command`
   (`UnassignRfidTagCommand` → `unassignRfidTag`).
+- **A mutation declares its success message** with `successMessage: (command) => ({ key, params })`;
+  `mutation()` shows it after `onSuccess` in a snackbar of 4 s without a button (`SUCCESS_SNACKBAR_DURATION_MS`) –
+  once per command, never on error – so the same action says the same from every page that calls it. Only a
+  mutation whose result the open dialog or card shows by itself stays silent (`assignRfidTag`,
+  `cancelRfidTagAssignment`). The function runs when the command arrives: a name comes from the command for create /
+  update (the new name) and from the store's loaded data for a delete (list: the row with the id; detail: the loaded
+  entity) – in `onSuccess` the old name may already be gone. A count uses `<key>.one` / `<key>.other`. Keys:
+  `<feature>.messages.<mutation>` (`schaffbar-portal/CLAUDE.md`, "Translations").
 - Several requests for one command: `concat(...requests).pipe(toArray())` – one after the other, `onSuccess` once.
 - **One-off check** at the time of an action (does a tool still use this reader?): a plain observable of the API
   service, wrapped by the store, which returns only what the component needs –

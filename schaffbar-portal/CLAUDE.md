@@ -76,9 +76,10 @@ or to several skills.
 ## Translations
 
 - Every text through ngx-translate, in `public/i18n/de.json` **and** `en.json` – always both, same keys.
-- Keys by place: `<feature>.pages.<page>.…`, `<feature>.dialogs.<action>.{title,message,confirm}`, `<feature>.menu.…`;
-  what several features use under `shared.…` (`shared.actions.save`, `shared.toolAreas.HOLZ`). An unused key is
-  removed.
+- Keys by place: `<feature>.pages.<page>.…`, `<feature>.dialogs.<action>.{title,message,confirm}`, `<feature>.menu.…`,
+  `<feature>.messages.<mutation>` for the success message of a mutation (`tools.messages.updateTool`); what several
+  features use under `shared.…` (`shared.actions.save`, `shared.toolAreas.HOLZ`, `shared.messages.<mutation>`). An
+  unused key is removed.
 - German texts address nobody directly – no "du", no "Sie": "Tag an das Lesegerät an der Theke halten", "Bitte 2
   Felder prüfen". Terms as in the glossary (`../CLAUDE.md`).
 

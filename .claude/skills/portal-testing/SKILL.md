@@ -119,6 +119,20 @@ afterEach(() => httpMock.verify());
 - Several requests one after another (`concat`): the next one exists only after the previous was flushed –
   `httpMock.expectNone(url)` before, `expectOne` after.
 - Navigation in `onSuccess`: `vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)`.
+- **Success message.** `mutation()` injects `MatSnackBar` and `TranslateService`, so every store spec provides
+  `provideTranslateService()` and `{ provide: MatSnackBar, useValue: { open: openSnackBar } }`, and spies on
+  `instant` after `TestBed.inject(TranslateService)`. Each mutation test checks the key and parameters the store
+  chooses; showing and translating is tested once in `mutation.spec.ts`:
+
+  ```ts
+  function expectSuccessMessage(key: string, params?: Record<string, unknown>): void {
+    expect(instant).toHaveBeenCalledExactlyOnceWith(key, params);
+    expect(openSnackBar).toHaveBeenCalledOnce();
+  }
+  ```
+
+  A name from the command after an update is the new one; a failed request and a silent mutation:
+  `expect(openSnackBar).not.toHaveBeenCalled()`.
 - A response that breaks the zod schema: `vi.spyOn(console, 'error').mockImplementation(() => undefined)` (parseWith
   logs), then expect `hasLoadError()` and the empty data; `vi.restoreAllMocks()` in `afterEach`.
 - A method created with `rxMethod` that takes a signal (`pollRfidTagAssignment(isWaiting)`) needs an injection
@@ -293,7 +307,7 @@ await (await loader.getHarness(MatButtonHarness.with({ text: 'shared.actions.sav
 ## Checklist
 
 - [ ] Spec imports from `vitest`, `provideZonelessChangeDetection()`, translation keys expected
-- [ ] Store: every resource flushed, `httpMock.verify()`, reload after each mutation checked
+- [ ] Store: every resource flushed, `httpMock.verify()`, reload and success message after each mutation checked
 - [ ] Dates local or relative to now; locale `de-DE` where times are checked
 - [ ] Fake timers only for what is needed, `vi.useRealTimers()` in `afterEach`
 - [ ] Overlays cleaned up in `afterEach`

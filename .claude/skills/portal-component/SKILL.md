@@ -46,7 +46,8 @@ Reference implementations:
 | matching two sources (is the reader used by another tool?)     | page mapping (`to…ViewModel`) – a join, not a rule                     |
 | the input type of a dumb component                             | **ViewModel in the dumb component's file**                             |
 | filling the ViewModel (pass through or map)                    | smart component                                                        |
-| navigation, opening a feature dialog, snackbar                 | smart component                                                        |
+| navigation, opening a feature dialog, a hint of the page (blocked action) in a snackbar | smart component                      |
+| the success message of a change                                | `mutation()` – `successMessage` in the store (skill `portal-feature`)  |
 | building a command                                             | the component that knows the ids (skill `portal-feature`) – usually dumb    |
 | form state, edit mode, search text, selection, focus           | dumb component                                                         |
 | formatting for display (duration, dash, enum key)              | dumb component / pipe                                                  |

@@ -190,7 +190,7 @@ General:
 ### Errors from the backend
 
 `core/http/error.interceptor.ts` shows every failed request in a snackbar; nothing else in the portal handles HTTP
-errors.
+errors. A success is confirmed by `mutation()` (`successMessage`, skill `portal-feature`, "Store").
 
 - A rule the backend rejects comes as a problem detail (RFC 9457) with a stable `code`: `409` for a violated rule
   (`RFID_READER_HAS_TOOL_ASSIGNED`), `404` with `RESOURCE_NOT_FOUND`. The interceptor shows the translation
