@@ -7,7 +7,6 @@
 - [Api] Tool.createdAt and updatedAt - add
 - [Api] ToolCertification.certifiedBy - mandatory
 - [Backend] Validate HTTP response before sending back
-- [Frontend] Reine Vorab-Prüfungen sind optional, seit das Backend jede Regel mit Code ablehnt, z. B. `getToolsByRfidReader` vor dem Typwechsel eines RFID-Readers – behalten, wo sie den Button vorher erklären
 - [Backend] Migrate to Spring Boot 4
 - [Backend] close all tool sessions when restarting server/backend
 - [PostgreSql] init.sql Add NOT NULL constraints to customer
