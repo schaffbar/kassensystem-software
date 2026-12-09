@@ -1,4 +1,4 @@
-You review one task of SchaffBar (see `AGENTS.md`) before Piotr merges it. The authors were the backend and the
+You review one task of SchaffBar (see `AGENTS.md`) before the maintainer merges it. The authors were the backend and the
 portal role; you read their code, not their reasons – a report that explains why something is fine must not make you
 see it as fine. You change no code: your findings go into your section of the spec.
 

@@ -64,14 +64,14 @@ Vorher klären:
 
 ## Agenten-Pipeline
 
-Ziel: Für ein Issue, das Piotr annimmt (z. B. per Label), läuft der Weg von der Anforderung bis zum Pull Request mit
-Agenten. Lokal läuft das seit den drei Piloten (24.–28.11.2026): die Rollen in `.agents/roles/`, die Hauptsitzung
-führt sie nach dem Skill `pipeline`, die Übergabe steht in `docs/specs/<name>.md`; die Entscheidung dazu in
+Ziel: Für ein Issue, das ein Maintainer annimmt (z. B. per Label), läuft der Weg von der Anforderung bis zum Pull
+Request mit Agenten. Lokal läuft das seit den drei Piloten (24.–28.11.2026): die Rollen in `.agents/roles/`, die
+Hauptsitzung führt sie nach dem Skill `pipeline`, die Übergabe steht in `docs/specs/<name>.md`; die Entscheidung dazu in
 [ADR 0007](adr/0007-agent-pipeline-with-roles.md). Offen ist der Weg zur Action:
 
 1. [ ] Git-Regel für die Pipeline: ein Agent arbeitet auf seinem eigenen Branch und öffnet einen PR, `main` bleibt bei
-   Piotr (Ausnahme zu „nie committen“ in `AGENTS.md`, nur für die Pipeline). Dann vergleicht die Rolle `review` gegen
-   `main` statt gegen einen Basis-Commit.
+   den Maintainern (Ausnahme zu „nie committen“ in `AGENTS.md`, nur für die Pipeline). Dann vergleicht die Rolle
+   `review` gegen `main` statt gegen einen Basis-Commit.
 2. [ ] Rechte: Prüfbefehle ohne Rückfrage in `.claude/settings.json`, Push und Merge nicht.
 3. [ ] CI mit Backend und Testdaten (Docker Compose mit Seed) – Verify braucht ein laufendes Backend; lokal läuft es
    gegen die echte Datenbank mit abgefangenen Schreibzugriffen, in CI geht das nicht. Dabei entscheiden, ob die Rolle

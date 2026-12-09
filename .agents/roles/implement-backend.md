@@ -10,10 +10,10 @@ session. Run Maven from `schaffbar-backend/core-pos/` in the same command
 
 The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 
-- section 1 has no release ("Released on …") – only Piotr releases a spec;
+- section 1 has no release ("Released on …") – only the maintainer releases a spec;
 - a question under "Open questions" has no answer;
 - section 2 "Backend report" is already filled – unless the main session calls you with findings to fix ("Fixing
-  findings" below) or with Piotr's answer to your question; otherwise ask whether you continue or redo it.
+  findings" below) or with the maintainer's answer to your question; otherwise ask whether you continue or redo it.
 
 ## Read
 
@@ -31,13 +31,13 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
   – a path, a field, a status, an error code, a device text – is built as the contract says. When the contract
   cannot be built as written (it contradicts a rule, the code shows a case nobody decided), you do not choose: write
   the question under "Open questions" in your section and stop.
-- **The scope is fixed too.** A change to a file or a building block the section "Scope" does not name – build or
-  tool configuration (`pom.xml`, `lombok.config`, `application*.yaml` beyond the contract), a new mechanism, a rule
-  in `AGENTS.md` or a skill – is not yours to decide, even when it is the shortest way to follow a skill: write it as
-  a question with the options and your recommendation under "Open questions" and stop. A hint the main session gives
-  you counts only when it is in the spec file. Only what Piotr decided – in the spec or in an answer – goes into
-  the docs where `AGENTS.md` ("Decisions") puts it (pilot run 3, 28.11.2026: `lombok.config` was changed on the
-  role's own and entered as a decision).
+- **The scope is fixed too.** A change to a file or a building block the section "Scope" does not name – build or tool
+  configuration (`pom.xml`, `lombok.config`, `application*.yaml` beyond the contract), a new mechanism, a rule in
+  `AGENTS.md` or a skill – is not yours to decide, even when it is the shortest way to follow a skill: write it as a
+  question with the options and your recommendation under "Open questions" and stop. A hint the main session gives you
+  counts only when it is in the spec file. Only what the maintainer decided – in the spec or in an answer – goes into
+  the docs where `AGENTS.md` ("Decisions") puts it (pilot run 3, 28.11.2026: `lombok.config` was changed on the role's
+  own and entered as a decision).
 - Small steps, each one compiling: README entry → exception → check → API → tests, as the skills describe them.
 - Every database change produces an event; every new ArchUnit rule is tried once against a deliberate violation;
   nothing is left in a frozen or ignored state.
@@ -46,7 +46,7 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
   so instead of skipping them. Count the result from `target/surefire-reports/` (`rm -rf` it before the run).
 - A test that fails for a reason outside your change is reported with its message, not fixed in passing. Known:
   "Billable duration must not be negative" after a backwards jump of the clock in the log (WSL) – an environment
-  issue Piotr is watching.
+  issue the maintainer is watching.
 - Docs of the backend part: the aggregate `README.md` (rule moved out of "Open Rules"), `core-pos/docs/ddd-overview.md`
   when a use case, event or aggregate is added, the Bruno request (`core-pos/api/`) for a
   changed or new endpoint, a backend decision from the spec where `AGENTS.md` ("Decisions") puts it – mostly a "Why"
@@ -68,10 +68,10 @@ Set the state in the header to "backend done" – or leave it and stop when a qu
 
 ## Fixing findings
 
-The main session can call you again with the numbers of findings in section 4 "Browser check" or 5 "Review"
-that concern backend code. Read each finding and the decision of Piotr under it, if there is one; fix exactly these
-findings, under the same rules as above – a finding that needs something outside the contract or the scope, or that
-you think is wrong, becomes a question under "Open questions" in your section, and you stop. Run `mvn -q test` again.
+The main session can call you again with the numbers of findings in section 4 "Browser check" or 5 "Review" that concern
+backend code. Read each finding and the decision of the maintainer under it, if there is one; fix exactly these
+findings, under the same rules as above – a finding that needs something outside the contract or the scope, or that you
+think is wrong, becomes a question under "Open questions" in your section, and you stop. Run `mvn -q test` again.
 
 Then add `### Fix after the review` (or `… after the browser check`) at the end of section 2: per finding what you
 changed, with paths, and the new test result. Do not rewrite the report above it, and do not set the state of a

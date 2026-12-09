@@ -1,6 +1,6 @@
 ---
 name: implement-backend
-description: Implement the backend part of a released pipeline spec, test it and write the backend report. Use after Piotr releases the spec.
+description: Second role of the SchaffBar agent pipeline - implements the backend part of a released spec in docs/specs/<name>.md (code, tests, aggregate README, Bruno, docs) following the backend skills, runs the tests and writes the section "Backend report" for the portal role. Changes nothing in the portal. Use after the maintainer released the spec.
 tools: ['read', 'search', 'execute', 'edit']
 ---
 

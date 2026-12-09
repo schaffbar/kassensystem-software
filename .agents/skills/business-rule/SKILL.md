@@ -33,11 +33,10 @@ Project rules: `AGENTS.md` (glossary, languages, git), `schaffbar-backend/AGENTS
 
 ## 1. The contract – decided before any code
 
-Backend and portal are built against the same decisions. They are written down first – in the spec of the task,
-section "Contract" of `docs/specs/<name>.md` (template `docs/specs/template.md`) – and
-**every open point is a question for Piotr – never guessed**; the important decisions of the project were exactly
-these (`docs/adr/`, the feature READMEs of the portal). The examples show the kind of answer – they are not the
-decisions for R-6.
+Backend and portal are built against the same decisions. They are written down first – in the spec of the task, section
+"Contract" of `docs/specs/<name>.md` (template `docs/specs/template.md`) – and **every open point is a question for the
+maintainer – never guessed**; the important decisions of the project were exactly these (`docs/adr/`, the feature
+READMEs of the portal). The examples show the kind of answer – they are not the decisions for R-6.
 
 | Decision | What to write down | Example (R-6, reader names unique) |
 | --- | --- | --- |
