@@ -6,7 +6,7 @@ export interface ToolCertification {
   toolId: string;
   status: ToolCertificationStatus;
   certifiedAt: Date;
-  certifiedBy: string | null;
+  certifiedBy: string;
 }
 
 export function canPauseToolCertification(status: ToolCertificationStatus): boolean {

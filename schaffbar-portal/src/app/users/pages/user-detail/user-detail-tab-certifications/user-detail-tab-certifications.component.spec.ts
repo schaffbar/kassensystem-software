@@ -28,7 +28,7 @@ describe('UserDetailTabCertificationsComponent', () => {
           toolId: 'tool-1',
           status: ToolCertificationStatus.Paused,
           certifiedAt: new Date(2025, 2, 12),
-          certifiedBy: null,
+          certifiedBy: 'deleted-instructor',
         },
       ]),
       tools: signal([

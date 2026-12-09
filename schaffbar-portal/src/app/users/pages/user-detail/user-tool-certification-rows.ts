@@ -17,7 +17,7 @@ export function toUserToolCertificationRowViewModels(
       toolName: tool?.name ?? null,
       area: tool?.area ?? null,
       certificationRequirement: tool?.certificationRequirement ?? null,
-      certifierName: certification.certifiedBy ? (userNames.get(certification.certifiedBy) ?? null) : null,
+      certifierName: userNames.get(certification.certifiedBy) ?? null,
       status: certification.status,
       certifiedAt: certification.certifiedAt,
     };

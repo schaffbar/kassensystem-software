@@ -34,7 +34,7 @@ export interface ToolCertificationRowViewModel {
   toolId: string;
   // null if the user has been deleted
   userName: string | null;
-  // null if unknown or the instructor has been deleted
+  // null if the instructor is not in the list of users – deleted (TC-9)
   certifierName: string | null;
   status: ToolCertificationStatus;
   certifiedAt: Date;

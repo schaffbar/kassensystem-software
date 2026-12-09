@@ -67,7 +67,7 @@ describe('ToolDetailComponent', () => {
           toolId: 'tool-1',
           status: ToolCertificationStatus.Active,
           certifiedAt: new Date('2026-01-01T10:00:00Z'),
-          certifiedBy: null,
+          certifiedBy: 'instructor-1',
         })),
       ),
       activeCertificationsCount: signal(2),

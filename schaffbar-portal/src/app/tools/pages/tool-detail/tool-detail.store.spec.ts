@@ -62,7 +62,7 @@ describe('ToolDetailStore', () => {
       toolId: 'tool-1',
       status: ToolCertificationStatus.Active,
       certifiedAt: '2026-01-01T10:00:00Z',
-      certifiedBy: null,
+      certifiedBy: 'user-2',
     },
   ];
 

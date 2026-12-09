@@ -8,7 +8,7 @@ export const toolCertificationSchema = z.object({
   toolId: z.string(),
   status: z.enum(ToolCertificationStatus),
   certifiedAt: z.iso.datetime(),
-  certifiedBy: z.string().nullable(),
+  certifiedBy: z.string(),
 });
 
 export type ToolCertificationApiModel = z.infer<typeof toolCertificationSchema>;

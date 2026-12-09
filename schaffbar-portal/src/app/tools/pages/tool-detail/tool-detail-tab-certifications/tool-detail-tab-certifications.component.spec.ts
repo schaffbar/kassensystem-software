@@ -37,7 +37,7 @@ describe('ToolDetailTabCertificationsComponent', () => {
       toolId: 'tool-1',
       status: ToolCertificationStatus.Paused,
       certifiedAt: new Date('2025-01-01T10:00:00Z'),
-      certifiedBy: null,
+      certifiedBy: 'user-1',
     },
   ];
 
@@ -97,7 +97,7 @@ describe('ToolDetailTabCertificationsComponent', () => {
         status: ToolCertificationStatus.Active,
         certifiedAt: new Date('2025-09-04T10:00:00Z'),
       },
-      expect.objectContaining({ userName: null, certifierName: null }),
+      expect.objectContaining({ userName: null, certifierName: 'Lena Hoffmann' }),
     ]);
   });
 

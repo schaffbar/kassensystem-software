@@ -93,7 +93,7 @@ function toToolCertificationRowViewModels(
     customerId: certification.customerId,
     toolId: certification.toolId,
     userName: userNames.get(certification.customerId) ?? null,
-    certifierName: certification.certifiedBy ? (userNames.get(certification.certifiedBy) ?? null) : null,
+    certifierName: userNames.get(certification.certifiedBy) ?? null,
     status: certification.status,
     certifiedAt: certification.certifiedAt,
   }));

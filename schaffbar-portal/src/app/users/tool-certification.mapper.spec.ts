@@ -12,7 +12,7 @@ describe('toToolCertification', () => {
         toolId: 'tool-1',
         status: ToolCertificationStatus.Paused,
         certifiedAt: '2026-01-01T10:00:00Z',
-        certifiedBy: null,
+        certifiedBy: 'instructor-1',
       }),
     ).toEqual({
       id: 'cert-1',
@@ -20,7 +20,7 @@ describe('toToolCertification', () => {
       toolId: 'tool-1',
       status: ToolCertificationStatus.Paused,
       certifiedAt: new Date('2026-01-01T10:00:00Z'),
-      certifiedBy: null,
+      certifiedBy: 'instructor-1',
     });
   });
 });
