@@ -5,7 +5,6 @@
 ## TODO
 
 - [Api] Tool.createdAt and updatedAt - add
-- [Api] ToolCertification.certifiedBy - mandatory
 - [Backend] Validate HTTP response before sending back
 - [Backend] Migrate to Spring Boot 4
 - [Backend] close all tool sessions when restarting server/backend
