@@ -244,8 +244,12 @@
       "deleteUser": {
         "title": "Delete User",
         "message": "The profile is deleted permanently, with all certifications and the role as instructor. An RFID tag becomes free again. Paid sessions stay for the accounting. This cannot be undone.",
-        "confirm": "Delete User",
-        "openSession": "{{name}} still has an open session. The user can only be deleted once the session has been closed and paid."
+        "confirm": "Delete User"
+      },
+      "deleteUserOpenSession": {
+        "title": "User cannot be deleted",
+        "message": "The user still has an open session. The user can only be deleted once the session has been closed and paid.",
+        "confirm": "Go to open session"
       },
       "certifications": {
         "pauseCertification": {
@@ -826,11 +830,6 @@
         "message": "The reader is removed from the system. If it connects again, it appears as a new, unconfigured device.",
         "confirm": "Delete RFID Reader"
       },
-      "changeRfidReaderType": {
-        "errors": {
-          "switchBoxHasAssignedTool": "A tool is assigned to this reader. Please remove the assignment first."
-        }
-      },
       "updateRfidReader": {
         "title": "Edit RFID Reader",
         "hints": {
@@ -897,7 +896,8 @@
         "hints": {
           "rfidReaderType": "Defines what happens when a tag is placed on the reader.",
           "dangerZone": "Removes the device from the system. If it connects again, it appears as a new device.",
-          "dangerZoneAssignedTool": "The reader is assigned to the tool “{{tool}}”. It can only be deleted once the switch box has been disconnected there in the “Hardware” tab."
+          "dangerZoneAssignedTool": "The reader is assigned to the tool “{{tool}}”. It can only be deleted once the switch box has been disconnected there in the “Hardware” tab.",
+          "rfidReaderTypeLocked": "The reader is assigned to the tool “{{tool}}”. Its type can only be changed once the switch box has been disconnected there in the “Hardware” tab."
         },
         "actions": {
           "edit": "Edit",

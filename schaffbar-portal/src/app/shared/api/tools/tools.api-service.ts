@@ -1,7 +1,7 @@
 import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import * as z from 'zod';
 
 import { API_URL } from '../api-url';
@@ -46,12 +46,6 @@ export class ToolsApiService {
       },
       { parse: parseWith(z.array(toolSchema), 'GET /tools?rfidReaderId') },
     );
-  }
-
-  getToolsByRfidReader(rfidReaderId: string): Observable<ToolApiModel[]> {
-    return this.http
-      .get<unknown>(TOOLS_API_URL, { params: { rfidReaderId } })
-      .pipe(map(parseWith(z.array(toolSchema), 'GET /tools?rfidReaderId')));
   }
 
   // --------------------------------------------------------------------------

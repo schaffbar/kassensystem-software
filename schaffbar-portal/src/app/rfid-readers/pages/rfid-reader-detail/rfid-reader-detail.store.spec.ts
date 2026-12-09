@@ -7,7 +7,6 @@ import { provideRouter, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
@@ -192,37 +191,6 @@ describe('RfidReaderDetailStore', () => {
 
     expect(navigate).not.toHaveBeenCalled();
     expect(openSnackBar).not.toHaveBeenCalled();
-  });
-
-  describe('canChangeRfidReaderType', () => {
-    it('should not allow it for a switch box with an assigned tool', async () => {
-      await loadReader();
-
-      const canChange = firstValueFrom(store.canChangeRfidReaderType());
-      expectToolsOf().flush([toolFixture({ rfidReaderId: 'reader-1' })]);
-
-      expect(await canChange).toBe(false);
-    });
-
-    it('should allow it for a switch box without tools', async () => {
-      await loadReader();
-
-      const canChange = firstValueFrom(store.canChangeRfidReaderType());
-      expectToolsOf().flush([]);
-
-      expect(await canChange).toBe(true);
-    });
-
-    it('should allow it for any other type without asking the backend', async () => {
-      await loadReader({ ...reader, type: RfidReaderType.GateKeeperIn });
-
-      expect(await firstValueFrom(store.canChangeRfidReaderType())).toBe(true);
-      httpMock.expectNone(() => true);
-    });
-
-    it('should not allow it without a loaded reader', async () => {
-      expect(await firstValueFrom(store.canChangeRfidReaderType())).toBe(false);
-    });
   });
 
   it('should expose a load error for a response that does not match the schema', async () => {

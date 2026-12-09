@@ -51,13 +51,15 @@
 
   <div class="detail-layout">
     <schbar-rfid-reader-detail-info [rfidReaderDetailInfo]="rfidReader" (editRequested)="editRfidReader()" />
-    <schbar-rfid-reader-detail-type
-      [rfidReaderDetailType]="rfidReader"
-      (typeChangeRequested)="changeRfidReaderType($event)" />
+    @if (rfidReaderDetailType(); as detailType) {
+      <schbar-rfid-reader-detail-type
+        [rfidReaderDetailType]="detailType"
+        (typeChangeRequested)="changeRfidReaderType($event)" />
+    }
     @if (rfidReader.assignedTool; as tool) {
       <schbar-danger-zone
         [message]="'rfidReaders.pages.rfidReaderDetails.hints.dangerZoneAssignedTool' | translate: { tool: tool.name }">
-        <a matButton="outlined" [routerLink]="[toolsLink, tool.id]">
+        <a matButton="outlined" [routerLink]="[toolsLink, tool.id]" [queryParams]="hardwareTab">
           {{ 'rfidReaders.pages.rfidReaderDetails.actions.openTool' | translate }}
         </a>
       </schbar-danger-zone>

@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -39,7 +38,6 @@ describe('RfidReaderDetailComponent', () => {
     hasLoadError: WritableSignal<boolean>;
     setRfidReaderId: Mock;
     reloadRfidReader: Mock;
-    canChangeRfidReaderType: Mock;
     updateRfidReader: Mock;
     changeRfidReaderType: Mock;
     deleteRfidReader: Mock;
@@ -49,7 +47,6 @@ describe('RfidReaderDetailComponent', () => {
     reloadRfidReaders: Mock;
   };
   let openDialog: Mock;
-  let openSnackBar: Mock;
   let openConfirmDelete: Mock;
 
   beforeEach(async () => {
@@ -59,7 +56,6 @@ describe('RfidReaderDetailComponent', () => {
       hasLoadError: signal(false),
       setRfidReaderId: vi.fn(),
       reloadRfidReader: vi.fn(),
-      canChangeRfidReaderType: vi.fn(),
       updateRfidReader: vi.fn(),
       changeRfidReaderType: vi.fn(),
       deleteRfidReader: vi.fn(),
@@ -69,7 +65,6 @@ describe('RfidReaderDetailComponent', () => {
       reloadRfidReaders: vi.fn(),
     };
     openDialog = vi.fn();
-    openSnackBar = vi.fn();
     openConfirmDelete = vi.fn();
 
     await TestBed.configureTestingModule({
@@ -79,7 +74,6 @@ describe('RfidReaderDetailComponent', () => {
         provideRouter([]),
         provideTranslateService(),
         { provide: MatDialog, useValue: { open: openDialog } },
-        { provide: MatSnackBar, useValue: { open: openSnackBar } },
         { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDelete } },
         { provide: RfidReadersStore, useValue: rfidReadersStoreMock },
       ],
@@ -135,7 +129,11 @@ describe('RfidReaderDetailComponent', () => {
 
   it('should pass the reader to its cards', () => {
     expect(child(RfidReaderDetailInfoComponent).rfidReaderDetailInfo()).toBe(rfidReader);
-    expect(child(RfidReaderDetailTypeComponent).rfidReaderDetailType()).toBe(rfidReader);
+    expect(child(RfidReaderDetailTypeComponent).rfidReaderDetailType()).toEqual({
+      id: 'reader-1',
+      type: RfidReaderType.SwitchBox,
+      lockingTool: null,
+    });
   });
 
   describe('edit', () => {
@@ -173,34 +171,12 @@ describe('RfidReaderDetailComponent', () => {
     });
   });
 
-  describe('change type', () => {
+  it('should change the type', () => {
     const command: ChangeRfidReaderTypeCommand = { rfidReaderId: 'reader-1', type: RfidReaderType.GateKeeperIn };
 
-    function requestTypeChange(): void {
-      child(RfidReaderDetailTypeComponent).typeChangeRequested.emit(command);
-    }
+    child(RfidReaderDetailTypeComponent).typeChangeRequested.emit(command);
 
-    it('should change the type without asking when it may be changed', () => {
-      storeMock.canChangeRfidReaderType.mockReturnValue(of(true));
-
-      requestTypeChange();
-
-      expect(storeMock.changeRfidReaderType).toHaveBeenCalledExactlyOnceWith(command);
-      expect(openSnackBar).not.toHaveBeenCalled();
-    });
-
-    it('should show a hint instead of changing the type when it may not be changed', () => {
-      storeMock.canChangeRfidReaderType.mockReturnValue(of(false));
-
-      requestTypeChange();
-
-      expect(openSnackBar).toHaveBeenCalledExactlyOnceWith(
-        'rfidReaders.dialogs.changeRfidReaderType.errors.switchBoxHasAssignedTool',
-        'shared.actions.close',
-        expect.anything(),
-      );
-      expect(storeMock.changeRfidReaderType).not.toHaveBeenCalled();
-    });
+    expect(storeMock.changeRfidReaderType).toHaveBeenCalledExactlyOnceWith(command);
   });
 
   describe('delete', () => {
@@ -246,8 +222,15 @@ describe('RfidReaderDetailComponent', () => {
         expect(query('schbar-danger-zone p')?.textContent?.trim()).toBe(
           'rfidReaders.pages.rfidReaderDetails.hints.dangerZoneAssignedTool',
         );
-        expect(query('schbar-danger-zone a')?.getAttribute('href')).toBe('/tools/tool-1');
+        expect(query('schbar-danger-zone a')?.getAttribute('href')).toBe('/tools/tool-1?tab=hardware');
         expect(query('schbar-danger-zone button')).toBeNull();
+      });
+
+      it('should lock the type with the tool', () => {
+        expect(child(RfidReaderDetailTypeComponent).rfidReaderDetailType().lockingTool).toEqual({
+          id: 'tool-1',
+          name: 'Bandsäge',
+        });
       });
 
       it('should not offer to delete it in the ⋯ menu', async () => {

@@ -1,5 +1,6 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, FormRoot, required, submit } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,6 +8,7 @@ import { MatRadioModule } from '@angular/material/radio';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { ROUTE, TOOL_DETAIL_TAB } from '../../../app.routes';
 import { FieldErrorComponent } from '../../../shared/components/field-error/field-error.component';
 import { RfidReaderType } from '../../../shared/models/rfid-reader-type';
 import { RfidReaderTypeDescriptionKeyPipe } from '../../rfid-reader-type-description-key.pipe';
@@ -17,6 +19,8 @@ export interface RfidReaderDetailTypeViewModel {
   id: string;
   // null for a new reader – someone has to set it
   type: RfidReaderType | null;
+  // the tool that keeps the type of its switch box (R-3) – null = the type may be changed
+  lockingTool: { id: string; name: string } | null;
 }
 
 interface RfidReaderTypeFormModel {
@@ -35,6 +39,7 @@ interface RfidReaderTypeFormModel {
     MatButtonModule,
     MatIconModule,
     MatRadioModule,
+    RouterLink,
     TranslatePipe,
     RfidReaderTypeKeyPipe,
     RfidReaderTypeDescriptionKeyPipe,
@@ -48,6 +53,8 @@ export class RfidReaderDetailTypeComponent {
   readonly typeChangeRequested = output<ChangeRfidReaderTypeCommand>();
 
   protected readonly rfidReaderTypes = Object.values(RfidReaderType);
+  protected readonly toolsLink = `/${ROUTE.TOOLS}`;
+  protected readonly hardwareTab = { tab: TOOL_DETAIL_TAB.HARDWARE };
 
   // ends editing once the reader has its new type
   protected readonly isEditing = linkedSignal({

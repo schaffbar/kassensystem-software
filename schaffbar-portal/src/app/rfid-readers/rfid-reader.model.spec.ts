@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RfidReaderType } from '../shared/models/rfid-reader-type';
 import {
+  canChangeRfidReaderType,
   canDeleteRfidReader,
   isRfidReaderNameUsed,
   isUnassigned,
@@ -63,6 +64,23 @@ describe('canDeleteRfidReader', () => {
   it('should allow it only without an assigned tool', () => {
     expect(canDeleteRfidReader(switchBox)).toBe(true);
     expect(canDeleteRfidReader({ ...switchBox, assignedTool: { id: 'tool-1', name: 'Bandsäge' } })).toBe(false);
+  });
+});
+
+describe('canChangeRfidReaderType', () => {
+  const switchBox: RfidReaderListItem = {
+    id: 'box-1',
+    macAddress: 'AA:BB',
+    type: RfidReaderType.SwitchBox,
+    name: 'Schaltbox 07',
+    socketName: null,
+    createdAt: new Date('2026-01-01T10:00:00Z'),
+    assignedTool: null,
+  };
+
+  it('should allow it only without an assigned tool', () => {
+    expect(canChangeRfidReaderType(switchBox)).toBe(true);
+    expect(canChangeRfidReaderType({ ...switchBox, assignedTool: { id: 'tool-1', name: 'Bandsäge' } })).toBe(false);
   });
 });
 

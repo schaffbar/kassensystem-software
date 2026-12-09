@@ -2,12 +2,10 @@ import { computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { patchState, signalMethod, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
-import { map, Observable, of } from 'rxjs';
 
 import { ROUTE } from '../../../app.routes';
 import { RfidReadersApiService } from '../../../shared/api/rfid-readers/rfid-readers.api-service';
 import { ToolsApiService } from '../../../shared/api/tools/tools.api-service';
-import { RfidReaderType } from '../../../shared/models/rfid-reader-type';
 import { mutation } from '../../../shared/state/mutation';
 import {
   toChangeRfidReaderTypeRequest,
@@ -27,7 +25,6 @@ export const RfidReaderDetailStore = signalStore(
     const toolsApi = inject(ToolsApiService);
     return {
       _rfidReadersApi: rfidReadersApi,
-      _toolsApi: toolsApi,
       _router: inject(Router),
       // both (re)load whenever the id changes; the tool tells whether the reader may be deleted
       _rfidReaderResource: rfidReadersApi.rfidReaderResource(store.rfidReaderId),
@@ -51,13 +48,6 @@ export const RfidReaderDetailStore = signalStore(
     reloadRfidReader(): void {
       store._rfidReaderResource.reload();
       store._toolsResource.reload();
-    },
-    // a switch box keeps its type while a tool is assigned to it – the tool would lose its reader
-    canChangeRfidReaderType(): Observable<boolean> {
-      const rfidReader = store.rfidReader();
-      if (!rfidReader) return of(false);
-      if (rfidReader.type !== RfidReaderType.SwitchBox) return of(true);
-      return store._toolsApi.getToolsByRfidReader(rfidReader.id).pipe(map((tools) => tools.length === 0));
     },
     updateRfidReader: mutation<UpdateRfidReaderCommand>({
       request: (command) =>

@@ -244,8 +244,12 @@
       "deleteUser": {
         "title": "Benutzer löschen",
         "message": "Das Profil wird dauerhaft gelöscht, mit allen Einweisungen und der Rolle als Einweiser. Ein RFID-Tag wird wieder frei. Abgerechnete Sitzungen bleiben für die Buchhaltung erhalten. Das lässt sich nicht rückgängig machen.",
-        "confirm": "Benutzer löschen",
-        "openSession": "{{name}} hat noch eine offene Sitzung. Löschen geht erst, wenn die Sitzung beendet und abgerechnet ist."
+        "confirm": "Benutzer löschen"
+      },
+      "deleteUserOpenSession": {
+        "title": "Benutzer kann nicht gelöscht werden",
+        "message": "Die Person hat noch eine offene Sitzung. Löschen geht erst, wenn die Sitzung beendet und abgerechnet ist.",
+        "confirm": "Zur offenen Sitzung"
       },
       "certifications": {
         "pauseCertification": {
@@ -826,11 +830,6 @@
         "message": "Das Lesegerät wird aus dem System entfernt. Verbindet es sich erneut, erscheint es als neues, nicht eingerichtetes Gerät.",
         "confirm": "RFID-Lesegerät löschen"
       },
-      "changeRfidReaderType": {
-        "errors": {
-          "switchBoxHasAssignedTool": "Diesem Lesegerät ist ein Werkzeug zugewiesen. Bitte zuerst die Zuweisung entfernen."
-        }
-      },
       "updateRfidReader": {
         "title": "Lesegerät bearbeiten",
         "hints": {
@@ -897,7 +896,8 @@
         "hints": {
           "rfidReaderType": "Legt fest, was beim Auflegen eines Tags passiert.",
           "dangerZone": "Entfernt das Gerät aus dem System. Verbindet es sich erneut, erscheint es wieder als neues Gerät.",
-          "dangerZoneAssignedTool": "Das Lesegerät ist dem Werkzeug „{{tool}}“ zugeordnet. Löschen lässt es sich erst, wenn die Schaltbox dort im Tab „Hardware“ getrennt wurde."
+          "dangerZoneAssignedTool": "Das Lesegerät ist dem Werkzeug „{{tool}}“ zugeordnet. Löschen lässt es sich erst, wenn die Schaltbox dort im Tab „Hardware“ getrennt wurde.",
+          "rfidReaderTypeLocked": "Das Lesegerät ist dem Werkzeug „{{tool}}“ zugeordnet. Der Typ lässt sich erst ändern, wenn die Schaltbox dort im Tab „Hardware“ getrennt wurde."
         },
         "actions": {
           "edit": "Bearbeiten",

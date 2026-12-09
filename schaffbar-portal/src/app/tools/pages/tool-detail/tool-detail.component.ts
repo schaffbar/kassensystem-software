@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -10,7 +10,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ROUTE } from '../../../app.routes';
+import { ROUTE, TOOL_DETAIL_TAB } from '../../../app.routes';
 import { CertificationRequirementBadgeComponent } from '../../../shared/components/certification-requirement-badge/certification-requirement-badge.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
@@ -56,10 +56,14 @@ export class ToolDetailComponent {
   private readonly dialog = inject(MatDialog);
   private readonly confirmDeleteDialog = inject(ConfirmDeleteDialogService);
 
+  // id and tab come from the route parameters
   readonly id = input.required<string>();
+  readonly tab = input<string>();
 
   protected readonly toolsLink = `/${ROUTE.TOOLS}`;
-  protected readonly selectedTab = signal(0);
+  protected readonly selectedTab = linkedSignal<number>(() =>
+    this.tab() === TOOL_DETAIL_TAB.HARDWARE ? HARDWARE_TAB : 0,
+  );
 
   // the tool list knows from the active tools who is using the tool right now
   private readonly toolListItem = computed(

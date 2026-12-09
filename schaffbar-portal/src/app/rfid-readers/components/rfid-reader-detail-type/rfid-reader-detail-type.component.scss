@@ -8,6 +8,12 @@
   gap: 2px;
 }
 
+// the intro wraps on the phone, the button stays one line
+.card-header > a,
+.card-header > button {
+  flex: 0 0 auto;
+}
+
 .intro {
   margin: 0;
   color: var(--text-3);
@@ -47,6 +53,12 @@
 }
 
 .type-description {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.locked-hint {
+  margin: 12px 0 0;
   color: var(--text-2);
   font-size: 13px;
 }

@@ -2,6 +2,7 @@ import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { MatRadioGroupHarness } from '@angular/material/radio/testing';
 
@@ -12,7 +13,11 @@ import { RfidReaderType } from '../../../shared/models/rfid-reader-type';
 import { RfidReaderDetailTypeComponent, RfidReaderDetailTypeViewModel } from './rfid-reader-detail-type.component';
 
 describe('RfidReaderDetailTypeComponent', () => {
-  const rfidReader: RfidReaderDetailTypeViewModel = { id: 'reader-1', type: RfidReaderType.GateKeeperOut };
+  const rfidReader: RfidReaderDetailTypeViewModel = {
+    id: 'reader-1',
+    type: RfidReaderType.GateKeeperOut,
+    lockingTool: null,
+  };
 
   let fixture: ComponentFixture<RfidReaderDetailTypeComponent>;
   let loader: HarnessLoader;
@@ -21,7 +26,7 @@ describe('RfidReaderDetailTypeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RfidReaderDetailTypeComponent],
-      providers: [provideZonelessChangeDetection(), provideTranslateService()],
+      providers: [provideZonelessChangeDetection(), provideTranslateService(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RfidReaderDetailTypeComponent);
@@ -61,6 +66,31 @@ describe('RfidReaderDetailTypeComponent', () => {
       'rfidReaders.typeDescriptions.gate_keeper_out',
     );
     expect(query('.current-type.type-missing')).toBeNull();
+  });
+
+  it('should offer to change the type without a hint', () => {
+    expect(query('.card-header button')?.textContent?.trim()).toBe(
+      'rfidReaders.pages.rfidReaderDetails.actions.changeType',
+    );
+    expect(query('.card-header a')).toBeNull();
+    expect(query('.locked-hint')).toBeNull();
+  });
+
+  it('should explain the locked type of a switch box and link to the hardware of its tool', async () => {
+    fixture.componentRef.setInput('rfidReaderDetailType', {
+      ...rfidReader,
+      type: RfidReaderType.SwitchBox,
+      lockingTool: { id: 'tool-1', name: 'Bandsäge' },
+    });
+    await fixture.whenStable();
+
+    expect(query('.card-header button')).toBeNull();
+    expect(query('.card-header a')?.textContent?.trim()).toBe('rfidReaders.pages.rfidReaderDetails.actions.openTool');
+    expect(query('.card-header a')?.getAttribute('href')).toBe('/tools/tool-1?tab=hardware');
+    expect(query('.locked-hint')?.textContent?.trim()).toBe(
+      'rfidReaders.pages.rfidReaderDetails.hints.rfidReaderTypeLocked',
+    );
+    expect(query('.current-type .type-label')?.textContent?.trim()).toBe('rfidReaders.types.switch_box');
   });
 
   it('should highlight a reader without type', async () => {

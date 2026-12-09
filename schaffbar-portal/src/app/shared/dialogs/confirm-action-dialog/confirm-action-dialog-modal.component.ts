@@ -10,6 +10,8 @@ export interface ConfirmActionDialogViewModel {
   title: string;
   message: string;
   confirmLabel: string;
+  // without it "Abbrechen" – "Schließen" when the action is not possible and confirm offers the next step
+  cancelLabel?: string;
   // plain text
   entity?: string;
   destructive: boolean;

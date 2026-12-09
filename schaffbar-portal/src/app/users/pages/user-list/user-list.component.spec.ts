@@ -6,12 +6,12 @@ import { provideRouter, Router } from '@angular/router';
 
 import { MatDialog } from '@angular/material/dialog';
 import { MatInputHarness } from '@angular/material/input/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
+import { ConfirmActionDialogService } from '../../../shared/dialogs/confirm-action-dialog/confirm-action-dialog.service';
 import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { AgeGroup } from '../../../shared/models/age-group';
@@ -79,7 +79,7 @@ describe('UserListComponent', () => {
   };
   let openDialog: Mock;
   let openConfirmDeleteDialog: Mock;
-  let openSnackBar: Mock;
+  let openConfirmActionDialog: Mock;
 
   beforeEach(async () => {
     storeMock = {
@@ -93,7 +93,7 @@ describe('UserListComponent', () => {
     };
     openDialog = vi.fn();
     openConfirmDeleteDialog = vi.fn();
-    openSnackBar = vi.fn();
+    openConfirmActionDialog = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [UserListComponent],
@@ -103,7 +103,7 @@ describe('UserListComponent', () => {
         provideTranslateService(),
         { provide: UsersStore, useValue: storeMock },
         { provide: MatDialog, useValue: { open: openDialog } },
-        { provide: MatSnackBar, useValue: { open: openSnackBar } },
+        { provide: ConfirmActionDialogService, useValue: { open: openConfirmActionDialog } },
         { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDeleteDialog } },
       ],
     }).compileComponents();
@@ -300,17 +300,47 @@ describe('UserListComponent', () => {
       expect(storeMock.deleteUser).not.toHaveBeenCalled();
     });
 
-    it('should explain instead of asking when the user has an open session', async () => {
-      storeMock.canDeleteUser.mockReturnValue(of(false));
+    describe('with an open session', () => {
+      it('should explain instead of asking', async () => {
+        storeMock.canDeleteUser.mockReturnValue(of(false));
+        openConfirmActionDialog.mockReturnValue(of(false));
 
-      await deleteFirstRow();
+        await deleteFirstRow();
 
-      expect(openConfirmDeleteDialog).not.toHaveBeenCalled();
-      expect(openSnackBar).toHaveBeenCalledExactlyOnceWith(
-        'users.dialogs.deleteUser.openSession',
-        'shared.actions.close',
-        expect.anything(),
-      );
+        expect(openConfirmDeleteDialog).not.toHaveBeenCalled();
+        expect(openConfirmActionDialog).toHaveBeenCalledExactlyOnceWith({
+          title: 'users.dialogs.deleteUserOpenSession.title',
+          entity: 'Erika Becker',
+          message: 'users.dialogs.deleteUserOpenSession.message',
+          confirmLabel: 'users.dialogs.deleteUserOpenSession.confirm',
+          cancelLabel: 'shared.actions.close',
+          destructive: false,
+        });
+        expect(storeMock.deleteUser).not.toHaveBeenCalled();
+      });
+
+      it('should lead to the open session of the user', async () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        storeMock.canDeleteUser.mockReturnValue(of(false));
+        openConfirmActionDialog.mockReturnValue(of(true));
+
+        await deleteFirstRow();
+
+        expect(navigate).toHaveBeenCalledExactlyOnceWith(['users', 'user-erika'], {
+          queryParams: { tab: 'open-session' },
+        });
+        expect(storeMock.deleteUser).not.toHaveBeenCalled();
+      });
+
+      it('should stay on the list when the dialog is closed', async () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        storeMock.canDeleteUser.mockReturnValue(of(false));
+        openConfirmActionDialog.mockReturnValue(of(false));
+
+        await deleteFirstRow();
+
+        expect(navigate).not.toHaveBeenCalled();
+      });
     });
   });
 });

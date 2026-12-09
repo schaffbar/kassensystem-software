@@ -10,12 +10,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { ROUTE } from '../../../app.routes';
+import { ROUTE, USER_DETAIL_TAB } from '../../../app.routes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import {
   FilterChipsComponent,
@@ -24,13 +23,13 @@ import {
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
+import { ConfirmActionDialogService } from '../../../shared/dialogs/confirm-action-dialog/confirm-action-dialog.service';
 import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { DIALOG_WIDTH, FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { RfidTagAssignmentType } from '../../../shared/models/rfid-tag-assignment-type';
 import { AgeGroupKeyPipe } from '../../../shared/pipes/age-group-key.pipe';
 import { OrDashPipe } from '../../../shared/pipes/or-dash.pipe';
 import { RfidTagIdPipe } from '../../../shared/pipes/rfid-tag-id.pipe';
-import { SNACKBAR_DURATION_MS } from '../../../shared/snack-bar/snack-bar-constants';
 import { NewUserDialogData, NewUserFormComponent } from '../../components/new-user-form/new-user-form.component';
 import { RfidTagAssignmentTypeKeyPipe } from '../../rfid-tag-assignment-type-key.pipe';
 import { CreateUserCommand, DeleteUserCommand, hasTemporaryRfidTag, UserListItem } from '../../user.model';
@@ -75,7 +74,7 @@ export class UserListComponent {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly confirmDeleteDialog = inject(ConfirmDeleteDialogService);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmActionDialog = inject(ConfirmActionDialogService);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -174,7 +173,7 @@ export class UserListComponent {
         if (canDelete) {
           this.confirmUserDeletion(user);
         } else {
-          this.showUserHasOpenSession(user);
+          this.explainUserHasOpenSession(user);
         }
       });
   }
@@ -198,12 +197,22 @@ export class UserListComponent {
       });
   }
 
-  private showUserHasOpenSession(user: UserListItem): void {
-    this.snackBar.open(
-      this.translate.instant('users.dialogs.deleteUser.openSession', { name: `${user.firstName} ${user.lastName}` }),
-      this.translate.instant('shared.actions.close'),
-      { duration: SNACKBAR_DURATION_MS },
-    );
+  // the session is closed and paid on the detail page – the dialog leads there
+  private explainUserHasOpenSession(user: UserListItem): void {
+    this.confirmActionDialog
+      .open({
+        title: 'users.dialogs.deleteUserOpenSession.title',
+        entity: `${user.firstName} ${user.lastName}`,
+        message: 'users.dialogs.deleteUserOpenSession.message',
+        confirmLabel: 'users.dialogs.deleteUserOpenSession.confirm',
+        cancelLabel: 'shared.actions.close',
+        destructive: false,
+      })
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          void this.router.navigate([ROUTE.USERS, user.id], { queryParams: { tab: USER_DETAIL_TAB.OPEN_SESSION } });
+        }
+      });
   }
 }
 

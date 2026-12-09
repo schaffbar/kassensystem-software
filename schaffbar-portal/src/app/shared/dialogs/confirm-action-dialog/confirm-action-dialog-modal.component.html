@@ -16,7 +16,7 @@
     type="button"
     [attr.cdkFocusInitial]="destructive ? '' : null"
     (click)="cancelled.emit()">
-    {{ 'shared.dialogs.confirmAction.actions.cancel' | translate }}
+    {{ currentViewModel.cancelLabel ?? 'shared.dialogs.confirmAction.actions.cancel' | translate }}
   </button>
   <button
     matButton="filled"

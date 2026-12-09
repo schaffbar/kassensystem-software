@@ -5,7 +5,11 @@
     <h2>{{ 'rfidReaders.pages.rfidReaderDetails.headers.rfidReaderType' | translate }}</h2>
     <p class="intro">{{ 'rfidReaders.pages.rfidReaderDetails.hints.rfidReaderType' | translate }}</p>
   </div>
-  @if (!isEditing()) {
+  @if (detailType.lockingTool; as tool) {
+    <a matButton="outlined" [routerLink]="[toolsLink, tool.id]" [queryParams]="hardwareTab">
+      {{ 'rfidReaders.pages.rfidReaderDetails.actions.openTool' | translate }}
+    </a>
+  } @else if (!isEditing()) {
     <button matButton="outlined" type="button" (click)="editRfidReaderType()">
       {{ 'rfidReaders.pages.rfidReaderDetails.actions.changeType' | translate }}
     </button>
@@ -54,4 +58,9 @@
       <span class="type-description">{{ detailType.type | rfidReaderTypeDescriptionKey | translate }}</span>
     </div>
   </div>
+  @if (detailType.lockingTool; as tool) {
+    <p class="locked-hint">
+      {{ 'rfidReaders.pages.rfidReaderDetails.hints.rfidReaderTypeLocked' | translate: { tool: tool.name } }}
+    </p>
+  }
 }

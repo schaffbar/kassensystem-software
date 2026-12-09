@@ -135,6 +135,15 @@ describe('ToolDetailComponent', () => {
     ]);
   });
 
+  it('should open the hardware tab from the link', async () => {
+    fixture.componentRef.setInput('tab', 'hardware');
+    await fixture.whenStable();
+
+    expect(query('[role="tab"][aria-selected="true"]')?.textContent?.trim()).toBe(
+      'tools.tabGroups.toolDetails.configurationTab',
+    );
+  });
+
   it('should switch to the hardware tab when the details tab asks for it', async () => {
     fixture.debugElement
       .query(By.directive(ToolDetailTabInfoComponent))

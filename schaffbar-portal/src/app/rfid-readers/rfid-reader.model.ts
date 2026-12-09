@@ -40,6 +40,11 @@ export function canDeleteRfidReader(rfidReader: RfidReaderListItem): boolean {
   return !rfidReader.assignedTool;
 }
 
+// R-3: a switch box keeps its type while a tool is assigned – the tool would lose its reader
+export function canChangeRfidReaderType(rfidReader: RfidReaderListItem): boolean {
+  return !rfidReader.assignedTool;
+}
+
 // ----------------------------------------------------------------------------
 // update
 
