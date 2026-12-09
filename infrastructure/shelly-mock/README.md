@@ -1,38 +1,43 @@
 # Shelly 1 Gen3 mock
 
 A fake Shelly 1 Gen3 WLAN relay for local development: one switch (`id` 0), its state kept in memory, every request
-and every switch change logged. Python standard library only (`shelly_mock.py`).
+and every switch change logged. Python standard library only (`shelly_mock.py`). Three of them run, one container each.
 
 ## Start
 
-Service `shelly-mock` in `../docker-compose.yml`, in the profile `dev`: it starts with `SCHAFFBAR_ENV=dev` in
-`infrastructure/.env` (which sets `COMPOSE_PROFILES`), never on the workshop server (`SCHAFFBAR_ENV=prod`):
+Services `shelly-1`, `shelly-2`, `shelly-3` in `../docker-compose.yml`, built from the template `x-shelly-mock`, in
+the profile `dev`: they start with `SCHAFFBAR_ENV=dev` in `infrastructure/.env` (which sets `COMPOSE_PROFILES`), never
+on the workshop server (`SCHAFFBAR_ENV=prod`):
 
 ```bash
-docker compose up -d                        # everything, mock included
-docker compose up -d shelly-mock
-docker compose logs -f shelly-mock          # see what was switched
+docker compose up -d                            # everything, mocks included
+docker compose up -d shelly-1 shelly-2 shelly-3
+docker compose logs -f shelly-1 shelly-2 shelly-3   # see what was switched
 ```
 
 ## Address
 
-| From                                                         | URL                                              |
-| ------------------------------------------------------------ | ------------------------------------------------ |
-| the backend container (`backend` is in the network `shelly`) | `http://172.28.10.10`                            |
-| the backend from the IDE, Docker in WSL or Linux             | `http://172.28.10.10`                            |
-| a browser on Windows, Docker Desktop                         | `http://localhost:8090` (not usable as relay IP) |
+| Service    | Relay IP (backend container, backend from the IDE with Docker in WSL or Linux) | Windows (browser, Bruno), Docker Desktop | At start |
+| ---------- | ------------------------------------------------------------------------------ | ---------------------------------------- | -------- |
+| `shelly-1` | `172.28.10.10`                                                                 | `http://localhost:8090`                  | off      |
+| `shelly-2` | `172.28.10.11`                                                                 | `http://localhost:8091`                  | on       |
+| `shelly-3` | `172.28.10.12`                                                                 | `http://localhost:8092`                  | off      |
 
-The backend takes a relay only as an IPv4 address without a port (`IpAddress`), so the mock has the fixed IP
-`172.28.10.10` on port 80 – enter it as the relay IP of a tool. The subnet `172.28.10.0/24` is set in the compose file.
+The backend takes a relay only as an IPv4 address without a port (`IpAddress`), so each mock has a fixed IP on port 80
+– enter it as the relay IP of a tool. `localhost:<port>` is not usable as relay IP. The subnet `172.28.10.0/24` is set
+in the compose file (`backend` is in the network `shelly`).
 
 ## API
+
+Requests for manual testing: Bruno folder `schaffbar-backend/core-pos/api/shelly/` (`{{shelly_url}}` of the
+environment `local`).
 
 | Request                                                    | Answer                                                               |
 | ---------------------------------------------------------- | -------------------------------------------------------------------- |
 | `GET /rpc/Switch.Set?id=0&on=true`                         | `{"was_on": false}`                                                  |
 | `GET /rpc/Switch.Toggle?id=0`                              | `{"was_on": true}`                                                   |
 | `GET /rpc/Switch.GetStatus?id=0`                           | `{"id": 0, "source": "HTTP_in", "output": true, "temperature": {…}}` |
-| `GET /rpc/Shelly.GetDeviceInfo`, `GET /shelly`             | device info (`model` `S3SW-001X16EU`, `gen` 3, firmware `2.2.0`)                       |
+| `GET /rpc/Shelly.GetDeviceInfo`, `GET /shelly`             | device info (`model` `S3SW-001X16EU`, `gen` 3, firmware `2.2.0`)     |
 | `GET /rpc/Shelly.GetStatus`                                | `{"switch:0": {…}}`                                                  |
 | `POST /rpc/<Method>` with the params as JSON               | as the GET form                                                      |
 | `POST /rpc` with `{"id": 1, "method": "…", "params": {…}}` | `{"id": 1, "src": "…", "result": {…}}` or `"error"`                  |
@@ -46,7 +51,7 @@ Not mocked: authentication, `toggle_after` (auto off), inputs, webhooks, WebSock
 
 ## Settings
 
-Environment variables of the service:
+Environment variables of a service (set per mock in the compose file):
 
 - `SHELLY_INITIAL_ON` (`true` / `false`, default `false`),
 - `SHELLY_MAC` (default`8CBFEA9E1F20`, gives the device id `shelly1g3-8cbfea9e1f20`),
@@ -54,5 +59,5 @@ Environment variables of the service:
 
 ## Testing failures
 
-- relay not reachable (connection timeout): `docker compose stop shelly-mock`
-- a second relay: copy the service with another `ipv4_address` from the subnet
+- relay not reachable (connection timeout): `docker compose stop shelly-3`
+- another relay: copy `shelly-3` in the compose file as `shelly-4` with the next `ipv4_address`, port and `SHELLY_MAC`

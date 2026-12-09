@@ -1,5 +1,24 @@
 name: schaffbar
 
+# common part of the Shelly mocks (services shelly-1, shelly-2, shelly-3)
+x-shelly-mock: &shelly-mock
+  build:
+    context: ./shelly-mock
+  image: schaffbar-shelly-mock
+  profiles: ["dev"]
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "python",
+        "-c",
+        "import urllib.request; urllib.request.urlopen('http://localhost/shelly', timeout=2)",
+      ]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+  restart: unless-stopped
+
 services:
   postgres:
     image: postgres:16.3
@@ -46,24 +65,41 @@ services:
     ports:
       - 8080:8080
 
-  # Mock of a Shelly 1 Gen3 relay for local development (shelly-mock/README.md), only with SCHAFFBAR_ENV=dev
-  # (profile dev, set by COMPOSE_PROFILES in .env)
-  # Relay IP of a tool: 172.28.10.10 – reachable from the backend container and, with Docker in WSL/Linux, from the host.
-  shelly-mock:
-    build:
-      context: ./shelly-mock
-    profiles: ["dev"]
+  # Mocks of three Shelly 1 Gen3 relays for local development (shelly-mock/README.md), only with SCHAFFBAR_ENV=dev
+  # (profile dev, set by COMPOSE_PROFILES in .env). Relay IP of a tool: 172.28.10.10 / .11 / .12 – reachable from the
+  # backend container and, with Docker in WSL/Linux, from the host. Another relay: copy one, with the next IP and port.
+  shelly-1:
+    <<: *shelly-mock
+    environment:
+      SHELLY_MAC: 8CBFEA9E1F20
+      SHELLY_NAME: Shelly Mock 1
     networks:
       shelly:
         ipv4_address: 172.28.10.10
     ports:
       - "8090:80"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost/shelly', timeout=2)"]
-      interval: 10s
-      timeout: 3s
-      retries: 3
-    restart: unless-stopped
+
+  shelly-2:
+    <<: *shelly-mock
+    environment:
+      SHELLY_MAC: 8CBFEA9E1F21
+      SHELLY_NAME: Shelly Mock 2
+    networks:
+      shelly:
+        ipv4_address: 172.28.10.11
+    ports:
+      - "8091:80"
+
+  shelly-3:
+    <<: *shelly-mock
+    environment:
+      SHELLY_MAC: 8CBFEA9E1F22
+      SHELLY_NAME: Shelly Mock 3
+    networks:
+      shelly:
+        ipv4_address: 172.28.10.12
+    ports:
+      - "8092:80"
 
 networks:
   # fixed subnet, because the backend accepts a relay only by IPv4 address (no host name, no port)
