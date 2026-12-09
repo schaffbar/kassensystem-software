@@ -1,0 +1,15 @@
+meta {
+  name: Relay Gen1 - on
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{shelly_url}}/relay/0?turn=on
+  body: none
+  auth: none
+}
+
+params:query {
+  turn: on
+}

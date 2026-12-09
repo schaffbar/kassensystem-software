@@ -1,0 +1,11 @@
+meta {
+  name: Device info
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{shelly_url}}/rpc/Shelly.GetDeviceInfo
+  body: none
+  auth: none
+}

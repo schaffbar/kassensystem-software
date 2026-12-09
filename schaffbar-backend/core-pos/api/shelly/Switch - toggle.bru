@@ -1,0 +1,15 @@
+meta {
+  name: Switch - toggle
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{shelly_url}}/rpc/Switch.Toggle?id=0
+  body: none
+  auth: none
+}
+
+params:query {
+  id: 0
+}

@@ -1,0 +1,16 @@
+meta {
+  name: Switch - on
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{shelly_url}}/rpc/Switch.Set?id=0&on=true
+  body: none
+  auth: none
+}
+
+params:query {
+  id: 0
+  on: true
+}

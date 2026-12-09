@@ -1,0 +1,13 @@
+meta {
+  name: shelly
+  seq: 12
+}
+
+docs {
+  Requests straight to a Shelly 1 Gen3, not to the backend: `{{shelly_url}}` of the environment.
+  
+  - local: the mock (`infrastructure/shelly-mock/README.md`) at `http://localhost:8090` – reachable from Windows and WSL
+  - a real device: set `shelly_url` to `http://<its IP>`
+  
+  `Switch - …` is the Gen2+ API (`WlanRelaisType.SHELLY_PRO`), `Relay Gen1 - …` the Gen1 API (`SHELLY_1`, `SHELLY_2`).
+}

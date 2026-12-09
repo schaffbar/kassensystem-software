@@ -1,0 +1,15 @@
+meta {
+  name: Switch - status
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{shelly_url}}/rpc/Switch.GetStatus?id=0
+  body: none
+  auth: none
+}
+
+params:query {
+  id: 0
+}
