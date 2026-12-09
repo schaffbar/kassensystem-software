@@ -2,7 +2,7 @@
 
 An overview of the core-pos backend for someone new to it. The rules themselves – how an aggregate, a use case or a
 test is written – are in the skills `backend-aggregate`, `backend-use-case`, `backend-rest-api` and `backend-testing`
-and in `schaffbar-backend/CLAUDE.md`; the rules of each aggregate are in its `README.md`. When this overview and they
+and in `schaffbar-backend/AGENTS.md`; the rules of each aggregate are in its `README.md`. When this overview and they
 differ, they are right.
 
 ## Table of Contents

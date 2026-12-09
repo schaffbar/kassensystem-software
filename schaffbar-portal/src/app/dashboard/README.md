@@ -4,7 +4,7 @@ The overview ("Übersicht"): who is in the workshop, which tools run, what needs
 
 What the user sees in this feature and was decided – above all where the portal differs from the prototype. Read
 it before changing a page towards the prototype: a deviation recorded here stays. How it is built is in the skills
-(`.claude/skills/portal-…`); a rule of the backend is in the `README.md` of its aggregate.
+(`.agents/skills/portal-…`); a rule of the backend is in the `README.md` of its aggregate.
 
 A new decision comes with its date under its page; a changed one replaces the old (both dates), a revoked one is
 deleted.

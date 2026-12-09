@@ -246,7 +246,7 @@ export const RfidReaderDetailStore = signalStore(
   `cancelRfidTagAssignment`). The function runs when the command arrives: a name comes from the command for create /
   update (the new name) and from the store's loaded data for a delete (list: the row with the id; detail: the loaded
   entity) – in `onSuccess` the old name may already be gone. A count uses `<key>.one` / `<key>.other`. Keys:
-  `<feature>.messages.<mutation>` (`schaffbar-portal/CLAUDE.md`, "Translations").
+  `<feature>.messages.<mutation>` (`schaffbar-portal/AGENTS.md`, "Translations").
 - Several requests for one command: `concat(...requests).pipe(toArray())` – one after the other, `onSuccess` once.
 - **One-off check** at the time of an action (does a tool still use this reader?): a plain observable of the API
   service, wrapped by the store, which returns only what the component needs –

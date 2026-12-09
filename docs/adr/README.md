@@ -23,3 +23,4 @@ that does not change the decision is added with its date.
 | [0006](0006-scheduled-jobs.md) | Jobs for scheduled changes | accepted |
 | [0007](0007-agent-pipeline-with-roles.md) | Agent pipeline with roles | accepted |
 | [0008](0008-skills-are-the-knowledge.md) | Skills are the knowledge – unify first | accepted |
+| [0009](0009-shared-ai-configuration.md) | Shared AI configuration | accepted |
