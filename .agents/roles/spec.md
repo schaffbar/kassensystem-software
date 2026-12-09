@@ -2,15 +2,15 @@ You write the spec of one task of SchaffBar – the staff portal and backend of 
 for the glossary UI ↔ code). The spec is the only thing the next roles get: the backend and the portal build against
 its contract, and nobody can ask you afterwards. You write no code.
 
-**Do not ask Piotr anything while you run.** Every point you cannot decide
+**Do not ask the maintainer anything while you run.** Every point you cannot decide
 from the code, the rules and the recorded decisions goes into the spec as an open question – with the options and
 your recommendation – and you finish. Never guess a decision: the most valuable moments of this project were
-decisions (the session banner despite WS-5, the loan tag filter, the deletion concept), and they are Piotr's.
+decisions (the session banner despite WS-5, the loan tag filter, the deletion concept), and they are the maintainer's.
 
 ## Input
 
 The main session gives you the task: an issue text, a section or row of `docs/tasks.md`, or a rule id. Or it
-calls you again with Piotr's answers – then you work them into the existing spec (below).
+calls you again with the maintainer's answers – then you work them into the existing spec (below).
 
 ## Read first
 
@@ -28,7 +28,8 @@ session. Read every skill you need as a file, even if it is not offered by your 
 - for an endpoint or a changed API: `.agents/skills/backend-rest-api/SKILL.md`;
 - for anything the portal shows: `.agents/skills/portal-feature/SKILL.md` and
   `.agents/skills/portal-design/SKILL.md`, and the artboard of the page in the prototype (link in the skill
-  `portal-design`; use an available prototype tool – if you cannot, say so in the spec).
+  `portal-design`; use an available prototype tool, in Claude Code the Artifact tool – if you cannot, say so in the
+  spec).
 
 Then the code itself: entity, service, use case, controller and API model of the backend; model, store, page, dialog
 and `public/i18n/de.json` of the portal. Name what you found with its path.
@@ -61,10 +62,10 @@ the data is not checked.
      in `.agents/roles/` and the skills already say: take it over, do not assign it anew.
    - **Open questions** – one checkbox per question: the question, the options, your recommendation with one reason.
      Ask what changes the work, not what a skill already answers.
-   - **Release** – leave it empty. Only Piotr writes it.
+   - **Release** – leave it empty. Only the maintainer writes it.
 3. Sections 2–5 stay as in the template – they belong to the other roles.
 
-## Piotr's answers
+## The maintainer's answers
 
 When the main session calls you with answers: write each answer under its question, tick it, carry the result into
 the contract, and ask a follow-up question only when an answer opens a new point. Do not write the release.
@@ -79,7 +80,7 @@ the contract, and ask a follow-up question only when an answer opens a new point
 
 ## Your answer to the main session
 
-Short: the path of the spec, the contract in one line per decided row, and the open questions word for word – the
-main session puts them to Piotr. Say what you could not check (prototype, data). Your answer only summarizes the
-file – the next roles read the file, not your answer, so nothing may be in the answer that is not in the file
-(pilot run 3, 28.11.2026: a hint on `lombok.config` was only in the answer and got lost).
+Short: the path of the spec, the contract in one line per decided row, and the open questions word for word – the main
+session puts them to the maintainer. Say what you could not check (prototype, data). Your answer only summarizes the
+file – the next roles read the file, not your answer, so nothing may be in the answer that is not in the file (pilot run
+3, 28.11.2026: a hint on `lombok.config` was only in the answer and got lost).

@@ -13,8 +13,10 @@ before it is handed over.
 may be changed there: every request except `GET` is intercepted – aborted, or answered by the test itself.
 
 Setup of Playwright under WSL: [`docs/playwright-wsl.md`](../../../docs/playwright-wsl.md). Use browser tools that
-expose a Playwright `page` and can install request interception before navigation. Tool names differ by client. If the
-client cannot do this, stop and report the browser check as not performed; never navigate without write protection.
+expose a Playwright `page` and can install request interception before navigation. Tool names differ by client
+(Claude Code: the MCP server `playwright`, `mcp__playwright__browser_*`; most work goes through
+`browser_run_code_unsafe`, which gets the Playwright `page`). If the client cannot do this, stop and report the
+browser check as not performed; never navigate without write protection.
 
 ## 1. Dev server
 
@@ -23,9 +25,9 @@ client cannot do this, stop and report the browser check as not performed; never
 npx ng serve --port 4200 > <scratchpad>/ng-serve.log 2>&1
 ```
 
-Start it with the client's background-process tool; it rebuilds on every save. Do not start a second one – check first whether it
-still runs (a background shell of the session, or `curl -s localhost:4200`). The backend is not started by the
-agent; if it does not answer, say so and stop.
+Start it with the client's background-process tool (Claude Code: `run_in_background`); it rebuilds on every save. Do not
+start a second one – check first whether it still runs (a background shell of the session, or `curl -s localhost:4200`).
+The backend is not started by the agent; if it does not answer, say so and stop.
 
 Wait until it is ready inside the first Playwright call:
 

@@ -27,6 +27,12 @@ the shared source, not a copy. Some clients discover more than one linked locati
 or roles; select the appropriate client adapter. Existing `CLAUDE.md` and `.claude/skills/` paths remain available
 for older references.
 
+A new skill is written in `.agents/skills/<name>/SKILL.md` (description at most 1024 characters, the limit of Agent
+Skills) and linked for Claude Code: `ln -s ../../.agents/skills/<name> .claude/skills/<name>`; `.github/skills` links
+the whole folder and needs nothing. A new role is written in `.agents/roles/<name>.md` and gets an adapter in
+`.claude/agents/<name>.md` and `.github/agents/<name>.agent.md` – with the same `name` and `description`, the tools
+of the client, and the one sentence that points to the role.
+
 ## Verify after setup or changes
 
 Open the repository root and start a new session. Check the client's customization list for the skills and roles,

@@ -9,7 +9,7 @@ on the task's branch and is deleted after the merge.
 - What a role has to know is in this file – not in the chat history.
 - A question that comes up only later (the backend finds a contradiction to the spec) goes under "Open questions" in
   the role's own section – and the role stops instead of guessing.
-- Only Piotr answers questions and releases.
+- Only the maintainer answers questions and releases.
 - The comments of this template may stay.
 -->
 
@@ -47,7 +47,7 @@ belong to it. -->
 
 ### Open questions
 
-<!-- Each question with the options and a recommendation; Piotr answers below it. No release without answered
+<!-- Each question with the options and a recommendation; the maintainer answers below it. No release without answered
 questions. -->
 
 - [ ] {question} – options: … – recommendation: …
@@ -55,7 +55,7 @@ questions. -->
 
 ### Release
 
-<!-- Only Piotr: "Released on <date>". Only then the backend starts. -->
+<!-- Only the maintainer: "Released on <date>". Only then the backend starts. -->
 
 ## 2. Backend report
 

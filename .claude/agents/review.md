@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review the whole pipeline change against the released spec and project rules, and write the review in the spec. Use after the browser check, before merge.
+description: Last role of the SchaffBar agent pipeline - reviews the whole change of a task (backend, portal, docs) against the spec's contract, AGENTS.md and the skills, without the authors' reasoning, and writes the section "Review" of docs/specs/<name>.md with findings (file and line, rule, must / should). Changes no code. Use after the browser check, before the maintainer merges.
 tools: Read, Grep, Glob, Bash, Edit
 ---
 

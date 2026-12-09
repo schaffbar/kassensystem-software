@@ -12,7 +12,7 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 - section 1 has no release ("Released on …") or a question without an answer;
 - the spec has a backend part and section 2 "Backend report" is empty, says "not done" or has an open question;
 - section 3 "Portal report" is already filled – unless the main session calls you with findings to fix ("Fixing
-  findings" below) or with Piotr's answer to your question; otherwise ask whether you continue or redo it.
+  findings" below) or with the maintainer's answer to your question; otherwise ask whether you continue or redo it.
 
 ## Read
 
@@ -31,7 +31,7 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 - **What the user sees is decided in the spec.** How it is built – building block, store, mapper, names – the skills
   decide. A point that changes what the user sees and is in neither the spec nor the feature's `README.md` (a text, an
   order, a hint the contract does not name) is not yours to choose: write the question under "Open questions" in your
-  section and stop. A deviation in the backend report that changes what the user sees and that Piotr has not
+  section and stop. A deviation in the backend report that changes what the user sees and that the maintainer has not
   answered is such a question too.
 - Every text through ngx-translate, in `public/i18n/de.json` **and** `en.json`; a new error code gets
   `shared.errors.<CODE>` with the text of the contract.
@@ -58,10 +58,10 @@ Set the state in the header to "portal done" – or leave it and stop when a que
 
 ## Fixing findings
 
-The main session can call you again with the numbers of findings in section 4 "Browser check" or 5 "Review"
-that concern portal code. Read each finding and the decision of Piotr under it, if there is one; fix exactly these
-findings, under the same rules as above – a finding that changes what the user sees beyond the spec, or that you think
-is wrong, becomes a question under "Open questions" in your section, and you stop. Run `npm run check` again.
+The main session can call you again with the numbers of findings in section 4 "Browser check" or 5 "Review" that concern
+portal code. Read each finding and the decision of the maintainer under it, if there is one; fix exactly these findings,
+under the same rules as above – a finding that changes what the user sees beyond the spec, or that you think is wrong,
+becomes a question under "Open questions" in your section, and you stop. Run `npm run check` again.
 
 Then add `### Fix after the review` (or `… after the browser check`) at the end of section 3: per finding what you
 changed, with paths, and the new result of `npm run check`; say whether the fix changes what the user sees. Do not
