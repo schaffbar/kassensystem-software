@@ -234,6 +234,18 @@ class ToolCertificationControllerTest {
         expectNothingCreated();
     }
 
+    @Test
+    void createToolCertifications_withoutInstructor_is400() throws Exception {
+        // when
+        ResultActions result = createToolCertifications("""
+                { "customerIds": ["%s"], "toolId": "%s" }
+                """.formatted(CustomerId.random().getValue(), ToolId.random().getValue()));
+
+        // then
+        result.andExpect(status().isBadRequest());
+        expectNothingCreated();
+    }
+
     @ParameterizedTest
     @MethodSource("rejectionsOfTheBatch")
     void createToolCertifications_rejectedByARule_is409WithTheCode(RuntimeException rejection, String code) throws Exception {
@@ -533,11 +545,15 @@ class ToolCertificationControllerTest {
         String customers = customerIds.stream() //
                 .map(customerId -> "\"" + customerId.getValue() + "\"") //
                 .collect(Collectors.joining(","));
+        return createToolCertifications("""
+                { "customerIds": [%s], "toolId": "%s", "certifiedBy": "%s" }
+                """.formatted(customers, toolId.getValue(), certifiedBy.getValue()));
+    }
+
+    private ResultActions createToolCertifications(String body) throws Exception {
         return this.mockMvc.perform(post("/api/v1/tool-certifications/batch") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content("""
-                        { "customerIds": [%s], "toolId": "%s", "certifiedBy": "%s" }
-                        """.formatted(customers, toolId.getValue(), certifiedBy.getValue())));
+                .content(body));
     }
 
     private ResultActions pauseToolCertification(CustomerId customerId, ToolId toolId) throws Exception {

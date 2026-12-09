@@ -1,7 +1,5 @@
 package de.schaffbar.core_pos.domain.tool_certification;
 
-import static java.util.Objects.nonNull;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -50,6 +48,7 @@ class ToolCertification {
     @NotNull
     private Instant certifiedAt;
 
+    @NotNull
     private UUID certifiedBy;
 
     @Version
@@ -65,10 +64,7 @@ class ToolCertification {
         certification.setToolId(command.toolId().getValue());
         certification.setStatus(ToolCertificationStatus.ACTIVE);
         certification.setCertifiedAt(Instant.now());
-
-        if (nonNull(command.certifiedBy())) {
-            certification.setCertifiedBy(command.certifiedBy().getValue());
-        }
+        certification.setCertifiedBy(command.certifiedBy().getValue());
 
         return certification;
     }
@@ -89,7 +85,7 @@ class ToolCertification {
     }
 
     public CustomerId getCertifiedBy() {
-        return nonNull(this.certifiedBy) ? CustomerId.of(this.certifiedBy) : null;
+        return CustomerId.of(this.certifiedBy);
     }
 
     // ------------------------------------------------------------------------

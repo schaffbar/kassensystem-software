@@ -43,20 +43,6 @@ class ToolCertificationTest {
         assertThat(certification.getCertifiedAt()).isNotNull();
     }
 
-    @Test
-    void of_withoutCertifiedBy_keepsItEmpty() {
-        // given
-        CreateToolCertificationCommand command = createToolCertificationCommand() //
-                .certifiedBy(null) //
-                .build();
-
-        // when
-        ToolCertification certification = ToolCertification.of(command);
-
-        // then
-        assertThat(certification.getCertifiedBy()).isNull();
-    }
-
     // ------------------------------------------------------------------------
     // pause
 

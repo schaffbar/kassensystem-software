@@ -41,7 +41,7 @@ public interface ToolCertificationApiModel extends ValueObjectMapper {
             @NotBlank String toolId, //
             @NotNull ToolCertificationStatus status, //
             @NotNull Instant certifiedAt, //
-            String certifiedBy //
+            @NotBlank String certifiedBy //
     ) {}
 
     // ------------------------------------------------------------------------

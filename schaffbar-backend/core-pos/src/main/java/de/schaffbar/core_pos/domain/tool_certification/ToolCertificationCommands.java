@@ -15,7 +15,7 @@ public interface ToolCertificationCommands {
     record CreateToolCertificationCommand( //
             @Valid @NotNull CustomerId customerId, //
             @Valid @NotNull ToolId toolId, //
-            @Valid CustomerId certifiedBy //
+            @Valid @NotNull CustomerId certifiedBy //
     ) {}
 
 }

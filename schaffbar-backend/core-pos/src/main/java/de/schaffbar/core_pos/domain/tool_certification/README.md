@@ -11,7 +11,7 @@
 | `id` | `UUID` | PK |
 | `customerId` | `UUID` | `@NotNull` |
 | `toolId` | `UUID` | `@NotNull` |
-| `certifiedBy` | `UUID` | optional; can name a deleted customer (TC-9) |
+| `certifiedBy` | `UUID` | `@NotNull`; can name a deleted customer (TC-9) |
 | `status` | `ToolCertificationStatus` | `@NotNull` |
 | `certifiedAt` | `Instant` | `@NotNull` |
 | `updatedAt` | `Instant` | `@Version` |

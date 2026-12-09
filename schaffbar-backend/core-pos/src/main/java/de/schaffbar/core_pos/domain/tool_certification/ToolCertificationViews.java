@@ -35,7 +35,7 @@ public interface ToolCertificationViews {
             @NotNull @Valid ToolId toolId, //
             @NotNull ToolCertificationStatus status, //
             @NotNull Instant certifiedAt, //
-            @Valid CustomerId certifiedBy //
+            @NotNull @Valid CustomerId certifiedBy //
     ) {}
 
 }

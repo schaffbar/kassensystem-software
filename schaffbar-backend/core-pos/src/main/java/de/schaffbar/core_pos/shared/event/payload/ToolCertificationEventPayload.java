@@ -19,7 +19,7 @@ public interface ToolCertificationEventPayload extends EventPayload {
             @Valid @NotNull ToolId toolId, //
             @NotNull ToolCertificationStatus status, //
             @NotNull Instant certifiedAt, //
-            @Valid CustomerId certifiedBy //
+            @Valid @NotNull CustomerId certifiedBy //
     ) implements ToolCertificationEventPayload {}
 
     record ToolCertificationPausedPayload( //
