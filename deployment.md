@@ -41,14 +41,16 @@ POSTGRES_USER=schadmin
 POSTGRES_PASSWORD=<user-password>
 POSTGRES_DB=schaffbar
 
-# Backend configuration: dev | prod (default: dev)
-BACKEND_ENV=prod
+# Environment: dev | prod
+SCHAFFBAR_ENV=prod
 
-# Frontend configuration: development | production (default: development)
-FRONTEND_ENV=production
+# derived from SCHAFFBAR_ENV, do not change
+COMPOSE_PROFILES=${SCHAFFBAR_ENV}
 ```
 
-**Info:** If `BACKEND_ENV` / `FRONTEND_ENV` are missing, the `dev` / `development` configuration is used..
+**Info:** `SCHAFFBAR_ENV` chooses the Spring profile of the backend and the Angular configuration of the portal, and
+with `dev` it also starts the Shelly mock. Without it `docker compose` stops with an error – an `.env` from before
+(`BACKEND_ENV` / `FRONTEND_ENV`) has to be changed to the lines above.
 
 ### 4. Adjust the server name
 
@@ -126,7 +128,7 @@ cd infrastructure
 cp .env.example .env
 ```
 
-- Adjust the values in `.env` if needed. For local use keep `BACKEND_ENV=dev` and `FRONTEND_ENV=development`.
+- Adjust the values in `.env` if needed. For local use keep `SCHAFFBAR_ENV=dev` – it also starts the Shelly mock (`infrastructure/shelly-mock/README.md`).
 
 ### 3. Start all services
 

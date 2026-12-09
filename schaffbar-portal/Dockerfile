@@ -20,9 +20,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci --force
 # Copy the rest of the application source code into the container
 COPY . .
 
-# Build the Angular application
-ARG FRONTEND_ENV
-RUN npm run build:$FRONTEND_ENV
+# Build the Angular application: SCHAFFBAR_ENV dev | prod → Angular configuration development | production
+ARG SCHAFFBAR_ENV
+RUN if [ "$SCHAFFBAR_ENV" = "prod" ]; then npm run build:production; else npm run build:development; fi
 
 # ---------------------------------------------------------
 # Stage 2: Prepare Nginx to Serve Static Files

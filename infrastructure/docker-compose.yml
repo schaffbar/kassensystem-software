@@ -30,7 +30,7 @@ services:
       SCHAFFBAR_DS_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB}"
       SCHAFFBAR_DS_USERNAME: ${POSTGRES_USER}
       SCHAFFBAR_DS_PASSWORD: ${POSTGRES_PASSWORD}
-      SPRING_PROFILES_ACTIVE: ${BACKEND_ENV:-dev}
+      SPRING_PROFILES_ACTIVE: ${SCHAFFBAR_ENV:?SCHAFFBAR_ENV missing in .env (dev | prod)}
     networks:
       - default
       - shelly
@@ -42,12 +42,12 @@ services:
     build:
       context: ../schaffbar-portal
       args:
-        FRONTEND_ENV: ${FRONTEND_ENV:-development}
+        SCHAFFBAR_ENV: ${SCHAFFBAR_ENV:?SCHAFFBAR_ENV missing in .env (dev | prod)}
     ports:
       - 8080:8080
 
-  # Mock of a Shelly 1 Gen3 relay for local development (shelly-mock/README.md), only with the profile dev:
-  #   docker compose --profile dev up -d
+  # Mock of a Shelly 1 Gen3 relay for local development (shelly-mock/README.md), only with SCHAFFBAR_ENV=dev
+  # (profile dev, set by COMPOSE_PROFILES in .env)
   # Relay IP of a tool: 172.28.10.10 – reachable from the backend container and, with Docker in WSL/Linux, from the host.
   shelly-mock:
     build:

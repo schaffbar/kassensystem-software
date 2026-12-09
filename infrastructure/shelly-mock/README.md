@@ -5,15 +5,14 @@ and every switch change logged. Python standard library only (`shelly_mock.py`).
 
 ## Start
 
-Service `shelly-mock` in `../docker-compose.yml`, only with the profile `dev`, so it never runs on the workshop server:
+Service `shelly-mock` in `../docker-compose.yml`, in the profile `dev`: it starts with `SCHAFFBAR_ENV=dev` in
+`infrastructure/.env` (which sets `COMPOSE_PROFILES`), never on the workshop server (`SCHAFFBAR_ENV=prod`):
 
 ```bash
-docker compose --profile dev up -d          # everything, mock included
-docker compose --profile dev up -d shelly-mock
+docker compose up -d                        # everything, mock included
+docker compose up -d shelly-mock
 docker compose logs -f shelly-mock          # see what was switched
 ```
-
-Or set `COMPOSE_PROFILES=dev` in your local `infrastructure/.env` and leave out `--profile dev`.
 
 ## Address
 
