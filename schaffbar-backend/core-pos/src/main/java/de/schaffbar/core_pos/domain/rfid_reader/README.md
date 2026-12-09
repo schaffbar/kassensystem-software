@@ -42,7 +42,8 @@
 - **R-2** – `macAddress` must not be blank
   - Enforced in: `MacAddress` value object, Bean Validation
 - **R-3** – The type of an RFID reader of type `SWITCH_BOX` cannot be changed while a tool is assigned to it
-  - Enforced in: `RfidReaderChangeType` use case
+  - Enforced in: `RfidReaderChangeType` use case (`RfidReaderHasToolAssignedException`, `409`); portal: "Zum
+    Werkzeug" with a hint instead of "Typ ändern"
 - **R-5** – An RFID reader that is assigned to a tool cannot be deleted
   - Enforced in: `RfidReaderDelete` use case
 - **R-6** – The name of an RFID reader is unique among all readers, ignoring case; readers without a name are not

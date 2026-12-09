@@ -16,8 +16,11 @@ deleted.
 
 ## Reader detail
 
-- **Type without confirmation** (2026-11-08) – the type is saved without the dialog "Typ ändern" of the prototype; it
-  stays locked for a switch box with a tool (R-3).
+- **Type without confirmation** (2026-11-08) – the type is saved without the dialog "Typ ändern" of the prototype.
+- **Type locked by a tool** (2026-12-09) – a switch box with a tool (R-3) shows "Zum Werkzeug" (tab "Hardware" of the
+  tool) instead of "Typ ändern", with the reason below the type – like the danger zone, whose button leads to the
+  same tab; before: the portal asked the backend for the tools of the reader only after the new type was chosen and
+  showed a snackbar.
 - **Name optional** (2026-11-24) – in "Lesegerät bearbeiten" the name may stay empty, unlike the prototype ("Bitte
   einen Namen eingeben"); an empty field sends no name. New readers register without a name (R-9), and R-6 compares
   only readers with a name; a mandatory name would be a rule of its own in backend and portal.

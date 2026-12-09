@@ -24,6 +24,8 @@ deleted.
   (skill `portal-design`, "Detail page").
 - **Tab Hardware** (2026-11-09) – only free switch boxes and the tool's own are offered; "Relais entfernen …" with a
   confirmation instead of an option "--" in the type.
+- **Link to the tab Hardware** (2026-12-09) – `?tab=hardware` opens it; the reader detail leads there with "Zum
+  Werkzeug" to disconnect a switch box (type locked, danger zone).
 - **Every person can become an instructor** (2026-11-09) – the filter "Nur Personen mit aktiver Einweisung" in the
   dialog "Einweiser hinzufügen" is only a help.
 - **"Einweiser hinzufügen" without locked rows** (2026-11-08) – only people who are no instructor yet appear – not

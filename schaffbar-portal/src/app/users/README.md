@@ -18,6 +18,9 @@ deleted.
   with "Zuletzt da".
 - **Actions only on the detail page** (2026-11-10) – "Bearbeiten", "RFID-Tag zuweisen …" and "Sitzung beenden …" are
   not in the ⋯ menu of the list.
+- **"Löschen" with an open session** (2026-12-09) – the list asks the backend first (C-5) and shows the dialog
+  "Benutzer kann nicht gelöscht werden" with "Zur offenen Sitzung" (tab "Offene Sitzung" of the person) instead of
+  the confirmation; before: a snackbar.
 - **Dialog "Neuen Benutzer hinzufügen"** (2026-11-09) – without the heading "Person", without the age group (only the
   backend knows the limits, C-12), without "Anlegen & RFID-Tag zuweisen"; the hint on a duplicate comes from the
   loaded list.
