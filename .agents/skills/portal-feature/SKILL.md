@@ -21,7 +21,7 @@ backend ──JSON──▶ shared/api/<resource>/          <feature>/
 Reference features:
 
 - [rfid-readers/](../../../schaffbar-portal/src/app/rfid-readers/) – the smallest complete one: list and detail store,
-  model with a rule (`canDeleteRfidReader`), mapper, one-off check (`canChangeRfidReaderType`)
+  model with a rule (`canDeleteRfidReader`), mapper
 - [users/](../../../schaffbar-portal/src/app/users/) – several resources joined, a detail store with mutations of five
   resources, polling, a page service for dialogs, several models of other resources (`tool.model.ts`,
   `tool-certification.model.ts`)
@@ -248,9 +248,11 @@ export const RfidReaderDetailStore = signalStore(
   entity) – in `onSuccess` the old name may already be gone. A count uses `<key>.one` / `<key>.other`. Keys:
   `<feature>.messages.<mutation>` (`schaffbar-portal/AGENTS.md`, "Translations").
 - Several requests for one command: `concat(...requests).pipe(toArray())` – one after the other, `onSuccess` once.
-- **One-off check** at the time of an action (does a tool still use this reader?): a plain observable of the API
-  service, wrapped by the store, which returns only what the component needs –
-  `canChangeRfidReaderType(): Observable<boolean>`, `canDeleteUser(userId): Observable<boolean>`.
+- **One-off check** at the time of an action (does this person still have an open session?): a plain observable of
+  the API service, wrapped by the store, which returns only what the component needs –
+  `canDeleteUser(userId): Observable<boolean>`. Only where it spares the user a step that is bound to fail (here the
+  confirmation before the delete) – a check that only anticipates the backend's `409` goes, the error of the backend
+  is the explanation (skill `business-rule`).
 - **Rules** in `withComputed` with the model functions (`canCloseWorkshopSession`, `toolsWithoutHardware`); a second
   `withComputed` for values derived from the first.
 - **Polling** a page that stays open: an `rxMethod` that reloads on an interval, called by the page in its

@@ -180,7 +180,7 @@ General:
   directly.
 - Sections `// queries` and `// commands`, separated by the `// ----` line.
 - **No JSDoc and no comments on the methods** – name and signature say what a method does
-  (`rfidReaderResource(id)`, `updateRfidReader(rfidReaderId, request)`, `getToolsByRfidReader(rfidReaderId)`). If a
+  (`rfidReaderResource(id)`, `updateRfidReader(rfidReaderId, request)`, `getOpenWorkshopSession(customerId)`). If a
   method seems to need an explanation, find a better name. The only comment is one for what the code can't say (why
   a list is reduced to one value, see below).
 - The service is stateless: no `subscribe`, no `tap`, no signals, no caching, no error handling (the
@@ -233,21 +233,21 @@ errors. A success is confirmed by `mutation()` (`successMessage`, skill `portal-
 
 ### One-off checks → observable + `parseWith`
 
-A read at the time of an action that is not shown on the page (e.g. "does a tool still use this reader?") is a plain
-observable, validated the same way:
+A read at the time of an action that is not shown on the page (e.g. "does this person still have an open session?")
+is a plain observable, validated the same way:
 
 ```ts
-getToolsByRfidReader(rfidReaderId: string): Observable<ToolApiModel[]> {
+getOpenWorkshopSession(customerId: string): Observable<WorkshopSessionApiModel | null> {
   return this.http
-    .get<unknown>(TOOLS_API_URL, { params: { rfidReaderId } })
-    .pipe(map(parseWith(z.array(toolSchema), 'GET /tools?rfidReaderId')));
+    .get<unknown>(`${WORKSHOP_SESSIONS_API_URL}/${customerId}/open`)
+    .pipe(map(parseWith(workshopSessionSchema.nullable(), 'GET /workshop-sessions/{customerId}/open')));
 }
 ```
 
 Prefix `get…`, plain value parameters. If you are unsure → it is displayed data → resource.
 
 The component can't call it (no `shared/api` in components) – the **store** wraps it and returns only what the
-component needs (`canChangeRfidReaderType(): Observable<boolean>`, skill `portal-feature`).
+component needs (`canDeleteUser(userId): Observable<boolean>`, skill `portal-feature`).
 
 ### Commands → `Observable<void>`
 
