@@ -86,7 +86,7 @@ Rules:
     `toolStatuses` of type `ToolStatusRowViewModel[]`. When it needs more than the list (totals, a title), the main
     `<ComponentName>ViewModel` contains the list and the rest – not several inputs side by side.
 - Only the fields the template and the component read. A value the backend can send as `null` stays `| null`
-  (CLAUDE.md "Missing values").
+  (AGENTS.md "Missing values").
 - Plain data only: strings, numbers, booleans, `Date`, nested objects/arrays of these, and enums from
   `shared/models`. **No feature model type inside a ViewModel** – otherwise the coupling comes back through the
   back door.
@@ -372,6 +372,6 @@ the store mock goes into the `TestBed` providers):
 - [ ] Page with tabs: frame only; every tab a tab component `<page>-tab-<name>/` in the page's folder
 - [ ] Specs: dumb with complete ViewModel literals, smart with mocked store incl. the mapping, rules in the store
       spec
-- [ ] Sections: `// actions`, `// helper` in the class; `// mappers`, `// helper` after it (CLAUDE.md "Code")
+- [ ] Sections: `// actions`, `// helper` in the class; `// mappers`, `// helper` after it (AGENTS.md "Code")
 - [ ] Comments only where the code can't say it
 - [ ] `npx ng build`, `npx ng lint`, `npx ng test --watch=false`, `npx prettier --check "src/**/*.{ts,html,scss}"`

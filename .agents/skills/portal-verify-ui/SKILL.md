@@ -12,9 +12,9 @@ before it is handed over.
 **The database is the real one** (the backend at `http://127.0.0.1:5000/api/v1`, `environment.apiBaseUrl`). Nothing
 may be changed there: every request except `GET` is intercepted – aborted, or answered by the test itself.
 
-Setup of Playwright under WSL: [`docs/playwright-wsl.md`](../../../docs/playwright-wsl.md). The tools are those of the
-MCP server `playwright` (`mcp__playwright__browser_*`); most work goes through `browser_run_code_unsafe`, which gets
-the Playwright `page`.
+Setup of Playwright under WSL: [`docs/playwright-wsl.md`](../../../docs/playwright-wsl.md). Use browser tools that
+expose a Playwright `page` and can install request interception before navigation. Tool names differ by client. If the
+client cannot do this, stop and report the browser check as not performed; never navigate without write protection.
 
 ## 1. Dev server
 
@@ -23,7 +23,7 @@ the Playwright `page`.
 npx ng serve --port 4200 > <scratchpad>/ng-serve.log 2>&1
 ```
 
-Start it with `run_in_background`; it rebuilds on every save. Do not start a second one – check first whether it
+Start it with the client's background-process tool; it rebuilds on every save. Do not start a second one – check first whether it
 still runs (a background shell of the session, or `curl -s localhost:4200`). The backend is not started by the
 agent; if it does not answer, say so and stop.
 
@@ -47,7 +47,7 @@ await page.route('http://127.0.0.1:5000/**', (route) =>
 );
 ```
 
-Set it up in every `browser_run_code_unsafe` call that navigates (`unrouteAll` first, so handlers don't pile up).
+Set it up in every browser call that navigates (`unrouteAll` first, so handlers don't pile up).
 Clicking "Speichern", "Löschen" or "Zuweisen" then fails like a server error – which is fine for looking at the
 dialog. To see the flow after a write, answer it in the route instead (see "Simulating a flow").
 

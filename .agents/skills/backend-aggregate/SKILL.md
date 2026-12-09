@@ -11,7 +11,7 @@ others get **views** from the service, and changes come in as **commands** or va
 
 Everything that needs a second aggregate is a **use case** in `use_case/` (skill `backend-use-case`); the REST
 controller and its API model live in `domain/<aggregate>/web/`. Project rules, commands and the Definition of Done:
-`schaffbar-backend/CLAUDE.md`.
+`schaffbar-backend/AGENTS.md`.
 
 Reference implementation: `domain/rfid_reader/` – small, complete, and the pilot of the backend consistency work.
 Why the rules are as they are, with their date: the "Why" below a rule in the aggregate README (section "README"),
@@ -605,7 +605,7 @@ Besides the folder, a new aggregate touches `shared/`, the migrations and the do
 
 ## Code style
 
-- Formatting and import order: `schaffbar-backend/CLAUDE.md` ("Formatting").
+- Formatting and import order: `schaffbar-backend/AGENTS.md` ("Formatting").
 - `this.` for fields; `//` at the end of a line in a call chain or a record header, one element per line.
 - Section separators `// ------…` (ending at column 79, indentation counts) followed by the section name, as in the
   examples.

@@ -203,7 +203,7 @@ Rules:
   as the getter: `openWorkshopSessionResource(this.customerId)`. The container holds the resource directly, **no store** –
   it is a single resource that lives exactly as long as the dialog. It loads on every open, so the data is current.
 - The resource holds the **API model**; the container maps it straight to the view model with a pure, unexported
-  function after the class (`to<Name>ViewModel`, see CLAUDE.md "Code"). There is no feature model in
+  function after the class (`to<Name>ViewModel`, see AGENTS.md "Code"). There is no feature model in
   between – the dialog belongs to no feature. Logic the view model needs (`hasRunningUsage`) is computed there too,
   even if a feature has the same function on its own model.
 - `hasValue() ? value() : null` – a load error must not throw in the template.

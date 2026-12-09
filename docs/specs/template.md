@@ -85,5 +85,5 @@ questions. -->
 
 ## 5. Review
 
-<!-- Findings against CLAUDE.md and the skills: file and line, rule broken, must / should, state (open, fixed). Read
+<!-- Findings against AGENTS.md and the skills: file and line, rule broken, must / should, state (open, fixed). Read
 without the author's reasoning. -->

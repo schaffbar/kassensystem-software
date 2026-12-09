@@ -20,16 +20,16 @@ This skill is the order of the work and the decisions behind it; how each part i
 
 | Part | Skill (path from the repo root) |
 | --- | --- |
-| where a rule lives, the exception and its code, the check in entity or service | `backend-aggregate` – `.claude/skills/backend-aggregate/SKILL.md` |
-| a check with a second aggregate, the use case | `backend-use-case` – `.claude/skills/backend-use-case/SKILL.md` |
-| the error answer (`409` with `code`), endpoints and the Bruno collection, devices | `backend-rest-api` – `.claude/skills/backend-rest-api/SKILL.md` |
-| the backend tests on each level | `backend-testing` – `.claude/skills/backend-testing/SKILL.md` |
-| the translation of the code, the API layer | `portal-api` – `.claude/skills/portal-api/SKILL.md` |
-| the rule in the portal's feature model or store | `portal-feature` – `.claude/skills/portal-feature/SKILL.md` |
-| the explanation on the page: hint, danger zone, form error | `portal-component`, `portal-dialog`, `portal-form`, `portal-design` – `.claude/skills/portal-…` |
-| the portal specs, the check in the browser | `portal-testing`, `portal-verify-ui` – `.claude/skills/portal-…` |
+| where a rule lives, the exception and its code, the check in entity or service | `backend-aggregate` – `.agents/skills/backend-aggregate/SKILL.md` |
+| a check with a second aggregate, the use case | `backend-use-case` – `.agents/skills/backend-use-case/SKILL.md` |
+| the error answer (`409` with `code`), endpoints and the Bruno collection, devices | `backend-rest-api` – `.agents/skills/backend-rest-api/SKILL.md` |
+| the backend tests on each level | `backend-testing` – `.agents/skills/backend-testing/SKILL.md` |
+| the translation of the code, the API layer | `portal-api` – `.agents/skills/portal-api/SKILL.md` |
+| the rule in the portal's feature model or store | `portal-feature` – `.agents/skills/portal-feature/SKILL.md` |
+| the explanation on the page: hint, danger zone, form error | `portal-component`, `portal-dialog`, `portal-form`, `portal-design` – `.agents/skills/portal-…` |
+| the portal specs, the check in the browser | `portal-testing`, `portal-verify-ui` – `.agents/skills/portal-…` |
 
-Project rules: `CLAUDE.md` (glossary, languages, git), `schaffbar-backend/CLAUDE.md`, `schaffbar-portal/CLAUDE.md`.
+Project rules: `AGENTS.md` (glossary, languages, git), `schaffbar-backend/AGENTS.md`, `schaffbar-portal/AGENTS.md`.
 
 ## 1. The contract – decided before any code
 
@@ -105,7 +105,7 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
 
 - The aggregate `README.md` – the rule's entry (backend, step 1); a rule the portal checks for the backend stays in
   "Enforced only in the portal" until the backend enforces it.
-- A decision of the contract that is not obvious from the code, with its date, where `CLAUDE.md` ("Decisions") puts
+- A decision of the contract that is not obvious from the code, with its date, where `AGENTS.md` ("Decisions") puts
   it: the portal behaviour in the feature's `README.md`, an exception or an accepted risk as "Why" below the rule.
 - `docs/tasks.md` – the finished task deleted: the row or task of the rule, a closed gap in "Backend-Funktionen für
   das Portal".
@@ -133,4 +133,4 @@ The same places, from the README on:
       tests expect the code, device text and test if a device can hit it; `mvn -q test`.
 - [ ] Portal: translation de/en, explanation before the action from the feature model or store, specs,
       `npm run check`, checked in the browser.
-- [ ] Decisions (`CLAUDE.md`, "Decisions") and `docs/tasks.md` as far as they are touched.
+- [ ] Decisions (`AGENTS.md`, "Decisions") and `docs/tasks.md` as far as they are touched.

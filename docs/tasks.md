@@ -2,12 +2,12 @@
 
 Was offen ist, in der Reihenfolge, in der es angegangen wird. Eine erledigte Aufgabe wird hier gelöscht: die
 Geschichte steht in git, was als Regel bleibt, in den Skills und den `README.md` der Aggregate, eine Entscheidung, die
-dabei fällt, dort, wo `CLAUDE.md` („Decisions“) sie hinlegt – mit Tragweite als ADR in [`adr/`](adr/README.md). Lose
+dabei fällt, dort, wo `AGENTS.md` („Decisions“) sie hinlegt – mit Tragweite als ADR in [`adr/`](adr/README.md). Lose
 Ideen des Maintainers: [`TODO.md`](../TODO.md).
 
 Eine Aufgabe durch die Agenten-Pipeline: in einer neuen Session im Repo-Root „Aufgabe … durch die Pipeline“ – die
 Hauptsitzung folgt dem Skill `pipeline`.
-Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): die `CLAUDE.md` im Repo-Root, in
+Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): die `AGENTS.md` im Repo-Root, in
 `schaffbar-backend/` und in `schaffbar-portal/`.
 
 ## Reihenfolge
@@ -35,7 +35,7 @@ Pfade geändert. Auf dem Server prüfen:
 
 ## Englische Bezeichner im Code
 
-Code und Bezeichner sind englisch (`CLAUDE.md`, „Languages“) – zwei Begriffe sind es nicht. Beide sind Teil der API,
+Code und Bezeichner sind englisch (`AGENTS.md`, „Languages“) – zwei Begriffe sind es nicht. Beide sind Teil der API,
 der Datenbank und der Events: Die Umbenennung ändert den Vertrag mit dem Portal und gehört durch die Pipeline (Backend
 und Portal), nicht nebenbei. Es bleiben die deutschen UI-Texte („WLAN-Relais“, „Holz“) und der Text am Display
 („Kein WLAN-Relais“, ADR 0005). Die englische UI sagt seit dem 02.12.2026 schon „Wi-Fi relay“.
@@ -53,7 +53,7 @@ und Portal), nicht nebenbei. Es bleiben die deutschen UI-Texte („WLAN-Relais�
 - [ ] **Bereiche** `HOLZ`, `METALL`, `KREATIV` (`FABLAB` passt schon; etwa 20 Dateien): `ToolArea`, die Werte der
   Spalte `tool.area` (Migration), `POST` / `PUT /tools`, Bruno, im Portal `shared/models/tool-area.ts`, die
   Schlüssel `shared.toolAreas.*` und Testdaten.
-- [ ] Beides auch im Glossar von `CLAUDE.md`.
+- [ ] Beides auch im Glossar von `AGENTS.md`.
 
 Vorher klären:
 
@@ -65,12 +65,12 @@ Vorher klären:
 ## Agenten-Pipeline
 
 Ziel: Für ein Issue, das Piotr annimmt (z. B. per Label), läuft der Weg von der Anforderung bis zum Pull Request mit
-Agenten. Lokal läuft das seit den drei Piloten (24.–28.11.2026): die Rollen in `.claude/agents/`, die Hauptsitzung
+Agenten. Lokal läuft das seit den drei Piloten (24.–28.11.2026): die Rollen in `.agents/roles/`, die Hauptsitzung
 führt sie nach dem Skill `pipeline`, die Übergabe steht in `docs/specs/<name>.md`; die Entscheidung dazu in
 [ADR 0007](adr/0007-agent-pipeline-with-roles.md). Offen ist der Weg zur Action:
 
 1. [ ] Git-Regel für die Pipeline: ein Agent arbeitet auf seinem eigenen Branch und öffnet einen PR, `main` bleibt bei
-   Piotr (Ausnahme zu „nie committen“ in `CLAUDE.md`, nur für die Pipeline). Dann vergleicht die Rolle `review` gegen
+   Piotr (Ausnahme zu „nie committen“ in `AGENTS.md`, nur für die Pipeline). Dann vergleicht die Rolle `review` gegen
    `main` statt gegen einen Basis-Commit.
 2. [ ] Rechte: Prüfbefehle ohne Rückfrage in `.claude/settings.json`, Push und Merge nicht.
 3. [ ] CI mit Backend und Testdaten (Docker Compose mit Seed) – Verify braucht ein laufendes Backend; lokal läuft es
