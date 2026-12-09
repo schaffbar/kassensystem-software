@@ -31,6 +31,9 @@ services:
       SCHAFFBAR_DS_USERNAME: ${POSTGRES_USER}
       SCHAFFBAR_DS_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_PROFILES_ACTIVE: ${BACKEND_ENV:-dev}
+    networks:
+      - default
+      - shelly
     ports:
       - "5000:5000"
     restart: unless-stopped
@@ -42,6 +45,32 @@ services:
         FRONTEND_ENV: ${FRONTEND_ENV:-development}
     ports:
       - 8080:8080
+
+  # Mock of a Shelly 1 Gen3 relay for local development (shelly-mock/README.md), only with the profile dev:
+  #   docker compose --profile dev up -d
+  # Relay IP of a tool: 172.28.10.10 – reachable from the backend container and, with Docker in WSL/Linux, from the host.
+  shelly-mock:
+    build:
+      context: ./shelly-mock
+    profiles: ["dev"]
+    networks:
+      shelly:
+        ipv4_address: 172.28.10.10
+    ports:
+      - "8090:80"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost/shelly', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  # fixed subnet, because the backend accepts a relay only by IPv4 address (no host name, no port)
+  shelly:
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
 
 volumes:
   postgres_data:
