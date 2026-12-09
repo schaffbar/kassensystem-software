@@ -137,6 +137,12 @@ stay apart. It is the caller's translation key, next to title and message: `user
 dialog too. Inside the modal a conditional focus is bound as an attribute:
 `[attr.cdkFocusInitial]="destructive ? '' : null"`.
 
+**An action that is not possible** – the page learns it only at the click (a one-off check, skill `portal-feature`)
+– is explained with `ConfirmActionDialogService` too, not with a snackbar: title "… kann nicht gelöscht werden",
+the reason as message, `destructive: false`, `cancelLabel: 'shared.actions.close'` and as confirm the next step
+("Zur offenen Sitzung"); on `true` the caller leads there (`user-list.component.ts`, `explainUserHasOpenSession`).
+A snackbar disappears and offers nothing.
+
 A confirmation looks different from a form dialog on purpose: centered, without header line and close button – a question, not a form.
 
 ## Container (only if the dialog loads data)

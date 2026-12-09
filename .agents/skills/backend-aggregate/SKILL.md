@@ -215,7 +215,7 @@ class RfidReader {
 - **Getters are public, setters private** (Lombok `@Getter`, `@Setter(AccessLevel.PRIVATE)`).
 - **`getId()` and every getter of a reference or of a value with a value object return the value object**, never
   `UUID` or `String`: `getCustomerId()` → `CustomerId.of(this.customerId)`, `getMacAddress()`, `getIpAddress()`; an
-  optional one returns `null` when unset (`getCertifiedBy()`, `getIpAddress()`). The own id is always `getId()`, never
+  optional one returns `null` when unset (`getIpAddress()`). The own id is always `getId()`, never
   `get<Aggregate>Id()`. Payload mapper and views then take the value object from the getter without a conversion. No
   public method returns a `UUID`, also not inside a collection (`Set<UUID>` – ArchUnit `aggregatesDoNotExposeUuids`).
 - **Further public methods are queries or commands.** A query starts with `get`, `is` or `has` and may take parameters
