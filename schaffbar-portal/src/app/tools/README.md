@@ -13,7 +13,7 @@ deleted.
 ## Tool list
 
 - **Hardware set up** (2026-11-08) – "· N nicht eingerichtet" in the subtitle and a filter for it: no tool stays
-  without switch box and relay on purpose; "Anlegen & Hardware einrichten" is left out for now.
+  without switch box and relay on purpose.
 
 ## Tool detail
 

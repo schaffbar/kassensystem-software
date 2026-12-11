@@ -159,7 +159,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
 
 <sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
-    <sc-if value="{{dlg.new}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="UserNewDialog" on-close="{{closeDialog}}" on-created="{{newToTag}}" hint-size="100%,1000px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.new}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="UserNewDialog" on-close="{{closeDialog}}" hint-size="100%,1000px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="UserDeleteDialog" user-name="{{target.name}}" blocked="{{target.present}}" on-close="{{closeDialog}}" on-session="{{toSession}}" hint-size="100%,420px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="UserEditDialog" first-name="{{target.first}}" last-name="{{target.last}}" email="{{target.email}}" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="RfidAssignDialog" user-name="{{target.name}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
@@ -245,7 +245,6 @@ class Component extends DCLogic {
       dlg: { new: d === 'new', delete: d === 'delete', edit: d === 'edit', assign: d === 'assign', session: d === 'session' },
       target: this.state.target || { name: '', first: '', last: '', email: '', present: false },
       closeDialog: () => this.setState({ dialog: null }),
-      newToTag: (f) => this.openDialog('assign', { name: (f.first + ' ' + f.last).trim() }),
       toSession: () => this.setState({ dialog: 'session' })
     };
   }

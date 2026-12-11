@@ -99,13 +99,12 @@
 
   <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
     <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
-    <button type="button" onClick="{{submitAndTag}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Anlegen &amp; RFID-Tag zuweisen</button>
     <button type="submit" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer">Benutzer anlegen</button>
   </footer>
   </form>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":720,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"$preview":{"width":720,"height":1100}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -138,14 +137,13 @@ class Component extends DCLogic {
     }
     return { errs, age };
   }
-  finish(withTag) {
+  finish() {
     const { errs } = this.validate();
     if (Object.values(errs).some(Boolean)) {
       this.setState({ submitted: true });
       return;
     }
-    if (withTag && this.props.onCreated) this.props.onCreated(this.state.f);
-    else if (this.props.onClose) this.props.onClose();
+    if (this.props.onClose) this.props.onClose();
   }
   renderVals() {
     const f = this.state.f;
@@ -186,8 +184,7 @@ class Component extends DCLogic {
       showSummary: sub && count > 0,
       summary: count === 1 ? 'Bitte 1 Feld prüfen' : 'Bitte ' + count + ' Felder prüfen',
       close: () => { if (this.props.onClose) this.props.onClose(); },
-      submit: (e) => { e.preventDefault(); this.finish(false); },
-      submitAndTag: () => this.finish(true)
+      submit: (e) => { e.preventDefault(); this.finish(); }
     };
   }
 }

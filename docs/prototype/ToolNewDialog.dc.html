@@ -66,9 +66,6 @@
 
   <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
     <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
-    <sc-if value="{{isNew}}" hint-placeholder-val="{{true}}">
-      <button type="button" onClick="{{submit}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Anlegen &amp; Hardware einrichten</button>
-    </sc-if>
     <button type="button" onClick="{{submit}}" disabled="{{blocked}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">{{confirmLabel}}</button>
   </footer>
 </div>
@@ -93,7 +90,6 @@ class Component extends DCLogic {
     return {
       title: 'Neues Werkzeug anlegen',
       subtitle: 'Hardware (Schaltbox, WLAN-Relais) richtest du danach im Werkzeug ein.',
-      isNew: true,
       name: s.name,
       setName: (e) => this.setState({ name: e.target.value, touched: true }),
       dup,

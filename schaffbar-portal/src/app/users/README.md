@@ -22,8 +22,7 @@ deleted.
   "Benutzer kann nicht gelöscht werden" with "Zur offenen Sitzung" (tab "Offene Sitzung" of the person) instead of
   the confirmation; before: a snackbar.
 - **Dialog "Neuen Benutzer hinzufügen"** (2026-11-09) – without the heading "Person", without the age group (only the
-  backend knows the limits, C-12), without "Anlegen & RFID-Tag zuweisen"; the hint on a duplicate comes from the
-  loaded list.
+  backend knows the limits, C-12); the hint on a duplicate comes from the loaded list.
 
 ## User detail
 
