@@ -4,7 +4,7 @@ import { customerFixture } from '../shared/api/customers/customer.api-fixtures';
 import { RfidTagAssignmentApiModel } from '../shared/api/rfid-tag-assignments/rfid-tag-assignment.api-model';
 import { RfidTagAssignmentStatus } from '../shared/models/rfid-tag-assignment-status';
 import { RfidTagAssignmentType } from '../shared/models/rfid-tag-assignment-type';
-import { toRfidTags, toUnassignRfidTagRequest, toWaitingUser } from './rfid-tag.mapper';
+import { toRfidTags, toWaitingUser } from './rfid-tag.mapper';
 
 describe('rfid-tag.mapper', () => {
   const anna = customerFixture({ id: 'user-1', firstName: 'Anna', lastName: 'Becker' });
@@ -70,12 +70,6 @@ describe('rfid-tag.mapper', () => {
 
     it('should return null when nobody waits', () => {
       expect(toWaitingUser([assigned], [anna, max])).toBeNull();
-    });
-  });
-
-  describe('toUnassignRfidTagRequest', () => {
-    it('should send only the person', () => {
-      expect(toUnassignRfidTagRequest({ rfidTagId: '04A31F9C', userId: 'user-1' })).toEqual({ customerId: 'user-1' });
     });
   });
 });

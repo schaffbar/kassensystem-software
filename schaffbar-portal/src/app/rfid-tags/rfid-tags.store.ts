@@ -6,7 +6,7 @@ import { CustomersApiService } from '../shared/api/customers/customers.api-servi
 import { RfidTagAssignmentsApiService } from '../shared/api/rfid-tag-assignments/rfid-tag-assignments.api-service';
 import { RfidTagsApiService } from '../shared/api/rfid-tags/rfid-tags.api-service';
 import { mutation } from '../shared/state/mutation';
-import { toRfidTags, toUnassignRfidTagRequest, toWaitingUser } from './rfid-tag.mapper';
+import { toRfidTags, toWaitingUser } from './rfid-tag.mapper';
 import { DeleteRfidTagCommand, UnassignRfidTagCommand } from './rfid-tag.model';
 
 export const RfidTagsStore = signalStore(
@@ -47,7 +47,7 @@ export const RfidTagsStore = signalStore(
       store._usersResource.reload();
     },
     unassignRfidTag: mutation<UnassignRfidTagCommand>({
-      request: (command) => store._rfidTagAssignmentsApi.unassignRfidTag(toUnassignRfidTagRequest(command)),
+      request: (command) => store._rfidTagAssignmentsApi.unassignRfidTag(command.userId),
       onSuccess: () => store._assignmentsResource.reload(),
       successMessage: () => ({ key: 'rfidTags.messages.unassignRfidTag' }),
     }),

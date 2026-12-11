@@ -21,7 +21,3 @@ export interface RequestRfidTagAssignmentRequest {
   customerId: string;
   assignmentType: RfidTagAssignmentType;
 }
-
-export interface UnassignRfidTagRequest {
-  customerId: string;
-}

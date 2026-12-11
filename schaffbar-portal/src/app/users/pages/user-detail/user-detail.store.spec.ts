@@ -285,15 +285,13 @@ describe('UserDetailStore', () => {
     expect(openSnackBar).not.toHaveBeenCalled();
   });
 
-  it('should only reload the assignment after unassigning the RFID tag', async () => {
+  it('should unassign the RFID tag without a body and only reload the assignment', async () => {
     await loadUser();
 
     store.unassignRfidTag({ userId: 'user-1' });
     trigger();
-    const unassign = httpMock.expectOne(
-      (req) => req.method === 'PUT' && req.url === `${api}/rfid-tag-assignments/unassign`,
-    );
-    expect(unassign.request.body).toEqual({ customerId: 'user-1' });
+    const unassign = expectPut('/rfid-tag-assignments/user-1/unassign');
+    expect(unassign.request.body).toEqual({});
     unassign.flush(null);
     trigger();
 

@@ -122,13 +122,13 @@ describe('RfidTagsStore', () => {
     expect(store.waitingUser()).toBeNull();
   });
 
-  it('should send only the person when unassigning and reload the assignments', async () => {
+  it('should unassign by the person without a body and reload the assignments', async () => {
     await load();
 
     store.unassignRfidTag({ rfidTagId: 'id-1', userId: 'user-1' });
     trigger();
-    const unassign = httpMock.expectOne({ method: 'PUT', url: `${assignmentsUrl}/unassign` });
-    expect(unassign.request.body).toEqual({ customerId: 'user-1' });
+    const unassign = httpMock.expectOne({ method: 'PUT', url: `${assignmentsUrl}/user-1/unassign` });
+    expect(unassign.request.body).toEqual({});
     unassign.flush(null);
     trigger();
 

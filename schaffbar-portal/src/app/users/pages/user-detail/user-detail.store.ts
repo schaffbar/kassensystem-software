@@ -12,11 +12,7 @@ import { ToolCertificationsApiService } from '../../../shared/api/tool-certifica
 import { ToolsApiService } from '../../../shared/api/tools/tools.api-service';
 import { WorkshopSessionsApiService } from '../../../shared/api/workshop-sessions/workshop-sessions.api-service';
 import { mutation } from '../../../shared/state/mutation';
-import {
-  toRequestRfidTagAssignmentRequest,
-  toRfidTagAssignment,
-  toUnassignRfidTagRequest,
-} from '../../rfid-tag-assignment.mapper';
+import { toRequestRfidTagAssignmentRequest, toRfidTagAssignment } from '../../rfid-tag-assignment.mapper';
 import {
   AssignRfidTagCommand,
   CancelRfidTagAssignmentCommand,
@@ -181,7 +177,7 @@ export const UserDetailStore = signalStore(
       onSuccess: () => store._assignmentResource.reload(),
     }),
     unassignRfidTag: mutation<UnassignRfidTagCommand>({
-      request: (command) => store._rfidTagAssignmentsApi.unassignRfidTag(toUnassignRfidTagRequest(command)),
+      request: (command) => store._rfidTagAssignmentsApi.unassignRfidTag(command.userId),
       onSuccess: () => store._assignmentResource.reload(),
       successMessage: () => ({ key: 'users.messages.unassignRfidTag' }),
     }),

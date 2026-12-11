@@ -1,13 +1,10 @@
 import { parseISO } from 'date-fns';
 
 import { CustomerApiModel } from '../shared/api/customers/customer.api-model';
-import {
-  RfidTagAssignmentApiModel,
-  UnassignRfidTagRequest,
-} from '../shared/api/rfid-tag-assignments/rfid-tag-assignment.api-model';
+import { RfidTagAssignmentApiModel } from '../shared/api/rfid-tag-assignments/rfid-tag-assignment.api-model';
 import { RfidTagApiModel } from '../shared/api/rfid-tags/rfid-tag.api-model';
 import { RfidTagAssignmentStatus } from '../shared/models/rfid-tag-assignment-status';
-import { RfidTag, RfidTagAssignee, UnassignRfidTagCommand, WaitingUser } from './rfid-tag.model';
+import { RfidTag, RfidTagAssignee, WaitingUser } from './rfid-tag.model';
 
 // ----------------------------------------------------------------------------
 // API model → feature model
@@ -60,13 +57,4 @@ function toRfidTagAssignee(assignment: RfidTagAssignmentApiModel, userNames: Map
 
 function toUserNames(customers: CustomerApiModel[]): Map<string, string> {
   return new Map(customers.map((customer) => [customer.id, `${customer.firstName} ${customer.lastName}`]));
-}
-
-// ----------------------------------------------------------------------------
-// command → request
-
-export function toUnassignRfidTagRequest(command: UnassignRfidTagCommand): UnassignRfidTagRequest {
-  return {
-    customerId: command.userId,
-  };
 }

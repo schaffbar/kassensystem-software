@@ -3,9 +3,8 @@ import { parseISO } from 'date-fns';
 import {
   RequestRfidTagAssignmentRequest,
   RfidTagAssignmentApiModel,
-  UnassignRfidTagRequest,
 } from '../shared/api/rfid-tag-assignments/rfid-tag-assignment.api-model';
-import { AssignRfidTagCommand, RfidTagAssignment, UnassignRfidTagCommand } from './rfid-tag-assignment.model';
+import { AssignRfidTagCommand, RfidTagAssignment } from './rfid-tag-assignment.model';
 
 // ----------------------------------------------------------------------------
 // API model → feature model
@@ -28,11 +27,5 @@ export function toRequestRfidTagAssignmentRequest(command: AssignRfidTagCommand)
   return {
     customerId: command.userId,
     assignmentType: command.assignmentType,
-  };
-}
-
-export function toUnassignRfidTagRequest(command: UnassignRfidTagCommand): UnassignRfidTagRequest {
-  return {
-    customerId: command.userId,
   };
 }

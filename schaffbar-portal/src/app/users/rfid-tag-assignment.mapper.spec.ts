@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { RfidTagAssignmentStatus } from '../shared/models/rfid-tag-assignment-status';
 import { RfidTagAssignmentType } from '../shared/models/rfid-tag-assignment-type';
-import {
-  toRequestRfidTagAssignmentRequest,
-  toRfidTagAssignment,
-  toUnassignRfidTagRequest,
-} from './rfid-tag-assignment.mapper';
+import { toRequestRfidTagAssignmentRequest, toRfidTagAssignment } from './rfid-tag-assignment.mapper';
 
 describe('rfid-tag-assignment.mapper', () => {
   describe('toRfidTagAssignment', () => {
@@ -49,12 +45,6 @@ describe('rfid-tag-assignment.mapper', () => {
       expect(
         toRequestRfidTagAssignmentRequest({ userId: 'user-1', assignmentType: RfidTagAssignmentType.Fixed }),
       ).toEqual({ customerId: 'user-1', assignmentType: RfidTagAssignmentType.Fixed });
-    });
-  });
-
-  describe('toUnassignRfidTagRequest', () => {
-    it('should send the customer', () => {
-      expect(toUnassignRfidTagRequest({ userId: 'user-1' })).toEqual({ customerId: 'user-1' });
     });
   });
 });

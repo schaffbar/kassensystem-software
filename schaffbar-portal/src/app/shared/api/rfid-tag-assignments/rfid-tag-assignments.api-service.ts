@@ -10,7 +10,6 @@ import {
   RequestRfidTagAssignmentRequest,
   RfidTagAssignmentApiModel,
   rfidTagAssignmentSchema,
-  UnassignRfidTagRequest,
 } from './rfid-tag-assignment.api-model';
 
 const RFID_TAG_ASSIGNMENTS_API_URL = `${API_URL}/rfid-tag-assignments`;
@@ -49,8 +48,8 @@ export class RfidTagAssignmentsApiService {
     return this.http.post<void>(RFID_TAG_ASSIGNMENTS_API_URL, request);
   }
 
-  unassignRfidTag(request: UnassignRfidTagRequest): Observable<void> {
-    return this.http.put<void>(`${RFID_TAG_ASSIGNMENTS_API_URL}/unassign`, request);
+  unassignRfidTag(customerId: string): Observable<void> {
+    return this.http.put<void>(`${RFID_TAG_ASSIGNMENTS_API_URL}/${customerId}/unassign`, {});
   }
 
   cancelRfidTagAssignment(customerId: string): Observable<void> {
