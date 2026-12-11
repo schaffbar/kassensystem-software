@@ -27,9 +27,8 @@ session. Read every skill you need as a file, even if it is not offered by your 
   spec decides – and `.agents/skills/backend-aggregate/SKILL.md` ("Where a rule lives");
 - for an endpoint or a changed API: `.agents/skills/backend-rest-api/SKILL.md`;
 - for anything the portal shows: `.agents/skills/portal-feature/SKILL.md` and
-  `.agents/skills/portal-design/SKILL.md`, and the artboard of the page in the prototype (link in the skill
-  `portal-design`; use an available prototype tool, in Claude Code the Artifact tool – if you cannot, say so in the
-  spec).
+  `.agents/skills/portal-design/SKILL.md`, and the artboards of the page and its dialogs in the prototype
+  (`docs/prototype/<Page>.dc.html`, how to read them in `docs/prototype/README.md`).
 
 Then the code itself: entity, service, use case, controller and API model of the backend; model, store, page, dialog
 and `public/i18n/de.json` of the portal. Name what you found with its path.

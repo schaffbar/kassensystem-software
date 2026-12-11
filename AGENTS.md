@@ -11,9 +11,9 @@ Staff run it at the counter with the portal.
 | `schaffbar-portal/` | the staff portal – Angular 22, Material M3, NgRx signal store; own `AGENTS.md`, skills `portal-*` |
 | `schaffbar-backend/core-pos/` | the backend – Spring Boot 3.5, Java 25, PostgreSQL with Flyway; one aggregate per folder in `domain/` with a `README.md` of its rules, use cases in `use_case/`; Bruno collection in `api/`, DDD overview in `docs/`; `AGENTS.md` in `schaffbar-backend/`, skills `backend-*` |
 | `infrastructure/` | `docker-compose.yml`, the database init and the Shelly mock for local development (`shelly-mock/`, profile `dev`) |
-| `.agents/skills/` | all skills: `backend-*` and `portal-*` for one part, across both `business-rule` (one rule from the README to the portal) and `pipeline` (how the main session runs a task through the roles); `angular-*` installed from outside (`skills-lock.json`) |
+| `.agents/skills/` | all skills: `backend-*` and `portal-*` for one part, across both `business-rule` (one rule from the README to the portal) and `pipeline` (how the main session runs a task through the roles); `prototype-sync` (the prototype and its artifact); `angular-*` installed from outside (`skills-lock.json`) |
 | `.agents/roles/` | the roles of the agent pipeline – `spec`, `implement-backend`, `implement-portal`, `verify`, `review` (skill `pipeline`); they hand over through `docs/specs/<name>.md` |
-| `docs/` | `tasks.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/template.md`, deleted after the merge), setup notes (`playwright-wsl.md`, …) |
+| `docs/` | `tasks.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/template.md`, deleted after the merge), `prototype/` (the design of the portal, one artboard per page and dialog, synced with its Claude artifact by the skill `prototype-sync`), setup notes (`playwright-wsl.md`, …) |
 | `TODO.md` | loose tasks and ideas of the maintainer |
 | `deployment.md` | deployment on the workshop server |
 
@@ -29,8 +29,8 @@ relevant files in `.agents/` explicitly; do not assume unavailable tools or suba
 - Code, identifiers, code comments, `AGENTS.md`, skills, the aggregate READMEs and the technical docs – the specs in
   `docs/specs/`, the ADRs in `docs/adr/`, the setup notes in `docs/` (`playwright-wsl.md`, …): English.
 - File and folder names: English, also where the content is German (`docs/tasks.md`).
-- The UI is German (English as second language in `schaffbar-portal/public/i18n/`); `docs/tasks.md` and `TODO.md`
-  are German (both to be replaced by GitHub issues).
+- The UI is German (English as second language in `schaffbar-portal/public/i18n/`), so are the texts of the prototype in
+  `docs/prototype/`; `docs/tasks.md` and `TODO.md` are German (both to be replaced by GitHub issues).
 - Answer in the language of the request.
 
 ## Glossary

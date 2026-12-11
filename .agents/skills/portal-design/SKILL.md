@@ -5,8 +5,9 @@ description: The design system of schaffbar-portal (Angular 22, Angular Material
 
 # Design system and page layout in schaffbar-portal
 
-The design comes from the prototype (artifact <https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM>, one artboard
-`project/<Page>.dc.html` per page and dialog), derived from the website schaffbar-bb.de: dark navy, the neon green of
+The design comes from the prototype in [`docs/prototype/`](../../../docs/prototype/) (one artboard `<Page>.dc.html`
+per page and dialog, how to read one in its `README.md`; clickable in the artifact
+<https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM>, kept equal by the skill `prototype-sync`), derived from the website schaffbar-bb.de: dark navy, the neon green of
 the logo, blue / amber / orange accents. This skill is the design and its Angular side: principles, which token, which
 building block, which layout. Where the portal deviates from the prototype on purpose, it is recorded in the
 `README.md` of its feature (`src/app/<feature>/README.md`) – read it before "fixing" a page towards the prototype.
@@ -25,7 +26,9 @@ Reference pages:
 
 - The canvas has **one row per feature**: the overview or list first, then its dialogs, then the detail page and its
   dialogs; a note at the end of the row lists the main changes.
-- **Play** (blue icon on an artboard) makes it clickable: navigation, tabs, filters, search, ⋯ menus and dialogs.
+- The files in `docs/prototype/` are the source; read them as text (placeholders `{{…}}`, states as `sc-if`, see its
+  `README.md`). Only the artifact renders them.
+- **Play** (blue icon on an artboard, in the artifact) makes it clickable: navigation, tabs, filters, search, ⋯ menus and dialogs.
 - **Tweaks** on an artboard: `dark` (dark mode), `offline` (reader details), dialog variants (`action`, `blocked`,
   `inUse`, `state`).
 - Names, numbers and ids are example data; `[BETRAG]` or `[Beschreibung …]` mark missing content. The artboards were
@@ -53,7 +56,8 @@ Reference pages:
 
 ## Building a page from the prototype
 
-1. **Read the artboard first** – the page's `.dc.html` and the artboards of its dialogs, not only the row's note.
+1. **Read the artboard first** – the page's `docs/prototype/<Page>.dc.html` and the artboards of its dialogs, not
+   only the row's note.
    Take sizes, colors, texts and order from it; never copy its inline-style HTML.
 2. Map every part to a building block or global class below. A part without one: a dumb component in the feature
    (skill `portal-component`), styled with tokens.
