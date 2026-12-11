@@ -67,8 +67,4 @@ public interface RfidTagAssignmentApiModel extends ValueObjectMapper {
             @NotNull @Valid RfidTagId rfidTagId //
     ) {}
 
-    record UnassignRfidTagRequestBody( //
-            @NotNull @Valid CustomerId customerId //
-    ) {}
-
 }

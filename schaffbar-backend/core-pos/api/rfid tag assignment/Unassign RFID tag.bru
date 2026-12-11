@@ -5,17 +5,11 @@ meta {
 }
 
 put {
-  url: {{domain_url}}/api/v1/rfid-tag-assignments/unassign
-  body: json
+  url: {{domain_url}}/api/v1/rfid-tag-assignments/:customerId/unassign
+  body: none
   auth: inherit
 }
 
-headers {
-  Content-Type: application/json
-}
-
-body:json {
-  {
-    "customerId": "788779c4-bd97-450d-b655-e4814caa2e73"
-  }
+params:path {
+  customerId: 788779c4-bd97-450d-b655-e4814caa2e73
 }

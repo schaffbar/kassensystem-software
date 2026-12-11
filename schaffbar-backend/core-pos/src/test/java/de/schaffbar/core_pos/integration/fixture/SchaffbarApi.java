@@ -129,12 +129,7 @@ public final class SchaffbarApi {
     }
 
     public MvcTestResult unassignRfidTag(CustomerId customerId) {
-        return this.mvc.put().uri("/api/v1/rfid-tag-assignments/unassign") //
-                .contentType(MediaType.APPLICATION_JSON) //
-                .content("""
-                        { "customerId": "%s" }
-                        """.formatted(customerId.getValue())) //
-                .exchange();
+        return this.mvc.put().uri("/api/v1/rfid-tag-assignments/{customerId}/unassign", customerId.getValue()).exchange();
     }
 
     public MvcTestResult cancelRfidTagAssignment(CustomerId customerId) {

@@ -69,7 +69,8 @@ No command records – each change takes one or two values:
     (`NoRfidTagAssignmentWaitingException`, `409`); the entity guards against a bug
 - **TA-5** – Only an `ASSIGNED` assignment can be unassigned
   - Enforced in: `RfidTagAssignmentService.unassignRfidTag()` finds the assigned one (`NoRfidTagAssignedException`,
-    `409`); the entity guards against a bug
+    `409`), used by `RfidTagAssignmentUnassignRfidTag` (`PUT /rfid-tag-assignments/{customerId}/unassign`); the
+    entity guards against a bug
 - **TA-6** – Unassigning deletes the assignment and writes its history entry – one change, one event
   - Enforced in: `RfidTagAssignmentService.unassignRfidTag()`; `RFID_TAG_UNASSIGNED` carries the history entry
 - **TA-7** – Customer must exist before requesting assignment
@@ -81,8 +82,8 @@ No command records – each change takes one or two values:
     (`NoRfidTagAssignmentWaitingException`, `409`), used by `RfidTagAssignmentCancel`
     (`PUT /rfid-tag-assignments/{customerId}/cancel`) and `CustomerDelete`
   - Why: the counter knows the person, not the request – so the person is in the path, like
-    `PUT /workshop-sessions/{customerId}/close` (decided 2026-11-25); `PUT /rfid-tag-assignments/unassign` with the
-    person in the body differs and stays until a task of its own aligns it
+    `PUT /workshop-sessions/{customerId}/close` (decided 2026-11-25); unassigning follows the same form,
+    `PUT /rfid-tag-assignments/{customerId}/unassign` (decided 2026-12-09)
 - **TA-11** – History entries are never changed
   - Enforced in: `RfidTagAssignmentHistory` has no command methods
 - **TA-12** – At the counter (`RFID_TAG_ASSIGNER`) an assigned tag shows its owner instead of being assigned – a waiting

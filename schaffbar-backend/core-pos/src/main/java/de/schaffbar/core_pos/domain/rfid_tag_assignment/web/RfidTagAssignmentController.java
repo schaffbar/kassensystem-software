@@ -25,7 +25,6 @@ import de.schaffbar.core_pos.domain.rfid_tag_assignment.web.RfidTagAssignmentApi
 import de.schaffbar.core_pos.domain.rfid_tag_assignment.web.RfidTagAssignmentApiModel.RequestRfidTagAssignmentRequestBody;
 import de.schaffbar.core_pos.domain.rfid_tag_assignment.web.RfidTagAssignmentApiModel.RfidTagAssignmentApiDto;
 import de.schaffbar.core_pos.domain.rfid_tag_assignment.web.RfidTagAssignmentApiModel.RfidTagAssignmentHistoryApiDto;
-import de.schaffbar.core_pos.domain.rfid_tag_assignment.web.RfidTagAssignmentApiModel.UnassignRfidTagRequestBody;
 import de.schaffbar.core_pos.read_facade.RfidTagAssignmentReadFacade;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.RfidTagId;
@@ -92,6 +91,7 @@ public class RfidTagAssignmentController {
         return ResponseEntity.noContent().build();
     }
 
+    // no id in the path: the waiting request is found by its state (TA-3), the tag is the value
     @PutMapping(value = "/assign", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> assignRfidTag(@RequestBody @NotNull @Valid AssignRfidTagRequestBody requestBody) {
         this.rfidTagAssignmentAssignRfidTag.process(requestBody.rfidTagId());
@@ -99,9 +99,10 @@ public class RfidTagAssignmentController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping(value = "/unassign", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> unassignRfidTag(@RequestBody @NotNull @Valid UnassignRfidTagRequestBody requestBody) {
-        this.rfidTagAssignmentUnassignRfidTag.process(requestBody.customerId());
+    // by the person the counter knows, like cancel (TA-10)
+    @PutMapping(value = "/{customerId}/unassign")
+    public ResponseEntity<Void> unassignRfidTag(@PathVariable @NotNull @Valid CustomerId customerId) {
+        this.rfidTagAssignmentUnassignRfidTag.process(customerId);
 
         return ResponseEntity.noContent().build();
     }

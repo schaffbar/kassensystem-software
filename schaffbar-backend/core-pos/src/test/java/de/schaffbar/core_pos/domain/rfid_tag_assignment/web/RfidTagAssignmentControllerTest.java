@@ -378,6 +378,16 @@ class RfidTagAssignmentControllerTest {
         expectNotFound(result, Resource.CUSTOMER);
     }
 
+    @Test
+    void unassignRfidTag_withInvalidCustomerId_is400() throws Exception {
+        // when
+        ResultActions result = unassignRfidTag("not-a-uuid");
+
+        // then
+        result.andExpect(status().isBadRequest());
+        expectNothingUnassigned();
+    }
+
     // ------------------------------------------------------------------------
     // cancelRfidTagAssignment
 
@@ -535,9 +545,11 @@ class RfidTagAssignmentControllerTest {
     }
 
     private ResultActions unassignRfidTag(CustomerId customerId) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/rfid-tag-assignments/unassign") //
-                .contentType(MediaType.APPLICATION_JSON) //
-                .content("{\"customerId\":\"" + customerId.getValue() + "\"}"));
+        return unassignRfidTag(customerId.getValue().toString());
+    }
+
+    private ResultActions unassignRfidTag(String customerId) throws Exception {
+        return this.mockMvc.perform(put("/api/v1/rfid-tag-assignments/" + customerId + "/unassign"));
     }
 
     private ResultActions cancelRfidTagAssignment(CustomerId customerId) throws Exception {
@@ -571,6 +583,10 @@ class RfidTagAssignmentControllerTest {
 
     private void expectUnassigned(CustomerId customerId) {
         verify(this.rfidTagAssignmentUnassignRfidTag).process(customerId);
+    }
+
+    private void expectNothingUnassigned() {
+        verify(this.rfidTagAssignmentUnassignRfidTag, never()).process(any());
     }
 
     private void expectCancelled(CustomerId customerId) {
