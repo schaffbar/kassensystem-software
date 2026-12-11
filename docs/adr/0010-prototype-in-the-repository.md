@@ -1,7 +1,7 @@
 # 0010 – The prototype lives in the repository
 
 - **Status:** accepted
-- **Date:** 11.12.2026
+- **Date:** 11.12.2026, amended 11.12.2026
 
 ## Context
 
@@ -32,3 +32,9 @@ the copy would drift.
   visible on the canvas until it is published.
 - A change made in the artifact must be pulled into the repository; a forgotten pull shows up as a version mismatch in
   the next check.
+
+## Addition 11.12.2026
+
+The base of the sync is the list of checksums `docs/prototype/sync.sha256`, not the artifact version: the version also
+moves when the artifact type updates its runtime, and a publish on an older version was applied over the newer one
+instead of being refused.

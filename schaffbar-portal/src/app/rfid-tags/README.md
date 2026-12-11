@@ -11,5 +11,5 @@ deleted.
 
 ## Tag list
 
-- **"Wartet auf Tag" as a banner** (2026-11-08) – above the list instead of a card in the sidebar: an open task at the
+- **"Wartet auf Tag" as a banner** (2026-11-08) – above the list: an open task at the
   counter; without a count, at most one person waits (TA-3).
