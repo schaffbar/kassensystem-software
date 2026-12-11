@@ -50,8 +50,9 @@ src/app/<feature>/
 ```
 
 The feature's `README.md` holds only decisions someone could get wrong – above all a deviation from the prototype.
-Standard behaviour (a dialog with one button, the list stays open after creating) is not recorded: the README is read
-before every change and stays short.
+Not recorded: standard behaviour (a dialog with one button, the list stays open after creating) and what the page does
+not have ("no filter …", "without …") – the prototype shows what is there. The README is read before every change and
+stays short.
 
 No `shared/` folder inside a feature. Something two features need goes to `src/app/shared/` – an enum to
 `shared/models/`, a pipe to `shared/pipes/`, a component to `shared/components/` (it then takes translated texts and
