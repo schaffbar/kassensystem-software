@@ -92,7 +92,11 @@ public class RfidReaderController {
 - **Queries:** `GET /` (the list, with optional filters), `GET /{id}`, `GET /{id}/<part>` or `GET /<sub-resource>`
   (`/history`). A state of an aggregate that the portal knows by another id is a path of its own:
   `GET /workshop-sessions/{customerId}/open` – the counter knows the person, not the session.
-- **Commands:**
+- **Commands:** the path names what is changed – the aggregate, by its id or by the reference the caller knows; the
+  body carries the values, and there is no body when there are no values. Reason: the path alone says what a command
+  touches (log, Bruno, a clear `404`), as for every other aggregate (decided 11.12.2026). An aggregate that is created,
+  or found only by its state (`PUT /rfid-tag-assignments/assign` – the one waiting request, TA-3), has no id in the
+  path.
 
   | Change | Method and path | Example |
   | --- | --- | --- |
