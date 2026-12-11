@@ -12,17 +12,15 @@ deleted.
 
 ## User list
 
-- **Filter "Mit Leihtag"** (2026-11-09) – instead of "Unter 18" and "Ohne RFID-Tag" of the prototype: shows at the end
-  of the day who has not given back their loan tag.
-- **No sort selection** (2026-11-09) – sorted by last name; sorting by a value the list does not show confuses – only
-  with "Zuletzt da".
-- **Actions only on the detail page** (2026-11-10) – "Bearbeiten", "RFID-Tag zuweisen …" and "Sitzung beenden …" are
-  not in the ⋯ menu of the list.
+- **Filter "Mit Leihtag"** (2026-11-09) – shows at the end of the day who has not given back their loan tag.
+- **Sorted by last name** (2026-11-09) – the order is fixed.
+- **⋯ menu of the list** (2026-11-10) – "Profil öffnen" and "Benutzer löschen …"; the other actions are on the detail
+  page.
 - **"Löschen" with an open session** (2026-12-09) – the list asks the backend first (C-5) and shows the dialog
   "Benutzer kann nicht gelöscht werden" with "Zur offenen Sitzung" (tab "Offene Sitzung" of the person) instead of
   the confirmation; before: a snackbar.
-- **Dialog "Neuen Benutzer hinzufügen"** (2026-11-09) – without the heading "Person", without the age group (only the
-  backend knows the limits, C-12); the hint on a duplicate comes from the loaded list.
+- **Dialog "Neuen Benutzer hinzufügen"** (2026-11-09) – the hint on a duplicate comes from the loaded list; the age
+  group is computed by the backend only (C-12).
 
 ## User detail
 

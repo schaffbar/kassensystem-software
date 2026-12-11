@@ -33,7 +33,6 @@
     </sc-if>
 
     <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
-      <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Person</legend>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Vorname
           <input type="text" autocomplete="given-name" value="{{f.first}}" onChange="{{on.first}}" aria-invalid="{{inv.first}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.first}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
@@ -45,7 +44,6 @@
         </label>
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Geburtsdatum
           <input type="text" inputmode="numeric" placeholder="TT.MM.JJJJ" value="{{f.dob}}" onChange="{{on.dob}}" aria-invalid="{{inv.dob}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.dob}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">
-          <sc-if value="{{hasAge}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; background: var(--info-soft, #E5F0FD); color: var(--info, #1A5FB4); font-weight: 600; font-size: 12px">Altersgruppe: {{ageLabel}}</span></sc-if>
           <sc-if value="{{err.dob}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Datum im Format TT.MM.JJJJ eingeben</span></sc-if>
         </label>
         <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; align-self: start; margin-top: 25px; padding: 0 12px; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; font-weight: 500; color: var(--text, #0B1526); cursor: pointer">
@@ -177,8 +175,6 @@ class Component extends DCLogic {
       err: shown,
       emailMsg: f.email.trim() ? 'Bitte eine gültige E-Mail-Adresse eingeben, z. B. name@beispiel.de' : 'Bitte E-Mail-Adresse eingeben',
       plzLen: String(f.plz.length),
-      hasAge: age !== null && age >= 0,
-      ageLabel: age === null ? '' : (age < 16 ? 'Unter 16' : age < 18 ? 'Unter 18' : 'Erwachsen') + ' · ' + age + ' Jahre',
       duplicate: known.indexOf(fullName) >= 0,
       fullName,
       showSummary: sub && count > 0,

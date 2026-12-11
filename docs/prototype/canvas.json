@@ -309,7 +309,7 @@
     "n2": {
       "fill": "blue",
       "size": 24,
-      "text": "Benutzerliste\n• Suche + Filter-Chips (In der Werkstatt, U18, ohne RFID-Tag …)\n• ⋯-Menü pro Zeile statt rotem Löschen-Button; Einträge passen sich an (Sitzung beenden nur wenn anwesend)\n\nProfil\n• Laufende Sitzung als Banner mit Hauptaktion\n• Tabs linksbündig, mit Anzahl\n• Löschen in der „Gefahrenzone“\n\nDialoge\n• Titel = Frage, Button = konkrete Aktion („Einweisung entziehen“ statt „OK“)\n• Folgen vorher erklären\n• Löschen gesperrt, solange Sitzung offen\n• Grund bei Entziehen/Pausieren\n• Alle Dialoge in Liste & Profil klickbar (Play)",
+      "text": "Benutzerliste\n• Suche + Filter-Chips (In der Werkstatt, Vereinsmitglieder, Mit Leihtag), sortiert nach Nachnamen\n• ⋯-Menü pro Zeile statt rotem Löschen-Button: nur „Profil öffnen“ und Löschen – die Aktionen sind im Profil\n\nProfil\n• Laufende Sitzung als Banner mit Hauptaktion\n• Tabs linksbündig, mit Anzahl\n• Löschen in der „Gefahrenzone“\n\nDialoge\n• Titel = Frage, Button = konkrete Aktion („Einweisung entziehen“ statt „OK“)\n• Folgen vorher erklären\n• Löschen gesperrt, solange eine Sitzung offen ist – mit „Zur offenen Sitzung“\n• Grund bei Entziehen/Pausieren\n• Alle Dialoge in Liste & Profil klickbar (Play)",
       "w": 420,
       "x": 8180,
       "y": 1460
