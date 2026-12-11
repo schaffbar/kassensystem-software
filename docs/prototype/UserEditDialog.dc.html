@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Benutzer bearbeiten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="ue-title" style="width: 100%; max-width: 720px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="ue-title" style="margin: 0; font-size: 20px; font-weight: 700">Benutzer bearbeiten</h2>
+      <span style="color: var(--text-3, #5F6B7D)">{{origName}} · Mitglied seit 03.02.2025</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 22px">
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
+      <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Person</legend>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Vorname
+          <input type="text" autocomplete="given-name" value="{{f.first}}" onChange="{{on.first}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Nachname
+          <input type="text" autocomplete="family-name" value="{{f.last}}" onChange="{{on.last}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Geburtsdatum
+          <input type="text" inputmode="numeric" placeholder="TT.MM.JJJJ" value="{{f.dob}}" onChange="{{on.dob}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">
+          <span style="display: inline-flex; align-self: flex-start; padding: 2px 9px; border-radius: 999px; background: var(--info-soft, #E5F0FD); color: var(--info, #1A5FB4); font-weight: 600; font-size: 12px">Altersgruppe: Erwachsen</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; align-self: start; margin-top: 25px; padding: 0 12px; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; font-weight: 500; color: var(--text, #0B1526); cursor: pointer">
+          <input type="checkbox" checked="{{f.member}}" onChange="{{on.member}}" style="width: 20px; height: 20px; margin: 0; accent-color: #3F6A00">Vereinsmitglied
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
+      <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Kontakt</legend>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">E-Mail
+          <input type="email" autocomplete="email" value="{{f.email}}" onChange="{{on.email}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{emailBorder}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+          <sc-if value="{{emailErr}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Bitte eine gültige E-Mail-Adresse eingeben</span></sc-if>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Telefon <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">(optional)</span></span>
+          <input type="tel" autocomplete="tel" value="{{f.phone}}" onChange="{{on.phone}}" placeholder="z. B. 07031 123456" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
+      <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Rechnungsadresse</legend>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Straße und Hausnummer
+        <input type="text" autocomplete="address-line1" value="{{f.street}}" onChange="{{on.street}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+      </label>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">PLZ
+          <input type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="{{f.plz}}" onChange="{{on.plz}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Ort
+          <input type="text" autocomplete="address-level2" value="{{f.city}}" onChange="{{on.city}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Land
+          <select value="{{f.country}}" onChange="{{on.country}}" style="min-height: 44px; padding: 0 10px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+            <option value="Deutschland">Deutschland</option>
+            <option value="Österreich">Österreich</option>
+            <option value="Schweiz">Schweiz</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+    <span role="status" style="margin-right: auto; font-size: 13px; color: var(--text-3, #5F6B7D); display: inline-flex; align-items: center; gap: 8px"><sc-if value="{{dirty}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--warn, #9A5B00)"></span></sc-if>{{statusText}}</span>
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{save}}" disabled="{{notDirty}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer; opacity: {{saveOpacity}}">Änderungen speichern</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"firstName":{"editor":"text","default":"Anna"},"lastName":{"editor":"text","default":"Becker"},"email":{"editor":"text","default":"anna.becker@example.org"},"onClose":{"editor":null},"$preview":{"width":720,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const initial = {
+      first: props.firstName ?? 'Anna',
+      last: props.lastName ?? 'Becker',
+      dob: '14.03.1988',
+      member: true,
+      email: props.email ?? 'anna.becker@example.org',
+      phone: '',
+      street: '[Straße Hausnr.]',
+      plz: '71032',
+      city: 'Böblingen',
+      country: 'Deutschland'
+    };
+    this.initial = initial;
+    this.state = { f: { ...initial } };
+  }
+  renderVals() {
+    const f = this.state.f;
+    const dirtyKeys = Object.keys(f).filter((k) => f[k] !== this.initial[k]);
+    const dirty = dirtyKeys.length > 0;
+    const emailErr = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim());
+    const on = {};
+    Object.keys(f).forEach((k) => {
+      on[k] = (e) => this.setState({ f: { ...this.state.f, [k]: k === 'member' ? e.target.checked : e.target.value } });
+    });
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    return {
+      f,
+      on,
+      origName: this.initial.first + ' ' + this.initial.last,
+      dirty,
+      notDirty: !dirty || emailErr,
+      saveOpacity: dirty && !emailErr ? '1' : '0.45',
+      statusText: dirty ? (dirtyKeys.length === 1 ? '1 ungespeicherte Änderung' : dirtyKeys.length + ' ungespeicherte Änderungen') : 'Keine Änderungen',
+      emailErr,
+      emailBorder: emailErr ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
+      close,
+      save: () => { if (dirty && !emailErr) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

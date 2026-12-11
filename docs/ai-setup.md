@@ -16,9 +16,9 @@ The shared sources are independent of a particular client:
   to the shared source; `.claude/agents/` contains role adapters with Claude tool names. The portal formatting hook
   remains Claude-specific.
 - GitHub Copilot: `AGENTS.md` supplies the instructions; `.github/skills` links to the shared skills and
-  `.github/agents/` contains role adapters. Copilot clients differ in discovery and available tools. The `spec` and
-  `verify` adapters leave tools available so they can use the configured prototype and browser tools; the role
-  instructions still restrict what they may do. Tool lists and instructions are not a security boundary.
+  `.github/agents/` contains role adapters. Copilot clients differ in discovery and available tools. The `verify`
+  adapter leaves tools available so it can use the configured browser tools; the role instructions still restrict
+  what it may do. Tool lists and instructions are not a security boundary.
 - Other clients: use their support for `AGENTS.md` and Agent Skills, or explicitly attach/read the shared files.
   There is no guarantee that every client discovers them, supports subagents or provides the same tools.
 
@@ -41,10 +41,12 @@ In Claude Code, `/context all` shows loaded memory files. In VS Code, use **Chat
 the intended harness. Discovery alone does not prove instructions are followed: try a representative task and inspect
 the tool activity and result.
 
-The `spec` role needs an available tool to inspect the prototype; otherwise it reports the prototype as unchecked.
+The prototype is in `docs/prototype/` and needs no tool to read. Syncing it with its Claude artifact (skill
+`prototype-sync`) needs Claude Code with the `claude-artifacts` tools and the artifact's owner.
+
 The `verify` role needs browser tools capable of Playwright request interception before navigation; otherwise it must
-stop without navigating. See `playwright-wsl.md` for the existing Claude/WSL setup. Configuring a client's browser or
-prototype tools is separate from sharing these files.
+stop without navigating. See `playwright-wsl.md` for the existing Claude/WSL setup. Configuring a client's browser
+tools is separate from sharing these files.
 
 Claude's hook does not format edits made by another client. Run Prettier on changed portal files and the checks in the
 portal instructions. Do not start or migrate the backend or write to its database.

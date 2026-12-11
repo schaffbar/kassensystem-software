@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Anna Becker – Benutzerprofil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#F4F6F9;--surface:#FFFFFF;--surface-2:#EEF1F5;--border:#DFE4EB;--text:#0B1526;--text-2:#4A5568;--text-3:#5F6B7D;--accent:#8CC80C;--on-accent:#071021;--accent-text:#3F6A00;--accent-soft:#EEF7DC;--info:#1A5FB4;--info-soft:#E5F0FD;--warn:#9A5B00;--warn-soft:#FFF3DF;--danger:#C23A12;--danger-soft:#FDEBE5;--nav:#071021;--nav-2:#131C2C;--nav-text:#BFC2C9;--nav-muted:#8A93A3;--focus:#2A8FFB;--on-danger:#FFFFFF}
+.app.dark{--bg:#071021;--surface:#131C2C;--surface-2:#1F2632;--border:#2C3442;--text:#FCFCFC;--text-2:#BFC2C9;--text-3:#A5ADBA;--accent-text:#9FDA1F;--accent-soft:rgba(140,200,12,.14);--info:#5AA9FF;--info-soft:rgba(42,143,251,.16);--warn:#FFB039;--warn-soft:rgba(255,176,57,.12);--danger:#FF7A52;--danger-soft:rgba(251,88,42,.14);--nav:#040B1A;--nav-2:#131C2C;--on-danger:#071021}
+a{color:var(--accent-text)}a:hover{color:var(--text)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);text-decoration:none;font-size:14px;font-weight:500}
+.navlink:hover{background:var(--nav-2);color:#FCFCFC}
+.navlink.on{background:rgba(140,200,12,.14);color:#FCFCFC}
+.navlink.on svg{color:#8CC80C}
+.tab{min-height:44px;padding:0 4px;margin-right:24px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-3);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--accent)}
+.btn2{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
+.btn2:hover{border-color:var(--text-3)}
+.iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-2);cursor:pointer}
+th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 1160px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Hauptnavigation" style="flex: 1 1 248px; box-sizing: border-box; background: var(--nav); color: var(--nav-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 28px">
+  <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; text-decoration: none">
+    <img src="/_blob/0ae3c7633ee1056dafe9159260bacf99" alt="SchaffBar" style="width: 180px; height: auto; display: block">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--nav-muted); padding-left: 6px">Werkstatt-Portal</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Betrieb</span>
+    <a class="navlink" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>Übersicht</a>
+    <a class="navlink on" href="Users.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Benutzer</a>
+    <a class="navlink" href="ToolList.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Werkzeuge</a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
+    <a class="navlink" href="RfidTags.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
+    <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFB039; color: #071021; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="1 Warnung">1</span></a>
+  </div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+  <nav aria-label="Brotkrumen" style="font-size: 13px; color: var(--text-3); display: flex; gap: 8px; align-items: center">
+    <a href="Users.dc.html" style="text-decoration: none; font-weight: 500">Benutzer</a><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">Anna Becker</span>
+  </nav>
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 50%; background: var(--nav); color: #8CC80C; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">AB</span>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Anna Becker</h1>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">Erwachsen</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text)">Vereinsmitglied</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path></svg>RFID fest · 04A31F9C</span>
+          <span style="font-size: 12px; font-weight: 500; padding: 3px 0; color: var(--text-3)">Mitglied seit 03.02.2025</span>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
+      <span style="position: relative; display: inline-flex">
+        <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="UserRowMenu" user-name="Anna Becker" present="{{true}}" no-tag="{{false}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
+      </span>
+    </div>
+  </header>
+
+  <section aria-label="Laufende Sitzung" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--border)">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span class="pulse" aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: var(--accent)"></span>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 700">In der Werkstatt seit 14:05 · <span style="font-variant-numeric: tabular-nums">1 h 23 min</span></span>
+        <span style="color: var(--text-2)">Nutzt gerade <strong>Drechselbank</strong> seit 14:40 · bisher 3 Einheiten</span>
+      </div>
+    </div>
+    <button type="button" onClick="{{openSession}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>Sitzung beenden &amp; abrechnen</button>
+  </section>
+
+  <div role="tablist" aria-label="Profilbereiche" style="display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border)">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button type="button" role="tab" class="tab {{t.cls}}" aria-selected="{{t.selected}}" onClick="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{t.count}}</span></sc-if></button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{showOverview}}" hint-placeholder-val="{{true}}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section aria-labelledby="contact" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 id="contact" style="margin: 0; font-size: 16px; font-weight: 700">Kontakt &amp; Adresse</h2>
+            <button type="button" onClick="{{openEdit}}" style="min-height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-text); font-weight: 600; cursor: pointer">Bearbeiten</button>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--text-3)"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg><a href="#">anna.becker@example.org</a></div>
+          <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--text-3)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span>[TELEFONNUMMER]</span></div>
+          <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--text-3)"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg><span>[Straße Hausnr.]<br>71032 Böblingen, Deutschland</span></div>
+          <div style="display: flex; gap: 12px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--text-3)"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg><span>Geboren am 14.03.1988</span></div>
+        </section>
+
+        <section aria-labelledby="rfid" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px">
+          <h2 id="rfid" style="margin: 0; font-size: 16px; font-weight: 700">RFID-Tag</h2>
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 10px; background: var(--surface-2)">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 17px; letter-spacing: .06em">04A3 1F9C</span>
+              <span style="font-size: 13px; color: var(--text-3)">Fest zugewiesen am 03.02.2025</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" class="btn2" onClick="{{openReplace}}">Tag ersetzen …</button>
+            <button type="button" class="btn2" onClick="{{openUnassign}}" style="color: var(--danger)">Tag entfernen …</button>
+          </div>
+        </section>
+      </div>
+
+      <div style="flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section aria-labelledby="certs" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px">
+            <h2 id="certs" style="margin: 0; font-size: 16px; font-weight: 700">Einweisungen</h2>
+            <span style="font-size: 13px; color: var(--text-3)">3 aktiv · 1 pausiert · 1 entzogen</span>
+          </div>
+          <sc-for list="{{certs}}" as="c" hint-placeholder-count="5">
+            <div style="position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-top: 1px solid var(--border); min-height: 60px; box-sizing: border-box">
+              <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-weight: 600">{{c.tool}}</span>
+                <span style="font-size: 13px; color: var(--text-3)">{{c.area}} · eingewiesen am {{c.date}} von {{c.by}}</span>
+              </div>
+              <sc-if value="{{c.active}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Aktiv</span></sc-if>
+              <sc-if value="{{c.paused}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>Pausiert</span></sc-if>
+              <sc-if value="{{c.revoked}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>Entzogen</span></sc-if>
+              <button type="button" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center" aria-label="Aktionen für Einweisung {{c.tool}}" aria-haspopup="menu" aria-expanded="{{c.menuExpanded}}" onClick="{{c.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+              <sc-if value="{{c.menuOpen}}" hint-placeholder-val="{{false}}">
+                <div role="menu" aria-label="Aktionen für Einweisung {{c.tool}}" style="position: absolute; right: 20px; top: 52px; z-index: 30; width: 240px; padding: 6px; box-sizing: border-box; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(7,16,33,.18); display: flex; flex-direction: column">
+                  <sc-for list="{{c.actions}}" as="a" hint-placeholder-count="3">
+                    <button type="button" role="menuitem" onClick="{{a.run}}" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: {{a.color}}; font-weight: {{a.weight}}; text-align: left; cursor: pointer">{{a.label}}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="danger" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px; max-width: 520px">
+            <h2 id="danger" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Gefahrenzone</h2>
+            <span style="color: var(--text-2)">Benutzer löschen entfernt Profil, Einweisungen und Tag-Zuweisung. Abgerechnete Sitzungen bleiben erhalten.</span>
+          </div>
+          <button type="button" onClick="{{openDelete}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--danger); background: transparent; color: var(--danger); font-weight: 600; cursor: pointer">Benutzer löschen …</button>
+        </section>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showCerts}}" hint-placeholder-val="{{false}}">
+    <section aria-label="Alle Einweisungen" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; min-width: 760px">
+          <thead><tr><th style="padding-left: 20px">Werkzeug</th><th>Anforderung</th><th>Eingewiesen am</th><th>Einweiser</th><th>Status</th><th><span class="sr">Aktionen</span></th></tr></thead>
+          <tbody>
+            <sc-for list="{{certs}}" as="c" hint-placeholder-count="5">
+              <tr>
+                <td style="padding-left: 20px"><div style="display: flex; flex-direction: column"><span style="font-weight: 600">{{c.tool}}</span><span style="font-size: 13px; color: var(--text-3)">{{c.area}}</span></div></td>
+                <td><span style="color: var(--text-2)">{{c.req}}</span></td>
+                <td style="font-variant-numeric: tabular-nums; color: var(--text-2)">{{c.date}}</td>
+                <td style="color: var(--text-2)">{{c.by}}</td>
+                <td style="font-weight: 600; color: var(--text-2)">{{c.statusLabel}}</td>
+                <td style="text-align: right; padding-right: 16px"><button type="button" class="btn2" onClick="{{c.primary}}" style="min-height: 36px">{{c.action}} …</button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{showSession}}" hint-placeholder-val="{{false}}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section aria-labelledby="usage" style="flex: 2 1 480px; min-width: 0; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+        <h2 id="usage" style="margin: 0; padding: 16px 20px; font-size: 16px; font-weight: 700">Werkzeugnutzung in dieser Sitzung</h2>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; min-width: 520px">
+            <thead><tr><th style="padding-left: 20px">Werkzeug</th><th>Start</th><th>Ende</th><th style="text-align: right">Dauer</th><th style="text-align: right; padding-right: 20px">Einheiten</th></tr></thead>
+            <tbody style="font-variant-numeric: tabular-nums">
+              <tr><td style="padding-left: 20px; font-weight: 600">Bandsäge</td><td>14:12</td><td>14:31</td><td style="text-align: right">19 min</td><td style="text-align: right; padding-right: 20px">1</td></tr>
+              <tr><td style="padding-left: 20px; font-weight: 600">Drechselbank</td><td>14:40</td><td><span style="color: var(--info); font-weight: 600">läuft</span></td><td style="text-align: right">48 min</td><td style="text-align: right; padding-right: 20px">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section aria-labelledby="sum" style="flex: 1 1 300px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px">
+        <h2 id="sum" style="margin: 0; font-size: 16px; font-weight: 700">Zusammenfassung</h2>
+        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkstattzeit</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">83 min</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkzeug-Einheiten</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">3</span></div>
+        <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border)"><span style="font-weight: 600">Betrag</span><span style="font-weight: 700">[BETRAG] €</span></div>
+        <button type="button" onClick="{{openSession}}" style="min-height: 44px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; cursor: pointer">Sitzung beenden &amp; abrechnen</button>
+      </section>
+    </div>
+  </sc-if>
+</main>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+  <button type="button" aria-label="Menü schließen" onClick="{{closeMenu}}" style="position: fixed; inset: 0; z-index: 20; border: 0; background: transparent; cursor: default"></button>
+</sc-if>
+
+<sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
+  <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
+    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="UserEditDialog" first-name="Anna" last-name="Becker" email="anna.becker@example.org" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.session}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="SessionCloseDialog" user-name="Anna Becker" on-close="{{closeDialog}}" hint-size="100%,760px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="RfidAssignDialog" user-name="Anna Becker" replacing="{{true}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.unassign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RfidUnassignDialog" user-name="Anna Becker" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="UserDeleteDialog" user-name="Anna Becker" blocked="{{true}}" on-close="{{closeDialog}}" on-session="{{toSession}}" hint-size="100%,360px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.cert}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="CertActionDialog" action="{{certAction}}" user-name="Anna Becker" tool="{{certTool}}" date="{{certDate}}" by="{{certBy}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'overview', dialog: null, certAction: 'pause', cert: null, certMenu: null, headerMenu: false };
+  }
+  open(dialog, extra) {
+    this.setState({ dialog, certMenu: null, headerMenu: false, ...(extra || {}) });
+  }
+  renderVals() {
+    const tab = this.state.tab;
+    const defs = [
+      { id: 'overview', label: 'Übersicht' },
+      { id: 'certs', label: 'Einweisungen', count: '5' },
+      { id: 'session', label: 'Offene Sitzung' }
+    ];
+    const certs = [
+      { tool: 'Drechselbank', area: 'Holz', req: 'Pflicht', date: '12.03.2025', by: 'Paul Richter', status: 'active' },
+      { tool: 'Formatkreissäge', area: 'Holz', req: 'Pflicht', date: '12.03.2025', by: 'Paul Richter', status: 'active' },
+      { tool: 'Bandsäge', area: 'Holz', req: 'Hinweis', date: '02.04.2025', by: 'Laura Neumann', status: 'active' },
+      { tool: 'Lasercutter', area: 'FabLab', req: 'Pflicht', date: '20.06.2025', by: 'Lena Hoffmann', status: 'paused' },
+      { tool: 'Schweißgerät MIG/MAG', area: 'Metall', req: 'Pflicht', date: '15.01.2026', by: 'Jonas Weber', status: 'revoked' }
+    ].map((c, i) => {
+      const open = this.state.certMenu === i;
+      const acts = {
+        active: [['pause', 'Pausieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']],
+        paused: [['reactivate', 'Reaktivieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']],
+        revoked: [['delete', 'Löschen …']]
+      }[c.status];
+      const primaryAction = { active: 'pause', paused: 'reactivate', revoked: 'delete' }[c.status];
+      return {
+        ...c,
+        active: c.status === 'active',
+        paused: c.status === 'paused',
+        revoked: c.status === 'revoked',
+        statusLabel: { active: 'Aktiv', paused: 'Pausiert', revoked: 'Entzogen' }[c.status],
+        action: { active: 'Pausieren', paused: 'Reaktivieren', revoked: 'Löschen' }[c.status],
+        menuOpen: open,
+        menuExpanded: open ? 'true' : 'false',
+        toggleMenu: () => this.setState({ certMenu: open ? null : i, headerMenu: false }),
+        actions: acts.map(([id, label]) => ({
+          label,
+          color: id === 'revoke' || id === 'delete' ? 'var(--danger)' : 'var(--text)',
+          weight: id === 'delete' ? '600' : '500',
+          run: () => this.open('cert', { certAction: id, cert: c })
+        })),
+        primary: () => this.open('cert', { certAction: primaryAction, cert: c })
+      };
+    });
+    const d = this.state.dialog;
+    const cert = this.state.cert || certs[3];
+    return {
+      themeClass: this.props.dark ? 'dark' : '',
+      tabs: defs.map((d) => ({
+        label: d.label,
+        count: d.count || '',
+        hasCount: !!d.count,
+        cls: d.id === tab ? 'on' : '',
+        selected: d.id === tab ? 'true' : 'false',
+        pick: () => this.setState({ tab: d.id })
+      })),
+      showOverview: tab === 'overview',
+      showCerts: tab === 'certs',
+      showSession: tab === 'session',
+      certs,
+      menuOpen: this.state.certMenu !== null || this.state.headerMenu,
+      closeMenu: () => this.setState({ certMenu: null, headerMenu: false }),
+      headerMenu: this.state.headerMenu,
+      headerExpanded: this.state.headerMenu ? 'true' : 'false',
+      toggleHeaderMenu: () => this.setState({ headerMenu: !this.state.headerMenu, certMenu: null }),
+      headerAction: (a) => this.open(a),
+      openEdit: () => this.open('edit'),
+      openSession: () => this.open('session'),
+      openReplace: () => this.open('assign'),
+      openUnassign: () => this.open('unassign'),
+      openDelete: () => this.open('delete'),
+      dlgAny: !!d,
+      dlg: { edit: d === 'edit', session: d === 'session', assign: d === 'assign', unassign: d === 'unassign', delete: d === 'delete', cert: d === 'cert' },
+      certAction: this.state.certAction,
+      certTool: cert.tool,
+      certDate: cert.date,
+      certBy: cert.by,
+      closeDialog: () => this.setState({ dialog: null }),
+      toSession: () => this.setState({ dialog: 'session' })
+    };
+  }
+}
+</script>
+</body>
+</html>

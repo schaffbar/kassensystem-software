@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Neuer Benutzer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="nu-title" style="width: 100%; max-width: 720px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="nu-title" style="margin: 0; font-size: 20px; font-weight: 700">Neuen Benutzer anlegen</h2>
+      <span style="color: var(--text-3, #5F6B7D)">Alle Felder ohne „optional“ sind Pflicht.</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <form onSubmit="{{submit}}" novalidate style="display: flex; flex-direction: column">
+  <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 22px">
+
+    <sc-if value="{{showSummary}}" hint-placeholder-val="{{false}}">
+      <div role="alert" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--danger-soft, #FDEBE5); color: var(--danger, #C23A12); font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>{{summary}}</div>
+    </sc-if>
+
+    <sc-if value="{{duplicate}}" hint-placeholder-val="{{true}}">
+      <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--warn, #9A5B00)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Es gibt bereits <strong>{{fullName}}</strong> (tim.schroeder@example.org). Meinst du diese Person? <a href="UserDetail.dc.html" style="color: var(--accent-text, #3F6A00); font-weight: 600">Profil öffnen</a></span></div>
+    </sc-if>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
+      <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Person</legend>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Vorname
+          <input type="text" autocomplete="given-name" value="{{f.first}}" onChange="{{on.first}}" aria-invalid="{{inv.first}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.first}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+          <sc-if value="{{err.first}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Bitte Vornamen eingeben</span></sc-if>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Nachname
+          <input type="text" autocomplete="family-name" value="{{f.last}}" onChange="{{on.last}}" aria-invalid="{{inv.last}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.last}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+          <sc-if value="{{err.last}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Bitte Nachnamen eingeben</span></sc-if>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Geburtsdatum
+          <input type="text" inputmode="numeric" placeholder="TT.MM.JJJJ" value="{{f.dob}}" onChange="{{on.dob}}" aria-invalid="{{inv.dob}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.dob}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">
+          <sc-if value="{{hasAge}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; background: var(--info-soft, #E5F0FD); color: var(--info, #1A5FB4); font-weight: 600; font-size: 12px">Altersgruppe: {{ageLabel}}</span></sc-if>
+          <sc-if value="{{err.dob}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Datum im Format TT.MM.JJJJ eingeben</span></sc-if>
+        </label>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; align-self: start; margin-top: 25px; padding: 0 12px; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; font-weight: 500; color: var(--text, #0B1526); cursor: pointer">
+          <input type="checkbox" checked="{{f.member}}" onChange="{{on.member}}" style="width: 20px; height: 20px; margin: 0; accent-color: #3F6A00">Vereinsmitglied
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
+      <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Kontakt</legend>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">E-Mail
+          <input type="email" autocomplete="email" value="{{f.email}}" onChange="{{on.email}}" aria-invalid="{{inv.email}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.email}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+          <sc-if value="{{err.email}}" hint-placeholder-val="{{true}}"><span style="color: var(--danger, #C23A12); font-weight: 500">{{emailMsg}}</span></sc-if>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Telefon <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">(optional)</span></span>
+          <input type="tel" autocomplete="tel" value="{{f.phone}}" onChange="{{on.phone}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
+      <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Rechnungsadresse</legend>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Straße und Hausnummer
+        <input type="text" autocomplete="address-line1" value="{{f.street}}" onChange="{{on.street}}" aria-invalid="{{inv.street}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.street}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        <sc-if value="{{err.street}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Bitte Straße und Hausnummer eingeben</span></sc-if>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Adresszusatz <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">(optional)</span></span>
+        <input type="text" autocomplete="address-line2" value="{{f.addr2}}" onChange="{{on.addr2}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+      </label>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">PLZ
+          <input type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="{{f.plz}}" onChange="{{on.plz}}" aria-invalid="{{inv.plz}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.plz}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">
+          <sc-if value="{{err.plz}}" hint-placeholder-val="{{true}}"><span style="color: var(--danger, #C23A12); font-weight: 500">5 Ziffern ({{plzLen}}/5)</span></sc-if>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Ort
+          <input type="text" autocomplete="address-level2" value="{{f.city}}" onChange="{{on.city}}" aria-invalid="{{inv.city}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{b.city}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+          <sc-if value="{{err.city}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Bitte Ort eingeben</span></sc-if>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Land
+          <select value="{{f.country}}" onChange="{{on.country}}" autocomplete="country-name" style="min-height: 44px; padding: 0 10px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+            <option value="Deutschland">Deutschland</option>
+            <option value="Österreich">Österreich</option>
+            <option value="Schweiz">Schweiz</option>
+            <option value="Frankreich">Frankreich</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{submitAndTag}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Anlegen &amp; RFID-Tag zuweisen</button>
+    <button type="submit" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer">Benutzer anlegen</button>
+  </footer>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":720,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      submitted: false,
+      f: { first: 'Tim', last: 'Schröder', dob: '02.05.2009', member: false, email: 'tim.schroeder@', phone: '', street: '', addr2: '', plz: '7103', city: 'Böblingen', country: 'Deutschland' }
+    };
+  }
+  setField(key, e) {
+    const v = key === 'member' ? e.target.checked : e.target.value;
+    this.setState({ f: { ...this.state.f, [key]: v } });
+  }
+  validate() {
+    const f = this.state.f;
+    const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(f.dob.trim());
+    const errs = {
+      first: !f.first.trim(),
+      last: !f.last.trim(),
+      dob: !m,
+      email: !f.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()),
+      street: !f.street.trim(),
+      plz: !/^\d{5}$/.test(f.plz),
+      city: !f.city.trim()
+    };
+    let age = null;
+    if (m) {
+      const born = new Date(+m[3], +m[2] - 1, +m[1]);
+      const today = new Date(2026, 9, 23);
+      age = today.getFullYear() - born.getFullYear() - (today < new Date(today.getFullYear(), born.getMonth(), born.getDate()) ? 1 : 0);
+    }
+    return { errs, age };
+  }
+  finish(withTag) {
+    const { errs } = this.validate();
+    if (Object.values(errs).some(Boolean)) {
+      this.setState({ submitted: true });
+      return;
+    }
+    if (withTag && this.props.onCreated) this.props.onCreated(this.state.f);
+    else if (this.props.onClose) this.props.onClose();
+  }
+  renderVals() {
+    const f = this.state.f;
+    const sub = this.state.submitted;
+    const { errs, age } = this.validate();
+    const shown = {
+      first: sub && errs.first,
+      last: sub && errs.last,
+      dob: (sub || f.dob.length >= 10) && errs.dob,
+      email: (sub || f.email.length > 0) && errs.email,
+      street: sub && errs.street,
+      plz: (sub || f.plz.length > 0) && errs.plz,
+      city: sub && errs.city
+    };
+    const border = {};
+    const inv = {};
+    Object.keys(shown).forEach((k) => {
+      border[k] = shown[k] ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)';
+      inv[k] = shown[k] ? 'true' : 'false';
+    });
+    const on = {};
+    Object.keys(f).forEach((k) => { on[k] = (e) => this.setField(k, e); });
+    const count = Object.values(errs).filter(Boolean).length;
+    const fullName = (f.first.trim() + ' ' + f.last.trim()).trim();
+    const known = ['Anna Becker', 'Tim Schröder', 'Max Schulz', 'Mia Fischer', 'Jonas Weber'];
+    return {
+      f,
+      on,
+      b: border,
+      inv,
+      err: shown,
+      emailMsg: f.email.trim() ? 'Bitte eine gültige E-Mail-Adresse eingeben, z. B. name@beispiel.de' : 'Bitte E-Mail-Adresse eingeben',
+      plzLen: String(f.plz.length),
+      hasAge: age !== null && age >= 0,
+      ageLabel: age === null ? '' : (age < 16 ? 'Unter 16' : age < 18 ? 'Unter 18' : 'Erwachsen') + ' · ' + age + ' Jahre',
+      duplicate: known.indexOf(fullName) >= 0,
+      fullName,
+      showSummary: sub && count > 0,
+      summary: count === 1 ? 'Bitte 1 Feld prüfen' : 'Bitte ' + count + ' Felder prüfen',
+      close: () => { if (this.props.onClose) this.props.onClose(); },
+      submit: (e) => { e.preventDefault(); this.finish(false); },
+      submitAndTag: () => this.finish(true)
+    };
+  }
+}
+</script>
+</body>
+</html>

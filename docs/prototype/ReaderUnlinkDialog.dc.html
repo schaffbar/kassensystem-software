@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Schaltbox trennen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="ru2-title" aria-describedby="ru2-desc" style="width: 100%; max-width: 520px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <h2 id="ru2-title" style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h2>
+
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2, #EEF1F5)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-2, #4A5568)"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-weight: 600">{{readerName}}</span>
+        <span style="font-size: 13px; color: var(--text-3, #5F6B7D); font-family: 'JetBrains Mono', ui-monospace, monospace">3C:71:BF:2A:90:14</span>
+      </div>
+    </div>
+
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <div id="ru2-desc" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-2, #4A5568)">
+        <span>Danach gilt für „{{toolName}}“:</span>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px">
+          <li>Freischalten per RFID-Tag ist nicht mehr möglich.</li>
+          <li><strong style="color: var(--text, #0B1526)">Die Einweisungspflicht wird nicht mehr geprüft.</strong></li>
+          <li>Die Nutzung wird nicht mehr erfasst und abgerechnet.</li>
+        </ul>
+        <span>Die Schaltbox wird „Nicht zugeordnet“ und kann einem anderen Werkzeug zugeordnet werden.</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <div id="ru2-desc" role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft, #E5F0FD); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px; color: var(--info, #1A5FB4)"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg><span>„{{toolName}}“ läuft gerade – genutzt von <strong>{{inUseBy}}</strong> seit 14:31. Trennen ist erst möglich, wenn das Werkzeug ausgeschaltet ist.</span></div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">{{cancelLabel}}</button>
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--danger, #C23A12); color: var(--on-danger, #FFFFFF); font: inherit; font-weight: 600; cursor: pointer">Schaltbox trennen</button>
+    </sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"readerName":{"editor":"text","default":"Schaltbox Lasercutter"},"inUse":{"editor":"boolean","default":false},"inUseBy":{"editor":"text","default":"Lena Hoffmann"},"onClose":{"editor":null},"$preview":{"width":520,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const toolName = this.props.toolName ?? 'Lasercutter';
+    const blocked = !!this.props.inUse;
+    return {
+      toolName,
+      readerName: this.props.readerName ?? 'Schaltbox Lasercutter',
+      inUseBy: this.props.inUseBy ?? 'Lena Hoffmann',
+      blocked,
+      allowed: !blocked,
+      title: blocked ? 'Schaltbox kann gerade nicht getrennt werden' : 'Schaltbox von „' + toolName + '“ trennen?',
+      cancelLabel: blocked ? 'Schließen' : 'Abbrechen',
+      close: () => { if (this.props.onClose) this.props.onClose(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

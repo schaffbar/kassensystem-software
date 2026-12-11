@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Sitzung beenden</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="sc-title" style="width: 100%; max-width: 640px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="sc-title" style="margin: 0; font-size: 20px; font-weight: 700">Sitzung beenden &amp; abrechnen</h2>
+      <span style="color: var(--text-3, #5F6B7D)">{{userName}} · eingecheckt um 14:05</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+    <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
+      <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft, #E5F0FD); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--info, #1A5FB4)"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg><span><strong>Drechselbank</strong> ist noch eingeschaltet und wird beim Abschluss automatisch ausgeschaltet.</span></div>
+
+      <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums">
+        <caption style="text-align: left; padding-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Zusammenfassung</caption>
+        <thead>
+          <tr>
+            <th scope="col" style="text-align: left; padding: 8px 0; font-size: 12px; font-weight: 600; color: var(--text-3, #5F6B7D); border-bottom: 1px solid var(--border, #DFE4EB)">Posten</th>
+            <th scope="col" style="text-align: left; padding: 8px 0; font-size: 12px; font-weight: 600; color: var(--text-3, #5F6B7D); border-bottom: 1px solid var(--border, #DFE4EB)">Zeit</th>
+            <th scope="col" style="text-align: right; padding: 8px 0; font-size: 12px; font-weight: 600; color: var(--text-3, #5F6B7D); border-bottom: 1px solid var(--border, #DFE4EB)">Dauer</th>
+            <th scope="col" style="text-align: right; padding: 8px 0; font-size: 12px; font-weight: 600; color: var(--text-3, #5F6B7D); border-bottom: 1px solid var(--border, #DFE4EB)">Einheiten</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); font-weight: 600">Werkstatt</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); color: var(--text-2, #4A5568)">14:05 – jetzt</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); text-align: right">83 min</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); text-align: right">–</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); font-weight: 600">Bandsäge</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); color: var(--text-2, #4A5568)">14:12 – 14:31</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); text-align: right">19 min</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); text-align: right">1</td></tr>
+          <tr><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); font-weight: 600">Drechselbank</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); color: var(--text-2, #4A5568)">14:40 – jetzt</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); text-align: right">48 min</td><td style="padding: 10px 0; border-bottom: 1px solid var(--border, #DFE4EB); text-align: right">2</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3" style="padding: 12px 0 0; font-weight: 700; font-size: 16px">Betrag</td><td style="padding: 12px 0 0; text-align: right; font-weight: 700; font-size: 16px">[BETRAG] €</td></tr>
+        </tfoot>
+      </table>
+
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="padding: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Zahlungsart</legend>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px">
+          <sc-for list="{{payments}}" as="p" hint-placeholder-count="3">
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; box-sizing: border-box; border-radius: 10px; border: {{p.border}}; background: {{p.bg}}; font-weight: 600; cursor: pointer">
+              <input type="radio" name="payment" checked="{{p.checked}}" onChange="{{p.pick}}" style="width: 18px; height: 18px; margin: 0; accent-color: #3F6A00">{{p.label}}
+            </label>
+          </sc-for>
+        </div>
+      </fieldset>
+    </div>
+
+    <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+      <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+      <button type="button" onClick="{{finish}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>Beenden &amp; abrechnen · {{payLabel}}</button>
+    </footer>
+  </sc-if>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: var(--accent, #8CC80C); color: #071021; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+      <span style="font-size: 18px; font-weight: 700">Sitzung abgeschlossen</span>
+      <span style="color: var(--text-2, #4A5568)">{{userName}} ist ausgecheckt, die Drechselbank ist ausgeschaltet.</span>
+    </div>
+    <footer style="display: flex; justify-content: center; gap: 10px; padding: 0 24px 24px">
+      <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer">Fertig</button>
+    </footer>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Anna Becker"},"onClose":{"editor":null},"$preview":{"width":640,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pay: 'cash', done: false };
+  }
+  renderVals() {
+    const defs = [
+      { id: 'cash', label: 'Bar' },
+      { id: 'card', label: 'EC-Karte' },
+      { id: 'invoice', label: 'Rechnung' }
+    ];
+    const cur = defs.find((d) => d.id === this.state.pay);
+    return {
+      userName: this.props.userName ?? 'Anna Becker',
+      done: this.state.done,
+      notDone: !this.state.done,
+      payLabel: cur.label,
+      payments: defs.map((d) => {
+        const on = d.id === this.state.pay;
+        return {
+          label: d.label,
+          checked: on,
+          border: on ? '2px solid var(--accent, #8CC80C)' : '1px solid var(--border, #DFE4EB)',
+          bg: on ? 'var(--accent-soft, #EEF7DC)' : 'var(--surface, #FFFFFF)',
+          pick: () => this.setState({ pay: d.id })
+        };
+      }),
+      finish: () => this.setState({ done: true }),
+      close: () => { this.setState({ done: false }); if (this.props.onClose) this.props.onClose(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

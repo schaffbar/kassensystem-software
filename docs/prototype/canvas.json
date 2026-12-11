@@ -1,0 +1,446 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "CertActionDialog.dc.html": {
+      "h": 640,
+      "is_interactive": true,
+      "title": "Benutzer – Dialog: Einweisung (Tweaks: Aktion)",
+      "w": 540,
+      "x": 7560,
+      "y": 1460
+    },
+    "CertBatchDialog.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: Einweisungen eintragen",
+      "w": 720,
+      "x": 5600,
+      "y": 3000
+    },
+    "InstructorAddDialog.dc.html": {
+      "h": 860,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: Einweiser hinzufügen",
+      "w": 600,
+      "x": 6400,
+      "y": 3000
+    },
+    "InstructorRemoveDialog.dc.html": {
+      "h": 460,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: Einweiser entfernen",
+      "w": 520,
+      "x": 7080,
+      "y": 3000
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "Übersicht – Desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Mobile.dc.html": {
+      "h": 844,
+      "title": "Übersicht – Mobil / Tablet",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "ReaderAssignToolDialog.dc.html": {
+      "h": 880,
+      "is_interactive": true,
+      "title": "RFID-Lesegeräte – Dialog: Werkzeug zuordnen",
+      "w": 600,
+      "x": 1880,
+      "y": 6240
+    },
+    "ReaderDeleteDialog.dc.html": {
+      "h": 600,
+      "is_interactive": true,
+      "title": "RFID-Lesegeräte – Dialog: Löschen (Tweaks: Werkzeug)",
+      "w": 520,
+      "x": 5400,
+      "y": 6240
+    },
+    "ReaderEditDialog.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "RFID-Lesegeräte – Dialog: Bearbeiten",
+      "w": 600,
+      "x": 4080,
+      "y": 6240
+    },
+    "ReaderRowMenu.dc.html": {
+      "h": 300,
+      "is_interactive": true,
+      "title": "RFID-Lesegeräte – Aktionsmenü (⋯)",
+      "w": 280,
+      "x": 1520,
+      "y": 6240
+    },
+    "ReaderTypeDialog.dc.html": {
+      "h": 620,
+      "is_interactive": true,
+      "title": "RFID-Lesegeräte – Dialog: Typ ändern (Tweaks: blocked)",
+      "w": 560,
+      "x": 4760,
+      "y": 6240
+    },
+    "ReaderUnlinkDialog.dc.html": {
+      "h": 600,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: Schaltbox trennen (Tweaks: inUse)",
+      "w": 520,
+      "x": 7680,
+      "y": 3000
+    },
+    "RelayRemoveDialog.dc.html": {
+      "h": 520,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: WLAN-Relais entfernen",
+      "w": 520,
+      "x": 8280,
+      "y": 3000
+    },
+    "RfidAssignDialog.dc.html": {
+      "h": 600,
+      "is_interactive": true,
+      "title": "Benutzer – Dialog: RFID-Tag zuweisen",
+      "w": 560,
+      "x": 6320,
+      "y": 1460
+    },
+    "RfidReaderDetail.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "RFID-Lesegeräte – Details",
+      "w": 1440,
+      "x": 2560,
+      "y": 6240
+    },
+    "RfidReaders.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "RFID-Lesegeräte – Übersicht",
+      "w": 1440,
+      "x": 0,
+      "y": 6240
+    },
+    "RfidTags.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "RFID-Tags – Übersicht",
+      "w": 1440,
+      "x": 0,
+      "y": 4620
+    },
+    "RfidUnassignDialog.dc.html": {
+      "h": 560,
+      "is_interactive": true,
+      "title": "Benutzer – Dialog: RFID-Tag entfernen",
+      "w": 520,
+      "x": 6960,
+      "y": 1460
+    },
+    "SessionCloseDialog.dc.html": {
+      "h": 860,
+      "is_interactive": true,
+      "title": "Benutzer – Dialog: Sitzung beenden",
+      "w": 640,
+      "x": 5600,
+      "y": 1460
+    },
+    "Styleguide.dc.html": {
+      "h": 1400,
+      "title": "Styleguide – Farben, Typo, Komponenten",
+      "w": 1280,
+      "x": 0,
+      "y": 7780
+    },
+    "TagActionDialog.dc.html": {
+      "h": 700,
+      "is_interactive": true,
+      "title": "RFID-Tags – Dialog: Deaktivieren / Reaktivieren / Löschen / Rückgabe (Tweaks)",
+      "w": 540,
+      "x": 2600,
+      "y": 4620
+    },
+    "TagAssignUserDialog.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "RFID-Tags – Dialog: Person zuweisen",
+      "w": 640,
+      "x": 1880,
+      "y": 4620
+    },
+    "TagManualDialog.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "RFID-Tags – Dialog: Tag manuell erfassen",
+      "w": 560,
+      "x": 3220,
+      "y": 4620
+    },
+    "TagRowMenu.dc.html": {
+      "h": 300,
+      "is_interactive": true,
+      "title": "RFID-Tags – Aktionsmenü (Tweaks: Zustand)",
+      "w": 280,
+      "x": 1520,
+      "y": 4620
+    },
+    "ToolDeleteDialog.dc.html": {
+      "h": 640,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: Löschen",
+      "w": 520,
+      "x": 2680,
+      "y": 3000
+    },
+    "ToolDetail.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "Werkzeuge – Details",
+      "w": 1440,
+      "x": 3280,
+      "y": 3000
+    },
+    "ToolEditDialog.dc.html": {
+      "h": 980,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: Bearbeiten",
+      "w": 720,
+      "x": 4800,
+      "y": 3000
+    },
+    "ToolList.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "Werkzeuge – Übersicht",
+      "w": 1440,
+      "x": 0,
+      "y": 3000
+    },
+    "ToolNewDialog.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "title": "Werkzeuge – Dialog: Neues Werkzeug",
+      "w": 720,
+      "x": 1880,
+      "y": 3000
+    },
+    "ToolRowMenu.dc.html": {
+      "h": 340,
+      "is_interactive": true,
+      "title": "Werkzeuge – Aktionsmenü (⋯)",
+      "w": 280,
+      "x": 1520,
+      "y": 3000
+    },
+    "UserDeleteDialog.dc.html": {
+      "h": 560,
+      "is_interactive": true,
+      "title": "Benutzer – Dialog: Löschen",
+      "w": 520,
+      "x": 2680,
+      "y": 1460
+    },
+    "UserDetail.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "Benutzer – Profil",
+      "w": 1440,
+      "x": 3280,
+      "y": 1460
+    },
+    "UserEditDialog.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Benutzer – Dialog: Bearbeiten",
+      "w": 720,
+      "x": 4800,
+      "y": 1460
+    },
+    "UserNewDialog.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Benutzer – Dialog: Neuer Benutzer",
+      "w": 720,
+      "x": 1880,
+      "y": 1460
+    },
+    "UserRowMenu.dc.html": {
+      "h": 340,
+      "is_interactive": true,
+      "title": "Benutzer – Aktionsmenü (⋯)",
+      "w": 280,
+      "x": 1520,
+      "y": 1460
+    },
+    "Users.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "Benutzer – Liste",
+      "w": 1440,
+      "x": 0,
+      "y": 1460
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-23T15:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "n1": {
+      "fill": "green",
+      "size": 24,
+      "text": "Übersicht\n• Ausnahmen zuerst: „Braucht Aufmerksamkeit“ statt sie in Tabellen zu verstecken\n• Live-Kennzahlen statt manueller Refresh-Buttons\n• Werkzeugstatus mit Text + Icon (nicht nur Farbpunkt), filterbar nach Bereich\n• Ganze Zeile klickbar → Profil\n\nMobil\n• Dunkel-Modus wie die Website\n• Tab-Leiste unten, Touch-Ziele ≥ 44 px",
+      "w": 420,
+      "x": 1990,
+      "y": 0
+    },
+    "n2": {
+      "fill": "blue",
+      "size": 24,
+      "text": "Benutzerliste\n• Suche + Filter-Chips (In der Werkstatt, U18, ohne RFID-Tag …)\n• ⋯-Menü pro Zeile statt rotem Löschen-Button; Einträge passen sich an (Sitzung beenden nur wenn anwesend)\n\nProfil\n• Laufende Sitzung als Banner mit Hauptaktion\n• Tabs linksbündig, mit Anzahl\n• Löschen in der „Gefahrenzone“\n\nDialoge\n• Titel = Frage, Button = konkrete Aktion („Einweisung entziehen“ statt „OK“)\n• Folgen vorher erklären\n• Löschen gesperrt, solange Sitzung offen\n• Grund bei Entziehen/Pausieren\n• Alle Dialoge in Liste & Profil klickbar (Play)",
+      "w": 420,
+      "x": 8180,
+      "y": 1460
+    },
+    "n3": {
+      "fill": "green",
+      "size": 24,
+      "text": "Werkzeugübersicht\n• Umschalter Karten / Liste – Karten für den Überblick, Liste zum Vergleichen\n• Gruppiert nach Bereich, filterbar, durchsuchbar\n• Hardware-Lücken sichtbar („Ohne Schaltbox“, Relais gestört)\n\nDetails\n• Status + Einweisungspflicht im Seitenkopf\n• Hardware-Tab mit Online-Status, Befehlsvorschau und „Verbindung testen“\n\nDialoge\n• Einweisungspflicht als Auswahlkarten mit Erklärung\n• Bearbeiten warnt vor Folgen (Pflicht → x Personen gesperrt)\n• Einweisungen für mehrere Personen auf einmal, bereits Eingewiesene ausgegraut\n• Löschen: Name eintippen, gesperrt während Nutzung\n• Schaltbox trennen gesperrt, solange das Werkzeug läuft",
+      "w": 420,
+      "x": 8880,
+      "y": 3000
+    },
+    "n4": {
+      "fill": "teal",
+      "size": 24,
+      "text": "RFID-Tags\n• „Aktiv: true“ wird zu klaren Zuständen: Zugewiesen / Rückgabe ausstehend / Frei / Deaktiviert\n• Zugewiesene Person direkt verlinkt, „zuletzt gelesen“ mit Lesegerät\n• Neuer Tag: Live-Karte „Tag an Register-Lesegerät halten“ statt Formular\n• Wartende Zuweisungen sichtbar\n\nDialoge\n• ⋯-Menü zeigt nur, was im jeweiligen Zustand möglich ist\n• Zuweisen: Wartende Personen stehen oben\n• Deaktivieren mit Grund (Verloren / Defekt)\n• Manuelle Erfassung als Notlösung, mit Prüfung auf Format und Duplikate",
+      "w": 420,
+      "x": 3860,
+      "y": 4620
+    },
+    "n5": {
+      "fill": "purple",
+      "size": 24,
+      "text": "RFID-Lesegeräte\n• Gruppiert nach Einsatzort: Eingang & Theke / Schaltboxen\n• Online-Status + „zuletzt gesehen“ (braucht Heartbeat im Backend)\n• Schaltbox zeigt zugeordnetes Werkzeug, freie Schaltbox direkt zuordnen\n\nDetails\n• Offline-Banner mit Prüfschritten\n• Typ als Auswahlkarten, Speichern mit Bestätigung + Folgen\n• Letzte Lesevorgänge zur Fehlersuche\n• Tweaks → offline: Online-/Offline-Zustand umschalten\n\nDialoge\n• Socket-Name mit Formatprüfung und Hinweis auf Geräte-Konfiguration\n• Typwechsel/Löschen gesperrt, solange ein Werkzeug zugeordnet ist",
+      "w": 420,
+      "x": 6000,
+      "y": 6240
+    },
+    "n6": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Designsystem\n• Farben aus schaffbar-bb.de: Navy #071021, Neon-Grün #8CC80C, Akzente Blau/Orange/Amber\n• Inter wie auf der Website\n• Neon-Grün nur als Fläche (Kontrast 2:1 auf Weiß) – als Text dunkles Grün #3F6A00\n• Hell-Modus für den Alltag, Dunkel-Modus per Schalter (Tweaks → dark)",
+      "w": 420,
+      "x": 1360,
+      "y": 7780
+    },
+    "row1": {
+      "kind": "title1",
+      "maxW": 2400,
+      "text": "Übersicht",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "row2": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Benutzer",
+      "w": 240,
+      "x": 0,
+      "y": 1160
+    },
+    "row3": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Werkzeuge",
+      "w": 240,
+      "x": 0,
+      "y": 2700
+    },
+    "row4": {
+      "kind": "title1",
+      "maxW": 3780,
+      "text": "RFID-Tags",
+      "w": 240,
+      "x": 0,
+      "y": 4320
+    },
+    "row5": {
+      "kind": "title1",
+      "maxW": 5920,
+      "text": "RFID-Lesegeräte",
+      "w": 240,
+      "x": 0,
+      "y": 5940
+    },
+    "row6": {
+      "kind": "title1",
+      "maxW": 1760,
+      "text": "Designsystem",
+      "w": 240,
+      "x": 0,
+      "y": 7480
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Mobile.dc.html",
+    "Users.dc.html",
+    "UserRowMenu.dc.html",
+    "UserNewDialog.dc.html",
+    "UserDeleteDialog.dc.html",
+    "UserDetail.dc.html",
+    "UserEditDialog.dc.html",
+    "SessionCloseDialog.dc.html",
+    "RfidAssignDialog.dc.html",
+    "RfidUnassignDialog.dc.html",
+    "CertActionDialog.dc.html",
+    "ToolList.dc.html",
+    "ToolRowMenu.dc.html",
+    "ToolNewDialog.dc.html",
+    "ToolDeleteDialog.dc.html",
+    "ToolDetail.dc.html",
+    "ToolEditDialog.dc.html",
+    "CertBatchDialog.dc.html",
+    "InstructorAddDialog.dc.html",
+    "InstructorRemoveDialog.dc.html",
+    "ReaderUnlinkDialog.dc.html",
+    "RelayRemoveDialog.dc.html",
+    "RfidTags.dc.html",
+    "TagRowMenu.dc.html",
+    "TagAssignUserDialog.dc.html",
+    "TagActionDialog.dc.html",
+    "TagManualDialog.dc.html",
+    "RfidReaders.dc.html",
+    "ReaderRowMenu.dc.html",
+    "ReaderAssignToolDialog.dc.html",
+    "RfidReaderDetail.dc.html",
+    "ReaderEditDialog.dc.html",
+    "ReaderTypeDialog.dc.html",
+    "ReaderDeleteDialog.dc.html",
+    "Styleguide.dc.html"
+  ],
+  "pages": [],
+  "title": "SchaffBar Portal Redesign"
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Einweiser entfernen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="ir-title" aria-describedby="ir-desc" style="width: 100%; max-width: 520px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <h2 id="ir-title" style="margin: 0; font-size: 20px; font-weight: 700">{{personName}} als Einweiser entfernen?</h2>
+    <div id="ir-desc" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-2, #4A5568)">
+      <span>{{personName}} kann danach für „{{toolName}}“ keine neuen Einweisungen mehr eintragen.</span>
+      <span>Die {{given}} bisher durchgeführten Einweisungen bleiben gültig. Die eigene Einweisung von {{personName}} bleibt bestehen.</span>
+    </div>
+    <sc-if value="{{last}}" hint-placeholder-val="{{false}}">
+      <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px; color: var(--warn, #9A5B00)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Danach gibt es für „{{toolName}}“ keine Einweiser mehr – niemand kann neue Einweisungen eintragen.</span></div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: pointer">Als Einweiser entfernen</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"personName":{"editor":"text","default":"Paul Richter"},"toolName":{"editor":"text","default":"Lasercutter"},"given":{"editor":"int","default":4},"last":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":520,"height":460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      personName: this.props.personName ?? 'Paul Richter',
+      toolName: this.props.toolName ?? 'Lasercutter',
+      given: String(this.props.given ?? 4),
+      last: !!this.props.last,
+      close: () => { if (this.props.onClose) this.props.onClose(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

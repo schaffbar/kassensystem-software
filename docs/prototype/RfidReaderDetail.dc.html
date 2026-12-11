@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tor Ausgang – RFID-Lesegerät</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#F4F6F9;--surface:#FFFFFF;--surface-2:#EEF1F5;--border:#DFE4EB;--text:#0B1526;--text-2:#4A5568;--text-3:#5F6B7D;--accent:#8CC80C;--on-accent:#071021;--accent-text:#3F6A00;--accent-soft:#EEF7DC;--info:#1A5FB4;--info-soft:#E5F0FD;--warn:#9A5B00;--warn-soft:#FFF3DF;--danger:#C23A12;--danger-soft:#FDEBE5;--nav:#071021;--nav-2:#131C2C;--nav-text:#BFC2C9;--nav-muted:#8A93A3;--focus:#2A8FFB;--on-danger:#FFFFFF}
+.app.dark{--bg:#071021;--surface:#131C2C;--surface-2:#1F2632;--border:#2C3442;--text:#FCFCFC;--text-2:#BFC2C9;--text-3:#A5ADBA;--accent-text:#9FDA1F;--accent-soft:rgba(140,200,12,.14);--info:#5AA9FF;--info-soft:rgba(42,143,251,.16);--warn:#FFB039;--warn-soft:rgba(255,176,57,.12);--danger:#FF7A52;--danger-soft:rgba(251,88,42,.14);--nav:#040B1A;--nav-2:#131C2C;--on-danger:#071021}
+a{color:var(--accent-text)}a:hover{color:var(--text)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);text-decoration:none;font-size:14px;font-weight:500}
+.navlink:hover{background:var(--nav-2);color:#FCFCFC}
+.navlink.on{background:rgba(140,200,12,.14);color:#FCFCFC}
+.navlink.on svg{color:#8CC80C}
+.btn2{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
+.btn2:hover{border-color:var(--text-3)}
+.iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-2);cursor:pointer}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);cursor:pointer}
+.opt:hover{border-color:var(--text-3)}
+.opt.on{border:2px solid var(--accent);padding:11px 13px;background:var(--accent-soft)}
+.opt input{margin:3px 0 0;width:18px;height:18px;accent-color:#3F6A00}
+dt{font-size:13px;color:var(--text-3)}
+dd{margin:0;font-weight:500}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 1160px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Hauptnavigation" style="flex: 1 1 248px; box-sizing: border-box; background: var(--nav); color: var(--nav-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 28px">
+  <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; text-decoration: none">
+    <img src="/_blob/0ae3c7633ee1056dafe9159260bacf99" alt="SchaffBar" style="width: 180px; height: auto; display: block">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--nav-muted); padding-left: 6px">Werkstatt-Portal</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Betrieb</span>
+    <a class="navlink" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>Übersicht</a>
+    <a class="navlink" href="Users.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Benutzer</a>
+    <a class="navlink" href="ToolList.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Werkzeuge</a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
+    <a class="navlink" href="RfidTags.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
+    <a class="navlink on" href="RfidReaders.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span><sc-if value="{{offline}}" hint-placeholder-val="{{true}}"><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFB039; color: #071021; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="1 Warnung">1</span></sc-if></a>
+  </div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+  <nav aria-label="Brotkrumen" style="font-size: 13px; color: var(--text-3); display: flex; gap: 8px; align-items: center">
+    <a href="RfidReaders.dc.html" style="text-decoration: none; font-weight: 500">RFID-Lesegeräte</a><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">Tor Ausgang</span>
+  </nav>
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px; background: var(--nav); color: #8CC80C; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"></path><path d="M2 20h3"></path><path d="M13 20h9"></path><path d="M10 12v.01"></path><path d="M13 4.56v16.01a.5.5 0 0 1-.62.49l-6.76-1.69A2 2 0 0 1 4 17.43V6.56a2 2 0 0 1 1.62-1.96l6.76-1.36a.5.5 0 0 1 .62.49Z"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Tor Ausgang</h1>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{currentTypeLabel}}</span>
+          <sc-if value="{{offline}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>Offline</span></sc-if>
+          <sc-if value="{{online}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span>Online</span></sc-if>
+          <span class="mono" style="font-size: 12px; color: var(--text-3)">3C:71:BF:2A:8F:02</span>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
+      <span style="position: relative; display: inline-flex">
+        <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="ReaderRowMenu" reader-name="Tor Ausgang" is-box="{{false}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,160px"></dc-import></div></sc-if>
+      </span>
+    </div>
+  </header>
+
+  <sc-if value="{{offline}}" hint-placeholder-val="{{true}}">
+    <section aria-labelledby="trouble" style="display: flex; flex-wrap: wrap; gap: 16px 32px; padding: 18px 20px; border-radius: 14px; background: var(--danger-soft); border: 1px solid var(--border)">
+      <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="trouble" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Keine Verbindung seit 12:40 (2 h 48 min)</h2>
+        <span style="color: var(--text)">Auschecken über dieses Tor ist nicht möglich. Leihtags werden nicht zurückgebucht.</span>
+        <ol style="margin: 0; padding-left: 20px; color: var(--text-2); display: flex; flex-direction: column; gap: 4px">
+          <li>Stromversorgung und Status-LED am Gerät prüfen</li>
+          <li>Gerät neu starten (Stecker 10 s ziehen)</li>
+          <li>WLAN-Empfang am Tor prüfen</li>
+        </ol>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; justify-content: center">
+        <button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>Verbindung erneut prüfen</button>
+        <a href="Main.dc.html" class="btn2" style="justify-content: center; text-decoration: none">Personen manuell auschecken</a>
+      </div>
+    </section>
+  </sc-if>
+  <sc-if value="{{online}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--border)">
+      <span class="pulse" aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: var(--accent)"></span>
+      <span><strong>Online</strong> · verbunden seit 08:02 · letzte Meldung vor 2 s</span>
+    </div>
+  </sc-if>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <div style="flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+      <section aria-labelledby="info" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 id="info" style="margin: 0; font-size: 16px; font-weight: 700">Geräteinformationen</h2>
+          <button type="button" onClick="{{openEdit}}" style="min-height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-text); font-weight: 600; cursor: pointer">Bearbeiten</button>
+        </div>
+        <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 24px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt>Name</dt><dd>Tor Ausgang</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt>MAC-Adresse</dt><dd style="display: flex; align-items: center; gap: 6px"><span class="mono">3C:71:BF:2A:8F:02</span><button type="button" aria-label="MAC-Adresse kopieren" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt>Socket-Name</dt><dd class="mono">gate-out</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt>Registriert am</dt><dd>14.01.2025</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="type" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="type" style="margin: 0; font-size: 16px; font-weight: 700">Gerätetyp</h2>
+            <span style="color: var(--text-3); font-size: 13px">Legt fest, was beim Auflegen eines Tags passiert.</span>
+          </div>
+          <sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" onClick="{{startEdit}}">Typ ändern</button></sc-if>
+        </div>
+
+        <sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--surface-2)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--accent-text); margin-top: 1px"><path d="M20 6 9 17l-5-5"></path></svg>
+            <div style="display: flex; flex-direction: column"><span style="font-weight: 600">{{currentTypeLabel}}</span><span style="color: var(--text-2); font-size: 13px">{{currentTypeDesc}}</span></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{editing}}" hint-placeholder-val="{{false}}">
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend class="sr">Gerätetyp wählen</legend>
+            <sc-for list="{{types}}" as="t" hint-placeholder-count="5">
+              <label class="opt {{t.cls}}">
+                <input type="radio" name="readerType" checked="{{t.checked}}" onChange="{{t.pick}}">
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{t.label}}</span><span style="color: var(--text-2); font-size: 13px">{{t.desc}}</span></span>
+              </label>
+            </sc-for>
+          </fieldset>
+          <sc-if value="{{changed}}" hint-placeholder-val="{{false}}">
+            <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--text); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--warn); margin-top: 2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Wirkt sofort: „Tor Ausgang“ checkt danach niemanden mehr aus. Ist das Gerät eine Schaltbox mit Werkzeug, muss zuerst die Zuordnung entfernt werden.</span></div>
+          </sc-if>
+          <div style="display: flex; gap: 8px; justify-content: flex-end">
+            <button type="button" class="btn2" onClick="{{cancelEdit}}">Abbrechen</button>
+            <button type="button" onClick="{{saveType}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer">Typ speichern …</button>
+          </div>
+        </sc-if>
+      </section>
+
+      <section aria-labelledby="danger" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 4px; max-width: 520px">
+          <h2 id="danger" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Gefahrenzone</h2>
+          <span style="color: var(--text-2)">Entfernt das Gerät aus dem System. Verbindet es sich erneut, erscheint es wieder als neues Gerät.</span>
+        </div>
+        <button type="button" onClick="{{openDelete}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--danger); background: transparent; color: var(--danger); font-weight: 600; cursor: pointer">Lesegerät löschen …</button>
+      </section>
+    </div>
+
+    <section aria-labelledby="log" style="flex: 1 1 340px; min-width: 0; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px">
+        <h2 id="log" style="margin: 0; font-size: 16px; font-weight: 700">Letzte Lesevorgänge</h2>
+        <span style="font-size: 13px; color: var(--text-3)">Heute</span>
+      </div>
+      <sc-for list="{{log}}" as="l" hint-placeholder-count="6">
+        <div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 20px; border-top: 1px solid var(--border)">
+          <span style="flex: 0 0 44px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-2)">{{l.time}}</span>
+          <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-weight: 600">{{l.who}}</span>
+            <span style="font-size: 12px; color: var(--text-3)"><span class="mono">{{l.tag}}</span></span>
+          </div>
+          <sc-if value="{{l.ok}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; color: var(--accent-text)">{{l.result}}</span></sc-if>
+          <sc-if value="{{l.fail}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; color: var(--danger)">{{l.result}}</span></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{offline}}" hint-placeholder-val="{{true}}">
+        <div style="padding: 12px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-3)">Seit 12:40 keine Lesevorgänge empfangen.</div>
+      </sc-if>
+    </section>
+  </div>
+</main>
+
+<sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}">
+  <button type="button" aria-label="Menü schließen" onClick="{{closeMenu}}" style="position: fixed; inset: 0; z-index: 20; border: 0; background: transparent; cursor: default"></button>
+</sc-if>
+
+<sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
+  <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
+    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderEditDialog" reader-name="Tor Ausgang" socket="gate-out" mac="3C:71:BF:2A:8F:02" type-label="{{currentTypeLabel}}" on-close="{{closeDialog}}" hint-size="100%,620px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.type}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="ReaderTypeDialog" reader-name="Tor Ausgang" from-id="{{currentTypeId}}" to-id="{{selectedTypeId}}" on-close="{{closeDialog}}" on-confirm="{{confirmType}}" hint-size="100%,460px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderDeleteDialog" reader-name="Tor Ausgang" type-label="{{currentTypeLabel}}" mac="3C:71:BF:2A:8F:02" tool-name="" online="{{online}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"offline":{"editor":"boolean","default":true,"section":"Zustand"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { editing: false, selected: 'GATE_KEEPER_OUT', dialog: null, headerMenu: false };
+  }
+  renderVals() {
+    const offline = this.props.offline ?? true;
+    const current = 'GATE_KEEPER_OUT';
+    const types = [
+      { id: 'GATE_KEEPER_IN', label: 'Türwächter Eingang', desc: 'Checkt Personen beim Betreten der Werkstatt ein.' },
+      { id: 'GATE_KEEPER_OUT', label: 'Türwächter Ausgang', desc: 'Checkt Personen beim Verlassen aus und bucht Leihtags zurück.' },
+      { id: 'RFID_TAG_REGISTER', label: 'RFID-Tag-Register', desc: 'Nimmt neue Tags ins System auf.' },
+      { id: 'RFID_TAG_ASSIGNER', label: 'RFID-Tag-Zuweiser', desc: 'Weist einen Tag der Person zu, die gerade darauf wartet.' },
+      { id: 'SWITCH_BOX', label: 'Schaltbox', desc: 'Gibt ein Werkzeug nur mit gültiger Einweisung frei.' }
+    ];
+    const cur = types.find((t) => t.id === current);
+    const recent = [
+      { time: '12:38', who: 'Paula Krüger', tag: '1D20 8902 · Leihtag T-02', result: 'Ausgecheckt', ok: true },
+      { time: '12:31', who: 'Felix Lang', tag: '04C8 11E0', result: 'Ausgecheckt', ok: true },
+      { time: '12:30', who: 'Unbekannter Tag', tag: '1D20 89F1', result: 'Abgelehnt', ok: false },
+      { time: '12:12', who: 'Clara Vogel', tag: '049B 7D42', result: 'Ausgecheckt', ok: true },
+      { time: '11:57', who: 'Ben Hartmann', tag: '04F7 2C08', result: 'Ausgecheckt', ok: true },
+      { time: '11:40', who: 'Felix Lang', tag: '04C8 11E0', result: 'Nicht eingecheckt', ok: false }
+    ].map((l) => ({ ...l, fail: !l.ok }));
+    return {
+      themeClass: this.props.dark ? 'dark' : '',
+      offline,
+      online: !offline,
+      currentTypeLabel: cur.label,
+      currentTypeDesc: cur.desc,
+      editing: this.state.editing,
+      notEditing: !this.state.editing,
+      changed: this.state.selected !== current,
+      startEdit: () => this.setState({ editing: true }),
+      cancelEdit: () => this.setState({ editing: false, selected: current }),
+      types: types.map((t) => ({
+        label: t.label,
+        desc: t.desc,
+        checked: t.id === this.state.selected,
+        cls: t.id === this.state.selected ? 'on' : '',
+        pick: () => this.setState({ selected: t.id })
+      })),
+      log: recent,
+      currentTypeId: current,
+      selectedTypeId: this.state.selected,
+      saveType: () => {
+        if (this.state.selected !== current) this.setState({ dialog: 'type' });
+        else this.setState({ editing: false });
+      },
+      confirmType: () => this.setState({ dialog: null, editing: false, selected: current }),
+      headerMenu: this.state.headerMenu,
+      headerExpanded: this.state.headerMenu ? 'true' : 'false',
+      toggleHeaderMenu: () => this.setState({ headerMenu: !this.state.headerMenu }),
+      closeMenu: () => this.setState({ headerMenu: false }),
+      headerAction: (a) => this.setState({ headerMenu: false, dialog: a }),
+      openEdit: () => this.setState({ dialog: 'edit', headerMenu: false }),
+      openDelete: () => this.setState({ dialog: 'delete', headerMenu: false }),
+      dlgAny: !!this.state.dialog,
+      dlg: { edit: this.state.dialog === 'edit', type: this.state.dialog === 'type', delete: this.state.dialog === 'delete' },
+      closeDialog: () => this.setState({ dialog: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

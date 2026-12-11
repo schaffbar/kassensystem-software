@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Gerätetyp ändern</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="rty-title" aria-describedby="rty-desc" style="width: 100%; max-width: 560px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 16px">
+    <h2 id="rty-title" style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h2>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+      <span style="display: inline-flex; flex-direction: column; padding: 10px 14px; border-radius: 10px; background: var(--surface-2, #EEF1F5)"><span style="font-size: 12px; color: var(--text-3, #5F6B7D)">Bisher</span><span style="font-weight: 600">{{fromLabel}}</span></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3, #5F6B7D)"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+      <span style="display: inline-flex; flex-direction: column; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft, #EEF7DC); border: 2px solid var(--accent, #8CC80C)"><span style="font-size: 12px; color: var(--text-3, #5F6B7D)">Neu</span><span style="font-weight: 600">{{toLabel}}</span></span>
+    </div>
+
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <div id="rty-desc" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-2, #4A5568)">
+        <span>Wirkt sofort beim nächsten Auflegen eines Tags:</span>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{effects}}" as="e" hint-placeholder-count="2"><li>{{e.text}}</li></sc-for>
+        </ul>
+      </div>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <div id="rty-desc" role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px; color: var(--warn, #9A5B00)"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>Dieser Schaltbox ist <strong>„{{blockedTool}}“</strong> zugeordnet. Bitte zuerst die Zuordnung lösen, dann den Typ ändern.</span></div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">{{cancelLabel}}</button>
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{confirm}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: pointer">Typ ändern</button>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <a href="ToolDetail.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font-weight: 600; text-decoration: none">Zum Werkzeug</a>
+    </sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"readerName":{"editor":"text","default":"Tor Ausgang"},"fromId":{"editor":"enum","options":["GATE_KEEPER_IN","GATE_KEEPER_OUT","RFID_TAG_REGISTER","RFID_TAG_ASSIGNER","SWITCH_BOX"],"default":"GATE_KEEPER_OUT"},"toId":{"editor":"enum","options":["GATE_KEEPER_IN","GATE_KEEPER_OUT","RFID_TAG_REGISTER","RFID_TAG_ASSIGNER","SWITCH_BOX"],"default":"GATE_KEEPER_IN"},"blocked":{"editor":"boolean","default":false},"blockedTool":{"editor":"text","default":"Lasercutter"},"onClose":{"editor":null},"onConfirm":{"editor":null},"$preview":{"width":560,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const labels = {
+      GATE_KEEPER_IN: 'Türwächter Eingang',
+      GATE_KEEPER_OUT: 'Türwächter Ausgang',
+      RFID_TAG_REGISTER: 'RFID-Tag-Register',
+      RFID_TAG_ASSIGNER: 'RFID-Tag-Zuweiser',
+      SWITCH_BOX: 'Schaltbox'
+    };
+    const lose = {
+      GATE_KEEPER_IN: 'Über dieses Gerät kann niemand mehr einchecken.',
+      GATE_KEEPER_OUT: 'Über dieses Gerät kann niemand mehr auschecken, Leihtags werden hier nicht mehr zurückgebucht.',
+      RFID_TAG_REGISTER: 'Neue Tags können hier nicht mehr registriert werden.',
+      RFID_TAG_ASSIGNER: 'Wartende Zuweisungen werden hier nicht mehr abgeschlossen.',
+      SWITCH_BOX: 'Das Gerät schaltet kein Werkzeug mehr frei.'
+    };
+    const gain = {
+      GATE_KEEPER_IN: 'Personen werden beim Auflegen eingecheckt.',
+      GATE_KEEPER_OUT: 'Personen werden beim Auflegen ausgecheckt.',
+      RFID_TAG_REGISTER: 'Unbekannte Tags werden beim Auflegen registriert.',
+      RFID_TAG_ASSIGNER: 'Aufgelegte Tags werden der wartenden Person zugewiesen.',
+      SWITCH_BOX: 'Danach noch einem Werkzeug zuordnen – sonst passiert beim Auflegen nichts.'
+    };
+    const fromId = this.props.fromId ?? 'GATE_KEEPER_OUT';
+    const toId = this.props.toId ?? 'GATE_KEEPER_IN';
+    const blocked = !!this.props.blocked;
+    const readerName = this.props.readerName ?? 'Tor Ausgang';
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    return {
+      title: blocked ? 'Typ kann gerade nicht geändert werden' : 'Typ von „' + readerName + '“ ändern?',
+      fromLabel: labels[fromId],
+      toLabel: labels[toId],
+      effects: [{ text: lose[fromId] }, { text: gain[toId] }],
+      blocked,
+      allowed: !blocked,
+      blockedTool: this.props.blockedTool ?? 'Lasercutter',
+      cancelLabel: blocked ? 'Schließen' : 'Abbrechen',
+      close,
+      confirm: () => { if (this.props.onConfirm) this.props.onConfirm(); else close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

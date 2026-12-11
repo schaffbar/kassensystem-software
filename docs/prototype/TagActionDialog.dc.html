@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog RFID-Tag Aktion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="ta-title" aria-describedby="ta-desc" style="width: 100%; max-width: 540px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <h2 id="ta-title" style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h2>
+
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2, #EEF1F5)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-2, #4A5568)"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 16px; letter-spacing: .06em">{{tagId}}</span>
+        <span style="font-size: 13px; color: var(--text-3, #5F6B7D)">{{tagMeta}}</span>
+      </div>
+    </div>
+
+    <span id="ta-desc" style="color: var(--text-2, #4A5568)">{{desc}}</span>
+
+    <sc-if value="{{isDeactivate}}" hint-placeholder-val="{{true}}">
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="padding: 0 0 8px; font-weight: 600">Grund</legend>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px">
+          <sc-for list="{{reasons}}" as="r" hint-placeholder-count="3">
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; box-sizing: border-box; border-radius: 10px; border: {{r.border}}; background: {{r.bg}}; font-weight: 600; cursor: pointer">
+              <input type="radio" name="tagReason" checked="{{r.checked}}" onChange="{{r.pick}}" style="width: 18px; height: 18px; margin: 0; accent-color: #3F6A00">{{r.label}}
+            </label>
+          </sc-for>
+        </div>
+      </fieldset>
+      <sc-if value="{{hasUser}}" hint-placeholder-val="{{true}}">
+        <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px; color: var(--warn, #9A5B00)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Die Zuweisung an <strong>{{userName}}</strong> wird aufgehoben. {{userName}} kann erst nach Zuweisung eines neuen Tags wieder einchecken.</span></div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{isReturn}}" hint-placeholder-val="{{false}}">
+      <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 10px; background: var(--surface-2, #EEF1F5); font-weight: 500; cursor: pointer">
+        <input type="checkbox" checked="{{inBox}}" onChange="{{toggleInBox}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #3F6A00">Der Tag liegt wieder im Leihtag-Kasten.
+      </label>
+    </sc-if>
+
+    <sc-if value="{{isDelete}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px; color: var(--warn, #9A5B00)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Nur für Tags, die entsorgt sind. Taucht der Tag wieder auf, lieber <strong>reaktivieren</strong>.</span></div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{confirm}}" disabled="{{blocked}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{btnBg}}; color: {{btnFg}}; font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">{{confirmLabel}}</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"action":{"editor":"enum","options":["deactivate","reactivate","delete","return"],"default":"deactivate"},"tagId":{"editor":"text","default":"04A3 1F9C"},"tagMeta":{"editor":"text","default":"Fester Tag · Anna Becker"},"userName":{"editor":"text","default":"Anna Becker"},"onClose":{"editor":null},"$preview":{"width":540,"height":700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { reason: 'lost', inBox: false };
+  }
+  renderVals() {
+    const action = this.props.action ?? 'deactivate';
+    const tagId = this.props.tagId ?? '04A3 1F9C';
+    const userName = this.props.userName ?? '';
+    const danger = { bg: 'var(--danger, #C23A12)', fg: 'var(--on-danger, #FFFFFF)' };
+    const good = { bg: 'var(--accent, #8CC80C)', fg: 'var(--on-accent, #071021)' };
+    const cfg = {
+      deactivate: { title: 'Tag ' + tagId + ' deaktivieren?', desc: 'Ein deaktivierter Tag wird an jedem Lesegerät abgelehnt – auch wenn ihn jemand findet und benutzt.', label: 'Tag deaktivieren', btn: danger },
+      reactivate: { title: 'Tag ' + tagId + ' reaktivieren?', desc: 'Der Tag wird wieder „Frei“ und kann neu vergeben werden.', label: 'Tag reaktivieren', btn: good },
+      delete: { title: 'Tag ' + tagId + ' endgültig löschen?', desc: 'Der Tag verschwindet aus dem Bestand. Hält ihn später jemand an ein Lesegerät, wird er als unbekannt abgelehnt.', label: 'Endgültig löschen', btn: danger },
+      return: { title: 'Rückgabe bestätigen?', desc: (userName || 'Die Person') + ' hat das Tor Ausgang passiert, als es offline war – die Rückgabe wurde nicht gebucht.', label: 'Rückgabe bestätigen', btn: good }
+    }[action];
+    const blocked = action === 'return' && !this.state.inBox;
+    const reasons = [['lost', 'Verloren'], ['broken', 'Defekt'], ['other', 'Sonstiges']];
+    const close = () => { this.setState({ inBox: false }); if (this.props.onClose) this.props.onClose(); };
+    return {
+      title: cfg.title,
+      desc: cfg.desc,
+      tagId,
+      tagMeta: this.props.tagMeta ?? 'Fester Tag · Anna Becker',
+      userName,
+      hasUser: !!userName,
+      isDeactivate: action === 'deactivate',
+      isReturn: action === 'return',
+      isDelete: action === 'delete',
+      reasons: reasons.map(([id, label]) => {
+        const on = this.state.reason === id;
+        return {
+          label,
+          checked: on,
+          border: on ? '2px solid var(--accent, #8CC80C)' : '1px solid var(--border, #DFE4EB)',
+          bg: on ? 'var(--accent-soft, #EEF7DC)' : 'var(--surface, #FFFFFF)',
+          pick: () => this.setState({ reason: id })
+        };
+      }),
+      inBox: this.state.inBox,
+      toggleInBox: (e) => this.setState({ inBox: e.target.checked }),
+      confirmLabel: cfg.label,
+      btnBg: cfg.btn.bg,
+      btnFg: cfg.btn.fg,
+      blocked,
+      btnOpacity: blocked ? '0.45' : '1',
+      close,
+      confirm: () => { if (!blocked) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

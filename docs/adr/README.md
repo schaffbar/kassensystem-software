@@ -24,3 +24,4 @@ that does not change the decision is added with its date.
 | [0007](0007-agent-pipeline-with-roles.md) | Agent pipeline with roles | accepted |
 | [0008](0008-skills-are-the-knowledge.md) | Skills are the knowledge – unify first | accepted |
 | [0009](0009-shared-ai-configuration.md) | Shared AI configuration | accepted |
+| [0010](0010-prototype-in-the-repository.md) | The prototype lives in the repository | accepted |

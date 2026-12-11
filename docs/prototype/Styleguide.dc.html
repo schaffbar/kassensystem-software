@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Styleguide – SchaffBar Portal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1400px; box-sizing: border-box; background: #F4F6F9; color: #0B1526; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="background: #071021; padding: 28px 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+    <div style="display: flex; align-items: center; gap: 28px">
+      <img src="/_blob/0ae3c7633ee1056dafe9159260bacf99" alt="SchaffBar" style="width: 240px; height: auto; display: block">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #FCFCFC">Designsystem Werkstatt-Portal</h1>
+        <span style="color: #BFC2C9">Farben und Schrift abgeleitet von schaffbar-bb.de · Inter · Hell &amp; Dunkel</span>
+      </div>
+    </div>
+    <span style="font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #8CC80C">Entwurf v0.1</span>
+  </header>
+
+  <div style="padding: 32px 48px; display: flex; flex-direction: column; gap: 28px">
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Markenfarben</h2>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px">
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE4EB"><div style="height: 84px; background: #071021"></div><div style="padding: 10px 12px; display: flex; flex-direction: column"><span style="font-weight: 600">Navy 950</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F6B7D">#071021</span><span style="font-size: 12px; color: #4A5568">Navigation, Dunkel-Hintergrund</span></div></div>
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE4EB"><div style="height: 84px; background: #131C2C"></div><div style="padding: 10px 12px; display: flex; flex-direction: column"><span style="font-weight: 600">Navy 900</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F6B7D">#131C2C</span><span style="font-size: 12px; color: #4A5568">Hover, Karten dunkel</span></div></div>
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE4EB"><div style="height: 84px; background: #1F2632"></div><div style="padding: 10px 12px; display: flex; flex-direction: column"><span style="font-weight: 600">Navy 800</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F6B7D">#1F2632</span><span style="font-size: 12px; color: #4A5568">Flächen dunkel</span></div></div>
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE4EB"><div style="height: 84px; background: #8CC80C"></div><div style="padding: 10px 12px; display: flex; flex-direction: column"><span style="font-weight: 600">Neon-Grün</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F6B7D">#8CC80C</span><span style="font-size: 12px; color: #4A5568">Primäraktion, Logo, „frei“</span></div></div>
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE4EB"><div style="height: 84px; background: #2A8FFB"></div><div style="padding: 10px 12px; display: flex; flex-direction: column"><span style="font-weight: 600">Blau</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F6B7D">#2A8FFB</span><span style="font-size: 12px; color: #4A5568">„In Benutzung“, Fokus</span></div></div>
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE4EB"><div style="height: 84px; background: #FFB039"></div><div style="padding: 10px 12px; display: flex; flex-direction: column"><span style="font-weight: 600">Amber</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F6B7D">#FFB039</span><span style="font-size: 12px; color: #4A5568">Hinweis, pausiert</span></div></div>
+        <div style="display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE4EB"><div style="height: 84px; background: #FB582A"></div><div style="padding: 10px 12px; display: flex; flex-direction: column"><span style="font-weight: 600">Orange</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5F6B7D">#FB582A</span><span style="font-size: 12px; color: #4A5568">Pflicht, Fehler, Löschen</span></div></div>
+      </div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+      <section style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Status – immer Icon + Text</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 12px"><span style="width: 150px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #EEF7DC; color: #3F6A00; font-size: 12px; font-weight: 600; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Frei / Aktiv</span><span style="color: #4A5568">Werkzeug verfügbar, Einweisung gültig</span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span style="width: 150px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #E5F0FD; color: #1A5FB4; font-size: 12px; font-weight: 600; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>In Benutzung</span><span style="color: #4A5568">Relais eingeschaltet, Sitzung läuft</span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span style="width: 150px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #FFF3DF; color: #9A5B00; font-size: 12px; font-weight: 600; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>Hinweis / Pausiert</span><span style="color: #4A5568">Gelbe Einweisung, Aufmerksamkeit nötig</span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span style="width: 150px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #FDEBE5; color: #C23A12; font-size: 12px; font-weight: 600; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Pflicht / Entzogen</span><span style="color: #4A5568">Rote Einweisung, Fehler, gefährlich</span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><span style="width: 150px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid #DFE4EB; color: #4A5568; font-size: 12px; font-weight: 600; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path><path d="m2 2 20 20"></path></svg>Offline</span><span style="color: #4A5568">Lesegerät / Relais nicht erreichbar</span></div>
+        </div>
+      </section>
+
+      <section style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Kontrast-Regeln (WCAG AA ≥ 4,5:1)</h2>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <div style="padding: 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px; font-weight: 700; color: #8CC80C">Grün als Text</span><span style="font-size: 12px; font-weight: 700; color: #C23A12">✕ 2,0:1 – nicht verwenden</span></div>
+          <div style="padding: 14px; border-radius: 10px; background: #8CC80C; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px; font-weight: 700; color: #071021">Navy auf Grün</span><span style="font-size: 12px; font-weight: 700; color: #071021">✓ 9,4:1 – Primär-Button</span></div>
+          <div style="padding: 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px; font-weight: 700; color: #3F6A00">Dunkelgrün #3F6A00</span><span style="font-size: 12px; font-weight: 700; color: #3F6A00">✓ 6,4:1 – Links, Text-Akzent</span></div>
+          <div style="padding: 14px; border-radius: 10px; background: #131C2C; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px; font-weight: 700; color: #8CC80C">Grün auf Navy</span><span style="font-size: 12px; font-weight: 700; color: #BFC2C9">✓ 8,4:1 – Dunkel-Modus</span></div>
+        </div>
+        <span style="font-size: 13px; color: #4A5568">Status nie nur über Farbe: Rot/Grün-Unterscheidung fällt ~8 % der Männer schwer.</span>
+      </section>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+      <section style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Typografie – Inter</h2>
+        <div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #DFE4EB; padding-bottom: 10px"><span style="width: 110px; flex: 0 0 auto; font-size: 12px; color: #5F6B7D">28 / 700</span><span style="font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Seitentitel</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #DFE4EB; padding-bottom: 10px"><span style="width: 110px; flex: 0 0 auto; font-size: 12px; color: #5F6B7D">17 / 700</span><span style="font-size: 17px; font-weight: 700">Kartenüberschrift</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #DFE4EB; padding-bottom: 10px"><span style="width: 110px; flex: 0 0 auto; font-size: 12px; color: #5F6B7D">14 / 400</span><span style="font-size: 14px">Fließtext und Tabellenzellen – gut lesbar auf Distanz</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #DFE4EB; padding-bottom: 10px"><span style="width: 110px; flex: 0 0 auto; font-size: 12px; color: #5F6B7D">13 / 500</span><span style="font-size: 13px; font-weight: 500; color: #4A5568">Label, Metadaten</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #DFE4EB; padding-bottom: 10px"><span style="width: 110px; flex: 0 0 auto; font-size: 12px; color: #5F6B7D">12 / 600 caps</span><span style="font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5F6B7D">Tabellenkopf</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #DFE4EB; padding-bottom: 10px"><span style="width: 110px; flex: 0 0 auto; font-size: 12px; color: #5F6B7D">34 / 700 tab.</span><span style="font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums">1 h 23 min</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 110px; flex: 0 0 auto; font-size: 12px; color: #5F6B7D">Mono 13</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">04A3 1F9C · 3C:71:BF:2A:90:14 · 192.168.10.42</span></div>
+      </section>
+
+      <section style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Komponenten</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #8CC80C; color: #071021; font-weight: 600">Primär</button>
+          <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #DFE4EB; background: #FFFFFF; color: #0B1526; font-weight: 600">Sekundär</button>
+          <button type="button" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #071021; color: #FCFCFC; font-weight: 600">Abschließen</button>
+          <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C23A12; background: transparent; color: #C23A12; font-weight: 600">Löschen …</button>
+          <button type="button" aria-label="Weitere Aktionen" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #DFE4EB; background: #FFFFFF; color: #4A5568; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #4A5568">Vorname
+            <input type="text" value="Anna" style="min-height: 44px; padding: 0 12px; border: 1px solid #DFE4EB; border-radius: 10px; font-size: 14px; color: #0B1526">
+            <span style="font-weight: 400; color: #5F6B7D">Wie auf dem Ausweis</span>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #4A5568">E-Mail
+            <input type="email" value="anna.becker@" aria-invalid="true" style="min-height: 44px; padding: 0 12px; border: 2px solid #C23A12; border-radius: 10px; font-size: 14px; color: #0B1526">
+            <span style="font-weight: 500; color: #C23A12">Bitte eine gültige E-Mail-Adresse eingeben</span>
+          </label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: #071021; color: #FCFCFC; font-size: 13px; font-weight: 500">Alle <span style="opacity: .8; font-weight: 600">248</span></span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #DFE4EB; background: #FFFFFF; color: #4A5568; font-size: 13px; font-weight: 500">In der Werkstatt <span style="font-weight: 600">7</span></span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #DFE4EB; background: #FFFFFF; color: #4A5568; font-size: 13px; font-weight: 500">Ohne RFID-Tag <span style="font-weight: 600">12</span></span>
+        </div>
+        <div style="display: flex; border-bottom: 1px solid #DFE4EB">
+          <span style="padding: 10px 4px; margin-right: 24px; border-bottom: 2px solid #8CC80C; font-weight: 600">Übersicht</span>
+          <span style="padding: 10px 4px; margin-right: 24px; font-weight: 600; color: #5F6B7D">Einweisungen <span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #EEF1F5; color: #4A5568">5</span></span>
+          <span style="padding: 10px 4px; font-weight: 600; color: #5F6B7D">Offene Sitzung</span>
+        </div>
+        <div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 10px; background: #071021; color: #FCFCFC">
+          <span style="display: flex; align-items: center; gap: 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8CC80C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Einweisung pausiert</span>
+          <span style="font-weight: 600; color: #8CC80C">Rückgängig</span>
+        </div>
+      </section>
+    </div>
+
+    <section style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-wrap: wrap; align-items: center; gap: 40px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Abstände (4er-Raster)</h2>
+        <div style="display: flex; align-items: flex-end; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 4px; height: 4px; background: #8CC80C"></div><span style="font-size: 12px; color: #5F6B7D">4</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 8px; height: 8px; background: #8CC80C"></div><span style="font-size: 12px; color: #5F6B7D">8</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 12px; height: 12px; background: #8CC80C"></div><span style="font-size: 12px; color: #5F6B7D">12</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 16px; height: 16px; background: #8CC80C"></div><span style="font-size: 12px; color: #5F6B7D">16</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 20px; height: 20px; background: #8CC80C"></div><span style="font-size: 12px; color: #5F6B7D">20</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 24px; height: 24px; background: #8CC80C"></div><span style="font-size: 12px; color: #5F6B7D">24</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #8CC80C"></div><span style="font-size: 12px; color: #5F6B7D">32</span></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Radien</h2>
+        <div style="display: flex; align-items: flex-end; gap: 16px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 48px; height: 48px; border-radius: 8px; border: 2px solid #071021"></div><span style="font-size: 12px; color: #5F6B7D">8 · Icon-Button</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 48px; height: 48px; border-radius: 10px; border: 2px solid #071021"></div><span style="font-size: 12px; color: #5F6B7D">10 · Button/Input</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 48px; height: 48px; border-radius: 14px; border: 2px solid #071021"></div><span style="font-size: 12px; color: #5F6B7D">14 · Karte</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 72px; height: 32px; border-radius: 999px; border: 2px solid #071021"></div><span style="font-size: 12px; color: #5F6B7D">rund · Chip</span></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Touch-Ziele</h2>
+        <div style="display: flex; align-items: center; gap: 12px"><div style="width: 44px; height: 44px; border-radius: 10px; border: 2px dashed #2A8FFB; box-sizing: border-box"></div><span style="color: #4A5568; max-width: 220px">mind. 44 × 44 px – Bedienung am Tablet an der Theke</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

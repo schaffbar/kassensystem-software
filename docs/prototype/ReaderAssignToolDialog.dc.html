@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Werkzeug zuordnen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="rt-title" style="width: 100%; max-width: 600px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="rt-title" style="margin: 0; font-size: 20px; font-weight: 700">Werkzeug zuordnen</h2>
+      <span style="color: var(--text-3, #5F6B7D)">{{readerName}} · <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">{{mac}}</span></span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+    <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; color: var(--text-3, #5F6B7D)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input type="search" aria-label="Werkzeug suchen" value="{{q}}" onChange="{{setQ}}" placeholder="Werkzeug suchen" style="flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--text, #0B1526)">
+    </label>
+    <span style="font-size: 13px; color: var(--text-3, #5F6B7D)">Es werden nur Werkzeuge ohne eigene Schaltbox angezeigt.</span>
+    <div role="radiogroup" aria-label="Werkzeug" style="max-height: 400px; overflow-y: auto; border: 1px solid var(--border, #DFE4EB); border-radius: 10px">
+      <sc-for list="{{tools}}" as="t" hint-placeholder-count="8">
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; box-sizing: border-box; border-bottom: 1px solid var(--border, #DFE4EB); cursor: pointer; background: {{t.bg}}">
+          <input type="radio" name="boxTool" checked="{{t.checked}}" onChange="{{t.pick}}" style="width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: #3F6A00">
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+            <span style="font-weight: 600">{{t.name}}</span>
+            <span style="font-size: 12px; color: var(--text-3, #5F6B7D)">{{t.area}}</span>
+          </span>
+          <span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: {{t.reqBg}}; color: {{t.reqFg}}; white-space: nowrap">{{t.req}}</span>
+        </label>
+      </sc-for>
+      <sc-if value="{{noHits}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 20px; text-align: center; color: var(--text-3, #5F6B7D)">Kein passendes Werkzeug ohne Schaltbox.</div>
+      </sc-if>
+    </div>
+    <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+      <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft, #E5F0FD); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--info, #1A5FB4)"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>Danach wird die Nutzung von „{{selName}}“ erfasst. Zum Ein- und Ausschalten noch das WLAN-Relais im Werkzeug einrichten.</span></div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{save}}" disabled="{{noSel}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">{{saveLabel}}</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"readerName":{"editor":"text","default":"Schaltbox 07"},"mac":{"editor":"text","default":"3C:71:BF:2A:91:02"},"onClose":{"editor":null},"$preview":{"width":600,"height":880}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', sel: '3D-Drucker' };
+  }
+  renderVals() {
+    const all = [
+      ['3D-Drucker', 'FabLab', 'H'], ['Dekupiersäge', 'Holz', 'H'], ['Lötstation', 'FabLab', 'H'], ['Metallbandsäge', 'Metall', 'H'],
+      ['Nähmaschine', 'Kreativ', 'H'], ['Schleifmaschine', 'Holz', 'H'], ['Schneideplotter', 'Kreativ', 'H'], ['Siebdruck-Belichter', 'Kreativ', 'H'], ['Winkelschleifer-Station', 'Metall', 'H']
+    ];
+    const q = this.state.q.trim().toLowerCase();
+    const tools = all
+      .filter(([n]) => !q || n.toLowerCase().includes(q))
+      .map(([name, area, req]) => {
+        const on = this.state.sel === name;
+        return {
+          name,
+          area,
+          checked: on,
+          pick: () => this.setState({ sel: name }),
+          bg: on ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
+          req: req === 'P' ? 'Einweisung Pflicht' : 'Einweisung empfohlen',
+          reqBg: req === 'P' ? 'var(--danger-soft, #FDEBE5)' : 'var(--warn-soft, #FFF3DF)',
+          reqFg: req === 'P' ? 'var(--danger, #C23A12)' : 'var(--warn, #9A5B00)'
+        };
+      });
+    const sel = this.state.sel;
+    const readerName = this.props.readerName ?? 'Schaltbox 07';
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    return {
+      readerName,
+      mac: this.props.mac ?? '3C:71:BF:2A:91:02',
+      q: this.state.q,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      tools,
+      noHits: tools.length === 0,
+      hasSel: !!sel,
+      selName: sel || '',
+      noSel: !sel,
+      btnOpacity: sel ? '1' : '0.45',
+      saveLabel: sel ? '„' + sel + '“ zuordnen' : 'Zuordnen',
+      close,
+      save: () => { if (sel) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

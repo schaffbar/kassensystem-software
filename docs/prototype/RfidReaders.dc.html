@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>RFID-Lesegeräte – SchaffBar Werkstatt-Portal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#F4F6F9;--surface:#FFFFFF;--surface-2:#EEF1F5;--border:#DFE4EB;--text:#0B1526;--text-2:#4A5568;--text-3:#5F6B7D;--accent:#8CC80C;--on-accent:#071021;--accent-text:#3F6A00;--accent-soft:#EEF7DC;--info:#1A5FB4;--info-soft:#E5F0FD;--warn:#9A5B00;--warn-soft:#FFF3DF;--danger:#C23A12;--danger-soft:#FDEBE5;--nav:#071021;--nav-2:#131C2C;--nav-text:#BFC2C9;--nav-muted:#8A93A3;--focus:#2A8FFB;--on-danger:#FFFFFF}
+.app.dark{--bg:#071021;--surface:#131C2C;--surface-2:#1F2632;--border:#2C3442;--text:#FCFCFC;--text-2:#BFC2C9;--text-3:#A5ADBA;--accent-text:#9FDA1F;--accent-soft:rgba(140,200,12,.14);--info:#5AA9FF;--info-soft:rgba(42,143,251,.16);--warn:#FFB039;--warn-soft:rgba(255,176,57,.12);--danger:#FF7A52;--danger-soft:rgba(251,88,42,.14);--nav:#040B1A;--nav-2:#131C2C;--on-danger:#071021}
+.iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--text-3);cursor:pointer}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+a{color:var(--accent-text)}a:hover{color:var(--text)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);text-decoration:none;font-size:14px;font-weight:500}
+.navlink:hover{background:var(--nav-2);color:#FCFCFC}
+.navlink.on{background:rgba(140,200,12,.14);color:#FCFCFC}
+.navlink.on svg{color:#8CC80C}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-size:13px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--text-3)}
+.chip.on{background:var(--nav);border-color:var(--nav);color:#FCFCFC}
+.app.dark .chip.on{background:#8CC80C;border-color:#8CC80C;color:#071021}
+.card{text-decoration:none;color:inherit}
+.card:hover{border-color:var(--text-3)!important}
+tbody tr:hover td{background:var(--surface-2)}
+th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 1160px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Hauptnavigation" style="flex: 1 1 248px; box-sizing: border-box; background: var(--nav); color: var(--nav-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 28px">
+  <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; text-decoration: none">
+    <img src="/_blob/0ae3c7633ee1056dafe9159260bacf99" alt="SchaffBar" style="width: 180px; height: auto; display: block">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--nav-muted); padding-left: 6px">Werkstatt-Portal</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Betrieb</span>
+    <a class="navlink" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>Übersicht</a>
+    <a class="navlink" href="Users.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Benutzer</a>
+    <a class="navlink" href="ToolList.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Werkzeuge</a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
+    <a class="navlink" href="RfidTags.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
+    <a class="navlink on" href="RfidReaders.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFB039; color: #071021; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="1 Warnung">1</span></a>
+  </div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">RFID-Lesegeräte</h1>
+      <span style="color: var(--text-3)">14 Geräte · 13 online · Neue Geräte erscheinen automatisch, sobald sie sich verbinden</span>
+    </div>
+  </header>
+
+  <a href="RfidReaderDetail.dc.html" class="card" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 20px; border-radius: 14px; background: var(--warn-soft); border: 1px solid var(--border)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warn)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+    <span style="flex: 1 1 360px; color: var(--text)"><strong>Tor Ausgang</strong> ist seit 12:40 offline (2 h 48 min). Personen können nur manuell ausgecheckt werden.</span>
+    <span style="font-weight: 600; color: var(--accent-text)">Details &amp; Fehlersuche →</span>
+  </a>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+    <label style="flex: 1 1 300px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-3)">
+      <span class="sr">Lesegeräte durchsuchen</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input type="search" value="{{q}}" onInput="{{onSearch}}" placeholder="Name, MAC-Adresse, Socket oder Werkzeug" style="flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text)">
+    </label>
+    <div role="group" aria-label="Filter" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+        <button type="button" class="chip {{f.cls}}" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}">{{f.label}}<span style="font-size: 12px; font-weight: 600; opacity: .8">{{f.count}}</span></button>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{hasDesk}}" hint-placeholder-val="{{true}}">
+    <section aria-labelledby="desk" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="desk" style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3)">Eingang, Ausgang &amp; Theke · {{deskCount}}</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px">
+        <sc-for list="{{desk}}" as="r" hint-placeholder-count="4">
+          <a href="RfidReaderDetail.dc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+              <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); display: flex; align-items: center; justify-content: center">
+                <sc-if value="{{r.isGate}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"></path><path d="M2 20h3"></path><path d="M13 20h9"></path><path d="M10 12v.01"></path><path d="M13 4.56v16.01a.5.5 0 0 1-.62.49l-6.76-1.69A2 2 0 0 1 4 17.43V6.56a2 2 0 0 1 1.62-1.96l6.76-1.36a.5.5 0 0 1 .62.49Z"></path></svg></sc-if>
+                <sc-if value="{{r.isDesk}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg></sc-if>
+              </span>
+              <sc-if value="{{r.online}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span>Online</span></sc-if>
+              <sc-if value="{{r.offline}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>Offline</span></sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 700; color: var(--text)">{{r.name}}</span>
+              <span style="font-size: 13px; color: var(--text-2)">{{r.typeLabel}}</span>
+            </div>
+            <div style="padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-3)">
+              <span class="mono" style="font-size: 12px">{{r.mac}}</span>
+              <span>{{r.seen}}</span>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{hasBoxes}}" hint-placeholder-val="{{true}}">
+    <section aria-labelledby="boxes" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="boxes" style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3)">Schaltboxen an Werkzeugen · {{boxCount}}</h2>
+      <div style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; min-width: 820px">
+            <thead><tr><th style="padding-left: 20px">Status</th><th>Name</th><th>Werkzeug</th><th>MAC-Adresse</th><th>Socket</th><th>Zuletzt gesehen</th><th style="width: 56px"><span class="sr">Aktionen</span></th></tr></thead>
+            <tbody>
+              <sc-for list="{{boxes}}" as="r" hint-placeholder-count="10">
+                <tr>
+                  <td style="padding-left: 20px">
+                    <sc-if value="{{r.online}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-weight: 600; font-size: 13px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent)"></span>Online</span></sc-if>
+                    <sc-if value="{{r.offline}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 600; font-size: 13px">Offline</span></sc-if>
+                  </td>
+                  <td><a href="RfidReaderDetail.dc.html" style="color: var(--text); font-weight: 600; text-decoration: none">{{r.name}}</a></td>
+                  <td>
+                    <sc-if value="{{r.hasTool}}" hint-placeholder-val="{{true}}"><a href="ToolDetail.dc.html" style="font-weight: 500">{{r.tool}}</a></sc-if>
+                    <sc-if value="{{r.noTool}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{r.openAssign}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600; cursor: pointer">Nicht zugeordnet · Zuordnen …</button></sc-if>
+                  </td>
+                  <td><span class="mono" style="color: var(--text-2)">{{r.mac}}</span></td>
+                  <td><span class="mono" style="color: var(--text-3)">{{r.socket}}</span></td>
+                  <td style="color: var(--text-3)">{{r.seen}}</td>
+                  <td style="text-align: right; padding-right: 12px; position: relative"><button type="button" class="iconbtn" aria-label="Aktionen für {{r.name}}" aria-haspopup="menu" aria-expanded="{{r.menuExpanded}}" onClick="{{r.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+                    <sc-if value="{{r.menuDown}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; top: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" is-box="{{true}}" has-tool="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>
+                    <sc-if value="{{r.menuUp}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; bottom: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" is-box="{{true}}" has-tool="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+    <div style="padding: 40px 20px; border-radius: 14px; border: 1px dashed var(--border); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <span style="font-weight: 600">Kein Lesegerät gefunden</span>
+      <span style="color: var(--text-3)">Suchbegriff oder Filter anpassen.</span>
+    </div>
+  </sc-if>
+</main>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+  <button type="button" aria-label="Menü schließen" onClick="{{closeMenu}}" style="position: fixed; inset: 0; z-index: 20; border: 0; background: transparent; cursor: default"></button>
+</sc-if>
+
+<sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
+  <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
+    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderEditDialog" reader-name="{{target.name}}" socket="{{target.socket}}" mac="{{target.mac}}" type-label="Schaltbox" on-close="{{closeDialog}}" hint-size="100%,620px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderAssignToolDialog" reader-name="{{target.name}}" mac="{{target.mac}}" on-close="{{closeDialog}}" hint-size="100%,800px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="{{target.tool}}" reader-name="{{target.name}}" in-use="{{target.inUse}}" in-use-by="{{target.inUseBy}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderDeleteDialog" reader-name="{{target.name}}" type-label="Schaltbox" mac="{{target.mac}}" tool-name="{{target.tool}}" online="{{target.online}}" on-close="{{closeDialog}}" on-unlink="{{toUnlink}}" hint-size="100%,420px"></dc-import></div></sc-if>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', q: '', openRow: null, dialog: null, target: null };
+  }
+  openDialog(dialog, target) {
+    this.setState({ openRow: null, dialog, target });
+  }
+  renderVals() {
+    const typeLabel = {
+      GATE_KEEPER_IN: 'Türwächter Eingang',
+      GATE_KEEPER_OUT: 'Türwächter Ausgang',
+      RFID_TAG_REGISTER: 'RFID-Tag-Register',
+      RFID_TAG_ASSIGNER: 'RFID-Tag-Zuweiser',
+      SWITCH_BOX: 'Schaltbox'
+    };
+    const readers = [
+      { name: 'Tor Eingang', type: 'GATE_KEEPER_IN', mac: '3C:71:BF:2A:8F:01', socket: 'gate-in', seen: 'vor 2 s', online: true },
+      { name: 'Tor Ausgang', type: 'GATE_KEEPER_OUT', mac: '3C:71:BF:2A:8F:02', socket: 'gate-out', seen: 'seit 12:40 weg', online: false },
+      { name: 'Theke Register', type: 'RFID_TAG_REGISTER', mac: '3C:71:BF:2A:8F:10', socket: 'desk-register', seen: 'vor 3 s', online: true },
+      { name: 'Theke Zuweiser', type: 'RFID_TAG_ASSIGNER', mac: '3C:71:BF:2A:8F:11', socket: 'desk-assigner', seen: 'vor 1 s', online: true },
+      { name: 'Schaltbox Abrichthobel', type: 'SWITCH_BOX', tool: 'Abricht- und Dickenhobel', mac: '3C:71:BF:2A:90:03', socket: 'box-hobel', seen: 'vor 4 s', online: true },
+      { name: 'Schaltbox Bandsäge', type: 'SWITCH_BOX', tool: 'Bandsäge', mac: '3C:71:BF:2A:90:04', socket: 'box-bandsaege', seen: 'vor 2 s', online: true },
+      { name: 'Schaltbox Bohrmaschine', type: 'SWITCH_BOX', tool: 'Ständerbohrmaschine', mac: '3C:71:BF:2A:90:09', socket: 'box-bohr', seen: 'vor 5 s', online: true },
+      { name: 'Schaltbox CNC', type: 'SWITCH_BOX', tool: 'CNC-Fräse', mac: '3C:71:BF:2A:90:15', socket: 'box-cnc', seen: 'vor 3 s', online: true },
+      { name: 'Schaltbox Drechselbank', type: 'SWITCH_BOX', tool: 'Drechselbank', mac: '3C:71:BF:2A:90:06', socket: 'box-drechsel', seen: 'vor 1 s', online: true },
+      { name: 'Schaltbox Drehbank', type: 'SWITCH_BOX', tool: 'Drehbank', mac: '3C:71:BF:2A:90:11', socket: 'box-drehbank', seen: 'vor 4 s', online: true },
+      { name: 'Schaltbox Formatkreissäge', type: 'SWITCH_BOX', tool: 'Formatkreissäge', mac: '3C:71:BF:2A:90:02', socket: 'box-fks', seen: 'vor 2 s', online: true },
+      { name: 'Schaltbox Lasercutter', type: 'SWITCH_BOX', tool: 'Lasercutter', mac: '3C:71:BF:2A:90:14', socket: 'box-laser', seen: 'vor 4 s', online: true },
+      { name: 'Schaltbox Schweißgerät', type: 'SWITCH_BOX', tool: 'Schweißgerät MIG/MAG', mac: '3C:71:BF:2A:90:10', socket: 'box-schweiss', seen: 'vor 2 s', online: true },
+      { name: 'Schaltbox 07', type: 'SWITCH_BOX', mac: '3C:71:BF:2A:91:02', socket: 'box-07', seen: 'vor 6 s', online: true }
+    ];
+    const isDesk = (r) => r.type !== 'SWITCH_BOX';
+    const defs = [
+      { id: 'all', label: 'Alle', test: () => true },
+      { id: 'desk', label: 'Eingang & Theke', test: isDesk },
+      { id: 'box', label: 'Schaltboxen', test: (r) => !isDesk(r) },
+      { id: 'free', label: 'Nicht zugeordnet', test: (r) => r.type === 'SWITCH_BOX' && !r.tool },
+      { id: 'offline', label: 'Offline', test: (r) => !r.online }
+    ];
+    const active = defs.find((d) => d.id === this.state.filter);
+    const q = this.state.q.trim().toLowerCase();
+    const list = readers
+      .filter(active.test)
+      .filter((r) => !q || (r.name + ' ' + r.mac + ' ' + r.socket + ' ' + (r.tool || '')).toLowerCase().includes(q))
+      .map((r) => ({
+        ...r,
+        typeLabel: typeLabel[r.type],
+        isGate: r.type === 'GATE_KEEPER_IN' || r.type === 'GATE_KEEPER_OUT',
+        isDesk: r.type === 'RFID_TAG_REGISTER' || r.type === 'RFID_TAG_ASSIGNER',
+        offline: !r.online,
+        hasTool: !!r.tool,
+        noTool: !r.tool,
+        tool: r.tool || ''
+      }));
+    const desk = list.filter(isDesk);
+    const boxes = list.filter((r) => !isDesk(r));
+    return {
+      themeClass: this.props.dark ? 'dark' : '',
+      q: this.state.q,
+      onSearch: (e) => this.setState({ q: e.target.value }),
+      filters: defs.map((d) => ({
+        label: d.label,
+        count: String(readers.filter(d.test).length),
+        cls: d.id === this.state.filter ? 'on' : '',
+        pressed: d.id === this.state.filter ? 'true' : 'false',
+        pick: () => this.setState({ filter: d.id })
+      })),
+      desk,
+      boxes: boxes.map((r, i) => {
+        const open = this.state.openRow === r.name;
+        const inUseBy = { 'Drechselbank': 'Anna Becker', 'Schweißgerät MIG/MAG': 'Jonas Weber', 'Lasercutter': 'Lena Hoffmann' }[r.tool] || '';
+        const target = { name: r.name, mac: r.mac, socket: r.socket, tool: r.tool, online: r.online, inUse: !!inUseBy, inUseBy };
+        return {
+          ...r,
+          menuDown: open && i < boxes.length - 4,
+          menuUp: open && i >= boxes.length - 4,
+          menuExpanded: open ? 'true' : 'false',
+          toggleMenu: () => this.setState({ openRow: open ? null : r.name }),
+          onAction: (a) => this.openDialog(a, target),
+          openAssign: () => this.openDialog('assign', target)
+        };
+      }),
+      menuOpen: !!this.state.openRow,
+      closeMenu: () => this.setState({ openRow: null }),
+      dlgAny: !!this.state.dialog,
+      dlg: { edit: this.state.dialog === 'edit', assign: this.state.dialog === 'assign', unlink: this.state.dialog === 'unlink', delete: this.state.dialog === 'delete' },
+      target: this.state.target || { name: '', mac: '', socket: '', tool: '', online: true, inUse: false, inUseBy: '' },
+      closeDialog: () => this.setState({ dialog: null }),
+      toUnlink: () => this.setState({ dialog: 'unlink' }),
+      deskCount: desk.length,
+      boxCount: boxes.length,
+      hasDesk: desk.length > 0,
+      hasBoxes: boxes.length > 0,
+      empty: list.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

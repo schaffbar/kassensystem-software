@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Werkzeug löschen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="td-title" aria-describedby="td-desc" style="width: 100%; max-width: 520px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: var(--danger-soft, #FDEBE5); color: var(--danger, #C23A12); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg></span>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: var(--info-soft, #E5F0FD); color: var(--info, #1A5FB4); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg></span>
+    </sc-if>
+    <h2 id="td-title" style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h2>
+
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <div id="td-desc" style="display: flex; flex-direction: column; gap: 10px; color: var(--text-2, #4A5568)">
+        <span>Damit wird dauerhaft entfernt:</span>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px">
+          <li><strong style="color: var(--text, #0B1526)">{{certs}} Einweisungen</strong> und alle Einweiser-Zuordnungen</li>
+          <sc-if value="{{hasBox}}" hint-placeholder-val="{{true}}"><li>die Zuordnung der Schaltbox – sie wird wieder „Nicht zugeordnet“</li></sc-if>
+          <sc-if value="{{hasBox}}" hint-placeholder-val="{{true}}"><li>die WLAN-Relais-Konfiguration</li></sc-if>
+        </ul>
+        <span>Abgerechnete Nutzungen bleiben in den Sitzungen erhalten.</span>
+        <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Zum Bestätigen „{{toolName}}“ eintippen
+          <input type="text" value="{{typed}}" onChange="{{setTyped}}" autocomplete="off" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        </label>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <div id="td-desc" style="display: flex; flex-direction: column; gap: 10px; color: var(--text-2, #4A5568)">
+        <span><strong style="color: var(--text, #0B1526)">{{toolName}}</strong> ist gerade eingeschaltet und wird von <strong style="color: var(--text, #0B1526)">{{inUseBy}}</strong> genutzt.</span>
+        <span>Ein laufendes Werkzeug kann nicht gelöscht werden. Warte, bis die Nutzung beendet ist, oder beende die Sitzung der Person.</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">{{cancelLabel}}</button>
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{confirm}}" disabled="{{notMatch}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--danger, #C23A12); color: var(--on-danger, #FFFFFF); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">Werkzeug endgültig löschen</button>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <a href="UserDetail.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font-weight: 600; text-decoration: none">Zur Sitzung von {{inUseBy}}</a>
+    </sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Formatkreissäge"},"certs":{"editor":"int","default":31},"hasBox":{"editor":"boolean","default":true},"inUseBy":{"editor":"text","default":""},"onClose":{"editor":null},"$preview":{"width":520,"height":640}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { typed: '' };
+  }
+  renderVals() {
+    const toolName = this.props.toolName ?? 'Formatkreissäge';
+    const inUseBy = this.props.inUseBy ?? '';
+    const blocked = !!inUseBy;
+    const match = this.state.typed.trim().toLowerCase() === toolName.toLowerCase();
+    const close = () => { this.setState({ typed: '' }); if (this.props.onClose) this.props.onClose(); };
+    return {
+      toolName,
+      inUseBy,
+      blocked,
+      allowed: !blocked,
+      certs: String(this.props.certs ?? 31),
+      hasBox: this.props.hasBox ?? true,
+      title: blocked ? toolName + ' kann gerade nicht gelöscht werden' : toolName + ' löschen?',
+      cancelLabel: blocked ? 'Schließen' : 'Abbrechen',
+      typed: this.state.typed,
+      setTyped: (e) => this.setState({ typed: e.target.value }),
+      notMatch: !match,
+      btnOpacity: match ? '1' : '0.45',
+      close,
+      confirm: () => { if (match) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

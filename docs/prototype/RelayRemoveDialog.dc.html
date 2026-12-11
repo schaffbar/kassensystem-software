@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog WLAN-Relais entfernen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="rr-title" aria-describedby="rr-desc" style="width: 100%; max-width: 520px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <h2 id="rr-title" style="margin: 0; font-size: 20px; font-weight: 700">WLAN-Relais von „{{toolName}}“ entfernen?</h2>
+
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2, #EEF1F5)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-2, #4A5568)"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.86a10 10 0 0 1 14 0"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-weight: 600">{{relayType}}</span>
+        <span style="font-size: 13px; color: var(--text-3, #5F6B7D); font-family: 'JetBrains Mono', ui-monospace, monospace">{{ip}}</span>
+      </div>
+    </div>
+
+    <div id="rr-desc" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-2, #4A5568)">
+      <span>IP-Adresse und Schaltbefehle werden gelöscht. Die Schaltbox kann „{{toolName}}“ danach nicht mehr ein- und ausschalten.</span>
+      <span>Das Gerät selbst bleibt unverändert. Du kannst es jederzeit neu einrichten.</span>
+    </div>
+
+    <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); font-weight: 500; cursor: pointer">
+      <input type="checkbox" checked="{{switchOff}}" onChange="{{toggleSwitchOff}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #3F6A00">
+      <span style="display: flex; flex-direction: column"><span>Relais vorher ausschalten</span><span style="font-size: 13px; font-weight: 400; color: var(--text-3, #5F6B7D)">Empfohlen, damit das Werkzeug nicht dauerhaft Strom hat.</span></span>
+    </label>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--danger, #C23A12); color: var(--on-danger, #FFFFFF); font: inherit; font-weight: 600; cursor: pointer">Relais entfernen</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"relayType":{"editor":"text","default":"Shelly Pro"},"ip":{"editor":"text","default":"192.168.10.42"},"onClose":{"editor":null},"$preview":{"width":520,"height":520}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { switchOff: true };
+  }
+  renderVals() {
+    return {
+      toolName: this.props.toolName ?? 'Lasercutter',
+      relayType: this.props.relayType ?? 'Shelly Pro',
+      ip: this.props.ip ?? '192.168.10.42',
+      switchOff: this.state.switchOff,
+      toggleSwitchOff: (e) => this.setState({ switchOff: e.target.checked }),
+      close: () => { if (this.props.onClose) this.props.onClose(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

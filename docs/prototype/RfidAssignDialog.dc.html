@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog RFID-Tag zuweisen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="ra-title" style="width: 100%; max-width: 560px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="ra-title" style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h2>
+      <span style="color: var(--text-3, #5F6B7D)">{{subtitle}}</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <ol aria-label="Schritte" style="list-style: none; margin: 0; padding: 14px 24px 0; display: flex; gap: 8px">
+    <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+      <li aria-current="{{s.current}}" style="flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: {{s.color}}">
+        <span aria-hidden="true" style="height: 4px; border-radius: 2px; background: {{s.bar}}"></span>{{s.label}}
+      </li>
+    </sc-for>
+  </ol>
+
+  <sc-if value="{{isChoose}}" hint-placeholder-val="{{true}}">
+    <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+      <sc-if value="{{replacing}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--warn, #9A5B00)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Der bisherige Tag <span style="font-family: 'JetBrains Mono', monospace">04A3 1F9C</span> wird dabei entfernt und wieder „Frei“.</span></div>
+      </sc-if>
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend style="padding: 0 0 10px; font-weight: 600">Welche Art von Tag?</legend>
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+          <label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; border: {{k.border}}; background: {{k.bg}}; cursor: pointer">
+            <input type="radio" name="tagKind" checked="{{k.checked}}" onChange="{{k.pick}}" style="width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #3F6A00">
+            <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{k.label}}</span><span style="color: var(--text-2, #4A5568); font-size: 13px">{{k.desc}}</span></span>
+          </label>
+        </sc-for>
+      </fieldset>
+    </div>
+    <footer style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+      <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+      <button type="button" onClick="{{start}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer">Weiter – Tag auflegen</button>
+    </footer>
+  </sc-if>
+
+  <sc-if value="{{isWait}}" hint-placeholder-val="{{false}}">
+    <div role="status" aria-live="polite" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+      <span aria-hidden="true" style="width: 72px; height: 72px; border-radius: 50%; background: #071021; color: #8CC80C; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(140,200,12,.18), 0 0 0 20px rgba(140,200,12,.08)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg></span>
+      <span style="font-size: 18px; font-weight: 700">{{kindLabel}} an „Theke Zuweiser“ halten</span>
+      <span style="color: var(--text-2, #4A5568); max-width: 400px">Warte auf Tag … Sobald er erkannt wird, ist er {{userName}} zugewiesen. Du kannst den Dialog auch schließen – die Zuweisung bleibt aktiv.</span>
+    </div>
+    <footer style="display: flex; justify-content: center; gap: 10px; padding: 0 24px 24px">
+      <button type="button" onClick="{{back}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Zuweisung abbrechen</button>
+    </footer>
+  </sc-if>
+
+  <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
+    <div role="status" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: var(--accent, #8CC80C); color: #071021; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+      <span style="font-size: 18px; font-weight: 700">Tag zugewiesen</span>
+      <span style="color: var(--text-2, #4A5568)"><span style="font-family: 'JetBrains Mono', monospace; color: var(--text, #0B1526)">{{doneTag}}</span> gehört jetzt {{userName}} ({{kindLabel}}).</span>
+    </div>
+    <footer style="display: flex; justify-content: center; padding: 0 24px 24px">
+      <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer">Fertig</button>
+    </footer>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"replacing":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":560,"height":600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'choose', kind: props.replacing ? 'fixed' : 'temp' };
+    this.timer = null;
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+  renderVals() {
+    const step = this.state.step;
+    const replacing = !!this.props.replacing;
+    const userName = this.props.userName ?? 'Max Schulz';
+    const kinds = [
+      { id: 'temp', label: 'Leihtag', desc: 'Nur für diesen Besuch. Wird beim Auschecken am „Tor Ausgang“ zurückgegeben.' },
+      { id: 'fixed', label: 'Fester Tag', desc: 'Gehört der Person dauerhaft, z. B. für Vereinsmitglieder und Stammgäste.' }
+    ];
+    const order = ['choose', 'wait', 'done'];
+    const idx = order.indexOf(step);
+    const close = () => {
+      clearTimeout(this.timer);
+      this.setState({ step: 'choose' });
+      if (this.props.onClose) this.props.onClose();
+    };
+    return {
+      userName,
+      replacing,
+      title: replacing ? 'RFID-Tag ersetzen' : 'RFID-Tag zuweisen',
+      subtitle: 'für ' + userName,
+      isChoose: step === 'choose',
+      isWait: step === 'wait',
+      isDone: step === 'done',
+      kindLabel: this.state.kind === 'temp' ? 'Leihtag' : 'Fester Tag',
+      doneTag: this.state.kind === 'temp' ? '1D20 8917 · T-04' : '04C9 5A12',
+      steps: ['Art wählen', 'Tag auflegen', 'Fertig'].map((label, i) => ({
+        label,
+        current: i === idx ? 'step' : 'false',
+        bar: i <= idx ? 'var(--accent, #8CC80C)' : 'var(--border, #DFE4EB)',
+        color: i <= idx ? 'var(--text, #0B1526)' : 'var(--text-3, #5F6B7D)'
+      })),
+      kinds: kinds.map((k) => {
+        const on = k.id === this.state.kind;
+        return {
+          label: k.label,
+          desc: k.desc,
+          checked: on,
+          border: on ? '2px solid var(--accent, #8CC80C)' : '1px solid var(--border, #DFE4EB)',
+          bg: on ? 'var(--accent-soft, #EEF7DC)' : 'var(--surface, #FFFFFF)',
+          pick: () => this.setState({ kind: k.id })
+        };
+      }),
+      start: () => {
+        this.setState({ step: 'wait' });
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.setState({ step: 'done' }), 3000);
+      },
+      back: () => { clearTimeout(this.timer); this.setState({ step: 'choose' }); },
+      close
+    };
+  }
+}
+</script>
+</body>
+</html>

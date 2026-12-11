@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>RFID-Tags – SchaffBar Werkstatt-Portal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#F4F6F9;--surface:#FFFFFF;--surface-2:#EEF1F5;--border:#DFE4EB;--text:#0B1526;--text-2:#4A5568;--text-3:#5F6B7D;--accent:#8CC80C;--on-accent:#071021;--accent-text:#3F6A00;--accent-soft:#EEF7DC;--info:#1A5FB4;--info-soft:#E5F0FD;--warn:#9A5B00;--warn-soft:#FFF3DF;--danger:#C23A12;--danger-soft:#FDEBE5;--nav:#071021;--nav-2:#131C2C;--nav-text:#BFC2C9;--nav-muted:#8A93A3;--focus:#2A8FFB;--on-danger:#FFFFFF}
+.app.dark{--bg:#071021;--surface:#131C2C;--surface-2:#1F2632;--border:#2C3442;--text:#FCFCFC;--text-2:#BFC2C9;--text-3:#A5ADBA;--accent-text:#9FDA1F;--accent-soft:rgba(140,200,12,.14);--info:#5AA9FF;--info-soft:rgba(42,143,251,.16);--warn:#FFB039;--warn-soft:rgba(255,176,57,.12);--danger:#FF7A52;--danger-soft:rgba(251,88,42,.14);--nav:#040B1A;--nav-2:#131C2C;--on-danger:#071021}
+a{color:var(--accent-text)}a:hover{color:var(--text)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);text-decoration:none;font-size:14px;font-weight:500}
+.navlink:hover{background:var(--nav-2);color:#FCFCFC}
+.navlink.on{background:rgba(140,200,12,.14);color:#FCFCFC}
+.navlink.on svg{color:#8CC80C}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-size:13px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--text-3)}
+.chip.on{background:var(--nav);border-color:var(--nav);color:#FCFCFC}
+.app.dark .chip.on{background:#8CC80C;border-color:#8CC80C;color:#071021}
+tbody tr:hover td{background:var(--surface-2)}
+th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--text-3);cursor:pointer}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 1240px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Hauptnavigation" style="flex: 1 1 248px; box-sizing: border-box; background: var(--nav); color: var(--nav-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 28px">
+  <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; text-decoration: none">
+    <img src="/_blob/0ae3c7633ee1056dafe9159260bacf99" alt="SchaffBar" style="width: 180px; height: auto; display: block">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--nav-muted); padding-left: 6px">Werkstatt-Portal</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Betrieb</span>
+    <a class="navlink" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>Übersicht</a>
+    <a class="navlink" href="Users.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Benutzer</a>
+    <a class="navlink" href="ToolList.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Werkzeuge</a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
+    <a class="navlink on" href="RfidTags.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
+    <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFB039; color: #071021; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="1 Warnung">1</span></a>
+  </div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">RFID-Tags</h1>
+      <span style="color: var(--text-3)">286 Tags · 240 zugewiesen · 33 frei · 12 deaktiviert</span>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+    <div style="flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-3)">
+        <span class="sr">Tags durchsuchen</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input type="search" value="{{q}}" onInput="{{onSearch}}" placeholder="Tag-ID, Leihtag-Nummer oder Name" style="flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; color: var(--text)">
+      </label>
+
+      <div role="group" aria-label="Nach Status filtern" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+          <button type="button" class="chip {{f.cls}}" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}">{{f.label}}<span style="font-size: 12px; font-weight: 600; opacity: .8">{{f.count}}</span></button>
+        </sc-for>
+      </div>
+
+      <section aria-label="Tag-Liste" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; min-width: 780px">
+            <thead><tr><th style="padding-left: 20px">Tag</th><th>Status</th><th>Zugewiesen an</th><th>Zuletzt gelesen</th><th style="width: 56px"><span class="sr">Aktionen</span></th></tr></thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="t" hint-placeholder-count="12">
+                <tr>
+                  <td style="padding-left: 20px">
+                    <div style="display: flex; flex-direction: column; gap: 1px">
+                      <span class="mono" style="font-size: 14px; color: var(--text)">{{t.id}}</span>
+                      <sc-if value="{{t.hasLabel}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: var(--text-3)">Leihtag {{t.label}}</span></sc-if>
+                    </div>
+                  </td>
+                  <td>
+                    <sc-if value="{{t.isAssigned}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Zugewiesen</span></sc-if>
+                    <sc-if value="{{t.isReturn}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Rückgabe ausstehend</span></sc-if>
+                    <sc-if value="{{t.isFree}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle></svg>Frei</span></sc-if>
+                    <sc-if value="{{t.isOff}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>Deaktiviert</span></sc-if>
+                  </td>
+                  <td>
+                    <sc-if value="{{t.hasUser}}" hint-placeholder-val="{{true}}">
+                      <div style="display: flex; flex-direction: column; gap: 1px">
+                        <a href="UserDetail.dc.html" style="color: var(--text); font-weight: 600; text-decoration: none">{{t.user}}</a>
+                        <span style="font-size: 12px; color: var(--text-3)">{{t.kind}} · seit {{t.since}}</span>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{t.noUser}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-3)">{{t.note}}</span></sc-if>
+                  </td>
+                  <td>
+                    <div style="display: flex; flex-direction: column; gap: 1px">
+                      <span style="color: var(--text-2)">{{t.lastAt}}</span>
+                      <span style="font-size: 12px; color: var(--text-3)">{{t.lastReader}}</span>
+                    </div>
+                  </td>
+                  <td style="text-align: right; padding-right: 12px; position: relative"><button type="button" class="iconbtn" aria-label="Aktionen für Tag {{t.id}}" aria-haspopup="menu" aria-expanded="{{t.menuExpanded}}" onClick="{{t.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+                    <sc-if value="{{t.menuDown}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; top: 52px; z-index: 30; text-align: left"><dc-import name="TagRowMenu" tag-id="{{t.id}}" state="{{t.state}}" user-name="{{t.user}}" on-action="{{t.onAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
+                    <sc-if value="{{t.menuUp}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; bottom: 52px; z-index: 30; text-align: left"><dc-import name="TagRowMenu" tag-id="{{t.id}}" state="{{t.state}}" user-name="{{t.user}}" on-action="{{t.onAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+          <div style="padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+            <span style="font-weight: 600">Kein Tag gefunden</span>
+            <span style="color: var(--text-3)">Unbekannter Tag? Halte ihn an das Register-Lesegerät – er erscheint dann hier.</span>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px">
+          <span style="color: var(--text-3); font-variant-numeric: tabular-nums">{{range}}</span>
+          <div style="display: flex; gap: 8px">
+            <button type="button" disabled style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-3); font-weight: 500">← Zurück</button>
+            <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 500; cursor: pointer">Weiter →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section aria-labelledby="reg" style="padding: 20px; border-radius: 14px; background: var(--nav); color: #FCFCFC; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="reg" style="margin: 0; font-size: 16px; font-weight: 700">Neuen Tag registrieren</h2>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 12px; background: #131C2C; border: 1px dashed #383C43">
+          <span class="pulse" aria-hidden="true" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(140,200,12,.16); color: #8CC80C; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg></span>
+          <div role="status" style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-weight: 600">Bereit – Tag auflegen</span>
+            <span style="font-size: 13px; color: #BFC2C9">Lesegerät „Theke Register“ · online</span>
+          </div>
+        </div>
+        <ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: #BFC2C9; font-size: 13px">
+          <li>Neuen Tag an „Theke Register“ halten.</li>
+          <li>Tag erscheint sofort als „Frei“ in der Liste.</li>
+          <li>Zuweisung an eine Person im Benutzerprofil.</li>
+        </ol>
+        <button type="button" onClick="{{openManual}}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #383C43; background: transparent; color: #FCFCFC; font-weight: 600; cursor: pointer">Lesegerät nicht da? ID manuell eingeben …</button>
+      </section>
+
+      <section aria-labelledby="wait" style="padding: 20px; border-radius: 14px; background: var(--warn-soft); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px">
+        <h2 id="wait" style="margin: 0; font-size: 15px; font-weight: 700; color: var(--warn); display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Wartet auf Tag (1)</h2>
+        <span style="color: var(--text)"><a href="UserDetail.dc.html" style="color: var(--text); font-weight: 600">Max Schulz</a> wartet auf einen temporären Tag. Freien Tag an „Theke Zuweiser“ halten.</span>
+      </section>
+
+      <section aria-labelledby="legend" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px">
+        <h2 id="legend" style="margin: 0; font-size: 15px; font-weight: 700">Fest oder Leihtag?</h2>
+        <span style="color: var(--text-2)"><strong>Fest:</strong> gehört der Person dauerhaft, z. B. Mitglieder.</span>
+        <span style="color: var(--text-2)"><strong>Leihtag:</strong> für Gäste, wird beim Auschecken am „Tor Ausgang“ zurückgegeben.</span>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+  <button type="button" aria-label="Menü schließen" onClick="{{closeMenu}}" style="position: fixed; inset: 0; z-index: 20; border: 0; background: transparent; cursor: default"></button>
+</sc-if>
+
+<sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
+  <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
+    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="TagAssignUserDialog" tag-id="{{target.id}}" label="{{target.label}}" on-close="{{closeDialog}}" hint-size="100%,820px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.unassign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RfidUnassignDialog" user-name="{{target.user}}" tag-id="{{target.id}}" tag-meta="{{target.meta}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.action}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="TagActionDialog" action="{{target.action}}" tag-id="{{target.id}}" tag-meta="{{target.meta}}" user-name="{{target.user}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.manual}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="TagManualDialog" on-close="{{closeDialog}}" hint-size="100%,640px"></dc-import></div></sc-if>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', q: '', openRow: null, dialog: null, target: null };
+  }
+  openDialog(dialog, target) {
+    this.setState({ openRow: null, dialog, target });
+  }
+  renderVals() {
+    const tags = [
+      { id: '04A3 1F9C', state: 'assigned', user: 'Anna Becker', kind: 'Fest', since: '03.02.2025', lastAt: 'Heute, 14:40', lastReader: 'Schaltbox Drechselbank' },
+      { id: '04A9 E614', state: 'assigned', user: 'Jonas Weber', kind: 'Fest', since: '11.11.2025', lastAt: 'Heute, 14:26', lastReader: 'Schaltbox Schweißgerät' },
+      { id: '0491 AA27', state: 'assigned', user: 'Lena Hoffmann', kind: 'Fest', since: '08.01.2025', lastAt: 'Heute, 14:31', lastReader: 'Schaltbox Lasercutter' },
+      { id: '04C1 D533', state: 'assigned', user: 'Mia Fischer', kind: 'Fest', since: '20.05.2025', lastAt: 'Heute, 15:21', lastReader: 'Tor Eingang' },
+      { id: '1D20 88A4', label: 'T-01', state: 'assigned', user: 'Sophie Wagner', kind: 'Leihtag', since: 'heute 15:10', lastAt: 'Heute, 15:10', lastReader: 'Tor Eingang' },
+      { id: '1D20 88B9', label: 'T-03', state: 'assigned', user: 'Elias Braun', kind: 'Leihtag', since: 'heute 15:15', lastAt: 'Heute, 15:15', lastReader: 'Tor Eingang' },
+      { id: '1D20 8902', label: 'T-02', state: 'return', user: 'Paula Krüger', kind: 'Leihtag', since: 'heute 10:02', lastAt: 'Heute, 12:35', lastReader: 'Tor Ausgang (offline)' },
+      { id: '04B7 720E', state: 'assigned', user: 'Paul Richter', kind: 'Fest', since: '17.09.2024', lastAt: 'Gestern, 19:48', lastReader: 'Tor Ausgang' },
+      { id: '04E0 193B', state: 'assigned', user: 'Hannah Klein', kind: 'Fest', since: '02.03.2026', lastAt: '20.10.2026', lastReader: 'Tor Eingang' },
+      { id: '1D20 8917', label: 'T-04', state: 'free', note: 'Im Leihtag-Kasten', lastAt: 'Heute, 09:12', lastReader: 'Theke Register' },
+      { id: '1D20 8930', label: 'T-05', state: 'free', note: 'Im Leihtag-Kasten', lastAt: '21.10.2026', lastReader: 'Tor Ausgang' },
+      { id: '04D5 6B11', state: 'off', note: 'Deaktiviert am 14.08.2026', lastAt: '02.08.2026', lastReader: 'Tor Eingang' }
+    ];
+    const defs = [
+      { id: 'all', label: 'Alle', count: '286', test: () => true },
+      { id: 'assigned', label: 'Zugewiesen', count: '240', test: (t) => t.state === 'assigned' },
+      { id: 'return', label: 'Rückgabe ausstehend', count: '1', test: (t) => t.state === 'return' },
+      { id: 'free', label: 'Frei', count: '33', test: (t) => t.state === 'free' },
+      { id: 'off', label: 'Deaktiviert', count: '12', test: (t) => t.state === 'off' }
+    ];
+    const active = defs.find((d) => d.id === this.state.filter);
+    const q = this.state.q.trim().toLowerCase();
+    const rows = tags
+      .filter(active.test)
+      .filter((t) => !q || (t.id + ' ' + t.id.replace(' ', '') + ' ' + (t.label || '') + ' ' + (t.user || '')).toLowerCase().includes(q))
+      .map((t, i, arr) => ({
+        ...t,
+        menuDown: this.state.openRow === t.id && i < arr.length - 3,
+        menuUp: this.state.openRow === t.id && i >= arr.length - 3,
+        menuExpanded: this.state.openRow === t.id ? 'true' : 'false',
+        toggleMenu: () => this.setState({ openRow: this.state.openRow === t.id ? null : t.id }),
+        onAction: (a) => {
+          const meta = t.user ? (t.kind + ' · ' + t.user + ' · seit ' + t.since) : (t.label ? 'Leihtag ' + t.label : (t.note || ''));
+          const target = { id: t.id, label: t.label || '', user: t.user || '', meta, action: a };
+          if (a === 'assign') this.openDialog('assign', target);
+          else if (a === 'unassign') this.openDialog('unassign', target);
+          else this.openDialog('action', target);
+        },
+        label: t.label || '',
+        hasLabel: !!t.label,
+        isAssigned: t.state === 'assigned',
+        isReturn: t.state === 'return',
+        isFree: t.state === 'free',
+        isOff: t.state === 'off',
+        hasUser: !!t.user,
+        noUser: !t.user,
+        user: t.user || '',
+        note: t.note || ''
+      }));
+    return {
+      themeClass: this.props.dark ? 'dark' : '',
+      q: this.state.q,
+      onSearch: (e) => this.setState({ q: e.target.value }),
+      filters: defs.map((d) => ({
+        label: d.label,
+        count: d.count,
+        cls: d.id === this.state.filter ? 'on' : '',
+        pressed: d.id === this.state.filter ? 'true' : 'false',
+        pick: () => this.setState({ filter: d.id })
+      })),
+      rows,
+      empty: rows.length === 0,
+      range: rows.length === 0 ? '0 Treffer' : (this.state.filter === 'all' && !q ? '1–12 von 286' : rows.length + ' Treffer (Beispieldaten)'),
+      menuOpen: !!this.state.openRow,
+      closeMenu: () => this.setState({ openRow: null }),
+      openManual: () => this.openDialog('manual', null),
+      dlgAny: !!this.state.dialog,
+      dlg: { assign: this.state.dialog === 'assign', unassign: this.state.dialog === 'unassign', action: this.state.dialog === 'action', manual: this.state.dialog === 'manual' },
+      target: this.state.target || { id: '', label: '', user: '', meta: '', action: 'deactivate' },
+      closeDialog: () => this.setState({ dialog: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

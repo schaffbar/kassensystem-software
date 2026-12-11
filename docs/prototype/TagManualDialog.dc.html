@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Tag manuell erfassen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="tm-title" style="width: 100%; max-width: 560px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="tm-title" style="margin: 0; font-size: 20px; font-weight: 700">Tag manuell erfassen</h2>
+      <span style="color: var(--text-3, #5F6B7D)">Wenn „Theke Register“ nicht verfügbar ist</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft, #E5F0FD); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--info, #1A5FB4)"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>Schneller und fehlerfrei: Tag an „Theke Register“ halten – die ID wird automatisch erkannt.</span></div>
+
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Tag-ID
+      <input type="text" value="{{raw}}" onChange="{{setRaw}}" autocomplete="off" spellcheck="false" aria-invalid="{{invalid}}" placeholder="z. B. 04A3 1F9C" style="min-height: 48px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{border}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 17px; letter-spacing: .08em; text-transform: uppercase">
+      <sc-if value="{{showFormatted}}" hint-placeholder-val="{{false}}"><span style="font-weight: 400; color: var(--text-3, #5F6B7D)">Wird gespeichert als <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--text, #0B1526)">{{formatted}}</span></span></sc-if>
+      <sc-if value="{{showHint}}" hint-placeholder-val="{{false}}"><span style="font-weight: 400; color: var(--text-3, #5F6B7D)">Hex-Zeichen 0–9, A–F · 8 oder 14 Stellen (Leerzeichen egal)</span></sc-if>
+      <sc-if value="{{fmtErr}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">{{fmtMsg}}</span></sc-if>
+      <sc-if value="{{dup}}" hint-placeholder-val="{{true}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Diesen Tag gibt es schon – zugewiesen an <a href="UserDetail.dc.html" style="color: var(--danger, #C23A12)">{{dupOwner}}</a>.</span></sc-if>
+    </label>
+
+    <fieldset style="margin: 0; padding: 0; border: 0">
+      <legend style="padding: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Verwendung</legend>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px">
+        <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+          <label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: {{k.border}}; background: {{k.bg}}; cursor: pointer">
+            <input type="radio" name="tagKindManual" checked="{{k.checked}}" onChange="{{k.pick}}" style="width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #3F6A00">
+            <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{k.label}}</span><span style="color: var(--text-2, #4A5568); font-size: 13px">{{k.desc}}</span></span>
+          </label>
+        </sc-for>
+      </div>
+    </fieldset>
+
+    <sc-if value="{{isTemp}}" hint-placeholder-val="{{true}}">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Leihtag-Nummer
+        <input type="text" value="{{label}}" onChange="{{setLabel}}" style="min-height: 44px; max-width: 200px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+        <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">Nächste freie Nummer vorgeschlagen. Gleiche Nummer auf den Tag schreiben.</span>
+      </label>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{save}}" disabled="{{blocked}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">Tag erfassen</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"$preview":{"width":560,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { raw: '04a3 1f9c', kind: 'temp', label: 'T-06' };
+  }
+  renderVals() {
+    const known = { '04A31F9C': 'Anna Becker', '04A9E614': 'Jonas Weber', '1D2088A4': 'Sophie Wagner' };
+    const clean = this.state.raw.replace(/\s+/g, '').toUpperCase();
+    const badChar = /[^0-9A-F]/.test(clean);
+    const okLen = clean.length === 8 || clean.length === 14;
+    const fmtErr = clean.length > 0 && (badChar || (!okLen && clean.length >= 8));
+    const fmtMsg = badChar ? 'Nur Hex-Zeichen 0–9 und A–F erlaubt' : 'Die ID hat ' + clean.length + ' Stellen – erwartet 8 oder 14';
+    const dupOwner = known[clean] || '';
+    const dup = !fmtErr && !!dupOwner;
+    const valid = !badChar && okLen && !dup;
+    const formatted = clean.replace(/(.{4})/g, '$1 ').trim();
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    return {
+      raw: this.state.raw,
+      setRaw: (e) => this.setState({ raw: e.target.value }),
+      invalid: fmtErr || dup ? 'true' : 'false',
+      border: fmtErr || dup ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
+      showFormatted: valid,
+      formatted,
+      showHint: !fmtErr && !dup && !valid,
+      fmtErr,
+      fmtMsg,
+      dup,
+      dupOwner,
+      kinds: [
+        { id: 'temp', label: 'Leihtag', desc: 'Kommt in den Leihtag-Kasten.' },
+        { id: 'fixed', label: 'Für feste Zuweisung', desc: 'Wird später einer Person zugewiesen.' }
+      ].map((k) => {
+        const on = k.id === this.state.kind;
+        return {
+          label: k.label,
+          desc: k.desc,
+          checked: on,
+          border: on ? '2px solid var(--accent, #8CC80C)' : '1px solid var(--border, #DFE4EB)',
+          bg: on ? 'var(--accent-soft, #EEF7DC)' : 'var(--surface, #FFFFFF)',
+          pick: () => this.setState({ kind: k.id })
+        };
+      }),
+      isTemp: this.state.kind === 'temp',
+      label: this.state.label,
+      setLabel: (e) => this.setState({ label: e.target.value }),
+      blocked: !valid,
+      btnOpacity: valid ? '1' : '0.45',
+      close,
+      save: () => { if (valid) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

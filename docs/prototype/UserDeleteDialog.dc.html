@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Benutzer löschen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="ud-title" aria-describedby="ud-desc" style="width: 100%; max-width: 520px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: var(--danger-soft, #FDEBE5); color: var(--danger, #C23A12); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg></span>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: var(--warn-soft, #FFF3DF); color: var(--warn, #9A5B00); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+    </sc-if>
+    <h2 id="ud-title" style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h2>
+
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <div id="ud-desc" style="display: flex; flex-direction: column; gap: 10px; color: var(--text-2, #4A5568)">
+        <span>Das Profil wird dauerhaft entfernt. Dazu gehören:</span>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px">
+          <li>Kontaktdaten und Adresse</li>
+          <li>alle Einweisungen</li>
+          <li>die Zuweisung des RFID-Tags – der Tag wird wieder „Frei“</li>
+        </ul>
+        <span>Abgerechnete Sitzungen bleiben für die Buchhaltung erhalten.</span>
+        <label style="display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; padding: 12px; border-radius: 10px; background: var(--surface-2, #EEF1F5); color: var(--text, #0B1526); font-weight: 500; cursor: pointer">
+          <input type="checkbox" checked="{{ack}}" onChange="{{toggleAck}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #C23A12">Mir ist klar, dass das nicht rückgängig gemacht werden kann.
+        </label>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <div id="ud-desc" style="display: flex; flex-direction: column; gap: 10px; color: var(--text-2, #4A5568)">
+        <span><strong style="color: var(--text, #0B1526)">{{userName}}</strong> ist gerade in der Werkstatt eingecheckt. Ein Benutzer mit offener Sitzung kann nicht gelöscht werden.</span>
+        <span>Beende und rechne zuerst die Sitzung ab.</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">{{cancelLabel}}</button>
+    <sc-if value="{{allowed}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{confirm}}" disabled="{{notAck}}" aria-disabled="{{notAckStr}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--danger, #C23A12); color: var(--on-danger, #FFFFFF); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">{{userName}} löschen</button>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
+      <button type="button" onClick="{{toSession}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: pointer">Sitzung beenden …</button>
+    </sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Tim Schröder"},"blocked":{"editor":"boolean","default":false},"onClose":{"editor":null},"onSession":{"editor":null},"$preview":{"width":520,"height":560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ack: false };
+  }
+  renderVals() {
+    const userName = this.props.userName ?? 'Tim Schröder';
+    const blocked = !!this.props.blocked;
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    return {
+      userName,
+      blocked,
+      allowed: !blocked,
+      title: blocked ? userName + ' kann gerade nicht gelöscht werden' : userName + ' löschen?',
+      cancelLabel: blocked ? 'Schließen' : 'Abbrechen',
+      ack: this.state.ack,
+      notAck: !this.state.ack,
+      notAckStr: this.state.ack ? 'false' : 'true',
+      btnOpacity: this.state.ack ? '1' : '0.45',
+      toggleAck: (e) => this.setState({ ack: e.target.checked }),
+      close,
+      confirm: () => { if (this.state.ack) close(); },
+      toSession: () => { if (this.props.onSession) this.props.onSession(); else close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

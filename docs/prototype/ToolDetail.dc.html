@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lasercutter – Werkzeugdetail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#F4F6F9;--surface:#FFFFFF;--surface-2:#EEF1F5;--border:#DFE4EB;--text:#0B1526;--text-2:#4A5568;--text-3:#5F6B7D;--accent:#8CC80C;--on-accent:#071021;--accent-text:#3F6A00;--accent-soft:#EEF7DC;--info:#1A5FB4;--info-soft:#E5F0FD;--warn:#9A5B00;--warn-soft:#FFF3DF;--danger:#C23A12;--danger-soft:#FDEBE5;--nav:#071021;--nav-2:#131C2C;--nav-text:#BFC2C9;--nav-muted:#8A93A3;--focus:#2A8FFB;--on-danger:#FFFFFF}
+.app.dark{--bg:#071021;--surface:#131C2C;--surface-2:#1F2632;--border:#2C3442;--text:#FCFCFC;--text-2:#BFC2C9;--text-3:#A5ADBA;--accent-text:#9FDA1F;--accent-soft:rgba(140,200,12,.14);--info:#5AA9FF;--info-soft:rgba(42,143,251,.16);--warn:#FFB039;--warn-soft:rgba(255,176,57,.12);--danger:#FF7A52;--danger-soft:rgba(251,88,42,.14);--nav:#040B1A;--nav-2:#131C2C;--on-danger:#071021}
+a{color:var(--accent-text)}a:hover{color:var(--text)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);text-decoration:none;font-size:14px;font-weight:500}
+.navlink:hover{background:var(--nav-2);color:#FCFCFC}
+.navlink.on{background:rgba(140,200,12,.14);color:#FCFCFC}
+.navlink.on svg{color:#8CC80C}
+.tab{min-height:44px;padding:0 4px;margin-right:24px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text-3);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);border-bottom-color:var(--accent)}
+.btn2{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:600;cursor:pointer}
+.btn2:hover{border-color:var(--text-3)}
+.iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-2);cursor:pointer}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text-2)}
+.field input,.field select{min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px;font-weight:400}
+th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+dt{font-size:13px;color:var(--text-3)}
+dd{margin:0 0 12px;font-weight:500}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 1160px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Hauptnavigation" style="flex: 1 1 248px; box-sizing: border-box; background: var(--nav); color: var(--nav-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 28px">
+  <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; text-decoration: none">
+    <img src="/_blob/0ae3c7633ee1056dafe9159260bacf99" alt="SchaffBar" style="width: 180px; height: auto; display: block">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--nav-muted); padding-left: 6px">Werkstatt-Portal</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Betrieb</span>
+    <a class="navlink" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>Übersicht</a>
+    <a class="navlink" href="Users.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Benutzer</a>
+    <a class="navlink on" href="ToolList.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Werkzeuge</a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
+    <a class="navlink" href="RfidTags.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
+    <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFB039; color: #071021; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="1 Warnung">1</span></a>
+  </div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+  <nav aria-label="Brotkrumen" style="font-size: 13px; color: var(--text-3); display: flex; gap: 8px; align-items: center">
+    <a href="ToolList.dc.html" style="text-decoration: none; font-weight: 500">Werkzeuge</a><span aria-hidden="true">/</span><span style="color: var(--text-3)">FabLab</span><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">Lasercutter</span>
+  </nav>
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px; background: var(--nav); color: #8CC80C; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Lasercutter</h1>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">FabLab</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Einweisung Pflicht</span>
+          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>In Benutzung · Lena Hoffmann seit 14:31</span>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
+      <span style="position: relative; display: inline-flex">
+        <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="ToolRowMenu" tool-name="Lasercutter" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
+      </span>
+    </div>
+  </header>
+
+  <div role="tablist" aria-label="Werkzeugbereiche" style="display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border)">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button type="button" role="tab" class="tab {{t.cls}}" aria-selected="{{t.selected}}" onClick="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{t.count}}</span></sc-if></button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{showDetails}}" hint-placeholder-val="{{true}}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <section aria-labelledby="info" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <h2 id="info" style="margin: 0; font-size: 16px; font-weight: 700">Werkzeuginformationen</h2>
+            <button type="button" onClick="{{openEdit}}" style="min-height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-text); font-weight: 600; cursor: pointer">Bearbeiten</button>
+          </div>
+          <p style="margin: 0; color: var(--text-2); max-width: 640px">[Beschreibung des Werkzeugs, z. B. Arbeitsfläche, geeignete Materialien, Hinweise zur Absaugung]</p>
+          <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 24px">
+            <div><dt>Bereich</dt><dd>FabLab</dd></div>
+            <div><dt>Einweisung</dt><dd style="color: var(--danger); font-weight: 600">Pflicht (Rot)</dd></div>
+            <div><dt>Aktive Einweisungen</dt><dd>24 Personen</dd></div>
+          </dl>
+          <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>„Pflicht“ bedeutet: Ohne aktive Einweisung gibt die Schaltbox das Werkzeug nicht frei.</span></div>
+        </section>
+
+        <section aria-labelledby="instr" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px">
+            <h2 id="instr" style="margin: 0; font-size: 16px; font-weight: 700">Einweiser (3)</h2>
+            <button type="button" class="btn2" onClick="{{openInstrAdd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Einweiser hinzufügen</button>
+          </div>
+          <sc-for list="{{instructors}}" as="i" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--border)">
+              <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{i.initials}}</span>
+              <div style="flex: 1 1 auto; display: flex; flex-direction: column"><a href="UserDetail.dc.html" style="color: var(--text); font-weight: 600; text-decoration: none">{{i.name}}</a><span style="font-size: 13px; color: var(--text-3)">{{i.meta}}</span></div>
+              <button type="button" onClick="{{i.remove}}" aria-label="{{i.name}} als Einweiser entfernen" style="min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-3); font-weight: 500; cursor: pointer">Entfernen …</button>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+
+      <section aria-labelledby="hw" style="flex: 1 1 320px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px">
+        <h2 id="hw" style="margin: 0; font-size: 16px; font-weight: 700">Hardware</h2>
+        <div style="display: flex; gap: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-3)"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg>
+          <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 13px; color: var(--text-3)">RFID-Lesegerät</span>
+            <a href="RfidReaderDetail.dc.html" style="font-weight: 600; color: var(--text)">Schaltbox Lasercutter</a>
+            <span style="font-size: 13px; color: var(--accent-text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span>Online · zuletzt vor 4 s</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-3)"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.86a10 10 0 0 1 14 0"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>
+          <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 13px; color: var(--text-3)">WLAN-Relais</span>
+            <span style="font-weight: 600">Shelly Pro · <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500">192.168.10.42</span></span>
+            <span style="font-size: 13px; color: var(--info); font-weight: 600">Eingeschaltet</span>
+          </div>
+        </div>
+        <button type="button" class="btn2" onClick="{{toHardware}}" style="align-self: flex-start">Hardware konfigurieren →</button>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showCerts}}" hint-placeholder-val="{{false}}">
+    <section aria-label="Einweisungen" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px">
+        <label style="flex: 0 1 360px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; color: var(--text-3)"><span class="sr">Einweisungen durchsuchen</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input type="search" placeholder="Person suchen" style="flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent"></label>
+        <button type="button" onClick="{{openBatch}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Neue Einweisungen eintragen</button>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; min-width: 680px">
+          <thead><tr><th style="padding-left: 20px">Person</th><th>Eingewiesen am</th><th>Einweiser</th><th>Status</th><th><span class="sr">Aktionen</span></th></tr></thead>
+          <tbody>
+            <sc-for list="{{certs}}" as="c" hint-placeholder-count="6">
+              <tr>
+                <td style="padding-left: 20px"><a href="UserDetail.dc.html" style="color: var(--text); font-weight: 600; text-decoration: none">{{c.name}}</a></td>
+                <td style="font-variant-numeric: tabular-nums; color: var(--text-2)">{{c.date}}</td>
+                <td style="color: var(--text-2)">{{c.by}}</td>
+                <td>
+                  <sc-if value="{{c.active}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600">Aktiv</span></sc-if>
+                  <sc-if value="{{c.paused}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600">Pausiert</span></sc-if>
+                </td>
+                <td style="text-align: right; padding-right: 16px; position: relative"><button type="button" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center" aria-label="Aktionen für {{c.name}}" aria-haspopup="menu" aria-expanded="{{c.menuExpanded}}" onClick="{{c.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+                  <sc-if value="{{c.menuOpen}}" hint-placeholder-val="{{false}}">
+                    <div role="menu" aria-label="Aktionen für Einweisung von {{c.name}}" style="position: absolute; right: 16px; {{c.menuPos}}; z-index: 30; width: 240px; padding: 6px; box-sizing: border-box; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(7,16,33,.18); display: flex; flex-direction: column; text-align: left">
+                      <sc-for list="{{c.actions}}" as="a" hint-placeholder-count="3">
+                        <button type="button" role="menuitem" onClick="{{a.run}}" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: {{a.color}}; font-weight: {{a.weight}}; text-align: left; cursor: pointer">{{a.label}}</button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{showHardware}}" hint-placeholder-val="{{false}}">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section aria-labelledby="rfidcfg" style="flex: 1 1 380px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
+        <h2 id="rfidcfg" style="margin: 0; font-size: 16px; font-weight: 700">RFID-Lesegerät</h2>
+        <label class="field">Zugeordnete Schaltbox
+          <select><option>Schaltbox Lasercutter · 3C:71:BF:2A:90:14</option><option>Schaltbox 07 (frei) · 3C:71:BF:2A:91:02</option><option>Keine Zuordnung</option></select>
+        </label>
+        <span style="font-size: 13px; color: var(--text-3); margin-top: -8px">Es werden nur Lesegeräte vom Typ „Schaltbox“ angezeigt, die noch keinem Werkzeug zugeordnet sind.</span>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 8px; color: var(--accent-text); font-weight: 600"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent)"></span>Online · zuletzt vor 4 s</span>
+          <button type="button" class="btn2" onClick="{{openUnlink}}" style="color: var(--danger)">Schaltbox trennen …</button>
+        </div>
+      </section>
+      <section aria-labelledby="relcfg" style="flex: 1 1 380px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
+        <h2 id="relcfg" style="margin: 0; font-size: 16px; font-weight: 700">WLAN-Relais</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+          <label class="field">Typ<select><option>Shelly Pro</option><option>Shelly 1</option><option>Shelly 2</option></select></label>
+          <label class="field">IP-Adresse<input type="text" value="192.168.10.42" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 600; color: var(--text-2)">Befehle (aus Vorlage)</span>
+          <code style="display: block; padding: 12px; border-radius: 10px; background: var(--surface-2); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.7; color: var(--text-2); white-space: pre-wrap; word-break: break-all">Ein:  http://192.168.10.42/rpc/Switch.Set?id=0&amp;on=true
+Aus:  http://192.168.10.42/rpc/Switch.Set?id=0&amp;on=false</code>
+        </div>
+        <div role="status" style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Verbindungstest erfolgreich – Relais antwortet</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+          <button type="button" class="btn2" onClick="{{openRelay}}" style="color: var(--danger); margin-right: auto">Relais entfernen …</button>
+          <button type="button" class="btn2">Verbindung testen</button>
+          <button type="button" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer">Speichern</button>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+</main>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+  <button type="button" aria-label="Menü schließen" onClick="{{closeMenu}}" style="position: fixed; inset: 0; z-index: 20; border: 0; background: transparent; cursor: default"></button>
+</sc-if>
+
+<sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
+  <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
+    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="ToolEditDialog" tool-name="Lasercutter" area="FABLAB" req="P" certs="{{24}}" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ToolDeleteDialog" tool-name="Lasercutter" certs="{{24}}" has-box="{{true}}" in-use-by="Lena Hoffmann" on-close="{{closeDialog}}" hint-size="100%,400px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.batch}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="CertBatchDialog" tool-name="Lasercutter" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.instrAdd}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="InstructorAddDialog" tool-name="Lasercutter" on-close="{{closeDialog}}" hint-size="100%,780px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.instrRemove}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="InstructorRemoveDialog" person-name="{{t.person}}" tool-name="Lasercutter" given="{{t.given}}" last="{{t.last}}" on-close="{{closeDialog}}" hint-size="100%,340px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.cert}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="CertActionDialog" action="{{t.certAction}}" user-name="{{t.certUser}}" tool="Lasercutter" date="{{t.certDate}}" by="{{t.certBy}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="Lasercutter" reader-name="Schaltbox Lasercutter" in-use="{{true}}" in-use-by="Lena Hoffmann" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.relay}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RelayRemoveDialog" tool-name="Lasercutter" relay-type="Shelly Pro" ip="192.168.10.42" on-close="{{closeDialog}}" hint-size="100%,440px"></dc-import></div></sc-if>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'details', dialog: null, menu: null, t: null };
+  }
+  open(dialog, t) {
+    this.setState({ dialog, menu: null, t: t || null });
+  }
+  renderVals() {
+    const tab = this.state.tab;
+    const defs = [
+      { id: 'details', label: 'Details' },
+      { id: 'certs', label: 'Einweisungen', count: '24' },
+      { id: 'hardware', label: 'Hardware' }
+    ];
+    const menu = this.state.menu;
+    const instructorList = [
+      { initials: 'LH', name: 'Lena Hoffmann', given: 11 },
+      { initials: 'LN', name: 'Laura Neumann', given: 9 },
+      { initials: 'PR', name: 'Paul Richter', given: 4 }
+    ];
+    const instructors = instructorList.map((p) => ({
+      ...p,
+      meta: p.given + ' Einweisungen durchgeführt',
+      remove: () => this.open('instrRemove', { person: p.name, given: p.given, last: instructorList.length === 1 })
+    }));
+    const certRaw = [
+      { name: 'Anna Becker', date: '20.06.2025', by: 'Lena Hoffmann', active: false, paused: true },
+      { name: 'Mia Fischer', date: '04.09.2025', by: 'Laura Neumann', active: true, paused: false },
+      { name: 'Hannah Klein', date: '18.10.2026', by: 'Lena Hoffmann', active: true, paused: false },
+      { name: 'Laura Neumann', date: '11.01.2025', by: 'Lena Hoffmann', active: true, paused: false },
+      { name: 'Paul Richter', date: '11.01.2025', by: 'Lena Hoffmann', active: true, paused: false },
+      { name: 'Jonas Weber', date: '27.02.2026', by: 'Paul Richter', active: true, paused: false }
+    ];
+    const certList = certRaw.map((c, i) => {
+      const id = 'cert-' + i;
+      const isOpen = menu === id;
+      const acts = c.paused
+        ? [['reactivate', 'Reaktivieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']]
+        : [['pause', 'Pausieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']];
+      return {
+        ...c,
+        menuOpen: isOpen,
+        menuPos: i < 3 ? 'top: 52px' : 'bottom: 52px',
+        menuExpanded: isOpen ? 'true' : 'false',
+        toggleMenu: () => this.setState({ menu: isOpen ? null : id }),
+        actions: acts.map(([a, label]) => ({
+          label,
+          color: a === 'revoke' || a === 'delete' ? 'var(--danger)' : 'var(--text)',
+          weight: a === 'delete' ? '600' : '500',
+          run: () => this.open('cert', { certAction: a, certUser: c.name, certDate: c.date, certBy: c.by })
+        }))
+      };
+    });
+    const dl = this.state.dialog;
+    const t = this.state.t || {};
+    return {
+      menuOpen: !!menu,
+      closeMenu: () => this.setState({ menu: null }),
+      headerMenu: menu === 'header',
+      headerExpanded: menu === 'header' ? 'true' : 'false',
+      toggleHeaderMenu: () => this.setState({ menu: menu === 'header' ? null : 'header' }),
+      headerAction: (a) => this.open(a === 'certs' ? 'batch' : a),
+      openEdit: () => this.open('edit'),
+      openBatch: () => this.open('batch'),
+      openInstrAdd: () => this.open('instrAdd'),
+      openUnlink: () => this.open('unlink'),
+      openRelay: () => this.open('relay'),
+      dlgAny: !!dl,
+      dlg: { edit: dl === 'edit', delete: dl === 'delete', batch: dl === 'batch', instrAdd: dl === 'instrAdd', instrRemove: dl === 'instrRemove', cert: dl === 'cert', unlink: dl === 'unlink', relay: dl === 'relay' },
+      t: { person: t.person || '', given: t.given || 0, last: !!t.last, certAction: t.certAction || 'pause', certUser: t.certUser || '', certDate: t.certDate || '', certBy: t.certBy || '' },
+      closeDialog: () => this.setState({ dialog: null }),
+      themeClass: this.props.dark ? 'dark' : '',
+      tabs: defs.map((d) => ({
+        label: d.label,
+        count: d.count || '',
+        hasCount: !!d.count,
+        cls: d.id === tab ? 'on' : '',
+        selected: d.id === tab ? 'true' : 'false',
+        pick: () => this.setState({ tab: d.id })
+      })),
+      toHardware: () => this.setState({ tab: 'hardware' }),
+      showDetails: tab === 'details',
+      showCerts: tab === 'certs',
+      showHardware: tab === 'hardware',
+      instructors,
+      certs: certList
+    };
+  }
+}
+</script>
+</body>
+</html>

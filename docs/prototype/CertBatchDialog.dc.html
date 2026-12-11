@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Einweisungen eintragen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="cb-title" style="width: 100%; max-width: 720px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="cb-title" style="margin: 0; font-size: 20px; font-weight: 700">Einweisungen eintragen</h2>
+      <span style="color: var(--text-3, #5F6B7D)">{{toolName}} · Einweisung Pflicht</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Eingewiesen von
+        <select value="{{by}}" onChange="{{setBy}}" style="min-height: 44px; padding: 0 10px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+          <option value="Lena Hoffmann">Lena Hoffmann</option>
+          <option value="Laura Neumann">Laura Neumann</option>
+          <option value="Paul Richter">Paul Richter</option>
+        </select>
+        <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">Nur eingetragene Einweiser dieses Werkzeugs</span>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Datum der Einweisung
+        <input type="text" inputmode="numeric" value="{{date}}" onChange="{{setDate}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">
+        <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">Standard: heute</span>
+      </label>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span id="cb-people" style="font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Personen ({{selCount}} ausgewählt)</span>
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{selected}}" as="p" hint-placeholder-count="2">
+            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 12px; min-height: 32px; border-radius: 999px; background: var(--accent-soft, #EEF7DC); color: var(--accent-text, #3F6A00); font-weight: 600; font-size: 13px">{{p.name}}<button type="button" onClick="{{p.toggle}}" aria-label="{{p.name}} entfernen" style="width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></span>
+          </sc-for>
+        </div>
+      </sc-if>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; color: var(--text-3, #5F6B7D)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input type="search" aria-label="Personen suchen" value="{{q}}" onChange="{{setQ}}" placeholder="Name oder E-Mail suchen" style="flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--text, #0B1526)">
+      </label>
+      <div role="group" aria-labelledby="cb-people" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border, #DFE4EB); border-radius: 10px">
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="8">
+          <label style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; box-sizing: border-box; border-bottom: 1px solid var(--border, #DFE4EB); cursor: {{p.cursor}}; background: {{p.bg}}">
+            <input type="checkbox" checked="{{p.checked}}" disabled="{{p.locked}}" onChange="{{p.toggle}}" style="width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: #3F6A00">
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+              <span style="font-weight: 600; color: {{p.color}}">{{p.name}}</span>
+              <span style="font-size: 12px; color: var(--text-3, #5F6B7D)">{{p.email}}</span>
+            </span>
+            <sc-if value="{{p.hasNote}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: {{p.noteBg}}; color: {{p.noteFg}}; white-space: nowrap">{{p.note}}</span></sc-if>
+          </label>
+        </sc-for>
+        <sc-if value="{{noHits}}" hint-placeholder-val="{{false}}">
+          <div style="padding: 20px; text-align: center; color: var(--text-3, #5F6B7D)">Niemand gefunden. <a href="Users.dc.html" style="color: var(--accent-text, #3F6A00); font-weight: 600">Neuen Benutzer anlegen</a></div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{save}}" disabled="{{noSel}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">{{saveLabel}}</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"onClose":{"editor":null},"$preview":{"width":720,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', by: 'Lena Hoffmann', date: '23.10.2026', sel: ['Sophie Wagner', 'Tim Schröder'] };
+  }
+  renderVals() {
+    const all = [
+      { name: 'Anna Becker', email: 'anna.becker@example.org', status: 'paused' },
+      { name: 'Ben Hartmann', email: 'ben.hartmann@example.org' },
+      { name: 'Clara Vogel', email: 'clara.vogel@example.org' },
+      { name: 'David Schwarz', email: 'd.schwarz@example.org' },
+      { name: 'Felix Lang', email: 'felix.lang@example.org' },
+      { name: 'Hannah Klein', email: 'hannah.klein@example.org', status: 'active' },
+      { name: 'Max Schulz', email: 'max.schulz@example.org' },
+      { name: 'Mia Fischer', email: 'mia.fischer@example.org', status: 'active' },
+      { name: 'Paula Krüger', email: 'paula.krueger@example.org' },
+      { name: 'Sophie Wagner', email: 'sophie.wagner@example.org' },
+      { name: 'Tim Schröder', email: 'tim.schroeder@example.org' }
+    ];
+    const sel = this.state.sel;
+    const toggle = (n) => () => this.setState({ sel: sel.indexOf(n) >= 0 ? sel.filter((x) => x !== n) : sel.concat([n]) });
+    const q = this.state.q.trim().toLowerCase();
+    const people = all
+      .filter((p) => !q || (p.name + ' ' + p.email).toLowerCase().includes(q))
+      .map((p) => {
+        const locked = !!p.status;
+        const checked = locked || sel.indexOf(p.name) >= 0;
+        return {
+          name: p.name,
+          email: p.email,
+          checked,
+          locked,
+          toggle: toggle(p.name),
+          cursor: locked ? 'default' : 'pointer',
+          bg: !locked && checked ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
+          color: locked ? 'var(--text-3, #5F6B7D)' : 'var(--text, #0B1526)',
+          hasNote: locked,
+          note: p.status === 'paused' ? 'Pausiert – im Profil reaktivieren' : 'Bereits eingewiesen',
+          noteBg: p.status === 'paused' ? 'var(--warn-soft, #FFF3DF)' : 'var(--surface-2, #EEF1F5)',
+          noteFg: p.status === 'paused' ? 'var(--warn, #9A5B00)' : 'var(--text-2, #4A5568)'
+        };
+      });
+    const n = sel.length;
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    return {
+      toolName: this.props.toolName ?? 'Lasercutter',
+      by: this.state.by,
+      setBy: (e) => this.setState({ by: e.target.value }),
+      date: this.state.date,
+      setDate: (e) => this.setState({ date: e.target.value }),
+      q: this.state.q,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      people,
+      noHits: people.length === 0,
+      selected: sel.map((name) => ({ name, toggle: toggle(name) })),
+      hasSel: n > 0,
+      selCount: String(n),
+      noSel: n === 0,
+      btnOpacity: n === 0 ? '0.45' : '1',
+      saveLabel: n === 0 ? 'Einweisungen eintragen' : (n === 1 ? '1 Einweisung eintragen' : n + ' Einweisungen eintragen'),
+      close,
+      save: () => { if (n > 0) close(); }
+    };
+  }
+}
+</script>
+</body>
+</html>
