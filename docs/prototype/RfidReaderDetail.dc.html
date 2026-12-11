@@ -58,19 +58,19 @@ dd{margin:0;font-weight:500}
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
 
   <nav aria-label="Brotkrumen" style="font-size: 13px; color: var(--text-3); display: flex; gap: 8px; align-items: center">
-    <a href="RfidReaders.dc.html" style="text-decoration: none; font-weight: 500">RFID-Lesegeräte</a><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">Tor Ausgang</span>
+    <a href="RfidReaders.dc.html" style="text-decoration: none; font-weight: 500">RFID-Lesegeräte</a><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">{{rd.name}}</span>
   </nav>
 
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
     <div style="display: flex; align-items: center; gap: 16px">
       <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px; background: var(--nav); color: #8CC80C; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"></path><path d="M2 20h3"></path><path d="M13 20h9"></path><path d="M10 12v.01"></path><path d="M13 4.56v16.01a.5.5 0 0 1-.62.49l-6.76-1.69A2 2 0 0 1 4 17.43V6.56a2 2 0 0 1 1.62-1.96l6.76-1.36a.5.5 0 0 1 .62.49Z"></path></svg></span>
       <div style="display: flex; flex-direction: column; gap: 8px">
-        <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Tor Ausgang</h1>
+        <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">{{rd.name}}</h1>
         <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
           <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{currentTypeLabel}}</span>
           <sc-if value="{{offline}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>Offline</span></sc-if>
           <sc-if value="{{online}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span>Online</span></sc-if>
-          <span class="mono" style="font-size: 12px; color: var(--text-3)">3C:71:BF:2A:8F:02</span>
+          <span class="mono" style="font-size: 12px; color: var(--text-3)">{{rd.mac}}</span>
         </div>
       </div>
     </div>
@@ -78,7 +78,7 @@ dd{margin:0;font-weight:500}
       <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
       <span style="position: relative; display: inline-flex">
         <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
-        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="ReaderRowMenu" reader-name="Tor Ausgang" is-box="{{false}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,160px"></dc-import></div></sc-if>
+        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="ReaderRowMenu" reader-name="{{rd.name}}" is-box="{{false}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,160px"></dc-import></div></sc-if>
       </span>
     </div>
   </header>
@@ -87,16 +87,16 @@ dd{margin:0;font-weight:500}
     <section aria-labelledby="trouble" style="display: flex; flex-wrap: wrap; gap: 16px 32px; padding: 18px 20px; border-radius: 14px; background: var(--danger-soft); border: 1px solid var(--border)">
       <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 10px">
         <h2 id="trouble" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Keine Verbindung seit 12:40 (2 h 48 min)</h2>
-        <span style="color: var(--text)">Auschecken über dieses Tor ist nicht möglich. Leihtags werden nicht zurückgebucht.</span>
+        <span style="color: var(--text)">{{rd.offlineEffect}}</span>
         <ol style="margin: 0; padding-left: 20px; color: var(--text-2); display: flex; flex-direction: column; gap: 4px">
           <li>Stromversorgung und Status-LED am Gerät prüfen</li>
           <li>Gerät neu starten (Stecker 10 s ziehen)</li>
-          <li>WLAN-Empfang am Tor prüfen</li>
+          <li>WLAN-Empfang {{rd.place}} prüfen</li>
         </ol>
       </div>
       <div style="display: flex; flex-direction: column; gap: 8px; justify-content: center">
         <button type="button" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>Verbindung erneut prüfen</button>
-        <a href="Main.dc.html" class="btn2" style="justify-content: center; text-decoration: none">Personen manuell auschecken</a>
+        <sc-if value="{{rd.isGate}}" hint-placeholder-val="{{true}}"><a href="Main.dc.html" class="btn2" style="justify-content: center; text-decoration: none">Personen manuell auschecken</a></sc-if>
       </div>
     </section>
   </sc-if>
@@ -116,9 +116,9 @@ dd{margin:0;font-weight:500}
           <button type="button" onClick="{{openEdit}}" style="min-height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-text); font-weight: 600; cursor: pointer">Bearbeiten</button>
         </div>
         <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 24px">
-          <div style="display: flex; flex-direction: column; gap: 2px"><dt>Name</dt><dd>Tor Ausgang</dd></div>
-          <div style="display: flex; flex-direction: column; gap: 2px"><dt>MAC-Adresse</dt><dd style="display: flex; align-items: center; gap: 6px"><span class="mono">3C:71:BF:2A:8F:02</span><button type="button" aria-label="MAC-Adresse kopieren" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></dd></div>
-          <div style="display: flex; flex-direction: column; gap: 2px"><dt>Socket-Name</dt><dd class="mono">gate-out</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt>Name</dt><dd>{{rd.name}}</dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt>MAC-Adresse</dt><dd style="display: flex; align-items: center; gap: 6px"><span class="mono">{{rd.mac}}</span><button type="button" aria-label="MAC-Adresse kopieren" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></dd></div>
+          <div style="display: flex; flex-direction: column; gap: 2px"><dt>Socket-Name</dt><dd class="mono">{{rd.socket}}</dd></div>
           <div style="display: flex; flex-direction: column; gap: 2px"><dt>Registriert am</dt><dd>14.01.2025</dd></div>
         </dl>
       </section>
@@ -129,7 +129,8 @@ dd{margin:0;font-weight:500}
             <h2 id="type" style="margin: 0; font-size: 16px; font-weight: 700">Gerätetyp</h2>
             <span style="color: var(--text-3); font-size: 13px">Legt fest, was beim Auflegen eines Tags passiert.</span>
           </div>
-          <sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" onClick="{{startEdit}}">Typ ändern</button></sc-if>
+          <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" onClick="{{startEdit}}">Typ ändern</button></sc-if>
+          <sc-if value="{{toolAssigned}}" hint-placeholder-val="{{false}}"><a href="ToolDetail.dc.html" class="btn2" style="text-decoration: none">Zum Werkzeug</a></sc-if>
         </div>
 
         <sc-if value="{{notEditing}}" hint-placeholder-val="{{true}}">
@@ -137,6 +138,7 @@ dd{margin:0;font-weight:500}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--accent-text); margin-top: 1px"><path d="M20 6 9 17l-5-5"></path></svg>
             <div style="display: flex; flex-direction: column"><span style="font-weight: 600">{{currentTypeLabel}}</span><span style="color: var(--text-2); font-size: 13px">{{currentTypeDesc}}</span></div>
           </div>
+          <sc-if value="{{toolAssigned}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-2); font-size: 13px">Das Lesegerät ist dem Werkzeug „{{toolName}}“ zugeordnet. Der Typ lässt sich erst ändern, wenn die Schaltbox dort im Tab „Hardware“ getrennt wurde.</span></sc-if>
         </sc-if>
 
         <sc-if value="{{editing}}" hint-placeholder-val="{{false}}">
@@ -150,11 +152,11 @@ dd{margin:0;font-weight:500}
             </sc-for>
           </fieldset>
           <sc-if value="{{changed}}" hint-placeholder-val="{{false}}">
-            <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--text); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--warn); margin-top: 2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Wirkt sofort: „Tor Ausgang“ checkt danach niemanden mehr aus. Ist das Gerät eine Schaltbox mit Werkzeug, muss zuerst die Zuordnung entfernt werden.</span></div>
+            <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--text); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--warn); margin-top: 2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Wirkt sofort: „{{rd.name}}“ {{rd.loses}}</span></div>
           </sc-if>
           <div style="display: flex; gap: 8px; justify-content: flex-end">
             <button type="button" class="btn2" onClick="{{cancelEdit}}">Abbrechen</button>
-            <button type="button" onClick="{{saveType}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer">Typ speichern …</button>
+            <button type="button" onClick="{{saveType}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer">Typ speichern</button>
           </div>
         </sc-if>
       </section>
@@ -162,9 +164,11 @@ dd{margin:0;font-weight:500}
       <section aria-labelledby="danger" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
         <div style="display: flex; flex-direction: column; gap: 4px; max-width: 520px">
           <h2 id="danger" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Gefahrenzone</h2>
-          <span style="color: var(--text-2)">Entfernt das Gerät aus dem System. Verbindet es sich erneut, erscheint es wieder als neues Gerät.</span>
+          <sc-if value="{{noTool}}" hint-placeholder-val="{{true}}"><span style="color: var(--text-2)">Entfernt das Gerät aus dem System. Verbindet es sich erneut, erscheint es wieder als neues Gerät.</span></sc-if>
+          <sc-if value="{{toolAssigned}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-2)">Das Lesegerät ist dem Werkzeug „{{toolName}}“ zugeordnet. Löschen lässt es sich erst, wenn die Schaltbox dort im Tab „Hardware“ getrennt wurde.</span></sc-if>
         </div>
-        <button type="button" onClick="{{openDelete}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--danger); background: transparent; color: var(--danger); font-weight: 600; cursor: pointer">Lesegerät löschen …</button>
+        <sc-if value="{{noTool}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{openDelete}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--danger); background: transparent; color: var(--danger); font-weight: 600; cursor: pointer">Lesegerät löschen …</button></sc-if>
+        <sc-if value="{{toolAssigned}}" hint-placeholder-val="{{false}}"><a href="ToolDetail.dc.html" class="btn2" style="text-decoration: none">Zum Werkzeug</a></sc-if>
       </section>
     </div>
 
@@ -197,22 +201,35 @@ dd{margin:0;font-weight:500}
 
 <sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
-    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderEditDialog" reader-name="Tor Ausgang" socket="gate-out" mac="3C:71:BF:2A:8F:02" type-label="{{currentTypeLabel}}" on-close="{{closeDialog}}" hint-size="100%,620px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.type}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="ReaderTypeDialog" reader-name="Tor Ausgang" from-id="{{currentTypeId}}" to-id="{{selectedTypeId}}" on-close="{{closeDialog}}" on-confirm="{{confirmType}}" hint-size="100%,460px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderDeleteDialog" reader-name="Tor Ausgang" type-label="{{currentTypeLabel}}" mac="3C:71:BF:2A:8F:02" tool-name="" online="{{online}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderEditDialog" reader-name="{{rd.name}}" socket="{{rd.socket}}" mac="{{rd.mac}}" type-label="{{currentTypeLabel}}" on-close="{{closeDialog}}" hint-size="100%,620px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderDeleteDialog" reader-name="{{rd.name}}" type-label="{{currentTypeLabel}}" mac="{{rd.mac}}" tool-name="{{deleteToolName}}" online="{{online}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
   </div>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"offline":{"editor":"boolean","default":true,"section":"Zustand"},"$preview":{"width":1440,"height":1160}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"offline":{"editor":"boolean","default":true,"section":"Zustand"},"toolAssigned":{"editor":"boolean","default":false,"section":"Zustand"},"$preview":{"width":1440,"height":1160}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { editing: false, selected: 'GATE_KEEPER_OUT', dialog: null, headerMenu: false };
+    this.state = { editing: false, type: null, selected: null, dialog: null, headerMenu: false };
   }
   renderVals() {
     const offline = this.props.offline ?? true;
-    const current = 'GATE_KEEPER_OUT';
+    // a switch box with a tool keeps its type until it is disconnected at the tool (R-3)
+    const toolAssigned = !!this.props.toolAssigned;
+    const toolName = 'Bandsäge';
+    const rd = toolAssigned
+      ? { name: 'Schaltbox Bandsäge', mac: '3C:71:BF:2A:90:04', socket: 'box-bandsaege', type: 'SWITCH_BOX', place: 'am Werkzeug', offlineEffect: 'Die Bandsäge lässt sich nicht freischalten.' }
+      : { name: 'Tor Ausgang', mac: '3C:71:BF:2A:8F:02', socket: 'gate-out', type: 'GATE_KEEPER_OUT', place: 'am Tor', offlineEffect: 'Auschecken über dieses Tor ist nicht möglich. Leihtags werden nicht zurückgebucht.' };
+    const current = this.state.type ?? rd.type;
+    const selected = this.state.selected ?? current;
+    const loses = {
+      GATE_KEEPER_IN: 'checkt danach niemanden mehr ein.',
+      GATE_KEEPER_OUT: 'checkt danach niemanden mehr aus.',
+      RFID_TAG_REGISTER: 'registriert danach keine neuen Tags mehr.',
+      RFID_TAG_ASSIGNER: 'weist danach keine Tags mehr zu.',
+      SWITCH_BOX: 'schaltet danach kein Werkzeug mehr frei.'
+    };
     const types = [
       { id: 'GATE_KEEPER_IN', label: 'Türwächter Eingang', desc: 'Checkt Personen beim Betreten der Werkstatt ein.' },
       { id: 'GATE_KEEPER_OUT', label: 'Türwächter Ausgang', desc: 'Checkt Personen beim Verlassen aus und bucht Leihtags zurück.' },
@@ -231,30 +248,31 @@ class Component extends DCLogic {
     ].map((l) => ({ ...l, fail: !l.ok }));
     return {
       themeClass: this.props.dark ? 'dark' : '',
+      rd: { ...rd, isGate: rd.type.startsWith('GATE_KEEPER'), isBox: rd.type === 'SWITCH_BOX', loses: loses[current] },
+      toolAssigned,
+      noTool: !toolAssigned,
+      toolName,
+      deleteToolName: toolAssigned ? toolName : '',
+      canEdit: !toolAssigned && !this.state.editing,
       offline,
       online: !offline,
       currentTypeLabel: cur.label,
       currentTypeDesc: cur.desc,
       editing: this.state.editing,
       notEditing: !this.state.editing,
-      changed: this.state.selected !== current,
+      changed: selected !== current,
       startEdit: () => this.setState({ editing: true }),
-      cancelEdit: () => this.setState({ editing: false, selected: current }),
+      cancelEdit: () => this.setState({ editing: false, selected: null }),
       types: types.map((t) => ({
         label: t.label,
         desc: t.desc,
-        checked: t.id === this.state.selected,
-        cls: t.id === this.state.selected ? 'on' : '',
+        checked: t.id === selected,
+        cls: t.id === selected ? 'on' : '',
         pick: () => this.setState({ selected: t.id })
       })),
       log: recent,
-      currentTypeId: current,
-      selectedTypeId: this.state.selected,
-      saveType: () => {
-        if (this.state.selected !== current) this.setState({ dialog: 'type' });
-        else this.setState({ editing: false });
-      },
-      confirmType: () => this.setState({ dialog: null, editing: false, selected: current }),
+      // saved at once – no confirmation dialog
+      saveType: () => this.setState({ editing: false, type: selected, selected: null }),
       headerMenu: this.state.headerMenu,
       headerExpanded: this.state.headerMenu ? 'true' : 'false',
       toggleHeaderMenu: () => this.setState({ headerMenu: !this.state.headerMenu }),
@@ -263,7 +281,7 @@ class Component extends DCLogic {
       openEdit: () => this.setState({ dialog: 'edit', headerMenu: false }),
       openDelete: () => this.setState({ dialog: 'delete', headerMenu: false }),
       dlgAny: !!this.state.dialog,
-      dlg: { edit: this.state.dialog === 'edit', type: this.state.dialog === 'type', delete: this.state.dialog === 'delete' },
+      dlg: { edit: this.state.dialog === 'edit', delete: this.state.dialog === 'delete' },
       closeDialog: () => this.setState({ dialog: null })
     };
   }

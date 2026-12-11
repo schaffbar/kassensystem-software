@@ -5,7 +5,7 @@ prototype (ADR [0010](../adr/0010-prototype-in-the-repository.md)); the Claude a
 <https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM> shows them as a clickable canvas (Play, Tweaks) to whoever it is
 shared with. Both are kept equal with the skill `prototype-sync`.
 
-**Synced with the artifact:** version `1795765353-fccb`, 11.12.2026
+**Synced with the artifact:** version `1796992208-5688`, 11.12.2026 – the files as they were then: `sync.sha256`
 
 ## Files
 
@@ -14,6 +14,7 @@ shared with. Both are kept equal with the skill `prototype-sync`.
   hinzufügen"), position `x`/`y` and size `w`/`h`. One row per feature (same `y`): the overview or list first, then its
   dialogs, then the detail page and its dialogs. `notes` holds the note at the end of each row – the main changes
   against the old portal, in German; `order` the order of the artboards.
+- `sync.sha256` – the checksums of these files at the last sync with the artifact (skill `prototype-sync`).
 
 | Feature | Artboards |
 | --- | --- |
@@ -21,7 +22,7 @@ shared with. Both are kept equal with the skill `prototype-sync`.
 | Benutzer (users) | `Users`, `UserRowMenu`, `UserNewDialog`, `UserDetail`, `UserEditDialog`, `UserDeleteDialog`, `SessionCloseDialog`, `RfidAssignDialog`, `RfidUnassignDialog`, `CertActionDialog` |
 | Werkzeuge (tools) | `ToolList`, `ToolRowMenu`, `ToolNewDialog`, `ToolDetail`, `ToolEditDialog`, `ToolDeleteDialog`, `CertBatchDialog`, `InstructorAddDialog`, `InstructorRemoveDialog`, `ReaderUnlinkDialog`, `RelayRemoveDialog` |
 | RFID-Tags | `RfidTags`, `TagRowMenu`, `TagActionDialog`, `TagAssignUserDialog`, `TagManualDialog` |
-| RFID-Lesegeräte | `RfidReaders`, `ReaderRowMenu`, `RfidReaderDetail`, `ReaderEditDialog`, `ReaderTypeDialog`, `ReaderAssignToolDialog`, `ReaderDeleteDialog` |
+| RFID-Lesegeräte | `RfidReaders`, `ReaderRowMenu`, `RfidReaderDetail`, `ReaderEditDialog`, `ReaderAssignToolDialog`, `ReaderDeleteDialog` |
 | Styleguide | `Styleguide` – colors, type, components |
 
 ## Reading an artboard

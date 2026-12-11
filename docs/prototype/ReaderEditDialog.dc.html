@@ -29,14 +29,8 @@
     </label>
 
     <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Socket-Name
-      <input type="text" value="{{socket}}" onChange="{{setSocket}}" spellcheck="false" aria-invalid="{{socketInvalid}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{socketBorder}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px">
-      <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">Nur Kleinbuchstaben, Ziffern und Bindestriche. Muss mit der Konfiguration auf dem Gerät übereinstimmen.</span>
-      <sc-if value="{{socketErr}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Ungültiges Zeichen – erlaubt sind a–z, 0–9 und „-“</span></sc-if>
+      <input type="text" value="{{socket}}" onChange="{{setSocket}}" spellcheck="false" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px">
     </label>
-
-    <sc-if value="{{socketChanged}}" hint-placeholder-val="{{true}}">
-      <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--warn, #9A5B00)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Das Gerät verbindet sich erst wieder, wenn der Socket-Name auch auf dem Gerät auf <strong style="font-family: 'JetBrains Mono', ui-monospace, monospace">{{socket}}</strong> geändert wurde.</span></div>
-    </sc-if>
 
     <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 14px; border-radius: 10px; background: var(--surface-2, #EEF1F5)">
       <div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: var(--text-3, #5F6B7D)">MAC-Adresse (fest)</dt><dd style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, monospace">{{mac}}</dd></div>
@@ -56,36 +50,29 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.initial = { name: props.readerName ?? 'Tor Ausgang', socket: props.socket ?? 'gate-out' };
-    // Demo: Socket-Name bereits geändert, damit der Hinweis sichtbar ist
-    this.state = { name: this.initial.name, socket: this.initial.socket === 'gate-out' ? 'gate-out-2' : this.initial.socket };
+    this.state = { name: this.initial.name, socket: this.initial.socket };
   }
   renderVals() {
     const s = this.state;
     const init = this.initial;
     const others = ['Tor Eingang', 'Theke Register', 'Theke Zuweiser', 'Schaltbox Lasercutter', 'Schaltbox 07'].filter((n) => n !== init.name);
-    const nameEmpty = !s.name.trim();
-    const nameDup = others.some((n) => n.toLowerCase() === s.name.trim().toLowerCase());
-    const nameErr = nameEmpty || nameDup;
-    const socketErr = !/^[a-z0-9-]+$/.test(s.socket);
+    // the name is optional (a new reader has none, R-9); compared like the backend: case ignored, not trimmed (R-6)
+    const nameErr = s.name !== '' && others.some((n) => n.toLowerCase() === s.name.toLowerCase());
     const changed = ['name', 'socket'].filter((k) => s[k] !== init[k]);
-    const blocked = nameErr || socketErr || changed.length === 0;
+    const blocked = nameErr || changed.length === 0;
     const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {
-      origName: init.name,
+      origName: init.name || (this.props.mac ?? '3C:71:BF:2A:8F:02'),
       typeLabel: this.props.typeLabel ?? 'Türwächter Ausgang',
       mac: this.props.mac ?? '3C:71:BF:2A:8F:02',
       name: s.name,
       setName: (e) => this.setState({ name: e.target.value }),
       nameErr,
-      nameMsg: nameEmpty ? 'Bitte einen Namen eingeben' : 'Ein anderes Gerät heißt bereits so',
+      nameMsg: 'Ein anderes Gerät heißt bereits so',
       nameInvalid: nameErr ? 'true' : 'false',
       nameBorder: nameErr ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
       socket: s.socket,
       setSocket: (e) => this.setState({ socket: e.target.value }),
-      socketErr,
-      socketInvalid: socketErr ? 'true' : 'false',
-      socketBorder: socketErr ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
-      socketChanged: !socketErr && s.socket !== init.socket,
       statusText: changed.length === 0 ? 'Keine Änderungen' : (changed.length === 1 ? '1 ungespeicherte Änderung' : '2 ungespeicherte Änderungen'),
       blocked,
       btnOpacity: blocked ? '0.45' : '1',

@@ -63,7 +63,7 @@
       "is_interactive": true,
       "title": "RFID-Lesegeräte – Dialog: Löschen (Tweaks: Werkzeug)",
       "w": 520,
-      "x": 5400,
+      "x": 4760,
       "y": 6240
     },
     "ReaderEditDialog.dc.html": {
@@ -80,14 +80,6 @@
       "title": "RFID-Lesegeräte – Aktionsmenü (⋯)",
       "w": 280,
       "x": 1520,
-      "y": 6240
-    },
-    "ReaderTypeDialog.dc.html": {
-      "h": 620,
-      "is_interactive": true,
-      "title": "RFID-Lesegeräte – Dialog: Typ ändern (Tweaks: blocked)",
-      "w": 560,
-      "x": 4760,
       "y": 6240
     },
     "ReaderUnlinkDialog.dc.html": {
@@ -341,9 +333,9 @@
     "n5": {
       "fill": "purple",
       "size": 24,
-      "text": "RFID-Lesegeräte\n• Gruppiert nach Einsatzort: Eingang & Theke / Schaltboxen\n• Online-Status + „zuletzt gesehen“ (braucht Heartbeat im Backend)\n• Schaltbox zeigt zugeordnetes Werkzeug, freie Schaltbox direkt zuordnen\n\nDetails\n• Offline-Banner mit Prüfschritten\n• Typ als Auswahlkarten, Speichern mit Bestätigung + Folgen\n• Letzte Lesevorgänge zur Fehlersuche\n• Tweaks → offline: Online-/Offline-Zustand umschalten\n\nDialoge\n• Socket-Name mit Formatprüfung und Hinweis auf Geräte-Konfiguration\n• Typwechsel/Löschen gesperrt, solange ein Werkzeug zugeordnet ist",
+      "text": "RFID-Lesegeräte\n• Gruppiert nach Einsatzort: Neue Geräte – Typ festlegen / Eingang & Theke / Schaltboxen\n• Online-Status + „zuletzt gesehen“ (braucht Heartbeat im Backend)\n• Schaltbox zeigt zugeordnetes Werkzeug, freie Schaltbox direkt zuordnen\n\nDetails\n• Offline-Banner mit Prüfschritten\n• Typ als Auswahlkarten, wirkt sofort beim Speichern – ohne Bestätigung\n• Letzte Lesevorgänge zur Fehlersuche\n• Tweaks → offline: Online-/Offline-Zustand umschalten\n• Tweaks → toolAssigned: Schaltbox mit Werkzeug – Typ und Löschen führen „Zum Werkzeug“\n\nDialoge\n• Name optional, Socket-Name als freier Text\n• Löschen gesperrt, solange ein Werkzeug zugeordnet ist",
       "w": 420,
-      "x": 6000,
+      "x": 5360,
       "y": 6240
     },
     "n6": {
@@ -437,7 +429,6 @@
     "ReaderAssignToolDialog.dc.html",
     "RfidReaderDetail.dc.html",
     "ReaderEditDialog.dc.html",
-    "ReaderTypeDialog.dc.html",
     "ReaderDeleteDialog.dc.html",
     "Styleguide.dc.html"
   ],
