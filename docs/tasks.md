@@ -94,7 +94,7 @@ Noch offen aus den Piloten:
 | Aufgabe | Notiz |
 | --- | --- |
 | Dialoge auf dem Handy | Formulardialoge sind auf dem Handy abgeschnitten: `minWidth: DIALOG_WIDTH.medium` (600 px) ragt bei 390 px links und rechts je 105 px über den Bildschirm – „Lesegerät bearbeiten“, „Werkzeug bearbeiten“, „Einweisungen eintragen“ (Browser-Check `certifiedBy` Pflicht, 09.12.2026), die Bestätigungsdialoge aus `shared/dialogs/confirm-action-dialog/confirm-action-dialog.service.ts` wie „RFID-Tag entfernen?“ und „Zuweisung aufheben“ (Browser-Check `/unassign` angleichen, 09.12.2026) und wohl alle mit `DIALOG_WIDTH`; in `shared/dialogs/dialog-constants.ts` und im Skill `portal-dialog` lösen, alle Dialoge auf dem Handy prüfen. Gefunden bei der Abnahme von R-6 (24.11.2026) |
-| Bestätigungsdialoge | Titel als Frage, Folgen erklären, beim Löschen Häkchen „nicht rückgängig“ oder den Namen eintippen (Prototyp `UserDeleteDialog`), ein gesperrter Zustand bietet den nächsten Schritt an |
+| Löschdialoge wie im Prototyp | „Benutzer löschen“, „Werkzeug löschen“ und „Lesegerät löschen“ nach den Artboards `UserDeleteDialog`, `ToolDeleteDialog` und `ReaderDeleteDialog` in [`prototype/`](prototype/): Titel als Frage mit dem Namen, die Folgen als Liste, Häkchen „nicht rückgängig“ – beim Werkzeug den Namen eintippen; der gesperrte Zustand bietet den nächsten Schritt an (wie heute). Danach die übrigen Bestätigungsdialoge: Titel als Frage, Folgen erklären |
 | Dunkel-Modus | Tokens sind mit `light-dark()` vorbereitet, der Umschalter fehlt; alle Seiten prüfen |
 | Tab-Leiste unten auf dem Handy | statt des Menü-Buttons, Prototyp „Übersicht – Mobil“ |
 | Sprachumschalter DE/EN | in der Seitenleiste |
