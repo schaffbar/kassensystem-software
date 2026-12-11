@@ -141,6 +141,13 @@ dd{margin:0 0 12px;font-weight:500}
         <button type="button" class="btn2" onClick="{{toHardware}}" style="align-self: flex-start">Hardware konfigurieren →</button>
       </section>
     </div>
+
+    <section aria-labelledby="danger" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px; max-width: 520px">
+        <h2 id="danger" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Gefahrenzone</h2>
+        <span style="color: var(--text-2)">Lena Hoffmann benutzt das Werkzeug gerade. Löschen geht erst, wenn es wieder ausgeschaltet ist.</span>
+      </div>
+    </section>
   </sc-if>
 
   <sc-if value="{{showCerts}}" hint-placeholder-val="{{false}}">
@@ -184,7 +191,7 @@ dd{margin:0 0 12px;font-weight:500}
       <section aria-labelledby="rfidcfg" style="flex: 1 1 380px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
         <h2 id="rfidcfg" style="margin: 0; font-size: 16px; font-weight: 700">RFID-Lesegerät</h2>
         <label class="field">Zugeordnete Schaltbox
-          <select><option>Schaltbox Lasercutter · 3C:71:BF:2A:90:14</option><option>Schaltbox 07 (frei) · 3C:71:BF:2A:91:02</option><option>Keine Zuordnung</option></select>
+          <select><option>Schaltbox Lasercutter · 3C:71:BF:2A:90:14</option><option>Schaltbox 07 · 3C:71:BF:2A:91:02</option></select>
         </label>
         <span style="font-size: 13px; color: var(--text-3); margin-top: -8px">Es werden nur Lesegeräte vom Typ „Schaltbox“ angezeigt, die noch keinem Werkzeug zugeordnet sind.</span>
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">

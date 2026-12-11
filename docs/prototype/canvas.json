@@ -317,7 +317,7 @@
     "n3": {
       "fill": "green",
       "size": 24,
-      "text": "Werkzeugübersicht\n• Umschalter Karten / Liste – Karten für den Überblick, Liste zum Vergleichen\n• Gruppiert nach Bereich, filterbar, durchsuchbar\n• Hardware-Lücken sichtbar („Ohne Schaltbox“, Relais gestört)\n\nDetails\n• Status + Einweisungspflicht im Seitenkopf\n• Hardware-Tab mit Online-Status, Befehlsvorschau und „Verbindung testen“\n\nDialoge\n• Einweisungspflicht als Auswahlkarten mit Erklärung\n• Bearbeiten warnt vor Folgen (Pflicht → x Personen gesperrt)\n• Einweisungen für mehrere Personen auf einmal, bereits Eingewiesene ausgegraut\n• Löschen: Name eintippen, gesperrt während Nutzung\n• Schaltbox trennen gesperrt, solange das Werkzeug läuft",
+      "text": "Werkzeugübersicht\n• Umschalter Karten / Liste – Karten für den Überblick, Liste zum Vergleichen\n• Gruppiert nach Bereich, filterbar, durchsuchbar\n• Hardware-Lücken sichtbar („Hardware einrichten“ mit Filter, Relais gestört) – kein Werkzeug bleibt absichtlich ohne\n\nDetails\n• Status + Einweisungspflicht im Seitenkopf\n• Hardware-Tab mit Online-Status, Befehlsvorschau und „Verbindung testen“; nur freie Schaltboxen zur Auswahl\n• Gefahrenzone, gesperrt während Nutzung\n\nDialoge\n• Einweisungspflicht als Auswahlkarten mit Erklärung\n• Bearbeiten warnt vor Folgen (Pflicht → x Personen gesperrt)\n• Einweisungen für mehrere Personen auf einmal, bereits Eingewiesene ausgegraut\n• Löschen: Name eintippen, gesperrt während Nutzung\n• Einweiser hinzufügen: nur Personen, die noch keine Einweiser sind – jede Person kann es werden\n• Schaltbox trennen gesperrt, solange das Werkzeug läuft",
       "w": 420,
       "x": 8880,
       "y": 3000

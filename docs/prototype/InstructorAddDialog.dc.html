@@ -71,12 +71,14 @@ class Component extends DCLogic {
     const sel = this.state.sel;
     const toggle = (n) => () => this.setState({ sel: sel.indexOf(n) >= 0 ? sel.filter((x) => x !== n) : sel.concat([n]) });
     const q = this.state.q.trim().toLowerCase();
+    // only people who are no instructor yet; anyone can become one – the filter is only a help
     const people = all
-      .filter((p) => !this.state.onlyCert || p.state === 'cert' || p.state === 'instructor')
+      .filter((p) => p.state !== 'instructor')
+      .filter((p) => !this.state.onlyCert || p.state === 'cert')
       .filter((p) => !q || p.name.toLowerCase().includes(q))
       .map((p) => {
-        const locked = p.state === 'instructor' || p.state === 'paused';
-        const checked = p.state === 'instructor' || sel.indexOf(p.name) >= 0;
+        const locked = false;
+        const checked = sel.indexOf(p.name) >= 0;
         return {
           ...p,
           locked,
@@ -85,8 +87,8 @@ class Component extends DCLogic {
           cursor: locked ? 'default' : 'pointer',
           bg: !locked && checked ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
           color: locked ? 'var(--text-3, #5F6B7D)' : 'var(--text, #0B1526)',
-          hasNote: locked,
-          note: p.state === 'instructor' ? 'Bereits Einweiser' : 'Erst reaktivieren'
+          hasNote: false,
+          note: ''
         };
       });
     const n = sel.length;

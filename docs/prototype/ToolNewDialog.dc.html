@@ -59,8 +59,8 @@
     </sc-if>
 
     <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Beschreibung <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">(optional)</span></span>
-      <textarea rows="3" maxlength="500" value="{{desc}}" onChange="{{setDesc}}" placeholder="Arbeitsfläche, geeignete Materialien, Sicherheitshinweise …" style="padding: 10px 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400; resize: vertical"></textarea>
-      <span style="align-self: flex-end; font-weight: 400; color: var(--text-3, #5F6B7D); font-variant-numeric: tabular-nums">{{descLen}} / 500</span>
+      <textarea rows="3" maxlength="255" value="{{desc}}" onChange="{{setDesc}}" placeholder="Arbeitsfläche, geeignete Materialien, Sicherheitshinweise …" style="padding: 10px 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400; resize: vertical"></textarea>
+      <span style="align-self: flex-end; font-weight: 400; color: var(--text-3, #5F6B7D); font-variant-numeric: tabular-nums">{{descLen}} / 255</span>
     </label>
   </div>
 

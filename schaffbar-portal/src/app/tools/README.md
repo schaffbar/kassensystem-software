@@ -12,21 +12,18 @@ deleted.
 
 ## Tool list
 
-- **Hardware set up** (2026-11-08) – "· N nicht eingerichtet" in the subtitle and a filter for it (not in the
-  prototype): no tool stays without switch box and relay on purpose; "Anlegen & Hardware einrichten" is left out for
-  now.
+- **Hardware set up** (2026-11-08) – "· N nicht eingerichtet" in the subtitle and a filter for it: no tool stays
+  without switch box and relay on purpose; "Anlegen & Hardware einrichten" is left out for now.
 
 ## Tool detail
 
-- **Description at most 255 characters** (2026-11-08) – `tool.description` is `VARCHAR(255)` (T-16); the prototype
-  says 500.
-- **Danger zone** (2026-11-10) – also on the tool's detail page, although the prototype has none there
-  (skill `portal-design`, "Detail page").
+- **Description at most 255 characters** (2026-11-08) – `tool.description` is `VARCHAR(255)` (T-16).
+- **Danger zone** (2026-11-10) – also on the tool's detail page (skill `portal-design`, "Detail page").
 - **Tab Hardware** (2026-11-09) – only free switch boxes and the tool's own are offered; "Relais entfernen …" with a
   confirmation instead of an option "--" in the type.
 - **Link to the tab Hardware** (2026-12-09) – `?tab=hardware` opens it; the reader detail leads there with "Zum
   Werkzeug" to disconnect a switch box (type locked, danger zone).
 - **Every person can become an instructor** (2026-11-09) – the filter "Nur Personen mit aktiver Einweisung" in the
   dialog "Einweiser hinzufügen" is only a help.
-- **"Einweiser hinzufügen" without locked rows** (2026-11-08) – only people who are no instructor yet appear – not
-  "Bereits Einweiser" or "Erst reaktivieren" as in the prototype.
+- **"Einweiser hinzufügen" without locked rows** (2026-11-08) – only people who are no instructor yet appear, none of
+  them locked.
