@@ -12,7 +12,6 @@ import { FormDialogHeaderComponent } from '../../../shared/dialogs/form-dialog-h
 import { RfidTagAssignmentStatus } from '../../../shared/models/rfid-tag-assignment-status';
 import { RfidTagAssignmentType } from '../../../shared/models/rfid-tag-assignment-type';
 import { RfidTagIdPipe } from '../../../shared/pipes/rfid-tag-id.pipe';
-import { RfidTagAssignmentTypeKeyPipe } from '../../rfid-tag-assignment-type-key.pipe';
 import { AssignRfidTagCommand, CancelRfidTagAssignmentCommand } from '../../rfid-tag-assignment.model';
 
 export interface AssignRfidTagDialogViewModel {
@@ -44,7 +43,6 @@ const STEPS: Step[] = ['choose', 'wait', 'done'];
     MatRadioModule,
     TranslatePipe,
     RfidTagIdPipe,
-    RfidTagAssignmentTypeKeyPipe,
   ],
   host: { class: 'form-dialog' },
 })
@@ -63,8 +61,15 @@ export class AssignRfidTagDialogComponent {
 
   protected readonly assignmentTypes = [RfidTagAssignmentType.Temporary, RfidTagAssignmentType.Fixed].map((type) => ({
     type,
+    labelKey: `users.dialogs.assignRfidTag.types.${type}`,
     descriptionKey: `users.dialogs.assignRfidTag.descriptions.${type}`,
   }));
+
+  // the kind in full ("Fester Tag") – the short "Fest" is for badges
+  protected readonly assignmentTypeKey = computed(() => {
+    const assignment = this.rfidTagAssignment();
+    return assignment ? `users.dialogs.assignRfidTag.types.${assignment.assignmentType}` : '';
+  });
 
   private readonly model = signal<AssignRfidTagFormModel>({ assignmentType: RfidTagAssignmentType.Temporary });
   protected readonly assignmentForm = form(this.model);

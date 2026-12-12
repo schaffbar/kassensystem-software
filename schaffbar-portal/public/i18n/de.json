@@ -276,9 +276,9 @@
         }
       },
       "unassignRfidTag": {
-        "title": "RFID-Tag entfernen?",
+        "title": "Zuweisung aufheben?",
         "message": "Der Tag wird wieder frei und kann jemand anderem zugewiesen werden.",
-        "confirm": "Tag entfernen"
+        "confirm": "Zuweisung aufheben"
       },
       "assignRfidTag": {
         "title": "RFID-Tag zuweisen",
@@ -290,6 +290,10 @@
           "done": "Fertig"
         },
         "question": "Welche Art von Tag?",
+        "types": {
+          "TEMPORARY": "Leihtag",
+          "FIXED": "Fester Tag"
+        },
         "descriptions": {
           "TEMPORARY": "Nur für diesen Besuch. Wird beim Gehen an der Theke zurückgegeben.",
           "FIXED": "Gehört der Person dauerhaft, z. B. für Vereinsmitglieder und Stammgäste."
@@ -363,7 +367,7 @@
           "cancelAssignment": "Zuweisung abbrechen",
           "none": "Kein RFID-Tag zugewiesen.",
           "assign": "RFID-Tag zuweisen …",
-          "unassign": "Tag entfernen …"
+          "unassign": "Zuweisung aufheben …"
         },
         "headers": {
           "toolCertifications": "Einweisungen"
@@ -465,7 +469,7 @@
       "createUser": "{{name}} hinzugefügt",
       "updateUser": "{{name}} gespeichert",
       "deleteUser": "{{name}} gelöscht",
-      "unassignRfidTag": "RFID-Tag entfernt",
+      "unassignRfidTag": "Zuweisung aufgehoben",
       "closeWorkshopSession": "Sitzung beendet & abgerechnet"
     }
   },
@@ -753,7 +757,7 @@
         "confirm": "RFID-Tag löschen"
       },
       "unassignRfidTag": {
-        "title": "Zuweisung aufheben",
+        "title": "Zuweisung aufheben?",
         "message": "Danach kann die Person weder einchecken noch Werkzeuge freischalten, bis ein neuer Tag zugewiesen ist. Der Tag wird wieder frei.",
         "confirm": "Zuweisung aufheben"
       }
@@ -819,7 +823,7 @@
           "fixedLabel": "Fest:",
           "fixed": "gehört der Person dauerhaft, z. B. Mitglieder.",
           "temporaryLabel": "Leihtag:",
-          "temporary": "für Gäste, wird beim Auschecken am „Türwächter Ausgang“ zurückgegeben."
+          "temporary": "für Gäste, wird beim Gehen an der Theke zurückgegeben."
         }
       }
     },
@@ -861,7 +865,7 @@
       "rfid_tag_register": "Nimmt neue Tags ins System auf.",
       "rfid_tag_assigner": "Weist einen Tag der Person zu, die gerade darauf wartet.",
       "gate_keeper_in": "Checkt Personen beim Betreten der Werkstatt ein.",
-      "gate_keeper_out": "Checkt Personen beim Verlassen aus und bucht Leihtags zurück.",
+      "gate_keeper_out": "Checkt Personen beim Verlassen aus.",
       "switch_box": "Gibt ein Werkzeug nur mit gültiger Einweisung frei."
     },
     "pages": {

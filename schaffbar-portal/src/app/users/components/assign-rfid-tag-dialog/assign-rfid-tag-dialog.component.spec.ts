@@ -81,7 +81,7 @@ describe('AssignRfidTagDialogComponent', () => {
     await (
       await loader.getHarness(MatRadioGroupHarness)
     ).checkRadioButton({
-      label: /users.chips.userDetails.rfidTags.fixed/,
+      label: /users.dialogs.assignRfidTag.types.FIXED/,
     });
 
     await requestTag();

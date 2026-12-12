@@ -27,7 +27,7 @@
                 [class.selected]="assignmentForm.assignmentType().value() === option.type"
                 [value]="option.type">
                 <span class="radio-card-text">
-                  <span class="radio-card-label">{{ option.type | rfidTagAssignmentTypeKey | translate }}</span>
+                  <span class="radio-card-label">{{ option.labelKey | translate }}</span>
                   <span class="radio-card-description">{{ option.descriptionKey | translate }}</span>
                 </span>
               </mat-radio-button>
@@ -52,10 +52,7 @@
         <span class="reader-icon" aria-hidden="true"><mat-icon>sensors</mat-icon></span>
         <span class="result-title">
           @if (assignment) {
-            {{
-              'users.dialogs.assignRfidTag.waiting.title'
-                | translate: { type: (assignment.assignmentType | rfidTagAssignmentTypeKey | translate) }
-            }}
+            {{ 'users.dialogs.assignRfidTag.waiting.title' | translate: { type: (assignmentTypeKey() | translate) } }}
           } @else {
             {{ 'users.dialogs.assignRfidTag.waiting.requesting' | translate }}
           }
@@ -87,8 +84,7 @@
             <span class="mono tag-id">{{ assignment.rfidTagId ?? '' | rfidTagId }}</span>
             {{
               'users.dialogs.assignRfidTag.done.message'
-                | translate
-                  : { name: userName(), type: (assignment.assignmentType | rfidTagAssignmentTypeKey | translate) }
+                | translate: { name: userName(), type: (assignmentTypeKey() | translate) }
             }}
           </span>
         }

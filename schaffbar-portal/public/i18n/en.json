@@ -276,9 +276,9 @@
         }
       },
       "unassignRfidTag": {
-        "title": "Remove RFID tag?",
+        "title": "Clear assignment?",
         "message": "The tag becomes free again and can be assigned to someone else.",
-        "confirm": "Remove tag"
+        "confirm": "Clear assignment"
       },
       "assignRfidTag": {
         "title": "Assign RFID tag",
@@ -290,6 +290,10 @@
           "done": "Done"
         },
         "question": "Which type of tag?",
+        "types": {
+          "TEMPORARY": "Loan tag",
+          "FIXED": "Fixed tag"
+        },
         "descriptions": {
           "TEMPORARY": "Only for this visit. Returned at the counter when leaving.",
           "FIXED": "Belongs to the person permanently, e.g. for club members and regulars."
@@ -363,7 +367,7 @@
           "cancelAssignment": "Cancel assignment",
           "none": "No RFID tag assigned.",
           "assign": "Assign RFID tag …",
-          "unassign": "Remove tag …"
+          "unassign": "Clear assignment …"
         },
         "headers": {
           "toolCertifications": "Certifications"
@@ -465,7 +469,7 @@
       "createUser": "{{name}} added",
       "updateUser": "{{name}} saved",
       "deleteUser": "{{name}} deleted",
-      "unassignRfidTag": "RFID tag removed",
+      "unassignRfidTag": "Assignment cleared",
       "closeWorkshopSession": "Session closed & billed"
     }
   },
@@ -753,9 +757,9 @@
         "confirm": "Delete RFID Tag"
       },
       "unassignRfidTag": {
-        "title": "Clear Assignment",
+        "title": "Clear assignment?",
         "message": "Afterwards the person can neither check in nor unlock tools until a new tag is assigned. The tag becomes free again.",
-        "confirm": "Clear Assignment"
+        "confirm": "Clear assignment"
       }
     },
     "states": {
@@ -819,7 +823,7 @@
           "fixedLabel": "Fixed:",
           "fixed": "belongs to the person permanently, e.g. members.",
           "temporaryLabel": "Loan tag:",
-          "temporary": "for guests, returned when checking out at the \"Gate Keeper Out\"."
+          "temporary": "for guests, returned at the counter when leaving."
         }
       }
     },
@@ -861,7 +865,7 @@
       "rfid_tag_register": "Adds new tags to the system.",
       "rfid_tag_assigner": "Assigns a tag to the person who is waiting for it.",
       "gate_keeper_in": "Checks people in when they enter the workshop.",
-      "gate_keeper_out": "Checks people out when they leave and returns loan tags.",
+      "gate_keeper_out": "Checks people out when they leave.",
       "switch_box": "Releases a tool only with a valid certification."
     },
     "pages": {
