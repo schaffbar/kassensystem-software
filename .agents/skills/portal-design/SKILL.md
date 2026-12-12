@@ -7,10 +7,11 @@ description: The design system of schaffbar-portal (Angular 22, Angular Material
 
 The design comes from the prototype in [`docs/prototype/`](../../../docs/prototype/) (one artboard `<Page>.dc.html`
 per page and dialog, how to read one in its `README.md`; clickable in the artifact
-<https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM>, kept equal by the skill `prototype-sync`), derived from the website schaffbar-bb.de: dark navy, the neon green of
-the logo, blue / amber / orange accents. This skill is the design and its Angular side: principles, which token, which
-building block, which layout. Where the portal deviates from the prototype on purpose, it is recorded in the
-`README.md` of its feature (`src/app/<feature>/README.md`) – read it before "fixing" a page towards the prototype.
+<https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM>, kept equal by the skill `prototype-sync`), derived from
+the website schaffbar-bb.de: dark navy, the neon green of the logo, blue / amber / orange accents. This skill is the
+design and its Angular side: principles, which token, which building block, which layout. A decision about a page is
+recorded in the `README.md` of its feature (`src/app/<feature>/README.md`) and carried into the artboard; where the two
+disagree, the README wins – read it before "fixing" a page towards the prototype.
 
 Reference pages:
 
@@ -28,7 +29,8 @@ Reference pages:
   dialogs; a note at the end of the row lists the main changes.
 - The files in `docs/prototype/` are the source; read them as text (placeholders `{{…}}`, states as `sc-if`, see its
   `README.md`). Only the artifact renders them.
-- **Play** (blue icon on an artboard, in the artifact) makes it clickable: navigation, tabs, filters, search, ⋯ menus and dialogs.
+- **Play** (blue icon on an artboard, in the artifact) makes it clickable: navigation, tabs, filters, search, ⋯ menus
+  and dialogs.
 - **Tweaks** on an artboard: `dark` (dark mode), `tab` (the tab a detail page shows on the canvas), states of a page
   (`offline`, `toolAssigned`, `sessionState`, `waitingForTag`), dialog variants (`action`, `blocked`, `inUse`,
   `state`, `overMidnight`).
@@ -65,9 +67,9 @@ Reference pages:
 3. **Check the data.** What the backend does not deliver yet is left out, not faked. Collect the gaps and ask before
    building when the prototype contradicts the backend (e.g. "close the session" while the backend forbids it).
 4. Record every decision with its date in the feature's `README.md` (`src/app/<feature>/README.md`, under its
-   page), backend gaps in [`docs/tasks.md`](../../../docs/tasks.md) ("Backend-Funktionen für das
-   Portal"), rules the portal checks for the backend in the
-   aggregate's `README.md` ("Enforced only in the portal").
+   page) and change the artboard in `docs/prototype/` to match (skill `prototype-sync`), backend gaps in
+   [`docs/tasks.md`](../../../docs/tasks.md) ("Backend-Funktionen für das Portal"), rules the portal checks for the
+   backend in the aggregate's `README.md` ("Enforced only in the portal").
 5. Look at it in the browser on desktop and phone (skill `portal-verify-ui`).
 
 ## Tokens

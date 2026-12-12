@@ -32,7 +32,7 @@ Reference features:
 
 ```
 src/app/<feature>/
-  README.md                       what was decided about its pages, above all deviations from the prototype
+  README.md                       what was decided about its pages
   <entity>.model.ts               feature model, rules (pure functions), commands
   <entity>.mapper.ts (+ .spec)    API model → feature model, command → request
   <entities>.store.ts (+ .spec)   list store (signalStore, providedIn: 'root' when several pages share it)
@@ -49,7 +49,8 @@ src/app/<feature>/
     <name>/                       dumb components, form dialogs (<name>-form/)
 ```
 
-The feature's `README.md` holds only decisions someone could get wrong – above all a deviation from the prototype.
+The feature's `README.md` holds only decisions someone could get wrong; one that changes the design goes into its
+artboard in `docs/prototype/` too (skill `prototype-sync`).
 Not recorded: standard behaviour (a dialog with one button, the list stays open after creating) and what the page does
 not have ("no filter …", "without …") – the prototype shows what is there. The README is read before every change and
 stays short.

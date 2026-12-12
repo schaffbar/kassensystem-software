@@ -22,8 +22,9 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
   `portal-dialog`, `portal-form`, `portal-design` – the ones the change touches – and `portal-testing` right before
   you write a spec;
 - for a business rule: `.agents/skills/business-rule/SKILL.md`, section "3. Portal" is your order of work;
-- the `README.md` of every feature you change (`schaffbar-portal/src/app/<feature>/README.md`) – a deviation from the
-  prototype recorded there stays;
+- the `README.md` of every feature you change (`schaffbar-portal/src/app/<feature>/README.md`) – a decision recorded
+  there wins over the prototype; a decision you record that changes the design, you also make in its artboard in
+  `docs/prototype/` – publishing it to the artifact is the maintainer's (skill `prototype-sync`);
 - the backend's controller and `…ApiModel.java` for every endpoint you call (skill `portal-api`, "Before writing code").
 
 ## Work

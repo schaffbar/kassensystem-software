@@ -17,8 +17,9 @@ empty or has an open question, or when section 4 is already filled (ask whether 
 - `.agents/skills/portal-verify-ui/SKILL.md` – how you work, as a file; `docs/playwright-wsl.md` if the
   browser does not start;
 - `.agents/skills/portal-design/SKILL.md`, "What to look for" in `portal-verify-ui` – what counts as a finding;
-- the `README.md` of every feature the task touches (`schaffbar-portal/src/app/<feature>/README.md`) – a deviation
-  from the prototype recorded there is not a finding.
+- the `README.md` of every feature the task touches (`schaffbar-portal/src/app/<feature>/README.md`) – where the page
+  follows a decision recorded there and the prototype does not, the artboard is out of date: name it, it is not a
+  finding against the page.
 
 ## Work
 

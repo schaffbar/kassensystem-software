@@ -20,7 +20,7 @@ session. Read every skill you need as a file, even if it is not offered by your 
 - `AGENTS.md`, `schaffbar-backend/AGENTS.md`, `schaffbar-portal/AGENTS.md`;
 - `docs/tasks.md` (where the task comes from) and the decisions – the ADRs in `docs/adr/`, the "Why" below the
   rules of the aggregate READMEs, the `README.md` of the portal features (`schaffbar-portal/src/app/<feature>/`): a
-  decision recorded there is decided, do not ask it again; a deviation from the prototype recorded there stays;
+  decision recorded there is decided, do not ask it again, and it wins over the prototype;
 - the `README.md` of every aggregate the task touches
   (`schaffbar-backend/core-pos/src/main/java/de/schaffbar/core_pos/domain/<aggregate>/README.md`);
 - for a business rule: `.agents/skills/business-rule/SKILL.md` – its section "The contract" is the list of what the

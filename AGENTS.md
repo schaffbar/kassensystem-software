@@ -82,6 +82,6 @@ A decision is recorded with its date where the next person – or agent – work
 | consequences for several parts, an alternative ruled out (a building block, a contract, the pipeline) | an ADR in `docs/adr/` – English, `docs/adr/README.md` |
 | a convention – how something is built here | the rule in its skill, the reason in one sentence |
 | a business decision of the backend – an accepted risk, a path chosen, a value | `- Why: …` below its rule in the aggregate `README.md` (skill `backend-aggregate`, "README") |
-| what the portal shows, above all a deviation from the prototype | the feature's `README.md`, `schaffbar-portal/src/app/<feature>/README.md` |
+| what the portal shows | the feature's `README.md`, `schaffbar-portal/src/app/<feature>/README.md`; a change of the design also in its artboard in `docs/prototype/` (skill `prototype-sync`) |
 
 A changed decision replaces the old one (both dates); an ADR is not rewritten but replaced by a new one.
