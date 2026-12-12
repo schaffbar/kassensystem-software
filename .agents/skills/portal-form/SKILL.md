@@ -143,8 +143,9 @@ protected readonly toolForm = form(this.model, (schema) => {
   Cancel is always `shared.actions.cancel` – in a form dialog `[mat-dialog-close]="undefined"` (skill `portal-dialog`).
 - **A form in a card** shows cancel and save only after a change: `isDirty = computed(…)` compares the model with
   `to<Name>FormModel(input)`; cancel sets the model back and calls `xyzForm().reset()` (`discardWlanRelaisChanges`).
-- **A form dialog that edits many fields** counts the unsaved changes next to the buttons ("2 ungespeicherte
-  Änderungen") and enables save only after a change – `changedFieldsCount` in `update-user-form`.
+- **A form dialog that edits several fields** counts the unsaved changes next to the buttons ("2 ungespeicherte
+  Änderungen", keys `shared.dialogs.unsavedChanges.*`) and enables save only after a change – `changedFieldsCount` in
+  `update-user-form` and `update-tool-form`.
 
 ## Saving
 
@@ -199,6 +200,6 @@ protected saveUser(): void {
       in `mat-error`; optional fields marked "(optional)"
 - [ ] Save `type="submit"`, all other buttons `type="button"`; button texts as in the table
 - [ ] `submit(…)` builds a typed command and closes / emits it; empty optional text → `undefined`
-- [ ] Many fields: summary "Bitte N Felder prüfen"; editing many fields: counter of unsaved changes
+- [ ] Many fields: summary "Bitte N Felder prüfen"; editing several fields: counter of unsaved changes
 - [ ] New texts (labels, errors, hints) in `de.json` and `en.json`
 - [ ] Spec with Material harnesses (skill `portal-testing`)
