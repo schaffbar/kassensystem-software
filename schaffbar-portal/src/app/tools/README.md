@@ -3,9 +3,10 @@
 The list of tools and the detail page of a tool with its certifications, instructors and hardware (switch box, WLAN
 relay).
 
-What the user sees in this feature and was decided – above all where the portal differs from the prototype. Read
-it before changing a page towards the prototype: a deviation recorded here stays. How it is built is in the skills
-(`.agents/skills/portal-…`); a rule of the backend is in the `README.md` of its aggregate.
+What the user sees in this feature and was decided. A decision that changes the design is carried into the prototype
+too (`docs/prototype/`, skill `prototype-sync`); where the two disagree, this file wins and the artboard is out of
+date. How it is built is in the skills (`.agents/skills/portal-…`); a rule of the backend is in the `README.md` of
+its aggregate.
 
 A new decision comes with its date under its page; a changed one replaces the old (both dates), a revoked one is
 deleted.
