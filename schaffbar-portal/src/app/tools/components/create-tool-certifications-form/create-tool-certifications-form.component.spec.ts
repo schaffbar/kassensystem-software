@@ -73,14 +73,14 @@ describe('CreateToolCertificationsFormComponent', () => {
   describe('with instructors', () => {
     beforeEach(() => setUp(data));
 
-    it('should offer the instructors and the people without certification, sorted by name', async () => {
+    it('should offer the instructors and the people without certification, sorted by last name', async () => {
       const certifier = await loader.getHarness(MatSelectHarness);
       await certifier.open();
       expect(await Promise.all((await certifier.getOptions()).map((option) => option.getText()))).toEqual([
         'Lena Hoffmann',
         'Paul Richter',
       ]);
-      expect(texts('.candidate-name')).toEqual(['Sophie Wagner', 'Tim Schröder']);
+      expect(texts('.candidate-name')).toEqual(['Tim Schröder', 'Sophie Wagner']);
     });
 
     it('should search by name and e-mail address', async () => {

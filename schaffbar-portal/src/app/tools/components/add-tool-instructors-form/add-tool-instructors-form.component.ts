@@ -12,6 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormDialogHeaderComponent } from '../../../shared/dialogs/form-dialog-header/form-dialog-header.component';
 import { ToolCertificationStatus } from '../../../shared/models/tool-certification-status';
 import { AddToolInstructorsCommand } from '../../tool.model';
+import { byLastName } from '../../user.model';
 
 export interface InstructorCandidateViewModel {
   id: string;
@@ -63,7 +64,7 @@ export class AddToolInstructorsFormComponent {
         initials: toInitials(candidate),
         certificationKey: toCertificationKey(candidate),
       }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      .sort(byLastName);
   });
 
   // --------------------------------------------------------------------------

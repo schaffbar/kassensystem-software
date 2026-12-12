@@ -101,6 +101,23 @@ describe('ToolDetailTabCertificationsComponent', () => {
     ]);
   });
 
+  it('should sort the certifications by last name, a deleted person last', async () => {
+    const toolCertifications = storeMock['toolCertifications'] as WritableSignal<ToolCertification[]>;
+    // Lena Hoffmann comes after Mia Fischer – by first name it would be the other way round
+    toolCertifications.set([
+      certifications[1],
+      { ...certifications[0], id: 'cert-3', customerId: 'user-1' },
+      certifications[0],
+    ]);
+    await fixture.whenStable();
+
+    expect(
+      certificationsComponent()
+        .certifications()
+        .map((certification) => certification.userName),
+    ).toEqual(['Mia Fischer', 'Lena Hoffmann', null]);
+  });
+
   // TC-9: certifiedBy keeps the id of an instructor who was deleted
   it('should show no instructor name when the instructor was deleted', async () => {
     const toolCertifications = storeMock['toolCertifications'] as WritableSignal<ToolCertification[]>;

@@ -87,8 +87,7 @@ export class ToolCertificationsComponent {
         canPause: canPauseToolCertification(certification.status),
         canReactivate: canReactivateToolCertification(certification.status),
         canRevoke: canRevokeToolCertification(certification.status),
-      }))
-      .sort((a, b) => (a.userName ?? '').localeCompare(b.userName ?? '', 'de'));
+      }));
   });
 
   // --------------------------------------------------------------------------

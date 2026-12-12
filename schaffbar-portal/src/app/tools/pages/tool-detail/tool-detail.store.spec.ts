@@ -184,6 +184,22 @@ describe('ToolDetailStore', () => {
     expect(store.certifiableUsers().map((user) => user.id)).toEqual(['user-3']);
   });
 
+  it('should list the instructors by last name', async () => {
+    store.setToolId('tool-1');
+    trigger();
+    expectToolRequest().flush({ ...tool, instructors: ['user-2', 'user-3'] });
+    expectCertificationsRequest().flush([]);
+    expectRfidReadersRequest().flush(rfidReaders);
+    // by first name Anna would come first
+    expectUsersRequest().flush([
+      customerFixture({ id: 'user-2', firstName: 'Anna', lastName: 'Weber' }),
+      customerFixture({ id: 'user-3', firstName: 'Paul', lastName: 'Richter' }),
+    ]);
+    await settle();
+
+    expect(store.instructors().map((user) => user.id)).toEqual(['user-3', 'user-2']);
+  });
+
   it('should count the certifications of each instructor and add the own certification of each candidate', async () => {
     store.setToolId('tool-1');
     trigger();

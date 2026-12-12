@@ -77,8 +77,8 @@ describe('AddToolInstructorsFormComponent', () => {
     await fixture.whenStable();
   }
 
-  it('should show only the people with an active certification, sorted by name', () => {
-    expect(texts('.candidate-name')).toEqual(['Jonas Weber', 'Mia Fischer']);
+  it('should show only the people with an active certification, sorted by last name', () => {
+    expect(texts('.candidate-name')).toEqual(['Mia Fischer', 'Jonas Weber']);
     expect(texts('.candidate-meta')).toEqual([
       'tools.dialogs.addInstructors.certifiedSince',
       'tools.dialogs.addInstructors.certifiedSince',
@@ -89,10 +89,12 @@ describe('AddToolInstructorsFormComponent', () => {
     await (await loader.getHarness(MatCheckboxHarness.with({ selector: '.only-certified' }))).uncheck();
     await fixture.whenStable();
 
-    expect(texts('.candidate-name')).toEqual(['Anna Becker', 'Felix Lang', 'Jonas Weber', 'Mia Fischer']);
-    expect(texts('.candidate-meta').slice(0, 2)).toEqual([
+    expect(texts('.candidate-name')).toEqual(['Anna Becker', 'Mia Fischer', 'Felix Lang', 'Jonas Weber']);
+    expect(texts('.candidate-meta')).toEqual([
       'tools.dialogs.addInstructors.paused',
+      'tools.dialogs.addInstructors.certifiedSince',
       'tools.dialogs.addInstructors.notCertified',
+      'tools.dialogs.addInstructors.certifiedSince',
     ]);
   });
 
@@ -116,7 +118,7 @@ describe('AddToolInstructorsFormComponent', () => {
     await fixture.whenStable();
 
     expect(input.value).toBe('');
-    expect(texts('.candidate-name')).toEqual(['Jonas Weber', 'Mia Fischer']);
+    expect(texts('.candidate-name')).toEqual(['Mia Fischer', 'Jonas Weber']);
   });
 
   it('should add nothing before a person is selected', () => {

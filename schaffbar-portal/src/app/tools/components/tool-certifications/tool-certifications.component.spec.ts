@@ -21,8 +21,8 @@ describe('ToolCertificationsComponent', () => {
     certifiedAt: new Date('2025-09-04T10:00:00Z'),
     ...overrides,
   });
+  // in the order the page passes them (sorted by last name)
   const certifications = [
-    row({}),
     row({ customerId: 'user-2', userName: 'Anna Becker', status: ToolCertificationStatus.Paused }),
     row({
       customerId: 'user-3',
@@ -30,6 +30,7 @@ describe('ToolCertificationsComponent', () => {
       status: ToolCertificationStatus.Revoked,
       certifierName: null,
     }),
+    row({}),
   ];
 
   let fixture: ComponentFixture<ToolCertificationsComponent>;
@@ -83,7 +84,7 @@ describe('ToolCertificationsComponent', () => {
     await fixture.whenStable();
   }
 
-  it('should list the certifications sorted by person, with the instructor and the state', () => {
+  it('should list the certifications in the given order, with the instructor and the state', () => {
     expect(texts('td.person')).toEqual(['Anna Becker', 'Ben Hartmann', 'Mia Fischer']);
     expect(fixture.nativeElement.querySelector('td.person a').getAttribute('href')).toBe('/users/user-2');
     expect(texts('td.mat-column-certifiedBy')).toEqual(['Lena Hoffmann', '–', 'Lena Hoffmann']);

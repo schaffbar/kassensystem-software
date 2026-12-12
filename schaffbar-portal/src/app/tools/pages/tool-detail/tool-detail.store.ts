@@ -32,7 +32,7 @@ import {
   UpdateToolCommand,
 } from '../../tool.model';
 import { toUser } from '../../user.mapper';
-import { InstructorCandidate, ToolInstructor } from '../../user.model';
+import { byLastName, InstructorCandidate, ToolInstructor } from '../../user.model';
 
 interface ToolDetailState {
   toolId: string | null;
@@ -75,6 +75,7 @@ export const ToolDetailStore = signalStore(
     const instructors = computed<ToolInstructor[]>(() =>
       users()
         .filter((user) => instructorIds().has(user.id))
+        .sort(byLastName)
         .map((user) => ({
           ...user,
           certificationsGiven: toolCertifications().filter((certification) => certification.certifiedBy === user.id)

@@ -11,6 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormDialogHeaderComponent } from '../../../shared/dialogs/form-dialog-header/form-dialog-header.component';
 import { BatchCreateToolCertificationsCommand } from '../../tool-certification.model';
+import { byLastName } from '../../user.model';
 
 export interface PersonOptionViewModel {
   id: string;
@@ -50,7 +51,7 @@ export class CreateToolCertificationsFormComponent {
     MatDialogRef<CreateToolCertificationsFormComponent, BatchCreateToolCertificationsCommand>,
   );
 
-  protected readonly certifiers = this.data.certifiers.map(toOption).sort(byName);
+  protected readonly certifiers = this.data.certifiers.map(toOption).sort(byLastName);
 
   // a single instructor is preselected
   protected readonly certifierId = signal<string | null>(
@@ -59,7 +60,7 @@ export class CreateToolCertificationsFormComponent {
   protected readonly searchText = signal('');
   protected readonly selectedIds = signal<readonly string[]>([]);
 
-  private readonly candidates = this.data.candidates.map(toOption).sort(byName);
+  private readonly candidates = this.data.candidates.map(toOption).sort(byLastName);
 
   protected readonly shownCandidates = computed(() => {
     const searchText = this.searchText().trim().toLowerCase();
@@ -122,7 +123,3 @@ function toOption(person: PersonOptionViewModel): PersonOptionViewModel & { name
 
 // ----------------------------------------------------------------------------
 // helper
-
-function byName(a: { name: string }, b: { name: string }): number {
-  return a.name.localeCompare(b.name, 'de');
-}

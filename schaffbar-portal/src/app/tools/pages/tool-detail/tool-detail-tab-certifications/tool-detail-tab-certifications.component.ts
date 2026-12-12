@@ -19,7 +19,7 @@ import {
   RevokeToolCertificationCommand,
   ToolCertification,
 } from '../../../tool-certification.model';
-import { User } from '../../../user.model';
+import { byLastName, User } from '../../../user.model';
 import { ToolDetailStore } from '../tool-detail.store';
 
 @Component({
@@ -88,8 +88,15 @@ function toToolCertificationRowViewModels(
   certifications: ToolCertification[],
   users: User[],
 ): ToolCertificationRowViewModel[] {
+  const usersById = new Map(users.map((user) => [user.id, user]));
   const userNames = new Map(users.map((user) => [user.id, `${user.firstName} ${user.lastName}`]));
-  return certifications.map((certification) => ({
+  // by last name; a deleted person at the end
+  const sorted = [...certifications].sort((a, b) => {
+    const userA = usersById.get(a.customerId);
+    const userB = usersById.get(b.customerId);
+    return userA && userB ? byLastName(userA, userB) : Number(!userA) - Number(!userB);
+  });
+  return sorted.map((certification) => ({
     customerId: certification.customerId,
     toolId: certification.toolId,
     userName: userNames.get(certification.customerId) ?? null,

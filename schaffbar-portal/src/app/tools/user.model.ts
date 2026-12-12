@@ -7,6 +7,10 @@ export interface User {
   email: string;
 }
 
+export function byLastName(a: Pick<User, 'firstName' | 'lastName'>, b: Pick<User, 'firstName' | 'lastName'>): number {
+  return a.lastName.localeCompare(b.lastName, 'de') || a.firstName.localeCompare(b.firstName, 'de');
+}
+
 // ----------------------------------------------------------------------------
 // instructors
 
