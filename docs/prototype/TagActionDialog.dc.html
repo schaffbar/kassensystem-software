@@ -69,7 +69,7 @@ class Component extends DCLogic {
     const action = this.props.action ?? 'deactivate';
     // without props (canvas) an example that fits the action: only a deactivated tag is reactivated or deleted
     const example = {
-      deactivate: { tagId: '04A3 1F9C', tagMeta: 'Fester Tag · Anna Becker', userName: 'Anna Becker' },
+      deactivate: { tagId: '04A3 1F9C', tagMeta: 'Fest · Anna Becker', userName: 'Anna Becker' },
       reactivate: { tagId: '04D5 6B11', tagMeta: 'Deaktiviert am 14.08.2026', userName: '' },
       delete: { tagId: '04D5 6B11', tagMeta: 'Deaktiviert am 14.08.2026', userName: '' }
     }[action];

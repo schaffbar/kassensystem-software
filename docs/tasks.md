@@ -105,6 +105,9 @@ Noch offen aus den Piloten:
 | ⋯-Menü der Werkzeugliste | „Bearbeiten …“ und „Einweisungen eintragen …“ – die Dialoge gibt es auf der Detailseite |
 | Personenauswahl zusammenführen | „Einweisungen eintragen“ und „Einweiser hinzufügen“ haben je eine eigene Suche mit Häkchen-Liste – eine gemeinsame dumb component mit ViewModel; wer wählbar ist, entscheidet weiter der Store. Ob nicht wählbare Personen ausgegraut erscheinen (Prototyp) oder fehlen (heute, siehe Entscheidung „Einweiser hinzufügen“), vorher klären |
 | Socket-Name in der Lesegeräteliste | aus der Tabelle der Schaltboxen und aus den Karten entfernen, wie im Prototyp |
+| Reihenfolge der Gerätetypen | auf der Detailseite eines Lesegeräts im Ablauf: Türwächter Eingang, Türwächter Ausgang, RFID-Tag-Register, RFID-Tag-Zuweiser, Schaltbox – heute in der Reihenfolge des Enums (Prototyp `RfidReaderDetail`) |
+| Leihtag seit … | in der Liste RFID-Tags für heute die Uhrzeit, sonst das Datum (`timeWithDay`) – heute nur das Datum |
+| Styleguide-Artboard | `Styleguide.dc.html` neu: die Tokens hell und dunkel aus `styles.scss`, die Badges mit Ton und Symbol des Portals, Snackbar ohne Button, die Bausteine aus `shared/components/` (Seitenkopf, Leerzustand, Kennzahl, „Braucht Aufmerksamkeit“, Gefahrenzone) |
 | Weitere Filter | z. B. „Unter 18“, „Ohne RFID-Tag“ in der Benutzerliste – nach Bedarf |
 
 ## Backend-Funktionen für das Portal

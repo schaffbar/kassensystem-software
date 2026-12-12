@@ -51,7 +51,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   <div style="display: flex; flex-direction: column; gap: 4px">
     <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
     <a class="navlink on" href="RfidTags.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
-    <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFB039; color: #071021; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="1 Warnung">1</span></a>
+    <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span></a>
   </div>
 </nav>
 
@@ -162,7 +162,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
       <section aria-labelledby="legend" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px">
         <h2 id="legend" style="margin: 0; font-size: 15px; font-weight: 700">Fest oder Leihtag?</h2>
         <span style="color: var(--text-2)"><strong>Fest:</strong> gehört der Person dauerhaft, z. B. Mitglieder.</span>
-        <span style="color: var(--text-2)"><strong>Leihtag:</strong> für Gäste, wird beim Auschecken am „Tor Ausgang“ zurückgegeben.</span>
+        <span style="color: var(--text-2)"><strong>Leihtag:</strong> für Gäste, wird beim Gehen an der Theke zurückgegeben.</span>
       </section>
     </aside>
   </div>
@@ -197,8 +197,8 @@ class Component extends DCLogic {
       { id: '04A9 E614', state: 'assigned', user: 'Jonas Weber', kind: 'Fest', since: '11.11.2025' },
       { id: '0491 AA27', state: 'assigned', user: 'Lena Hoffmann', kind: 'Fest', since: '08.01.2025' },
       { id: '04C1 D533', state: 'assigned', user: 'Mia Fischer', kind: 'Fest', since: '20.05.2025' },
-      { id: '1D20 88A4', label: 'T-01', state: 'assigned', user: 'Sophie Wagner', kind: 'Leihtag', since: 'heute 15:10' },
-      { id: '1D20 88B9', label: 'T-03', state: 'assigned', user: 'Elias Braun', kind: 'Leihtag', since: 'heute 15:15' },
+      { id: '1D20 88A4', label: 'T-01', state: 'assigned', user: 'Sophie Wagner', kind: 'Leihtag', since: '15:10' },
+      { id: '1D20 88B9', label: 'T-03', state: 'assigned', user: 'Elias Braun', kind: 'Leihtag', since: '15:15' },
       { id: '1D20 8902', label: 'T-02', state: 'free', note: 'Im Leihtag-Kasten' },
       { id: '04B7 720E', state: 'assigned', user: 'Paul Richter', kind: 'Fest', since: '17.09.2024' },
       { id: '04E0 193B', state: 'assigned', user: 'Hannah Klein', kind: 'Fest', since: '02.03.2026' },

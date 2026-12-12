@@ -51,7 +51,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   <div style="display: flex; flex-direction: column; gap: 4px">
     <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
     <a class="navlink" href="RfidTags.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
-    <a class="navlink on" href="RfidReaders.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFB039; color: #071021; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="1 Warnung">1</span></a>
+    <a class="navlink on" href="RfidReaders.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span></a>
   </div>
 </nav>
 
@@ -181,7 +181,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
 
 <sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
-    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderEditDialog" reader-name="{{target.name}}" socket="{{target.socket}}" mac="{{target.mac}}" type-label="Schaltbox" on-close="{{closeDialog}}" hint-size="100%,620px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderAssignToolDialog" reader-name="{{target.name}}" mac="{{target.mac}}" on-close="{{closeDialog}}" hint-size="100%,800px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="{{target.tool}}" reader-name="{{target.name}}" in-use="{{target.inUse}}" in-use-by="{{target.inUseBy}}" mac="{{target.mac}}" since="{{target.since}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderDeleteDialog" reader-name="{{target.name}}" type-label="Schaltbox" mac="{{target.mac}}" tool-name="{{target.tool}}" online="{{target.online}}" on-close="{{closeDialog}}" on-unlink="{{toUnlink}}" hint-size="100%,420px"></dc-import></div></sc-if>
@@ -250,6 +249,9 @@ class Component extends DCLogic {
         noTool: !r.tool,
         tool: r.tool || ''
       }));
+    // within a section by name, like the portal
+    const byName = (a, b) => (a.name || a.mac).localeCompare(b.name || b.mac, 'de');
+    list.sort(byName);
     const desk = list.filter(isDesk);
     const fresh = list.filter(isNew);
     const boxes = list.filter(isBox);
@@ -284,7 +286,7 @@ class Component extends DCLogic {
       menuOpen: !!this.state.openRow,
       closeMenu: () => this.setState({ openRow: null }),
       dlgAny: !!this.state.dialog,
-      dlg: { edit: this.state.dialog === 'edit', assign: this.state.dialog === 'assign', unlink: this.state.dialog === 'unlink', delete: this.state.dialog === 'delete' },
+      dlg: { assign: this.state.dialog === 'assign', unlink: this.state.dialog === 'unlink', delete: this.state.dialog === 'delete' },
       target: this.state.target || { name: '', mac: '', socket: '', tool: '', online: true, inUse: false, inUseBy: '', since: '' },
       closeDialog: () => this.setState({ dialog: null }),
       toUnlink: () => this.setState({ dialog: 'unlink' }),
