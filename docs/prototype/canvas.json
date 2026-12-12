@@ -325,7 +325,7 @@
     "n4": {
       "fill": "teal",
       "size": 24,
-      "text": "RFID-Tags\n• „Aktiv: true“ wird zu klaren Zuständen: Zugewiesen / Rückgabe ausstehend / Frei / Deaktiviert\n• Zugewiesene Person direkt verlinkt, „zuletzt gelesen“ mit Lesegerät\n• Neuer Tag: Live-Karte „Tag an Register-Lesegerät halten“ statt Formular\n• Wartende Zuweisungen sichtbar\n\nDialoge\n• ⋯-Menü zeigt nur, was im jeweiligen Zustand möglich ist\n• Zuweisen: Wartende Personen stehen oben\n• Deaktivieren mit Grund (Verloren / Defekt)\n• Manuelle Erfassung als Notlösung, mit Prüfung auf Format und Duplikate",
+      "text": "RFID-Tags\n• „Aktiv: true“ wird zu klaren Zuständen: Zugewiesen / Frei / Deaktiviert\n• Zugewiesene Person direkt verlinkt\n• Neuer Tag: Live-Karte „Tag an Register-Lesegerät halten“ statt Formular\n• Wer auf einen Tag wartet, steht als Banner über der Liste\n\nDialoge\n• ⋯-Menü passt sich dem Zustand an; „Tag löschen …“ immer – bei einem zugewiesenen Tag mit Grund und „Zuweisung aufheben …“\n• Zuweisen: die wartende Person steht oben\n• Deaktivieren mit Grund (Verloren / Defekt)\n• Manuelle Erfassung als Notlösung, mit Prüfung auf Format und Duplikate",
       "w": 420,
       "x": 3860,
       "y": 4620

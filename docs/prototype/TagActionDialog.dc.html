@@ -42,54 +42,67 @@
       </sc-if>
     </sc-if>
 
-    <sc-if value="{{isReturn}}" hint-placeholder-val="{{false}}">
-      <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 10px; background: var(--surface-2, #EEF1F5); font-weight: 500; cursor: pointer">
-        <input type="checkbox" checked="{{inBox}}" onChange="{{toggleInBox}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #3F6A00">Der Tag liegt wieder im Leihtag-Kasten.
-      </label>
-    </sc-if>
 
-    <sc-if value="{{isDelete}}" hint-placeholder-val="{{false}}">
+    <sc-if value="{{isDeleteFree}}" hint-placeholder-val="{{false}}">
       <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft, #FFF3DF); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px; color: var(--warn, #9A5B00)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Nur für Tags, die entsorgt sind. Taucht der Tag wieder auf, lieber <strong>reaktivieren</strong>.</span></div>
     </sc-if>
   </div>
 
   <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
     <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
-    <button type="button" onClick="{{confirm}}" disabled="{{blocked}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{btnBg}}; color: {{btnFg}}; font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">{{confirmLabel}}</button>
+    <sc-if value="{{canConfirm}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{confirm}}" disabled="{{blocked}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: {{btnBg}}; color: {{btnFg}}; font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">{{confirmLabel}}</button>
+    </sc-if>
+    <sc-if value="{{deleteBlocked}}" hint-placeholder-val="{{false}}">
+      <button type="button" onClick="{{unassign}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: pointer">Zuweisung aufheben …</button>
+    </sc-if>
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"action":{"editor":"enum","options":["deactivate","reactivate","delete","return"],"default":"deactivate"},"tagId":{"editor":"text","default":"04A3 1F9C"},"tagMeta":{"editor":"text","default":"Fester Tag · Anna Becker"},"userName":{"editor":"text","default":"Anna Becker"},"onClose":{"editor":null},"$preview":{"width":540,"height":700}}'>
+<script type="text/x-dc" data-dc-script data-props='{"action":{"editor":"enum","options":["deactivate","reactivate","delete"],"default":"deactivate","section":"Zustand"},"tagId":{"editor":"text","default":""},"tagMeta":{"editor":"text","default":""},"userName":{"editor":"text","default":""},"onClose":{"editor":null},"onUnassign":{"editor":null},"$preview":{"width":540,"height":700}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { reason: 'lost', inBox: false };
+    this.state = { reason: 'lost' };
   }
   renderVals() {
     const action = this.props.action ?? 'deactivate';
-    const tagId = this.props.tagId ?? '04A3 1F9C';
-    const userName = this.props.userName ?? '';
+    // without props (canvas) an example that fits the action: only a deactivated tag is reactivated or deleted
+    const example = {
+      deactivate: { tagId: '04A3 1F9C', tagMeta: 'Fester Tag · Anna Becker', userName: 'Anna Becker' },
+      reactivate: { tagId: '04D5 6B11', tagMeta: 'Deaktiviert am 14.08.2026', userName: '' },
+      delete: { tagId: '04D5 6B11', tagMeta: 'Deaktiviert am 14.08.2026', userName: '' }
+    }[action];
+    const tagId = this.props.tagId || example.tagId;
+    const userName = this.props.tagId ? (this.props.userName ?? '') : example.userName;
     const danger = { bg: 'var(--danger, #C23A12)', fg: 'var(--on-danger, #FFFFFF)' };
     const good = { bg: 'var(--accent, #8CC80C)', fg: 'var(--on-accent, #071021)' };
     const cfg = {
       deactivate: { title: 'Tag ' + tagId + ' deaktivieren?', desc: 'Ein deaktivierter Tag wird an jedem Lesegerät abgelehnt – auch wenn ihn jemand findet und benutzt.', label: 'Tag deaktivieren', btn: danger },
       reactivate: { title: 'Tag ' + tagId + ' reaktivieren?', desc: 'Der Tag wird wieder „Frei“ und kann neu vergeben werden.', label: 'Tag reaktivieren', btn: good },
-      delete: { title: 'Tag ' + tagId + ' endgültig löschen?', desc: 'Der Tag verschwindet aus dem Bestand. Hält ihn später jemand an ein Lesegerät, wird er als unbekannt abgelehnt.', label: 'Endgültig löschen', btn: danger },
-      return: { title: 'Rückgabe bestätigen?', desc: (userName || 'Die Person') + ' hat das Tor Ausgang passiert, als es offline war – die Rückgabe wurde nicht gebucht.', label: 'Rückgabe bestätigen', btn: good }
+      delete: { title: 'Tag ' + tagId + ' endgültig löschen?', desc: 'Der Tag verschwindet aus dem Bestand. Hält ihn später jemand an ein Lesegerät, wird er als unbekannt abgelehnt.', label: 'Endgültig löschen', btn: danger }
     }[action];
-    const blocked = action === 'return' && !this.state.inBox;
+    // an assigned tag cannot be deleted (RT-3): the dialog explains it and offers the next step
+    const deleteBlocked = action === 'delete' && !!userName;
+    if (deleteBlocked) {
+      cfg.title = 'Tag ' + tagId + ' kann gerade nicht gelöscht werden';
+      cfg.desc = 'Der Tag ist ' + userName + ' zugewiesen. Gelöscht werden kann er erst, wenn die Zuweisung aufgehoben ist.';
+    }
+    const blocked = false;
     const reasons = [['lost', 'Verloren'], ['broken', 'Defekt'], ['other', 'Sonstiges']];
-    const close = () => { this.setState({ inBox: false }); if (this.props.onClose) this.props.onClose(); };
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {
       title: cfg.title,
       desc: cfg.desc,
       tagId,
-      tagMeta: this.props.tagMeta ?? 'Fester Tag · Anna Becker',
+      tagMeta: this.props.tagId ? (this.props.tagMeta ?? '') : example.tagMeta,
       userName,
       hasUser: !!userName,
       isDeactivate: action === 'deactivate',
-      isReturn: action === 'return',
-      isDelete: action === 'delete',
+      isDeleteFree: action === 'delete' && !deleteBlocked,
+      deleteBlocked,
+      canConfirm: !deleteBlocked,
+      unassign: () => { if (this.props.onUnassign) this.props.onUnassign(); else close(); },
       reasons: reasons.map(([id, label]) => {
         const on = this.state.reason === id;
         return {
@@ -100,8 +113,6 @@ class Component extends DCLogic {
           pick: () => this.setState({ reason: id })
         };
       }),
-      inBox: this.state.inBox,
-      toggleInBox: (e) => this.setState({ inBox: e.target.checked }),
       confirmLabel: cfg.label,
       btnBg: cfg.btn.bg,
       btnFg: cfg.btn.fg,

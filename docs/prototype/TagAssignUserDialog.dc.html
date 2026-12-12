@@ -65,17 +65,18 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { q: '', sel: 'Max Schulz', kind: props.label === '' ? 'fixed' : 'temp' };
+    // Max Schulz waits for a Leihtag: his request already has its type
+    this.state = { q: '', sel: 'Max Schulz', kind: 'temp' };
   }
   renderVals() {
     const all = [
-      { name: 'Max Schulz', meta: 'Unter 18 · in der Werkstatt seit 15:02', state: 'waiting' },
-      { name: 'Tim Schröder', meta: 'Erwachsen · zuletzt: noch nie', state: 'none' },
-      { name: 'Felix Lang', meta: 'Erwachsen · zuletzt: heute', state: 'none' },
-      { name: 'Anna Becker', meta: 'Erwachsen · Vereinsmitglied', state: 'has', tag: '04A3 1F9C' },
-      { name: 'Sophie Wagner', meta: 'Erwachsen · in der Werkstatt', state: 'has', tag: 'Leihtag T-01' },
-      { name: 'Clara Vogel', meta: 'Erwachsen', state: 'none' },
-      { name: 'Ben Hartmann', meta: 'Erwachsen', state: 'none' }
+      { name: 'Max Schulz', meta: 'Unter 18 · noch nicht eingecheckt', state: 'waiting', kind: 'temp' },
+      { name: 'Tim Schröder', meta: 'Erwachsener', state: 'none' },
+      { name: 'Felix Lang', meta: 'Erwachsener', state: 'none' },
+      { name: 'Anna Becker', meta: 'Erwachsener · Vereinsmitglied', state: 'has', tag: '04A3 1F9C' },
+      { name: 'Sophie Wagner', meta: 'Erwachsener · in der Werkstatt seit 15:10', state: 'has', tag: 'Leihtag T-01' },
+      { name: 'Clara Vogel', meta: 'Erwachsener', state: 'none' },
+      { name: 'Ben Hartmann', meta: 'Erwachsener', state: 'none' }
     ];
     const q = this.state.q.trim().toLowerCase();
     const people = all
@@ -88,7 +89,7 @@ class Component extends DCLogic {
           meta: p.meta,
           locked,
           checked,
-          pick: () => this.setState({ sel: p.name }),
+          pick: () => this.setState(p.kind ? { sel: p.name, kind: p.kind } : { sel: p.name }),
           cursor: locked ? 'default' : 'pointer',
           bg: checked ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
           color: locked ? 'var(--text-3, #5F6B7D)' : 'var(--text, #0B1526)',
@@ -124,7 +125,7 @@ class Component extends DCLogic {
       }),
       noSel: !sel,
       btnOpacity: sel ? '1' : '0.45',
-      saveLabel: sel ? 'Tag ' + sel + ' zuweisen' : 'Tag zuweisen',
+      saveLabel: sel ? 'An ' + sel + ' zuweisen' : 'Tag zuweisen',
       close,
       save: () => { if (sel) close(); }
     };
