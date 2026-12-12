@@ -24,11 +24,13 @@
     <button type="button" role="menuitem" onClick="{{doClose}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text, #0B1526); font: inherit; font-weight: 500; text-align: left; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3, #5F6B7D)"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>Sitzung beenden …</button>
   </sc-if>
   </sc-if>
+  <sc-if value="{{canDelete}}" hint-placeholder-val="{{true}}">
   <div role="separator" style="height: 1px; margin: 6px 4px; background: var(--border, #DFE4EB)"></div>
   <button type="button" role="menuitem" onClick="{{doDelete}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--danger, #C23A12); font: inherit; font-weight: 600; text-align: left; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>Benutzer löschen …</button>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"present":{"editor":"boolean","default":true},"noTag":{"editor":"boolean","default":true},"showOpen":{"editor":"boolean","default":true},"showActions":{"editor":"boolean","default":true},"onAction":{"editor":null},"$preview":{"width":280,"height":340}}'>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"present":{"editor":"boolean","default":true},"noTag":{"editor":"boolean","default":true},"showOpen":{"editor":"boolean","default":true},"showActions":{"editor":"boolean","default":true},"canDelete":{"editor":"boolean","default":true},"onAction":{"editor":null},"$preview":{"width":280,"height":340}}'>
 class Component extends DCLogic {
   renderVals() {
     const act = (a) => () => { if (this.props.onAction) this.props.onAction(a); };
@@ -39,6 +41,8 @@ class Component extends DCLogic {
       showOpen: this.props.showOpen ?? true,
       // the list shows only "Profil öffnen" and delete; the detail page shows the actions
       showActions: this.props.showActions ?? true,
+      // no delete while a session is open (C-5)
+      canDelete: this.props.canDelete ?? true,
       doEdit: act('edit'),
       doAssign: act('assign'),
       doClose: act('session'),

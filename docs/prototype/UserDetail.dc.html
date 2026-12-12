@@ -67,7 +67,8 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
         <div style="display: flex; flex-wrap: wrap; gap: 6px">
           <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">Erwachsen</span>
           <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text)">Vereinsmitglied</span>
-          <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path></svg>RFID fest · 04A31F9C</span>
+          <sc-if value="{{tagAssigned}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path></svg>RFID fest · 04A31F9C</span></sc-if>
+          <sc-if value="{{tagWaiting}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"></path><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"></path></svg>Wartet auf Tag</span></sc-if>
           <span style="font-size: 12px; font-weight: 500; padding: 3px 0; color: var(--text-3)">Mitglied seit 03.02.2025</span>
         </div>
       </div>
@@ -76,20 +77,22 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
       <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
       <span style="position: relative; display: inline-flex">
         <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
-        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="UserRowMenu" user-name="Anna Becker" present="{{true}}" no-tag="{{false}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
+        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="UserRowMenu" user-name="Anna Becker" can-delete="{{false}}" present="{{session.ready}}" no-tag="{{false}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
       </span>
     </div>
   </header>
 
-  <section aria-label="Laufende Sitzung" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--border)">
+  <section aria-label="Offene Sitzung" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--border)">
     <div style="display: flex; align-items: center; gap: 14px">
-      <span class="pulse" aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: var(--accent)"></span>
+      <sc-if value="{{session.inWorkshop}}" hint-placeholder-val="{{true}}"><span class="pulse" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--accent)"></span></sc-if>
+      <sc-if value="{{session.outside}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--text-3)"></span></sc-if>
       <div style="display: flex; flex-direction: column; gap: 2px">
-        <span style="font-size: 16px; font-weight: 700">In der Werkstatt seit 14:05 · <span style="font-variant-numeric: tabular-nums">1 h 23 min</span></span>
-        <span style="color: var(--text-2)">Nutzt gerade <strong>Drechselbank</strong> seit 14:40 · bisher 3 Einheiten</span>
+        <span style="font-size: 16px; font-weight: 700">In der Werkstatt seit 09:30<sc-if value="{{session.inWorkshop}}" hint-placeholder-val="{{true}}"> · <span style="font-variant-numeric: tabular-nums">5 h 58 min</span></sc-if></span>
+        <sc-if value="{{session.locked}}" hint-placeholder-val="{{true}}"><span id="close-session-hint" style="color: var(--text-2)">{{session.hint}}</span></sc-if>
+        <sc-if value="{{session.ready}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-2)">Ausgecheckt um 15:28 – bereit zum Abrechnen</span></sc-if>
       </div>
     </div>
-    <button type="button" onClick="{{openSession}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>Sitzung beenden &amp; abrechnen</button>
+    <button type="button" onClick="{{openSessionIfFree}}" disabled="{{session.locked}}" aria-describedby="{{session.describedBy}}" style="opacity: {{session.btnOpacity}}; cursor: {{session.cursor}}; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>Sitzung beenden &amp; abrechnen</button>
   </section>
 
   <div role="tablist" aria-label="Profilbereiche" style="display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border)">
@@ -99,6 +102,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   </div>
 
   <sc-if value="{{showOverview}}" hint-placeholder-val="{{true}}">
+    <div style="display: flex; flex-direction: column; gap: 20px">
     <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
       <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
         <section aria-labelledby="contact" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px">
@@ -114,6 +118,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
 
         <section aria-labelledby="rfid" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px">
           <h2 id="rfid" style="margin: 0; font-size: 16px; font-weight: 700">RFID-Tag</h2>
+          <sc-if value="{{tagAssigned}}" hint-placeholder-val="{{true}}">
           <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 10px; background: var(--surface-2)">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>
             <div style="display: flex; flex-direction: column; gap: 2px">
@@ -125,6 +130,20 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
             <button type="button" class="btn2" onClick="{{openReplace}}">Tag ersetzen …</button>
             <button type="button" class="btn2" onClick="{{openUnassign}}" style="color: var(--danger)">Tag entfernen …</button>
           </div>
+          </sc-if>
+          <sc-if value="{{tagWaiting}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 10px; background: var(--warn-soft)">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warn)"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"></path><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"></path></svg>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-weight: 600">Wartet auf Tag</span>
+              <span style="font-size: 13px; color: var(--text-2)">Leihtag · an das Lesegerät an der Theke halten</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" class="btn2" onClick="{{openWaiting}}">Zuweisung anzeigen</button>
+            <button type="button" class="btn2" onClick="{{cancelWaiting}}">Zuweisung abbrechen</button>
+          </div>
+          </sc-if>
         </section>
       </div>
 
@@ -155,14 +174,15 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
           </sc-for>
         </section>
 
-        <section aria-labelledby="danger" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-          <div style="display: flex; flex-direction: column; gap: 4px; max-width: 520px">
-            <h2 id="danger" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Gefahrenzone</h2>
-            <span style="color: var(--text-2)">Benutzer löschen entfernt Profil, Einweisungen und Tag-Zuweisung. Abgerechnete Sitzungen bleiben erhalten.</span>
-          </div>
-          <button type="button" onClick="{{openDelete}}" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--danger); background: transparent; color: var(--danger); font-weight: 600; cursor: pointer">Benutzer löschen …</button>
-        </section>
       </div>
+    </div>
+    <section aria-labelledby="danger" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px; max-width: 640px">
+        <h2 id="danger" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Gefahrenzone</h2>
+        <span style="color: var(--text-2)">Solange eine Sitzung offen ist, lässt sich der Benutzer nicht löschen. Zuerst die Sitzung beenden und abrechnen.</span>
+      </div>
+      <button type="button" class="btn2" onClick="{{toSessionTab}}">Zur offenen Sitzung</button>
+    </section>
     </div>
   </sc-if>
 
@@ -191,23 +211,34 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   <sc-if value="{{showSession}}" hint-placeholder-val="{{false}}">
     <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
       <section aria-labelledby="usage" style="flex: 2 1 480px; min-width: 0; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
-        <h2 id="usage" style="margin: 0; padding: 16px 20px; font-size: 16px; font-weight: 700">Werkzeugnutzung in dieser Sitzung</h2>
+        <h2 id="usage" style="margin: 0; padding: 16px 20px; font-size: 16px; font-weight: 700">Werkstattbesuche und Werkzeuge in dieser Sitzung</h2>
         <div style="overflow-x: auto">
           <table style="width: 100%; border-collapse: collapse; min-width: 520px">
-            <thead><tr><th style="padding-left: 20px">Werkzeug</th><th>Start</th><th>Ende</th><th style="text-align: right">Dauer</th><th style="text-align: right; padding-right: 20px">Einheiten</th></tr></thead>
+            <thead><tr><th style="padding-left: 20px">Posten</th><th>Start</th><th>Ende</th><th style="text-align: right">Dauer</th><th style="text-align: right; padding-right: 20px">Einheiten</th></tr></thead>
             <tbody style="font-variant-numeric: tabular-nums">
-              <tr><td style="padding-left: 20px; font-weight: 600">Bandsäge</td><td>14:12</td><td>14:31</td><td style="text-align: right">19 min</td><td style="text-align: right; padding-right: 20px">1</td></tr>
-              <tr><td style="padding-left: 20px; font-weight: 600">Drechselbank</td><td>14:40</td><td><span style="color: var(--info); font-weight: 600">läuft</span></td><td style="text-align: right">48 min</td><td style="text-align: right; padding-right: 20px">2</td></tr>
+              <sc-for list="{{usageRows}}" as="r" hint-placeholder-count="5">
+                <tr style="background: {{r.bg}}">
+                  <td style="padding-left: {{r.indent}}; font-weight: {{r.weight}}">{{r.item}}</td>
+                  <td>{{r.start}}</td>
+                  <td><sc-if value="{{r.ended}}" hint-placeholder-val="{{true}}">{{r.end}}</sc-if><sc-if value="{{r.running}}" hint-placeholder-val="{{false}}"><span style="color: var(--info); font-weight: 600">läuft</span></sc-if></td>
+                  <td style="text-align: right">{{r.minutes}} min</td>
+                  <td style="text-align: right; padding-right: 20px">{{r.units}}</td>
+                </tr>
+              </sc-for>
             </tbody>
           </table>
         </div>
       </section>
       <section aria-labelledby="sum" style="flex: 1 1 300px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px">
         <h2 id="sum" style="margin: 0; font-size: 16px; font-weight: 700">Zusammenfassung</h2>
-        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkstattzeit</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">83 min</span></div>
-        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkzeug-Einheiten</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">3</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkstattzeit</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">188 min</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkstatt-Einheiten</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">32</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkzeug-Einheiten</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">17</span></div>
+        <h3 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--text-3)">Pro Werkzeug</h3>
+        <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: var(--text-2)">Bandsäge</span><span style="font-variant-numeric: tabular-nums">2× · 44 min · 9 Einh.</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: var(--text-2)">Drechselbank</span><span style="font-variant-numeric: tabular-nums">1× · 48 min · 8 Einh.</span></div>
         <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border)"><span style="font-weight: 600">Betrag</span><span style="font-weight: 700">[BETRAG] €</span></div>
-        <button type="button" onClick="{{openSession}}" style="min-height: 44px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; cursor: pointer">Sitzung beenden &amp; abrechnen</button>
+        <button type="button" onClick="{{openSessionIfFree}}" disabled="{{session.locked}}" style="opacity: {{session.btnOpacity}}; cursor: {{session.cursor}}; min-height: 44px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600">Sitzung beenden &amp; abrechnen</button>
       </section>
     </div>
   </sc-if>
@@ -221,19 +252,18 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
     <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="UserEditDialog" first-name="Anna" last-name="Becker" email="anna.becker@example.org" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.session}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="SessionCloseDialog" user-name="Anna Becker" on-close="{{closeDialog}}" hint-size="100%,760px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="RfidAssignDialog" user-name="Anna Becker" replacing="{{true}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="RfidAssignDialog" user-name="Anna Becker" replacing="{{replacing}}" start-step="{{assignStep}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unassign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RfidUnassignDialog" user-name="Anna Becker" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="UserDeleteDialog" user-name="Anna Becker" blocked="{{true}}" on-close="{{closeDialog}}" on-session="{{toSession}}" hint-size="100%,360px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.cert}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="CertActionDialog" action="{{certAction}}" user-name="Anna Becker" tool="{{certTool}}" date="{{certDate}}" by="{{certBy}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
   </div>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"$preview":{"width":1440,"height":1160}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"sessionState":{"editor":"enum","options":["checkedIn","toolRunning","checkedOut"],"default":"checkedIn","section":"Zustand"},"waitingForTag":{"editor":"boolean","default":false,"section":"Zustand"},"$preview":{"width":1440,"height":1160}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'overview', dialog: null, certAction: 'pause', cert: null, certMenu: null, headerMenu: false };
+    this.state = { tab: 'overview', dialog: null, certAction: 'pause', cert: null, certMenu: null, headerMenu: false, assignStep: 'choose', replacing: true, waitCancelled: false };
   }
   open(dialog, extra) {
     this.setState({ dialog, certMenu: null, headerMenu: false, ...(extra || {}) });
@@ -280,6 +310,36 @@ class Component extends DCLogic {
     });
     const d = this.state.dialog;
     const cert = this.state.cert || certs[3];
+    // closing is locked while the person is checked in or a tool runs (WS-5)
+    const sessionState = this.props.sessionState ?? 'checkedIn';
+    const locked = sessionState !== 'checkedOut';
+    const session = {
+      inWorkshop: sessionState === 'checkedIn',
+      outside: sessionState !== 'checkedIn',
+      locked,
+      ready: !locked,
+      hint: sessionState === 'checkedIn' ? 'Abrechnen geht erst nach dem Auschecken am Ausgang.' : 'Abrechnen geht erst, wenn kein Werkzeug mehr läuft.',
+      describedBy: locked ? 'close-session-hint' : '',
+      btnOpacity: locked ? '0.45' : '1',
+      cursor: locked ? 'not-allowed' : 'pointer'
+    };
+    const waiting = !!this.props.waitingForTag && !this.state.waitCancelled;
+    // per workshop visit: the stay, below it its tools by start time
+    const usageRows = [
+      { item: 'Werkstatt', stay: true, start: '09:30', end: '11:15', minutes: 105, units: 18 },
+      { item: 'Bandsäge', start: '09:45', end: '10:10', minutes: 25, units: 5 },
+      { item: 'Werkstatt', stay: true, start: '14:05', end: null, minutes: 83, units: 14 },
+      { item: 'Bandsäge', start: '14:12', end: '14:31', minutes: 19, units: 4 },
+      { item: 'Drechselbank', start: '14:40', end: null, minutes: 48, units: 8 }
+    ].map((r) => ({
+      ...r,
+      ended: !!r.end,
+      running: !r.end,
+      end: r.end || '',
+      bg: r.stay ? 'var(--surface-2)' : 'transparent',
+      weight: r.stay ? '700' : '500',
+      indent: r.stay ? '20px' : '36px'
+    }));
     return {
       themeClass: this.props.dark ? 'dark' : '',
       tabs: defs.map((d) => ({
@@ -301,18 +361,26 @@ class Component extends DCLogic {
       toggleHeaderMenu: () => this.setState({ headerMenu: !this.state.headerMenu, certMenu: null }),
       headerAction: (a) => this.open(a),
       openEdit: () => this.open('edit'),
+      session,
+      usageRows,
+      tagAssigned: !waiting,
+      tagWaiting: waiting,
+      openSessionIfFree: () => { if (!locked) this.open('session'); },
       openSession: () => this.open('session'),
-      openReplace: () => this.open('assign'),
+      openWaiting: () => this.open('assign', { assignStep: 'wait', replacing: false }),
+      cancelWaiting: () => this.setState({ waitCancelled: true }),
+      assignStep: this.state.assignStep,
+      replacing: this.state.replacing,
+      openReplace: () => this.open('assign', { assignStep: 'choose', replacing: true }),
       openUnassign: () => this.open('unassign'),
-      openDelete: () => this.open('delete'),
       dlgAny: !!d,
-      dlg: { edit: d === 'edit', session: d === 'session', assign: d === 'assign', unassign: d === 'unassign', delete: d === 'delete', cert: d === 'cert' },
+      dlg: { edit: d === 'edit', session: d === 'session', assign: d === 'assign', unassign: d === 'unassign', cert: d === 'cert' },
       certAction: this.state.certAction,
       certTool: cert.tool,
       certDate: cert.date,
       certBy: cert.by,
       closeDialog: () => this.setState({ dialog: null }),
-      toSession: () => this.setState({ dialog: 'session' })
+      toSessionTab: () => this.setState({ dialog: null, tab: 'session' })
     };
   }
 }

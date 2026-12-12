@@ -309,7 +309,7 @@
     "n2": {
       "fill": "blue",
       "size": 24,
-      "text": "Benutzerliste\n• Suche + Filter-Chips (In der Werkstatt, Vereinsmitglieder, Mit Leihtag), sortiert nach Nachnamen\n• ⋯-Menü pro Zeile statt rotem Löschen-Button: nur „Profil öffnen“ und Löschen – die Aktionen sind im Profil\n\nProfil\n• Laufende Sitzung als Banner mit Hauptaktion\n• Tabs linksbündig, mit Anzahl\n• Löschen in der „Gefahrenzone“\n\nDialoge\n• Titel = Frage, Button = konkrete Aktion („Einweisung entziehen“ statt „OK“)\n• Folgen vorher erklären\n• Löschen gesperrt, solange eine Sitzung offen ist – mit „Zur offenen Sitzung“\n• Grund bei Entziehen/Pausieren\n• Alle Dialoge in Liste & Profil klickbar (Play)",
+      "text": "Benutzerliste\n• Suche + Filter-Chips (In der Werkstatt, Vereinsmitglieder, Mit Leihtag), sortiert nach Nachnamen\n• ⋯-Menü pro Zeile statt rotem Löschen-Button: nur „Profil öffnen“ und Löschen – die Aktionen sind im Profil\n\nProfil\n• Offene Sitzung als Banner mit Hauptaktion – gesperrt mit Grund, solange die Person eingecheckt ist oder ein Werkzeug läuft\n• Tab „Offene Sitzung“: pro Werkstattbesuch die Werkzeuge nach Startzeit\n• Tweaks → sessionState: eingecheckt / Werkzeug läuft / ausgecheckt; waitingForTag: Karte „Wartet auf Tag“\n• Tabs linksbündig, mit Anzahl\n• Löschen in der „Gefahrenzone“ unten – bei offener Sitzung führt sie „Zur offenen Sitzung“\n\nDialoge\n• Titel = Frage, Button = konkrete Aktion („Einweisung entziehen“ statt „OK“)\n• Folgen vorher erklären\n• Löschen gesperrt, solange eine Sitzung offen ist – mit „Zur offenen Sitzung“\n• Grund bei Entziehen/Pausieren\n• Alle Dialoge in Liste & Profil klickbar (Play)",
       "w": 420,
       "x": 8180,
       "y": 1460

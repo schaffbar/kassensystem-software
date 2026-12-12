@@ -58,6 +58,7 @@
     </div>
     <footer style="display: flex; justify-content: center; gap: 10px; padding: 0 24px 24px">
       <button type="button" onClick="{{back}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Zuweisung abbrechen</button>
+      <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Schließen</button>
     </footer>
   </sc-if>
 
@@ -73,11 +74,11 @@
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"replacing":{"editor":"boolean","default":false},"onClose":{"editor":null},"$preview":{"width":560,"height":600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"replacing":{"editor":"boolean","default":false},"startStep":{"editor":"enum","options":["choose","wait"],"default":"choose"},"onClose":{"editor":null},"$preview":{"width":560,"height":600}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 'choose', kind: props.replacing ? 'fixed' : 'temp' };
+    this.state = { step: props.startStep ?? 'choose', kind: props.replacing ? 'fixed' : 'temp' };
     this.timer = null;
   }
   componentWillUnmount() {

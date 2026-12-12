@@ -27,10 +27,8 @@ deleted.
 - **Edit in one dialog** (2026-11-10) – person, contact and address in one form; only the changed parts are saved –
   up to three calls, not atomic, until the backend has one endpoint for it.
 - **Banner of the open session** (2026-11-09, 2026-11-10) – "In der Werkstatt seit …" from the first entry; "Sitzung
-  beenden & abrechnen" is locked while the person is checked in or a tool runs (WS-5), free after that; without the
-  running tool of the prototype.
-- **Tab "Offene Sitzung"** (2026-11-11) – a timeline per workshop visit, below it the tools by start time instead of
-  grouped by tool.
+  beenden & abrechnen" is locked while the person is checked in or a tool runs (WS-5), free after that.
+- **Tab "Offene Sitzung"** (2026-11-11) – a timeline per workshop visit, below it the tools by start time.
 - **Times in the dialog "Sitzung beenden & abrechnen"** (2026-11-26; the dialog is
   `shared/dialogs/close-session-dialog/`, opened from here) – every row shows the start with its date, also when it
   is today. When all times of the table (workshop and tools) lie on one day, the end is a time only
@@ -44,9 +42,8 @@ deleted.
   switches to "Tag zugewiesen" by itself; closed, the request stays – until the backend cancels it after the timeout
   (TA-13, 2026-11-28).
 - **"Zuweisung abbrechen"** (2026-11-25) – in the dialog "RFID-Tag zuweisen" (step "Tag auflegen") and on the card
-  "RFID-Tag" in the state "Wartet auf Tag", both outlined and without a confirmation – nothing is lost that two clicks
-  cannot request again; the dialog stays open and goes back to "Art wählen". The button on the card is not in the
-  prototype (there the card has no state "Wartet auf Tag"). In the step "Tag auflegen", "Zuweisung abbrechen" and
-  "Schließen" stand side by side – the prototype has only "Zuweisung abbrechen" and closes with the X; two exits with
-  different results (request gone / request stays) are both named. When the cancel fails (the tag was just
-  assigned), the page reloads the assignment at once and shows the current state.
+  "RFID-Tag" in the state "Wartet auf Tag", both outlined, they cancel at once – nothing is lost that two clicks
+  cannot request again; the dialog stays open and goes back to "Art wählen". In the step "Tag auflegen", "Zuweisung
+  abbrechen" and "Schließen" stand side by side: two exits with different results (request gone / request stays) are
+  both named. When the cancel fails (the tag was just assigned), the page reloads the assignment at once and shows the
+  current state.
