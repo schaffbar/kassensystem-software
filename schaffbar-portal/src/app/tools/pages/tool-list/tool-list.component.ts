@@ -30,7 +30,7 @@ import { DIALOG_WIDTH, FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog
 import { ToolArea } from '../../../shared/models/tool-area';
 import { ToolAreaKeyPipe } from '../../../shared/pipes/tool-area-key.pipe';
 import { NewToolDialogData, NewToolFormComponent } from '../../components/new-tool-form/new-tool-form.component';
-import { CreateToolCommand, DeleteToolCommand, isHardwareSetUp, ToolListItem } from '../../tool.model';
+import { canDeleteTool, CreateToolCommand, DeleteToolCommand, isHardwareSetUp, ToolListItem } from '../../tool.model';
 import { ToolsStore } from '../../tools.store';
 import { WlanRelaisTypeKeyPipe } from '../../wlan-relais-type-key.pipe';
 
@@ -78,6 +78,7 @@ export class ToolListComponent {
   protected readonly notSetUpOnly = signal(false);
 
   protected readonly isHardwareSetUp = isHardwareSetUp;
+  protected readonly canDeleteTool = canDeleteTool;
 
   protected readonly listColumns = ['name', 'certificationRequirement', 'state', 'hardware', 'actions'];
 
@@ -183,6 +184,8 @@ export class ToolListComponent {
   }
 
   protected deleteTool(tool: ToolListItem): void {
+    if (!canDeleteTool(tool)) return;
+
     this.confirmDeleteDialog
       .open({
         title: 'tools.dialogs.deleteTool.title',

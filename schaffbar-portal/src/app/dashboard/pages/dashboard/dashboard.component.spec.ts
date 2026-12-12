@@ -118,6 +118,14 @@ describe('DashboardComponent', () => {
     ]);
   });
 
+  it('should show only the error, not empty cards, when loading failed', async () => {
+    storeMock.hasLoadError.set(true);
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.load-error').textContent.trim()).toBe('shared.errors.loadFailed');
+    expect(fixture.nativeElement.querySelector('.dashboard')).toBeNull();
+  });
+
   it('should hide the attention block when everything is set up', async () => {
     storeMock.rfidReadersWithoutType.set([]);
     storeMock.toolsWithoutHardware.set([]);

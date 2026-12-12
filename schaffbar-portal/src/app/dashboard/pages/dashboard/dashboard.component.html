@@ -22,29 +22,32 @@
   </button>
 </schbar-page-header>
 
-<div class="dashboard">
-  @if (attentionItems().length > 0) {
-    <schbar-dashboard-attention [items]="attentionItems()" />
-  }
+<!-- without data the cards would claim "nobody in the workshop" – the error line says what happened -->
+@if (!store.hasLoadError()) {
+  <div class="dashboard">
+    @if (attentionItems().length > 0) {
+      <schbar-dashboard-attention [items]="attentionItems()" />
+    }
 
-  <section class="stats" [attr.aria-label]="'dashboard.stats.label' | translate">
-    <schbar-stat-tile
-      [label]="'dashboard.stats.inWorkshop' | translate"
-      [value]="store.activeUsers().length"
-      [detail]="
-        store.minorsInWorkshopCount() > 0
-          ? ('dashboard.stats.minors' | translate: { count: store.minorsInWorkshopCount() })
-          : null
-      " />
-    <schbar-stat-tile
-      [label]="'dashboard.stats.toolsInUse' | translate"
-      [value]="store.activeTools().length"
-      [total]="store.tools().length"
-      [detail]="toolsInUse() || null" />
-  </section>
+    <section class="stats" [attr.aria-label]="'dashboard.stats.label' | translate">
+      <schbar-stat-tile
+        [label]="'dashboard.stats.inWorkshop' | translate"
+        [value]="store.activeUsers().length"
+        [detail]="
+          store.minorsInWorkshopCount() > 0
+            ? ('dashboard.stats.minors' | translate: { count: store.minorsInWorkshopCount() })
+            : null
+        " />
+      <schbar-stat-tile
+        [label]="'dashboard.stats.toolsInUse' | translate"
+        [value]="store.activeTools().length"
+        [total]="store.tools().length"
+        [detail]="toolsInUse() || null" />
+    </section>
 
-  <div class="columns">
-    <schbar-active-users-card class="active-users" [activeUsers]="activeUserRows()" />
-    <schbar-tool-status-card class="tool-status" [toolStatuses]="toolStatuses()" [areaSegments]="areaSegments()" />
+    <div class="columns">
+      <schbar-active-users-card class="active-users" [activeUsers]="activeUserRows()" />
+      <schbar-tool-status-card class="tool-status" [toolStatuses]="toolStatuses()" [areaSegments]="areaSegments()" />
+    </div>
   </div>
-</div>
+}

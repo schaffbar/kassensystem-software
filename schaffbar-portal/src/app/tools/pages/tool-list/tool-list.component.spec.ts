@@ -184,25 +184,35 @@ describe('ToolListComponent', () => {
     });
 
     describe('delete', () => {
+      // rows sorted by name: Drechselbank (in use), Kreissäge, Lasercutter
+      async function openMenu(row: number): Promise<string[]> {
+        fixture.nativeElement.querySelectorAll('tr[mat-row] schbar-row-menu button')[row].click();
+        await fixture.whenStable();
+        return [...document.querySelectorAll('.mat-mdc-menu-item')].map((item) => item.textContent!.trim());
+      }
+
       async function clickDelete(confirmed: boolean): Promise<void> {
         openConfirmDeleteDialog.mockReturnValue(of(confirmed));
-        query('tr[mat-row] schbar-row-menu button')?.click();
-        await fixture.whenStable();
+        await openMenu(1);
         document.querySelector<HTMLElement>('.danger-menu-item')?.click();
       }
 
-      it('should delete the tool after confirmation without opening its detail page', async () => {
+      it('should not offer to delete a tool in use (T-17)', async () => {
+        expect(await openMenu(0)).toEqual(['arrow_forwardshared.actions.details']);
+      });
+
+      it('should delete a free tool after confirmation without opening its detail page', async () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
         await clickDelete(true);
 
         expect(openConfirmDeleteDialog).toHaveBeenCalledExactlyOnceWith({
           title: 'tools.dialogs.deleteTool.title',
-          entity: 'Drechselbank',
+          entity: 'Kreissäge',
           message: 'tools.dialogs.deleteTool.message',
           confirmLabel: 'tools.dialogs.deleteTool.confirm',
         });
-        expect(storeMock.deleteTool).toHaveBeenCalledExactlyOnceWith({ toolId: 'tool-2' });
+        expect(storeMock.deleteTool).toHaveBeenCalledExactlyOnceWith({ toolId: 'tool-1' });
         expect(navigate).not.toHaveBeenCalled();
       });
 
