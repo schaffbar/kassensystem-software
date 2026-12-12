@@ -29,8 +29,9 @@ Reference pages:
 - The files in `docs/prototype/` are the source; read them as text (placeholders `{{…}}`, states as `sc-if`, see its
   `README.md`). Only the artifact renders them.
 - **Play** (blue icon on an artboard, in the artifact) makes it clickable: navigation, tabs, filters, search, ⋯ menus and dialogs.
-- **Tweaks** on an artboard: `dark` (dark mode), `offline` (reader details), dialog variants (`action`, `blocked`,
-  `inUse`, `state`).
+- **Tweaks** on an artboard: `dark` (dark mode), `tab` (the tab a detail page shows on the canvas), states of a page
+  (`offline`, `toolAssigned`, `sessionState`, `waitingForTag`), dialog variants (`action`, `blocked`, `inUse`,
+  `state`, `overMidnight`).
 - Names, numbers and ids are example data; `[BETRAG]` or `[Beschreibung …]` mark missing content. The artboards were
   never tested against real data – the data the backend delivers decides (below, step 3).
 

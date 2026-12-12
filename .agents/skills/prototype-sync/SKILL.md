@@ -45,9 +45,12 @@ runtime or the page saves itself, without a change to our files. Every sync ends
 | all equal | nothing to do |
 | only the artifact changed | 2. Pull |
 | only the repository changed | 3. Publish |
-| both changed | stop – list the files per side and let the maintainer decide which side wins per file; never merge two versions of one artboard on your own |
+| both changed, in different files | 2. Pull the artifact's files, then 3. Publish the repository's |
+| both changed, in the same file | stop – list the files per side and let the maintainer decide which side wins per file; never merge two versions of one artboard on your own |
 
-Report the result as a list of files per side before changing anything.
+Report the result as a list of files per side before changing anything. The artifact's page saves an artboard on its
+own now and then (clicking Tweaks rewrote `data-props` from `'…'` to `"…&quot;…"`): look at the diff, and pull such a
+change like any other – it keeps both sides byte for byte equal.
 
 ## 2. Pull – artifact → repository
 
