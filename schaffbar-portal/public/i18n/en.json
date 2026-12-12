@@ -508,6 +508,7 @@
       "editTool": {
         "title": "Edit Tool",
         "subtitle": "{{name}} · {{count}} people certified",
+        "subtitleOne": "{{name}} · 1 person certified",
         "impactToRed": "Afterwards only the {{count}} people with an active certification can unlock \"{{name}}\" at the switch box. Everybody else is rejected.",
         "impactToYellow": "The switch box then unlocks \"{{name}}\" for everybody – also without certification. The usage is still recorded."
       },
@@ -804,7 +805,10 @@
           "step3": "Assign it to a person in the user profile."
         },
         "waiting": {
-          "entry": "is waiting for a tag ({{type}}).",
+          "entry": {
+            "FIXED": "is waiting for a fixed tag.",
+            "TEMPORARY": "is waiting for a loan tag."
+          },
           "hint": "Hold a free tag to the \"RFID Tag Assigner\" reader.",
           "profile": "Open profile →"
         },

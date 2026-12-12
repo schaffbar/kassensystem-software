@@ -182,7 +182,7 @@ describe('UserToolCertificationsComponent', () => {
         expect.objectContaining({
           entity: 'Bandsäge',
           confirmLabel: 'users.dialogs.certifications.pauseCertification.confirm',
-          destructive: true,
+          destructive: false,
         }),
       );
       expect(certificationPaused).toHaveBeenCalledExactlyOnceWith({ userId: 'user-1', toolId: 'tool-Bandsäge' });

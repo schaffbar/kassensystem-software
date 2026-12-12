@@ -82,6 +82,20 @@ describe('UpdateToolFormComponent', () => {
     expect(query('#description')?.getAttribute('placeholder')).toBe('tools.dialogs.addTool.descriptionPlaceholder');
   });
 
+  it('should name one certified person in the singular', async () => {
+    const dialogData: UpdateToolDialogData = TestBed.inject(MAT_DIALOG_DATA);
+    dialogData.activeCertificationsCount = 1;
+    try {
+      const one = TestBed.createComponent(UpdateToolFormComponent);
+      await one.whenStable();
+      expect(one.nativeElement.querySelector('schbar-form-dialog-header .subtitle')?.textContent?.trim()).toBe(
+        'tools.dialogs.editTool.subtitleOne',
+      );
+    } finally {
+      dialogData.activeCertificationsCount = 24;
+    }
+  });
+
   it('should close with the update command', async () => {
     await setName('Laserschneider');
 

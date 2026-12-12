@@ -104,7 +104,7 @@ export class ToolCertificationsComponent {
 
   protected pauseToolCertification(certification: ToolCertificationRowViewModel): void {
     const command: PauseToolCertificationCommand = toCommand(certification);
-    this.confirm(certification, 'pauseCertification', true, () => this.certificationPaused.emit(command));
+    this.confirm(certification, 'pauseCertification', false, () => this.certificationPaused.emit(command));
   }
 
   protected reactivateToolCertification(certification: ToolCertificationRowViewModel): void {

@@ -176,9 +176,19 @@ describe('RfidTagListComponent', () => {
     await fixture.whenStable();
 
     expect(texts('.waiting-banner p')).toEqual([
-      'Max Schulz rfidTags.pages.rfidTagList.waiting.entry rfidTags.pages.rfidTagList.waiting.hint',
+      'Max Schulz rfidTags.pages.rfidTagList.waiting.entry.TEMPORARY rfidTags.pages.rfidTagList.waiting.hint',
     ]);
     expect(query('.waiting-banner a')?.getAttribute('href')).toBe('/users/user-2');
+
+    storeMock.waitingUser.set({
+      userId: 'user-2',
+      userName: 'Max Schulz',
+      assignmentType: RfidTagAssignmentType.Fixed,
+    });
+    await fixture.whenStable();
+    expect(texts('.waiting-banner p')).toEqual([
+      'Max Schulz rfidTags.pages.rfidTagList.waiting.entry.FIXED rfidTags.pages.rfidTagList.waiting.hint',
+    ]);
     // before the list and the side cards
     const banner = query('.waiting-banner');
     expect(banner?.compareDocumentPosition(query('.layout') as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -219,7 +229,7 @@ describe('RfidTagListComponent', () => {
 
       expect(openConfirmDelete).toHaveBeenCalledExactlyOnceWith({
         title: 'rfidTags.dialogs.deleteRfidTag.title',
-        entity: '1D208917',
+        entity: '1D20 8917',
         message: 'rfidTags.dialogs.deleteRfidTag.message',
         confirmLabel: 'rfidTags.dialogs.deleteRfidTag.confirm',
       });

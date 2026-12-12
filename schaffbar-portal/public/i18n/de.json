@@ -2,7 +2,7 @@
   "shared": {
     "errors": {
       "required": "{{field}} ist erforderlich",
-      "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+      "email": "Bitte eine gültige E-Mail-Adresse eingeben",
       "minLength": "{{field}} muss mindestens {{value}} Zeichen lang sein",
       "maxLength": "{{field}} darf höchstens {{value}} Zeichen lang sein",
       "min": "{{field}} muss mindestens {{value}} sein",
@@ -508,6 +508,7 @@
       "editTool": {
         "title": "Werkzeug bearbeiten",
         "subtitle": "{{name}} · {{count}} Personen eingewiesen",
+        "subtitleOne": "{{name}} · 1 Person eingewiesen",
         "impactToRed": "Danach können nur noch die {{count}} Personen mit aktiver Einweisung „{{name}}“ an der Schaltbox freischalten. Alle anderen werden abgelehnt.",
         "impactToYellow": "Die Schaltbox gibt „{{name}}“ danach für alle frei – auch ohne Einweisung. Die Nutzung wird weiter erfasst."
       },
@@ -654,7 +655,7 @@
           }
         },
         "errors": {
-          "invalidIpAddress": "Bitte geben Sie eine gültige IP-Adresse ein (z.B. 192.168.1.1)."
+          "invalidIpAddress": "Bitte eine gültige IP-Adresse eingeben (z. B. 192.168.1.1)."
         },
         "actions": {
           "edit": "Bearbeiten",
@@ -804,7 +805,10 @@
           "step3": "Zuweisung an eine Person im Benutzerprofil."
         },
         "waiting": {
-          "entry": "wartet auf einen Tag ({{type}}).",
+          "entry": {
+            "FIXED": "wartet auf einen festen Tag.",
+            "TEMPORARY": "wartet auf einen Leihtag."
+          },
           "hint": "Freien Tag an das Lesegerät „RFID-Tag-Zuweiser“ halten.",
           "profile": "Zum Profil →"
         },

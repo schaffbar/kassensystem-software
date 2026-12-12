@@ -149,7 +149,7 @@ describe('ToolCertificationsComponent', () => {
         message: 'tools.dialogs.pauseCertification.message',
         confirmLabel: 'tools.dialogs.pauseCertification.confirm',
         entity: 'Mia Fischer',
-        destructive: true,
+        destructive: false,
       });
       expect(paused).toHaveBeenCalledExactlyOnceWith({ userId: 'user-1', toolId: 'tool-1' });
     });

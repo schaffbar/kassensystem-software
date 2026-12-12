@@ -23,6 +23,7 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
 import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { ConfirmActionDialogService } from '../../../shared/dialogs/confirm-action-dialog/confirm-action-dialog.service';
 import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
+import { RfidTagAssignmentType } from '../../../shared/models/rfid-tag-assignment-type';
 import { RfidTagIdPipe } from '../../../shared/pipes/rfid-tag-id.pipe';
 import { RfidTagStateBadgeComponent } from '../../components/rfid-tag-state-badge/rfid-tag-state-badge.component';
 import { RfidTagAssignmentTypeKeyPipe } from '../../rfid-tag-assignment-type-key.pipe';
@@ -87,6 +88,10 @@ export class RfidTagListComponent {
     this.translate.stream(Object.keys(FILTERS).map(toFilterLabelKey)),
   );
 
+  protected readonly waitingEntryKey = computed(() => {
+    const waitingUser = this.store.waitingUser();
+    return waitingUser ? WAITING_ENTRY_KEYS[waitingUser.assignmentType] : '';
+  });
   protected readonly rfidTagsCount = computed(() => this.store.rfidTags().length);
   protected readonly isEmpty = computed(
     () => !this.store.isLoading() && !this.store.hasLoadError() && this.rfidTagsCount() === 0,
@@ -174,7 +179,7 @@ export class RfidTagListComponent {
     this.confirmDeleteDialog
       .open({
         title: 'rfidTags.dialogs.deleteRfidTag.title',
-        entity: rfidTag.id,
+        entity: RFID_TAG_ID.transform(rfidTag.id),
         message: 'rfidTags.dialogs.deleteRfidTag.message',
         confirmLabel: 'rfidTags.dialogs.deleteRfidTag.confirm',
       })
@@ -189,6 +194,14 @@ export class RfidTagListComponent {
 
 // ----------------------------------------------------------------------------
 // helper
+
+const WAITING_ENTRY_KEYS: Record<RfidTagAssignmentType, string> = {
+  [RfidTagAssignmentType.Fixed]: 'rfidTags.pages.rfidTagList.waiting.entry.FIXED',
+  [RfidTagAssignmentType.Temporary]: 'rfidTags.pages.rfidTagList.waiting.entry.TEMPORARY',
+};
+
+// the confirmation names the tag as printed on it
+const RFID_TAG_ID = new RfidTagIdPipe();
 
 function toFilterLabelKey(filter: string): string {
   return `rfidTags.pages.rfidTagList.filters.${filter}`;

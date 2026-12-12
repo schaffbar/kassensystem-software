@@ -3,7 +3,8 @@
 <schbar-form-dialog-header
   [title]="'tools.dialogs.editTool.title' | translate"
   [subtitle]="
-    'tools.dialogs.editTool.subtitle' | translate: { name: tool.name, count: data.activeCertificationsCount }
+    (data.activeCertificationsCount === 1 ? 'tools.dialogs.editTool.subtitleOne' : 'tools.dialogs.editTool.subtitle')
+      | translate: { name: tool.name, count: data.activeCertificationsCount }
   " />
 
 <form [formRoot]="toolForm" (submit)="saveTool()">
