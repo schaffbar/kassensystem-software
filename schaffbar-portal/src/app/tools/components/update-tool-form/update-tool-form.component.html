@@ -79,10 +79,25 @@
   </mat-dialog-content>
 
   <mat-dialog-actions>
+    <span class="changes" role="status">
+      @switch (changedFieldsCount()) {
+        @case (0) {
+          {{ 'shared.dialogs.unsavedChanges.none' | translate }}
+        }
+        @case (1) {
+          <span class="changes-dot" aria-hidden="true"></span>
+          {{ 'shared.dialogs.unsavedChanges.one' | translate }}
+        }
+        @default {
+          <span class="changes-dot" aria-hidden="true"></span>
+          {{ 'shared.dialogs.unsavedChanges.other' | translate: { count: changedFieldsCount() } }}
+        }
+      }
+    </span>
     <button matButton="outlined" type="button" [mat-dialog-close]="undefined">
       {{ 'shared.actions.cancel' | translate }}
     </button>
-    <button matButton="filled" type="submit">
+    <button matButton="filled" type="submit" [disabled]="changedFieldsCount() === 0">
       {{ 'shared.actions.saveChanges' | translate }}
     </button>
   </mat-dialog-actions>

@@ -78,6 +78,14 @@ export class UpdateToolFormComponent {
     validateToolDescription(schema.description);
   });
 
+  private readonly initialModel = toUpdateToolFormModel(this.data.tool);
+
+  // number of fields that differ from the saved tool – nothing to save without a change
+  protected readonly changedFieldsCount = computed(() => {
+    const model = this.model();
+    return FIELDS.filter((field) => model[field] !== this.initialModel[field]).length;
+  });
+
   // a changed requirement changes who may unlock the tool at the switch box
   protected readonly requirementImpactKey = computed(() => {
     const requirement = this.toolForm.certificationRequirement().value();
@@ -91,6 +99,8 @@ export class UpdateToolFormComponent {
   // actions
 
   protected saveTool(): void {
+    if (this.changedFieldsCount() === 0) return;
+
     submit(this.toolForm, async () => {
       const { name, description, area, certificationRequirement } = this.model();
       const command: UpdateToolCommand = {
@@ -116,3 +126,8 @@ function toUpdateToolFormModel(tool: UpdateToolViewModel): UpdateToolFormModel {
     certificationRequirement: tool.certificationRequirement,
   };
 }
+
+// ----------------------------------------------------------------------------
+// helper
+
+const FIELDS: (keyof UpdateToolFormModel)[] = ['name', 'description', 'area', 'certificationRequirement'];

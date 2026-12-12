@@ -63,6 +63,11 @@
       "actionsColumn": "Aktionen"
     },
     "dialogs": {
+      "unsavedChanges": {
+        "none": "Keine Änderungen",
+        "one": "1 ungespeicherte Änderung",
+        "other": "{{count}} ungespeicherte Änderungen"
+      },
       "confirmDelete": {
         "actions": {
           "cancel": "Abbrechen"
@@ -236,10 +241,7 @@
       },
       "editUser": {
         "title": "Benutzer bearbeiten",
-        "subtitle": "{{name}} · registriert am {{date}}",
-        "noChanges": "Keine Änderungen",
-        "oneChange": "1 ungespeicherte Änderung",
-        "changes": "{{count}} ungespeicherte Änderungen"
+        "subtitle": "{{name}} · registriert am {{date}}"
       },
       "deleteUser": {
         "title": "Benutzer löschen",

@@ -63,6 +63,11 @@
       "actionsColumn": "Actions"
     },
     "dialogs": {
+      "unsavedChanges": {
+        "none": "No changes",
+        "one": "1 unsaved change",
+        "other": "{{count}} unsaved changes"
+      },
       "confirmDelete": {
         "actions": {
           "cancel": "Cancel"
@@ -236,10 +241,7 @@
       },
       "editUser": {
         "title": "Edit user",
-        "subtitle": "{{name}} · registered on {{date}}",
-        "noChanges": "No changes",
-        "oneChange": "1 unsaved change",
-        "changes": "{{count}} unsaved changes"
+        "subtitle": "{{name}} · registered on {{date}}"
       },
       "deleteUser": {
         "title": "Delete User",

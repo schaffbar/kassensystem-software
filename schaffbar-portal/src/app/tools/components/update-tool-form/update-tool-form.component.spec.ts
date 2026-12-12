@@ -3,6 +3,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { MatButtonHarness } from '@angular/material/button/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatInputHarness } from '@angular/material/input/testing';
@@ -94,6 +95,31 @@ describe('UpdateToolFormComponent', () => {
     } finally {
       dialogData.activeCertificationsCount = 24;
     }
+  });
+
+  it('should count the unsaved changes and only save with a change', async () => {
+    const saveButton = () => loader.getHarness(MatButtonHarness.with({ selector: 'button[type="submit"]' }));
+    const changes = () => query('.changes')?.textContent?.trim();
+    expect(changes()).toBe('shared.dialogs.unsavedChanges.none');
+    expect(await (await saveButton()).isDisabled()).toBe(true);
+
+    await setName('Laserschneider');
+    expect(changes()).toBe('shared.dialogs.unsavedChanges.one');
+
+    await chooseRequirement(/shared\.certificationRequirements\.RED/);
+    expect(changes()).toBe('shared.dialogs.unsavedChanges.other');
+    expect(await (await saveButton()).isDisabled()).toBe(false);
+
+    // back to the saved values: no change any more
+    await setName('Lasercutter');
+    await chooseRequirement(/shared\.certificationRequirements\.YELLOW/);
+    expect(changes()).toBe('shared.dialogs.unsavedChanges.none');
+  });
+
+  it('should not save without a change', async () => {
+    await save();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
   });
 
   it('should close with the update command', async () => {

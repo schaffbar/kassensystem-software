@@ -105,20 +105,20 @@ describe('UpdateUserFormComponent', () => {
   });
 
   it('should count the unsaved changes and only save with a change', async () => {
-    expect(text('.changes')).toBe('users.dialogs.editUser.noChanges');
+    expect(text('.changes')).toBe('shared.dialogs.unsavedChanges.none');
     expect(await (await saveButton()).isDisabled()).toBe(true);
 
     await setValue('firstName', 'Moritz');
-    expect(text('.changes')).toBe('users.dialogs.editUser.oneChange');
+    expect(text('.changes')).toBe('shared.dialogs.unsavedChanges.one');
 
     await setValue('city', 'Potsdam');
-    expect(text('.changes')).toBe('users.dialogs.editUser.changes');
+    expect(text('.changes')).toBe('shared.dialogs.unsavedChanges.other');
     expect(await (await saveButton()).isDisabled()).toBe(false);
 
     // back to the saved value: no change any more
     await setValue('firstName', 'Max');
     await setValue('city', 'Berlin');
-    expect(text('.changes')).toBe('users.dialogs.editUser.noChanges');
+    expect(text('.changes')).toBe('shared.dialogs.unsavedChanges.none');
   });
 
   it('should close with all fields and missing optional values as undefined', async () => {

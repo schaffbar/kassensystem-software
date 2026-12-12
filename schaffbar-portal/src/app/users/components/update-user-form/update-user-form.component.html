@@ -157,15 +157,15 @@
     <span class="changes" role="status">
       @switch (changedFieldsCount()) {
         @case (0) {
-          {{ 'users.dialogs.editUser.noChanges' | translate }}
+          {{ 'shared.dialogs.unsavedChanges.none' | translate }}
         }
         @case (1) {
           <span class="changes-dot" aria-hidden="true"></span>
-          {{ 'users.dialogs.editUser.oneChange' | translate }}
+          {{ 'shared.dialogs.unsavedChanges.one' | translate }}
         }
         @default {
           <span class="changes-dot" aria-hidden="true"></span>
-          {{ 'users.dialogs.editUser.changes' | translate: { count: changedFieldsCount() } }}
+          {{ 'shared.dialogs.unsavedChanges.other' | translate: { count: changedFieldsCount() } }}
         }
       }
     </span>

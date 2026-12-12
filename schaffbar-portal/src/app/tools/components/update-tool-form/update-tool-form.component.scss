@@ -58,3 +58,20 @@ legend {
 .description-field textarea {
   min-height: 72px;
 }
+
+// unsaved changes, left of the buttons
+.changes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.changes-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+}
