@@ -16,7 +16,7 @@
   <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
     <div style="display: flex; flex-direction: column; gap: 4px">
       <h2 id="sc-title" style="margin: 0; font-size: 20px; font-weight: 700">Sitzung beenden &amp; abrechnen</h2>
-      <span style="color: var(--text-3, #5F6B7D)">{{userName}} · eingecheckt am {{since}}</span>
+      <span style="color: var(--text-3, #5F6B7D)">{{userName}} · eingecheckt um {{since}}</span>
     </div>
     <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
   </header>
@@ -24,6 +24,8 @@
   <sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
     <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
       <div role="status" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft, #E5F0FD); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--info, #1A5FB4)"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg><span><strong>Drechselbank</strong> ist noch eingeschaltet und wird beim Abschluss automatisch ausgeschaltet.</span></div>
+
+      <span style="color: var(--text-2, #4A5568)">Die Sitzung wird mit diesen Summen abgerechnet und als bezahlt abgeschlossen. Das kann nicht rückgängig gemacht werden.</span>
 
       <table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums">
         <caption style="text-align: left; padding-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Zusammenfassung</caption>
@@ -67,7 +69,7 @@
     <div role="status" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
       <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: var(--accent, #8CC80C); color: #071021; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
       <span style="font-size: 18px; font-weight: 700">Sitzung abgeschlossen</span>
-      <span style="color: var(--text-2, #4A5568)">{{userName}} ist ausgecheckt, die Drechselbank ist ausgeschaltet.</span>
+      <span style="color: var(--text-2, #4A5568)">Die Sitzung von {{userName}} ist abgerechnet, die Drechselbank ist ausgeschaltet.</span>
     </div>
     <footer style="display: flex; justify-content: center; gap: 10px; padding: 0 24px 24px">
       <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer">Fertig</button>
@@ -88,23 +90,26 @@ class Component extends DCLogic {
       { id: 'invoice', label: 'Rechnung' }
     ];
     const cur = defs.find((d) => d.id === this.state.pay);
+    // like the portal: one row "Werkstatt" from the first entry to the last exit with the totals of all visits,
+    // then one total row per tool from its first start to its last end.
     // every start with its date; the end with its date only when a time of the table lies on another day –
     // the end of a running usage ("jetzt") does not count
     const rows = this.props.overMidnight
       ? [
-          { item: 'Werkstatt', time: '10.12.26, 22:05 – jetzt', minutes: 178, units: '–' },
+          { item: 'Werkstatt', time: '10.12.26, 22:05 – 11.12.26, 00:40', minutes: 155, units: 26 },
           { item: 'Bandsäge', time: '10.12.26, 23:50 – 11.12.26, 00:09', minutes: 19, units: 4 },
-          { item: 'Drechselbank', time: '11.12.26, 00:15 – jetzt', minutes: 48, units: 8 }
+          { item: 'Drechselbank', time: '11.12.26, 00:15 – jetzt', minutes: 25, units: 5 }
         ]
       : [
-          { item: 'Werkstatt', time: '11.12.26, 14:05 – jetzt', minutes: 83, units: '–' },
-          { item: 'Bandsäge', time: '11.12.26, 14:12 – 14:31', minutes: 19, units: 4 },
+          { item: 'Werkstatt', time: '11.12.26, 09:30 – 15:28', minutes: 188, units: 32 },
+          { item: 'Bandsäge', time: '11.12.26, 09:45 – 14:31', minutes: 44, units: 9 },
           { item: 'Drechselbank', time: '11.12.26, 14:40 – jetzt', minutes: 48, units: 8 }
         ];
     return {
       userName: this.props.userName ?? 'Anna Becker',
       rows,
-      since: this.props.overMidnight ? '10.12.26 um 22:05' : '11.12.26 um 14:05',
+      // the first entry of the session; with its date when it is not today
+      since: this.props.overMidnight ? '10.12.26, 22:05' : '09:30',
       done: this.state.done,
       notDone: !this.state.done,
       payLabel: cur.label,

@@ -90,10 +90,9 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
       <table style="width: 100%; border-collapse: collapse; min-width: 860px">
         <thead>
           <tr>
-            <th aria-sort="ascending" style="padding-left: 20px">Name ↑</th>
+            <th style="padding-left: 20px">Name</th>
             <th>Altersgruppe</th>
             <th>RFID-Tag</th>
-            <th>Einweisungen</th>
             <th>Zuletzt da</th>
             <th style="width: 56px"><span class="sr">Aktionen</span></th>
           </tr>
@@ -114,9 +113,9 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
               <td>
                 <sc-if value="{{u.tagFixed}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; color: var(--text-2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent-text)"><path d="M20 6 9 17l-5-5"></path></svg>Fest · {{u.tag}}</span></sc-if>
                 <sc-if value="{{u.tagTemp}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; color: var(--info); font-weight: 500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Leihtag · {{u.tag}}</span></sc-if>
-                <sc-if value="{{u.tagNone}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; color: var(--warn); font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Kein Tag</span></sc-if>
+                <sc-if value="{{u.tagWaiting}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"></path><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"></path></svg>Wartet auf Tag</span></sc-if>
+                <sc-if value="{{u.tagNone}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-3)">–</span></sc-if>
               </td>
-              <td style="font-variant-numeric: tabular-nums; color: var(--text-2)">{{u.certs}}</td>
               <td>
                 <sc-if value="{{u.present}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)" aria-hidden="true"></span>In der Werkstatt</span></sc-if>
                 <sc-if value="{{u.away}}" hint-placeholder-val="{{true}}"><span style="color: var(--text-3)">{{u.last}}</span></sc-if>
@@ -154,9 +153,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
     <sc-if value="{{dlg.new}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="UserNewDialog" on-close="{{closeDialog}}" hint-size="100%,1000px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="UserDeleteDialog" user-name="{{target.name}}" blocked="{{target.openSession}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="UserEditDialog" first-name="{{target.first}}" last-name="{{target.last}}" email="{{target.email}}" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="RfidAssignDialog" user-name="{{target.name}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.session}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="SessionCloseDialog" user-name="{{target.name}}" on-close="{{closeDialog}}" hint-size="100%,760px"></dc-import></div></sc-if>
   </div>
 </sc-if>
 </div>
@@ -172,18 +168,19 @@ class Component extends DCLogic {
   }
   renderVals() {
     const users = [
-      { initials: 'AB', name: 'Anna Becker', email: 'anna.becker@example.org', age: 'Erwachsen', member: true, tagType: 'fixed', tag: '04A31F9C', certs: 5, present: true },
-      { initials: 'PR', name: 'Paul Richter', email: 'p.richter@example.org', age: 'Erwachsen', member: true, tagType: 'fixed', tag: '04B7720E', certs: 6, last: 'Gestern' },
-      { initials: 'EB', name: 'Elias Braun', email: 'familie.braun@example.org', age: 'Unter 16', member: false, tagType: 'temp', tag: 'T-03', certs: 0, present: true },
-      { initials: 'MF', name: 'Mia Fischer', email: 'mia.fischer@example.org', age: 'Erwachsen', member: true, tagType: 'fixed', tag: '04C1D533', certs: 4, present: true },
-      { initials: 'LH', name: 'Lena Hoffmann', email: 'lena.h@example.org', age: 'Erwachsen', member: true, tagType: 'fixed', tag: '0491AA27', certs: 7, present: true },
-      { initials: 'HK', name: 'Hannah Klein', email: 'hannah.klein@example.org', age: 'Unter 18', member: false, tagType: 'fixed', tag: '04E0193B', certs: 2, last: 'Vor 3 Tagen' },
-      { initials: 'LN', name: 'Laura Neumann', email: 'laura.neumann@example.org', age: 'Erwachsen', member: true, tagType: 'fixed', tag: '0477C2F1', certs: 9, last: '12.10.2026' },
-      { initials: 'TS', name: 'Tim Schröder', email: 'tim.schroeder@example.org', age: 'Erwachsen', member: false, tagType: 'none', certs: 0, last: 'Noch nie' },
-      { initials: 'MS', name: 'Max Schulz', email: 'max.schulz@example.org', age: 'Unter 18', member: false, tagType: 'none', certs: 0, present: true },
-      { initials: 'DS', name: 'David Schwarz', email: 'd.schwarz@example.org', age: 'Erwachsen', member: false, tagType: 'fixed', tag: '04F23A90', certs: 1, last: '02.10.2026' },
-      { initials: 'SW', name: 'Sophie Wagner', email: 'sophie.wagner@example.org', age: 'Erwachsen', member: false, tagType: 'temp', tag: 'T-01', certs: 1, present: true },
-      { initials: 'JW', name: 'Jonas Weber', email: 'jonas.weber@example.org', age: 'Erwachsen', member: false, tagType: 'fixed', tag: '04A9E614', certs: 3, present: true }
+      { initials: 'AB', name: 'Anna Becker', email: 'anna.becker@example.org', age: 'Erwachsener', member: true, tagType: 'fixed', tag: '04A3 1F9C', present: true },
+      { initials: 'EB', name: 'Elias Braun', email: 'familie.braun@example.org', age: 'Unter 16', member: false, tagType: 'temp', tag: '1D20 88B9', present: true },
+      { initials: 'MF', name: 'Mia Fischer', email: 'mia.fischer@example.org', age: 'Erwachsener', member: true, tagType: 'fixed', tag: '04C1 D533', present: true },
+      { initials: 'LH', name: 'Lena Hoffmann', email: 'lena.h@example.org', age: 'Erwachsener', member: true, tagType: 'fixed', tag: '0491 AA27', present: true },
+      { initials: 'HK', name: 'Hannah Klein', email: 'hannah.klein@example.org', age: 'Unter 18', member: false, tagType: 'fixed', tag: '04E0 193B', present: true },
+      { initials: 'LN', name: 'Laura Neumann', email: 'laura.neumann@example.org', age: 'Erwachsener', member: true, tagType: 'fixed', tag: '0477 C2F1', last: '12.10.2026' },
+      { initials: 'PR', name: 'Paul Richter', email: 'p.richter@example.org', age: 'Erwachsener', member: true, tagType: 'fixed', tag: '04B7 720E', last: 'Gestern' },
+      { initials: 'TS', name: 'Tim Schröder', email: 'tim.schroeder@example.org', age: 'Erwachsener', member: false, tagType: 'none', last: 'Noch nie' },
+      // requested a loan tag in the portal, the tag is not yet held to the reader at the counter
+      { initials: 'MS', name: 'Max Schulz', email: 'max.schulz@example.org', age: 'Unter 18', member: false, tagType: 'waiting', last: 'Noch nie' },
+      { initials: 'DS', name: 'David Schwarz', email: 'd.schwarz@example.org', age: 'Erwachsener', member: false, tagType: 'fixed', tag: '04F2 3A90', last: '02.10.2026' },
+      { initials: 'SW', name: 'Sophie Wagner', email: 'sophie.wagner@example.org', age: 'Erwachsener', member: false, tagType: 'temp', tag: '1D20 88A4', present: true },
+      { initials: 'JW', name: 'Jonas Weber', email: 'jonas.weber@example.org', age: 'Erwachsener', member: false, tagType: 'fixed', tag: '04A9 E614', present: true }
     ];
     const defs = [
       { id: 'all', label: 'Alle', count: '248', test: () => true },
@@ -196,20 +193,20 @@ class Component extends DCLogic {
     const q = this.state.q.trim().toLowerCase();
     const rows = users
       .filter(active.test)
-      .filter((u) => !q || (u.name + ' ' + u.email + ' ' + (u.tag || '')).toLowerCase().includes(q))
+      // the tag id is found with or without the space between its groups
+      .filter((u) => !q || (u.name + ' ' + u.email + ' ' + (u.tag || '') + ' ' + (u.tag || '').replace(/ /g, '')).toLowerCase().includes(q))
       .map((u, i) => {
         const open = this.state.openRow === u.name;
-        const parts = u.name.split(' ');
         // a person with an open session cannot be deleted (C-5) – here: everyone checked in
-        const target = { name: u.name, first: parts[0], last: parts.slice(1).join(' '), email: u.email, present: !!u.present, openSession: !!u.present };
+        const target = { name: u.name, openSession: !!u.present };
         return {
           ...u,
           tagFixed: u.tagType === 'fixed',
           tagTemp: u.tagType === 'temp',
+          tagWaiting: u.tagType === 'waiting',
           tagNone: u.tagType === 'none',
           present: !!u.present,
           away: !u.present,
-          certs: u.certs === 0 ? '–' : String(u.certs),
           menuDown: open && i < 6,
           menuUp: open && i >= 6,
           menuExpanded: open ? 'true' : 'false',
@@ -236,8 +233,8 @@ class Component extends DCLogic {
       closeMenu: () => this.setState({ openRow: null }),
       openNew: () => this.openDialog('new', null),
       dlgAny: !!d,
-      dlg: { new: d === 'new', delete: d === 'delete', edit: d === 'edit', assign: d === 'assign', session: d === 'session' },
-      target: this.state.target || { name: '', first: '', last: '', email: '', present: false, openSession: false },
+      dlg: { new: d === 'new', delete: d === 'delete' },
+      target: this.state.target || { name: '', openSession: false },
       closeDialog: () => this.setState({ dialog: null })
     };
   }
