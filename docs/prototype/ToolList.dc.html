@@ -105,7 +105,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
                   <sc-if value="{{t.hint}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Einweisung empfohlen</span></sc-if>
                   <span style="padding: 2px 0; font-size: 12px; color: var(--text-3)">{{t.certs}} eingewiesen</span>
                 </div>
-                <span style="font-size: 13px; color: var(--text-2)">{{t.usage}}</span>
+                <sc-if value="{{t.hasUsage}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: var(--text-2)">{{t.usage}}</span></sc-if>
                 <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; font-size: 13px">
                   <sc-if value="{{t.hasBox}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg>Schaltbox · {{t.relay}}</span></sc-if>
                   <sc-if value="{{t.noBox}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warn)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Hardware einrichten</span></sc-if>
@@ -122,14 +122,14 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
     <section aria-label="Werkzeugliste" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
       <div style="overflow-x: auto">
         <table style="width: 100%; border-collapse: collapse; min-width: 900px">
-          <thead><tr><th style="padding-left: 20px" aria-sort="ascending">Werkzeug ↑</th><th>Einweisung</th><th>Status</th><th>Hardware</th><th style="text-align: right">Eingewiesen</th><th style="width: 56px"><span class="sr">Aktionen</span></th></tr></thead>
+          <thead><tr><th style="padding-left: 20px">Werkzeug</th><th>Einweisung</th><th>Status</th><th>Hardware</th><th style="text-align: right">Eingewiesen</th><th style="width: 56px"><span class="sr">Aktionen</span></th></tr></thead>
           <tbody>
             <sc-for list="{{flat}}" as="t" hint-placeholder-count="10">
               <tr>
                 <td style="padding-left: 20px"><div style="display: flex; flex-direction: column"><a href="ToolDetail.dc.html" style="color: var(--text); font-weight: 600; text-decoration: none">{{t.name}}</a><span style="font-size: 13px; color: var(--text-3)">{{t.areaLabel}}</span></div></td>
                 <td>
-                  <sc-if value="{{t.mandatory}}" hint-placeholder-val="{{true}}"><span style="color: var(--danger); font-weight: 600">Pflicht</span></sc-if>
-                  <sc-if value="{{t.hint}}" hint-placeholder-val="{{false}}"><span style="color: var(--warn); font-weight: 600">Empfohlen</span></sc-if>
+                  <sc-if value="{{t.mandatory}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--danger-soft); color: var(--danger); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Einweisung Pflicht</span></sc-if>
+                  <sc-if value="{{t.hint}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Einweisung empfohlen</span></sc-if>
                 </td>
                 <td>
                   <sc-if value="{{t.inUse}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; padding: 3px 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600">In Benutzung · {{t.user}}</span></sc-if>
@@ -192,27 +192,27 @@ class Component extends DCLogic {
     ];
     const areaLabel = { HOLZ: 'Holz', METALL: 'Metall', KREATIV: 'Kreativ', FABLAB: 'FabLab' };
     const raw = [
-      { name: 'Abricht- und Dickenhobel', area: 'HOLZ', req: 'P', status: 'free', relay: 'Shelly Pro', certs: 22 },
-      { name: 'Bandsäge', area: 'HOLZ', req: 'H', status: 'free', relay: 'Shelly 1', certs: 40 },
-      { name: 'Dekupiersäge', area: 'HOLZ', req: 'H', status: 'free', certs: 12 },
-      { name: 'Drechselbank', area: 'HOLZ', req: 'P', status: 'use', user: 'Anna Becker', since: '14:40', relay: 'Shelly Pro', certs: 18 },
-      { name: 'Formatkreissäge', area: 'HOLZ', req: 'P', status: 'free', relay: 'Shelly Pro', certs: 31 },
-      { name: 'Schleifmaschine', area: 'HOLZ', req: 'H', status: 'free', certs: 27 },
-      { name: 'Drehbank', area: 'METALL', req: 'P', status: 'free', relay: 'Shelly Pro', certs: 7 },
-      { name: 'Metallbandsäge', area: 'METALL', req: 'H', status: 'free', certs: 14 },
-      { name: 'Schweißgerät MIG/MAG', area: 'METALL', req: 'P', status: 'use', user: 'Jonas Weber', since: '14:26', relay: 'Shelly Pro', certs: 9 },
-      { name: 'Ständerbohrmaschine', area: 'METALL', req: 'H', status: 'offline', relay: 'Shelly 1', certs: 35 },
-      { name: 'Winkelschleifer-Station', area: 'METALL', req: 'H', status: 'free', certs: 11 },
-      { name: 'Nähmaschine', area: 'KREATIV', req: 'H', status: 'free', certs: 19 },
-      { name: 'Schneideplotter', area: 'KREATIV', req: 'H', status: 'free', certs: 16 },
-      { name: 'Siebdruck-Belichter', area: 'KREATIV', req: 'H', status: 'free', certs: 6 },
-      { name: '3D-Drucker', area: 'FABLAB', req: 'H', status: 'free', certs: 29 },
-      { name: 'CNC-Fräse', area: 'FABLAB', req: 'P', status: 'free', relay: 'Shelly Pro', certs: 8 },
-      { name: 'Lasercutter', area: 'FABLAB', req: 'P', status: 'use', user: 'Lena Hoffmann', since: '14:31', relay: 'Shelly Pro', certs: 24 },
-      { name: 'Lötstation', area: 'FABLAB', req: 'H', status: 'free', certs: 10 }
+      { name: 'Abricht- und Dickenhobel', area: 'HOLZ', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 22 },
+      { name: 'Bandsäge', area: 'HOLZ', req: 'YELLOW', status: 'free', box: true, relay: 'Shelly 1', certs: 40 },
+      { name: 'Dekupiersäge', area: 'HOLZ', req: 'YELLOW', status: 'free', certs: 12 },
+      { name: 'Drechselbank', area: 'HOLZ', req: 'RED', status: 'use', user: 'Anna Becker', since: '14:40', box: true, relay: 'Shelly Pro', certs: 18 },
+      { name: 'Formatkreissäge', area: 'HOLZ', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 31 },
+      { name: 'Schleifmaschine', area: 'HOLZ', req: 'YELLOW', status: 'free', certs: 27 },
+      { name: 'Drehbank', area: 'METALL', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 7 },
+      { name: 'Metallbandsäge', area: 'METALL', req: 'YELLOW', status: 'free', certs: 14 },
+      { name: 'Schweißgerät MIG/MAG', area: 'METALL', req: 'RED', status: 'use', user: 'Jonas Weber', since: '14:26', box: true, relay: 'Shelly Pro', certs: 9 },
+      { name: 'Ständerbohrmaschine', area: 'METALL', req: 'YELLOW', status: 'offline', box: true, relay: 'Shelly 1', certs: 35 },
+      { name: 'Winkelschleifer-Station', area: 'METALL', req: 'YELLOW', status: 'free', certs: 11 },
+      { name: 'Nähmaschine', area: 'KREATIV', req: 'YELLOW', status: 'free', certs: 19 },
+      { name: 'Schneideplotter', area: 'KREATIV', req: 'YELLOW', status: 'free', certs: 16 },
+      { name: 'Siebdruck-Belichter', area: 'KREATIV', req: 'YELLOW', status: 'free', certs: 6 },
+      { name: '3D-Drucker', area: 'FABLAB', req: 'YELLOW', status: 'free', certs: 29 },
+      { name: 'CNC-Fräse', area: 'FABLAB', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 8 },
+      { name: 'Lasercutter', area: 'FABLAB', req: 'RED', status: 'use', user: 'Lena Hoffmann', since: '14:31', box: true, relay: 'Shelly Pro', certs: 24 },
+      { name: 'Lötstation', area: 'FABLAB', req: 'YELLOW', status: 'free', certs: 10 }
     ];
     // no tool stays without switch box and WLAN relay on purpose
-    const notSetUp = (t) => !t.relay;
+    const notSetUp = (t) => !t.box || !t.relay;
     const notSetUpCount = raw.filter(notSetUp).length;
     const inUseCount = raw.filter((t) => t.status === 'use').length;
     const offlineCount = raw.filter((t) => t.status === 'offline').length;
@@ -224,15 +224,18 @@ class Component extends DCLogic {
         name: t.name,
         area: t.area,
         areaLabel: areaLabel[t.area],
-        mandatory: t.req === 'P',
-        hint: t.req === 'H',
+        mandatory: t.req === 'RED',
+        hint: t.req === 'YELLOW',
         inUse: t.status === 'use',
         free: t.status === 'free',
         offline: t.status === 'offline',
         user: t.user || '',
-        usage: t.status === 'use' ? 'Genutzt von ' + t.user + ' seit ' + t.since : t.status === 'offline' ? 'WLAN-Relais antwortet seit 13:12 nicht' : 'Verfügbar',
-        hasBox: !!t.relay,
-        noBox: !t.relay,
+        // a free tool needs no line
+        usage: t.status === 'use' ? 'Genutzt von ' + t.user + ' seit ' + t.since : t.status === 'offline' ? 'WLAN-Relais antwortet seit 13:12 nicht' : '',
+        hasUsage: t.status !== 'free',
+        hasBox: !notSetUp(t),
+        noBox: notSetUp(t),
+        box: !!t.box,
         relay: t.relay || '',
         hardware: t.relay ? 'Schaltbox · ' + t.relay : '',
         certs: t.certs
@@ -273,7 +276,7 @@ class Component extends DCLogic {
       groups,
       flat: tools.map((t, i) => {
         const open = this.state.openRow === t.name;
-        const target = { name: t.name, area: t.area, req: t.mandatory ? 'P' : 'H', certs: t.certs, hasBox: t.hasBox, user: t.user };
+        const target = { name: t.name, area: t.area, req: t.mandatory ? 'RED' : 'YELLOW', certs: t.certs, hasBox: t.box, user: t.user };
         return {
           ...t,
           menuDown: open && i < tools.length - 4,
@@ -288,7 +291,7 @@ class Component extends DCLogic {
       openNew: () => this.openDialog('new', null),
       dlgAny: !!this.state.dialog,
       dlg: { new: this.state.dialog === 'new', edit: this.state.dialog === 'edit', certs: this.state.dialog === 'certs', delete: this.state.dialog === 'delete' },
-      target: this.state.target || { name: '', area: 'HOLZ', req: 'H', certs: 0, hasBox: false, user: '' },
+      target: this.state.target || { name: '', area: 'HOLZ', req: 'YELLOW', certs: 0, hasBox: false, user: '' },
       closeDialog: () => this.setState({ dialog: null })
     };
   }

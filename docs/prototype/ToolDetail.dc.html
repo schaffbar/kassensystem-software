@@ -58,7 +58,7 @@ dd{margin:0 0 12px;font-weight:500}
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
 
   <nav aria-label="Brotkrumen" style="font-size: 13px; color: var(--text-3); display: flex; gap: 8px; align-items: center">
-    <a href="ToolList.dc.html" style="text-decoration: none; font-weight: 500">Werkzeuge</a><span aria-hidden="true">/</span><span style="color: var(--text-3)">FabLab</span><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">Lasercutter</span>
+    <a href="ToolList.dc.html" style="text-decoration: none; font-weight: 500">Werkzeuge</a><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">Lasercutter</span>
   </nav>
 
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
@@ -99,10 +99,10 @@ dd{margin:0 0 12px;font-weight:500}
           <p style="margin: 0; color: var(--text-2); max-width: 640px">[Beschreibung des Werkzeugs, z. B. Arbeitsfläche, geeignete Materialien, Hinweise zur Absaugung]</p>
           <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 24px">
             <div><dt>Bereich</dt><dd>FabLab</dd></div>
-            <div><dt>Einweisung</dt><dd style="color: var(--danger); font-weight: 600">Pflicht (Rot)</dd></div>
+            <div><dt>Einweisungspflicht</dt><dd><span style="display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; background: var(--danger-soft); color: var(--danger); font-size: 12px; font-weight: 600">Einweisung Pflicht</span></dd></div>
             <div><dt>Aktive Einweisungen</dt><dd>24 Personen</dd></div>
           </dl>
-          <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>„Pflicht“ bedeutet: Ohne aktive Einweisung gibt die Schaltbox das Werkzeug nicht frei.</span></div>
+          <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>Nur Personen mit aktiver Einweisung können das Werkzeug an der Schaltbox freischalten.</span></div>
         </section>
 
         <section aria-labelledby="instr" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
@@ -125,7 +125,7 @@ dd{margin:0 0 12px;font-weight:500}
         <div style="display: flex; gap: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border)">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-3)"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg>
           <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
-            <span style="font-size: 13px; color: var(--text-3)">RFID-Lesegerät</span>
+            <span style="font-size: 13px; color: var(--text-3)">RFID-Lesegerät (Schaltbox)</span>
             <a href="RfidReaderDetail.dc.html" style="font-weight: 600; color: var(--text)">Schaltbox Lasercutter</a>
             <span style="font-size: 13px; color: var(--accent-text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span>Online · zuletzt vor 4 s</span>
           </div>
@@ -168,6 +168,7 @@ dd{margin:0 0 12px;font-weight:500}
                 <td>
                   <sc-if value="{{c.active}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600">Aktiv</span></sc-if>
                   <sc-if value="{{c.paused}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600">Pausiert</span></sc-if>
+                  <sc-if value="{{c.revoked}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3); font-size: 12px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>Entzogen</span></sc-if>
                 </td>
                 <td style="text-align: right; padding-right: 16px; position: relative"><button type="button" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--text-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center" aria-label="Aktionen für {{c.name}}" aria-haspopup="menu" aria-expanded="{{c.menuExpanded}}" onClick="{{c.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
                   <sc-if value="{{c.menuOpen}}" hint-placeholder-val="{{false}}">
@@ -196,8 +197,9 @@ dd{margin:0 0 12px;font-weight:500}
         <span style="font-size: 13px; color: var(--text-3); margin-top: -8px">Es werden nur Lesegeräte vom Typ „Schaltbox“ angezeigt, die noch keinem Werkzeug zugeordnet sind.</span>
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
           <span style="display: flex; align-items: center; gap: 8px; color: var(--accent-text); font-weight: 600"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent)"></span>Online · zuletzt vor 4 s</span>
-          <button type="button" class="btn2" onClick="{{openUnlink}}" style="color: var(--danger)">Schaltbox trennen …</button>
+          <button type="button" class="btn2" disabled style="color: var(--danger); opacity: .45; cursor: not-allowed" aria-describedby="unlink-hint">Schaltbox trennen …</button>
         </div>
+        <span id="unlink-hint" style="font-size: 13px; color: var(--text-3)">Das Werkzeug läuft gerade – trennen ist erst nach dem Ausschalten möglich.</span>
       </section>
       <section aria-labelledby="relcfg" style="flex: 1 1 380px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
         <h2 id="relcfg" style="margin: 0; font-size: 16px; font-weight: 700">WLAN-Relais</h2>
@@ -214,7 +216,6 @@ Aus:  http://192.168.10.42/rpc/Switch.Set?id=0&amp;on=false</code>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
           <button type="button" class="btn2" onClick="{{openRelay}}" style="color: var(--danger); margin-right: auto">Relais entfernen …</button>
           <button type="button" class="btn2">Verbindung testen</button>
-          <button type="button" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer">Speichern</button>
         </div>
       </section>
     </div>
@@ -227,13 +228,13 @@ Aus:  http://192.168.10.42/rpc/Switch.Set?id=0&amp;on=false</code>
 
 <sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
-    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="ToolEditDialog" tool-name="Lasercutter" area="FABLAB" req="P" certs="{{24}}" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="ToolEditDialog" tool-name="Lasercutter" area="FABLAB" req="RED" certs="{{24}}" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ToolDeleteDialog" tool-name="Lasercutter" certs="{{24}}" has-box="{{true}}" in-use-by="Lena Hoffmann" on-close="{{closeDialog}}" hint-size="100%,400px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.batch}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 720px"><dc-import name="CertBatchDialog" tool-name="Lasercutter" on-close="{{closeDialog}}" hint-size="100%,900px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.instrAdd}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="InstructorAddDialog" tool-name="Lasercutter" on-close="{{closeDialog}}" hint-size="100%,780px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.instrRemove}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="InstructorRemoveDialog" person-name="{{t.person}}" tool-name="Lasercutter" given="{{t.given}}" last="{{t.last}}" on-close="{{closeDialog}}" hint-size="100%,340px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.cert}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="CertActionDialog" action="{{t.certAction}}" user-name="{{t.certUser}}" tool="Lasercutter" date="{{t.certDate}}" by="{{t.certBy}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="Lasercutter" reader-name="Schaltbox Lasercutter" in-use="{{true}}" in-use-by="Lena Hoffmann" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="Lasercutter" reader-name="Schaltbox Lasercutter" in-use="{{true}}" in-use-by="Lena Hoffmann" mac="3C:71:BF:2A:90:14" since="14:31" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.relay}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RelayRemoveDialog" tool-name="Lasercutter" relay-type="Shelly Pro" ip="192.168.10.42" on-close="{{closeDialog}}" hint-size="100%,440px"></dc-import></div></sc-if>
   </div>
 </sc-if>
@@ -255,7 +256,7 @@ class Component extends DCLogic {
     const pickTab = (id) => this.setState({ tab: id, tabFor: tabProp });
     const defs = [
       { id: 'details', label: 'Details' },
-      { id: 'certs', label: 'Einweisungen', count: '24' },
+      { id: 'certs', label: 'Einweisungen', count: '26' },
       { id: 'hardware', label: 'Hardware' }
     ];
     const menu = this.state.menu;
@@ -271,6 +272,7 @@ class Component extends DCLogic {
     }));
     const certRaw = [
       { name: 'Anna Becker', date: '20.06.2025', by: 'Lena Hoffmann', active: false, paused: true },
+      { name: 'Elias Braun', date: '03.03.2026', by: 'Lena Hoffmann', active: false, paused: false, revoked: true },
       { name: 'Mia Fischer', date: '04.09.2025', by: 'Laura Neumann', active: true, paused: false },
       { name: 'Hannah Klein', date: '18.10.2026', by: 'Lena Hoffmann', active: true, paused: false },
       { name: 'Laura Neumann', date: '11.01.2025', by: 'Lena Hoffmann', active: true, paused: false },
@@ -280,11 +282,14 @@ class Component extends DCLogic {
     const certList = certRaw.map((c, i) => {
       const id = 'cert-' + i;
       const isOpen = menu === id;
-      const acts = c.paused
-        ? [['reactivate', 'Reaktivieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']]
-        : [['pause', 'Pausieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']];
+      const acts = c.revoked
+        ? [['delete', 'Löschen …']]
+        : c.paused
+          ? [['reactivate', 'Reaktivieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']]
+          : [['pause', 'Pausieren …'], ['revoke', 'Entziehen …'], ['delete', 'Löschen …']];
       return {
         ...c,
+        revoked: !!c.revoked,
         menuOpen: isOpen,
         menuPos: i < 3 ? 'top: 52px' : 'bottom: 52px',
         menuExpanded: isOpen ? 'true' : 'false',

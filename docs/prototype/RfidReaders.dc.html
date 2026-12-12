@@ -183,7 +183,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
     <sc-if value="{{dlg.edit}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderEditDialog" reader-name="{{target.name}}" socket="{{target.socket}}" mac="{{target.mac}}" type-label="Schaltbox" on-close="{{closeDialog}}" hint-size="100%,620px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderAssignToolDialog" reader-name="{{target.name}}" mac="{{target.mac}}" on-close="{{closeDialog}}" hint-size="100%,800px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="{{target.tool}}" reader-name="{{target.name}}" in-use="{{target.inUse}}" in-use-by="{{target.inUseBy}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="{{target.tool}}" reader-name="{{target.name}}" in-use="{{target.inUse}}" in-use-by="{{target.inUseBy}}" mac="{{target.mac}}" since="{{target.since}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderDeleteDialog" reader-name="{{target.name}}" type-label="Schaltbox" mac="{{target.mac}}" tool-name="{{target.tool}}" online="{{target.online}}" on-close="{{closeDialog}}" on-unlink="{{toUnlink}}" hint-size="100%,420px"></dc-import></div></sc-if>
   </div>
 </sc-if>
@@ -269,7 +269,8 @@ class Component extends DCLogic {
       boxes: boxes.map((r, i) => {
         const open = this.state.openRow === r.name;
         const inUseBy = { 'Drechselbank': 'Anna Becker', 'Schweißgerät MIG/MAG': 'Jonas Weber', 'Lasercutter': 'Lena Hoffmann' }[r.tool] || '';
-        const target = { name: r.name, mac: r.mac, socket: r.socket, tool: r.tool, online: r.online, inUse: !!inUseBy, inUseBy };
+        const since = { 'Drechselbank': '14:40', 'Schweißgerät MIG/MAG': '14:26', 'Lasercutter': '14:31' }[r.tool] || '';
+        const target = { name: r.name, mac: r.mac, socket: r.socket, tool: r.tool, online: r.online, inUse: !!inUseBy, inUseBy, since };
         return {
           ...r,
           menuDown: open && i < boxes.length - 4,
@@ -284,7 +285,7 @@ class Component extends DCLogic {
       closeMenu: () => this.setState({ openRow: null }),
       dlgAny: !!this.state.dialog,
       dlg: { edit: this.state.dialog === 'edit', assign: this.state.dialog === 'assign', unlink: this.state.dialog === 'unlink', delete: this.state.dialog === 'delete' },
-      target: this.state.target || { name: '', mac: '', socket: '', tool: '', online: true, inUse: false, inUseBy: '' },
+      target: this.state.target || { name: '', mac: '', socket: '', tool: '', online: true, inUse: false, inUseBy: '', since: '' },
       closeDialog: () => this.setState({ dialog: null }),
       toUnlink: () => this.setState({ dialog: 'unlink' }),
       newCount: fresh.length,

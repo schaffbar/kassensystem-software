@@ -32,13 +32,12 @@
     <div role="group" aria-label="Personen" style="max-height: 360px; overflow-y: auto; border: 1px solid var(--border, #DFE4EB); border-radius: 10px">
       <sc-for list="{{people}}" as="p" hint-placeholder-count="7">
         <label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; box-sizing: border-box; border-bottom: 1px solid var(--border, #DFE4EB); cursor: {{p.cursor}}; background: {{p.bg}}">
-          <input type="checkbox" checked="{{p.checked}}" disabled="{{p.locked}}" onChange="{{p.toggle}}" style="width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: #3F6A00">
+          <input type="checkbox" checked="{{p.checked}}" onChange="{{p.toggle}}" style="width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: #3F6A00">
           <span aria-hidden="true" style="flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2, #EEF1F5); color: var(--text-2, #4A5568); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{p.initials}}</span>
           <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
             <span style="font-weight: 600; color: {{p.color}}">{{p.name}}</span>
             <span style="font-size: 12px; color: var(--text-3, #5F6B7D)">{{p.meta}}</span>
           </span>
-          <sc-if value="{{p.hasNote}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2, #EEF1F5); color: var(--text-2, #4A5568); white-space: nowrap">{{p.note}}</span></sc-if>
         </label>
       </sc-for>
     </div>
@@ -77,18 +76,14 @@ class Component extends DCLogic {
       .filter((p) => !this.state.onlyCert || p.state === 'cert')
       .filter((p) => !q || p.name.toLowerCase().includes(q))
       .map((p) => {
-        const locked = false;
         const checked = sel.indexOf(p.name) >= 0;
         return {
           ...p,
-          locked,
           checked,
           toggle: toggle(p.name),
-          cursor: locked ? 'default' : 'pointer',
-          bg: !locked && checked ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
-          color: locked ? 'var(--text-3, #5F6B7D)' : 'var(--text, #0B1526)',
-          hasNote: false,
-          note: ''
+          cursor: 'pointer',
+          bg: checked ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
+          color: 'var(--text, #0B1526)'
         };
       });
     const n = sel.length;

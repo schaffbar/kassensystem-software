@@ -24,8 +24,8 @@
   <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 22px">
     <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Name
       <input type="text" value="{{name}}" onChange="{{setName}}" aria-invalid="{{nameInvalid}}" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{nameBorder}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 15px; font-weight: 500">
-      <sc-if value="{{dup}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Ein anderes Werkzeug heißt bereits so.</span></sc-if>
-      <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Bitte einen Namen eingeben</span></sc-if>
+      <sc-if value="{{dup}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Ein Werkzeug mit diesem Namen existiert bereits.</span></sc-if>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><span style="color: var(--danger, #C23A12); font-weight: 500">Name ist erforderlich</span></sc-if>
     </label>
 
     <fieldset style="margin: 0; padding: 0; border: 0">
@@ -40,7 +40,7 @@
     </fieldset>
 
     <fieldset style="margin: 0; padding: 0; border: 0">
-      <legend style="padding: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Einweisung</legend>
+      <legend style="padding: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Einweisungspflicht</legend>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px">
         <sc-for list="{{reqs}}" as="r" hint-placeholder-count="2">
           <label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; border: {{r.border}}; background: {{r.bg}}; cursor: pointer">
@@ -71,18 +71,18 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"area":{"editor":"enum","options":["HOLZ","METALL","KREATIV","FABLAB"],"default":"FABLAB"},"req":{"editor":"enum","options":["H","P"],"default":"P"},"certs":{"editor":"int","default":24},"onClose":{"editor":null},"$preview":{"width":720,"height":980}}'>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"area":{"editor":"enum","options":["HOLZ","METALL","KREATIV","FABLAB"],"default":"FABLAB"},"req":{"editor":"enum","options":["YELLOW","RED"],"default":"RED","section":"Zustand"},"certs":{"editor":"int","default":24},"onClose":{"editor":null},"$preview":{"width":720,"height":980}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.initial = {
       name: props.toolName ?? 'Lasercutter',
       area: props.area ?? 'FABLAB',
-      req: props.req ?? 'P',
+      req: props.req ?? 'RED',
       desc: ''
     };
     // Demo: Einweisungspflicht ist bereits umgestellt, damit die Folgen-Warnung sichtbar ist
-    this.state = { ...this.initial, req: this.initial.req === 'P' ? 'H' : 'P' };
+    this.state = { ...this.initial, req: this.initial.req === 'RED' ? 'YELLOW' : 'RED' };
   }
   renderVals() {
     const s = this.state;
@@ -100,9 +100,9 @@ class Component extends DCLogic {
     });
     let impact = '';
     if (s.req !== init.req) {
-      impact = s.req === 'H'
+      impact = s.req === 'YELLOW'
         ? 'Die Schaltbox gibt „' + init.name + '“ danach für alle frei – auch ohne Einweisung. Die Nutzung wird weiter erfasst.'
-        : 'Danach können nur noch die ' + certs + ' Personen mit aktiver Einweisung „' + init.name + '“ freischalten. Alle anderen werden an der Schaltbox abgelehnt.';
+        : 'Danach können nur noch die ' + certs + ' Personen mit aktiver Einweisung „' + init.name + '“ an der Schaltbox freischalten. Alle anderen werden abgelehnt.';
     }
     const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {
@@ -118,8 +118,8 @@ class Component extends DCLogic {
         label, checked: s.area === id, ...card(s.area === id), pick: () => this.setState({ area: id })
       })),
       reqs: [
-        { id: 'H', label: 'Empfohlen (Gelb)', dot: '#FFB039', desc: 'Jeder darf das Werkzeug nutzen. Eine Einweisung wird empfohlen und angezeigt.' },
-        { id: 'P', label: 'Pflicht (Rot)', dot: '#FB582A', desc: 'Nur Personen mit aktiver Einweisung können das Werkzeug an der Schaltbox freischalten.' }
+        { id: 'YELLOW', label: 'Einweisung empfohlen', dot: '#FFB039', desc: 'Jeder darf das Werkzeug nutzen. Eine Einweisung wird empfohlen und angezeigt.' },
+        { id: 'RED', label: 'Einweisung Pflicht', dot: '#FB582A', desc: 'Nur Personen mit aktiver Einweisung können das Werkzeug an der Schaltbox freischalten.' }
       ].map((r) => ({ ...r, checked: s.req === r.id, ...card(s.req === r.id), pick: () => this.setState({ req: r.id }) })),
       showImpact: !!impact,
       impact,
