@@ -32,6 +32,8 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
 .namelink:hover{text-decoration:underline;color:var(--text)}
 .iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--text-3);cursor:pointer}
 .iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.indet{animation:indet 1.6s ease-in-out infinite}
+@keyframes indet{from{left:-30%}to{left:100%}}
 </style>
 </helmet>
 <div class="app {{themeClass}}" style="min-height: 1080px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
@@ -66,11 +68,29 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
     <div style="display: flex; flex-direction: column; gap: 4px">
       <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Benutzer</h1>
-      <span style="color: var(--text-3)">248 registriert · 7 gerade in der Werkstatt</span>
+      <span style="color: var(--text-3)">{{subtitle}}</span>
     </div>
     <button type="button" onClick="{{openNew}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6"></path><path d="M22 11h-6"></path></svg>Benutzer hinzufügen</button>
   </header>
 
+  <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+    <div role="progressbar" style="position: relative; height: 4px; margin: -12px 0 -4px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><div class="indet" style="position: absolute; top: 0; bottom: 0; width: 30%; background: var(--accent)"></div></div>
+  </sc-if>
+  <sc-if value="{{loadError}}" hint-placeholder-val="{{false}}">
+    <p style="margin: 0; color: var(--danger)">Die Daten konnten nicht geladen werden.</p>
+  </sc-if>
+
+  <sc-if value="{{listEmpty}}" hint-placeholder-val="{{false}}">
+  <section aria-label="Benutzerliste" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+      <span style="font-size: 16px; font-weight: 700">Noch keine Benutzer</span>
+      <span style="max-width: 420px; color: var(--text-2)">Neue Benutzer über „Benutzer hinzufügen“ anlegen.</span>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{showList}}" hint-placeholder-val="{{true}}">
   <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
     <label style="flex: 1 1 360px; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-3)">
       <span class="sr">Benutzer suchen</span>
@@ -86,6 +106,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
   </div>
 
   <section aria-label="Benutzerliste" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
     <div style="overflow-x: auto">
       <table style="width: 100%; border-collapse: collapse; min-width: 860px">
         <thead>
@@ -129,12 +150,14 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
         </tbody>
       </table>
     </div>
+    </sc-if>
     <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
       <div style="padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
         <span style="font-weight: 600">Keine Benutzer gefunden</span>
         <span style="color: var(--text-3)">Suchbegriff oder Filter anpassen – oder einen neuen Benutzer anlegen.</span>
       </div>
     </sc-if>
+    <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px">
       <span style="color: var(--text-3); font-variant-numeric: tabular-nums">{{range}}</span>
       <div style="display: flex; gap: 8px">
@@ -142,7 +165,9 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
         <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 500; cursor: pointer">Weiter →</button>
       </div>
     </div>
+    </sc-if>
   </section>
+  </sc-if>
 </main>
 
 <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
@@ -157,16 +182,19 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;list&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;filled&quot;,&quot;empty&quot;,&quot;noResults&quot;,&quot;loading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;filled&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { filter: 'all', q: '', openRow: null, dialog: null, target: null };
+    this.state = { filter: 'all', q: '', qFor: null, openRow: null, dialog: null, target: null };
   }
   openDialog(dialog, target) {
     this.setState({ openRow: null, dialog, target });
   }
   renderVals() {
+    const list = this.props.list ?? 'filled';
+    // a search typed in the canvas holds until the Tweak "list" changes
+    const qText = this.state.qFor === list ? this.state.q : (list === 'noResults' ? 'xyz' : '');
     const users = [
       { initials: 'AB', name: 'Anna Becker', email: 'anna.becker@example.org', age: 'Erwachsener', member: true, tagType: 'fixed', tag: '04A3 1F9C', present: true },
       { initials: 'EB', name: 'Elias Braun', email: 'familie.braun@example.org', age: 'Unter 16', member: false, tagType: 'temp', tag: '1D20 88B9', present: true },
@@ -190,7 +218,7 @@ class Component extends DCLogic {
       { id: 'loan', label: 'Mit Leihtag', count: '2', test: (u) => u.tagType === 'temp' }
     ];
     const active = defs.find((d) => d.id === this.state.filter);
-    const q = this.state.q.trim().toLowerCase();
+    const q = qText.trim().toLowerCase();
     const rows = users
       .filter(active.test)
       // the tag id is found with or without the space between its groups
@@ -217,8 +245,14 @@ class Component extends DCLogic {
     const d = this.state.dialog;
     return {
       themeClass: this.props.dark ? 'dark' : '',
-      q: this.state.q,
-      onSearch: (e) => this.setState({ q: e.target.value }),
+      subtitle: list === 'empty' || list === 'error' ? '0 registriert · 0 gerade in der Werkstatt' : '248 registriert · 7 gerade in der Werkstatt',
+      isLoading: list === 'loading',
+      loadError: list === 'error',
+      // without any user the portal shows only the empty state – no search, no filters
+      listEmpty: list === 'empty',
+      showList: list !== 'empty' && list !== 'error',
+      q: qText,
+      onSearch: (e) => this.setState({ q: e.target.value, qFor: list }),
       filters: defs.map((d) => ({
         label: d.label,
         count: d.count,
@@ -228,6 +262,8 @@ class Component extends DCLogic {
       })),
       rows,
       empty: rows.length === 0,
+      // no hit: the table and the pager are hidden, the counts of the filters stay
+      hasRows: rows.length > 0,
       range: rows.length === 0 ? '0 Treffer' : (this.state.filter === 'all' && !q ? '1–12 von 248' : rows.length + ' Treffer (Beispieldaten)'),
       menuOpen: !!this.state.openRow,
       closeMenu: () => this.setState({ openRow: null }),

@@ -52,7 +52,7 @@ button,input{font:inherit;color:inherit}
       <span class="pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #8CC80C" aria-hidden="true"></span>
       <span style="color: #FCFCFC; font-weight: 600">Werkstatt geöffnet</span>
     </div>
-    <span style="font-size: 13px; color: var(--nav-text)">7 Personen anwesend · 3 Werkzeuge aktiv</span>
+    <span style="font-size: 13px; color: var(--nav-text)">{{navStatus}}</span>
     <div style="display: flex; gap: 6px" role="group" aria-label="Sprache">
       <button type="button" aria-pressed="true" style="min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #383C43; background: #1F2632; color: #FCFCFC; font-size: 12px; font-weight: 600">DE</button>
       <button type="button" aria-pressed="false" style="min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #383C43; background: transparent; color: var(--nav-text); font-size: 12px; font-weight: 600">EN</button>
@@ -72,51 +72,73 @@ button,input{font:inherit;color:inherit}
     </div>
   </header>
 
+  <sc-if value="{{loadError}}" hint-placeholder-val="{{false}}"><p style="margin: 0; color: var(--danger)">Die Daten konnten nicht geladen werden.</p></sc-if>
+
+  <sc-if value="{{showAttention}}" hint-placeholder-val="{{true}}">
   <section aria-labelledby="attn" style="display: flex; flex-direction: column; border-radius: 14px; background: var(--warn-soft); border: 1px solid var(--border)">
-    <h2 id="attn" style="margin: 0; padding: 14px 20px 6px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--warn)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Braucht Aufmerksamkeit (3)</h2>
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px">
+    <h2 id="attn" style="margin: 0; padding: 14px 20px 6px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--warn)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Braucht Aufmerksamkeit ({{attentionCount}})</h2>
+    <sc-if value="{{gateOffline}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px">
       <span style="color: var(--text)">RFID-Lesegerät <strong>„Tor Ausgang“</strong> ist seit 12:40 nicht erreichbar – Auschecken nur manuell möglich.</span>
       <a href="RfidReaderDetail.dc.html" style="font-weight: 600; min-height: 36px; display: inline-flex; align-items: center">Gerät prüfen →</a>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px; border-top: 1px solid var(--border)">
+    </div></sc-if>
+    <sc-if value="{{attentionOne}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px; border-top: 1px solid var(--border)">
       <span style="color: var(--text)">Das RFID-Lesegerät <strong>„3C:71:BF:2A:91:07“</strong> hat noch keinen Typ und tut nichts, bis es eingerichtet ist.</span>
       <a href="RfidReaderDetail.dc.html" style="font-weight: 600; min-height: 36px; display: inline-flex; align-items: center">Einrichten →</a>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px 14px; border-top: 1px solid var(--border)">
+    </div></sc-if>
+    <sc-if value="{{attentionSeveral}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px; border-top: 1px solid var(--border)">
+      <span style="color: var(--text)"><strong>2 RFID-Lesegeräte</strong> haben noch keinen Typ und tun nichts, bis sie eingerichtet sind: 3C:71:BF:2A:91:07, 3C:71:BF:2A:91:08</span>
+      <a href="RfidReaders.dc.html" style="font-weight: 600; min-height: 36px; display: inline-flex; align-items: center">Lesegeräte ansehen →</a>
+    </div></sc-if>
+    <sc-if value="{{attentionOne}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px 14px; border-top: 1px solid var(--border)">
+      <span style="color: var(--text)"><strong>„Dekupiersäge“</strong> lässt sich nicht per RFID freischalten – Schaltbox oder WLAN-Relais fehlt.</span>
+      <a href="ToolDetail.dc.html" style="font-weight: 600; min-height: 36px; display: inline-flex; align-items: center">Hardware einrichten →</a>
+    </div></sc-if>
+    <sc-if value="{{attentionSeveral}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px 14px; border-top: 1px solid var(--border)">
       <span style="color: var(--text)"><strong>9 Werkzeuge</strong> lassen sich nicht per RFID freischalten – Schaltbox oder WLAN-Relais fehlt: Dekupiersäge, Schleifmaschine, Metallbandsäge …</span>
       <a href="ToolList.dc.html" style="font-weight: 600; min-height: 36px; display: inline-flex; align-items: center">Werkzeuge ansehen →</a>
-    </div>
+    </div></sc-if>
   </section>
+  </sc-if>
 
+  <sc-if value="{{loaded}}" hint-placeholder-val="{{true}}">
   <section aria-label="Kennzahlen" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
     <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
       <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">In der Werkstatt</span>
-      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">7</span>
-      <span style="font-size: 13px; color: var(--text-3)">davon 2 unter 18</span>
+      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">{{peopleCount}}</span>
+      <sc-if value="{{hasMinors}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: var(--text-3)">davon {{minorsCount}} unter 18</span></sc-if>
     </div>
     <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
       <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">Werkzeuge in Benutzung</span>
-      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">3 <span style="font-size: 18px; font-weight: 500; color: var(--text-3)">/ 18</span></span>
-      <span style="font-size: 13px; color: var(--text-3)">Lasercutter, Drechselbank, Schweißgerät MIG/MAG</span>
+      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">{{toolsInUseCount}} <span style="font-size: 18px; font-weight: 500; color: var(--text-3)">/ 18</span></span>
+      <sc-if value="{{hasToolsInUse}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: var(--text-3)">{{toolsInUseNames}}</span></sc-if>
     </div>
     <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
       <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">Check-ins heute</span>
       <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">22</span>
-      <span style="font-size: 13px; color: var(--text-3)">16 bereits ausgecheckt</span>
+      <span style="font-size: 13px; color: var(--text-3)">{{checkedOutCount}} bereits ausgecheckt</span>
     </div>
     <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
       <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">Lesegeräte online</span>
-      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">13 <span style="font-size: 18px; font-weight: 500; color: var(--text-3)">/ 14</span></span>
-      <span style="font-size: 13px; color: var(--warn); font-weight: 600; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>1 offline</span>
+      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">{{readersOnline}} <span style="font-size: 18px; font-weight: 500; color: var(--text-3)">/ 14</span></span>
+      <sc-if value="{{gateOffline}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: var(--warn); font-weight: 600; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>1 offline</span></sc-if>
     </div>
   </section>
+  </sc-if>
 
+  <sc-if value="{{loaded}}" hint-placeholder-val="{{true}}">
   <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 
     <section aria-labelledby="present" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px">
-        <h2 id="present" style="margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px">In der Werkstatt <span style="font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">7</span></h2>
+        <h2 id="present" style="margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px">In der Werkstatt <span style="font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{peopleCount}}</span></h2>
       </div>
+      <sc-if value="{{noPeople}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-top: 1px solid var(--border)">
+          <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"></path><path d="M2 20h3"></path><path d="M13 20h9"></path><path d="M10 12v.01"></path><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"></path></svg></span>
+          <span style="font-size: 16px; font-weight: 700">Gerade ist niemand in der Werkstatt</span>
+          <span style="max-width: 420px; color: var(--text-2)">Wer am Eingang eincheckt, erscheint hier.</span>
+        </div>
+      </sc-if>
       <sc-for list="{{people}}" as="p" hint-placeholder-count="7">
         <a href="UserDetail.dc.html" class="row" style="display: flex; align-items: center; gap: 14px; padding: 12px 20px; min-height: 60px; box-sizing: border-box; border-top: 1px solid var(--border)">
           <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{p.initials}}</span>
@@ -124,10 +146,7 @@ button,input{font:inherit;color:inherit}
             <span style="font-weight: 600; font-size: 14px; color: var(--text)">{{p.name}}</span>
             <span style="font-size: 13px; color: var(--text-3)">{{p.meta}}</span>
             <sc-if value="{{p.hasBadges}}" hint-placeholder-val="{{true}}"><span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px">
-              <sc-if value="{{p.overnight}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>{{p.tool}}</span>
-          </sc-if>
-          <sc-if value="{{p.overnight}}" hint-placeholder-val="{{false}}">
-            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Nicht ausgecheckt</span></sc-if>
+              <sc-if value="{{p.overnight}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Nicht ausgecheckt</span></sc-if>
               <sc-if value="{{p.hasTool}}" hint-placeholder-val="{{true}}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>{{p.tool}}</span></sc-if>
             </span></sc-if>
           </span>
@@ -144,7 +163,7 @@ button,input{font:inherit;color:inherit}
       <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
           <h2 id="tools" style="margin: 0; font-size: 17px; font-weight: 700">Werkzeugstatus</h2>
-          <span style="font-size: 13px; color: var(--text-3)">3 von 18 in Benutzung</span>
+          <span style="font-size: 13px; color: var(--text-3)">{{toolsInUseCount}} von 18 in Benutzung</span>
         </div>
         <div role="group" aria-label="Nach Bereich filtern" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-2); align-self: flex-start">
           <sc-for list="{{areas}}" as="f" hint-placeholder-count="5">
@@ -173,17 +192,23 @@ button,input{font:inherit;color:inherit}
     </section>
 
   </div>
+  </sc-if>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;attention&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;one&quot;,&quot;several&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;workshop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;loadError&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Zustand&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ALL&quot;,&quot;HOLZ&quot;,&quot;METALL&quot;,&quot;KREATIV&quot;,&quot;FABLAB&quot;],&quot;default&quot;:&quot;ALL&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { area: 'ALL' };
+    // a click on an area segment overrides the Tweak `area` until the Tweak changes
+    this.state = { area: null, areaFor: null };
   }
   renderVals() {
-    const area = this.state.area;
+    const attention = this.props.attention ?? 'several';
+    const workshop = this.props.workshop ?? 'several';
+    const loadError = this.props.loadError ?? false;
+    const areaProp = this.props.area ?? 'ALL';
+    const area = this.state.area && this.state.areaFor === areaProp ? this.state.area : areaProp;
     const areaDefs = [
       { id: 'ALL', label: 'Alle' },
       { id: 'HOLZ', label: 'Holz' },
@@ -192,8 +217,8 @@ class Component extends DCLogic {
       { id: 'FABLAB', label: 'FabLab' }
     ];
     const areaLabel = { HOLZ: 'Holz', METALL: 'Metall', KREATIV: 'Kreativ', FABLAB: 'FabLab' };
-    // all 18 tools; in use first, then by name – the card shows the first eight
-    const allTools = [
+    // all 18 tools as in the state `several`; in use first, then by name – the card shows the first eight
+    const toolDefs = [
       { name: 'Lasercutter', area: 'FABLAB', status: 'use', who: 'Lena Hoffmann · 57 min' },
       { name: 'Drechselbank', area: 'HOLZ', status: 'use', who: 'Anna Becker · 48 min' },
       { name: 'Schweißgerät MIG/MAG', area: 'METALL', status: 'use', who: 'Jonas Weber · 1 h 02 min' },
@@ -213,6 +238,19 @@ class Component extends DCLogic {
       { name: 'Siebdruck-Belichter', area: 'KREATIV', status: 'free' },
       { name: 'Winkelschleifer-Station', area: 'METALL', status: 'free' }
     ];
+    // `one` and `empty`: nobody uses a tool; `empty`: every tool free
+    const toTool = (t) => {
+      if (workshop === 'empty' && t.status !== 'free') return { name: t.name, area: t.area, status: 'free' };
+      if (workshop === 'one' && t.status === 'use') return { name: t.name, area: t.area, status: 'free' };
+      return t;
+    };
+    const mapped = toolDefs.map(toTool);
+    const allTools = [
+      ...mapped.filter((t) => t.status === 'use'),
+      ...mapped.filter((t) => t.status === 'offline'),
+      ...mapped.filter((t) => t.status === 'free').sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    ];
+    const toolsInUse = allTools.filter((t) => t.status === 'use');
     const tools = allTools
       .filter((t) => area === 'ALL' || t.area === area)
       .slice(0, 8)
@@ -223,25 +261,48 @@ class Component extends DCLogic {
         free: t.status === 'free',
         offline: t.status === 'offline'
       }));
+    const allPeople = [
+      { initials: 'MF', name: 'Mia Fischer', meta: 'Erwachsener · Vereinsmitglied', since: '22.10.26, 18:03', duration: '21 h 25 min', hasTool: false, overnight: true, minor: false },
+      { initials: 'AB', name: 'Anna Becker', meta: 'Erwachsener · Vereinsmitglied', since: '14:05', duration: '1 h 23 min', hasTool: true, tool: 'Drechselbank', overnight: false, minor: false },
+      { initials: 'JW', name: 'Jonas Weber', meta: 'Erwachsener', since: '14:20', duration: '1 h 08 min', hasTool: true, tool: 'Schweißgerät MIG/MAG', overnight: false, minor: false },
+      { initials: 'LH', name: 'Lena Hoffmann', meta: 'Erwachsener · Vereinsmitglied', since: '14:31', duration: '57 min', hasTool: true, tool: 'Lasercutter', overnight: false, minor: false },
+      { initials: 'HK', name: 'Hannah Klein', meta: 'Unter 18', since: '15:02', duration: '26 min', hasTool: false, overnight: false, minor: true },
+      { initials: 'SW', name: 'Sophie Wagner', meta: 'Erwachsener', since: '15:10', duration: '18 min', hasTool: false, overnight: false, minor: false },
+      { initials: 'EB', name: 'Elias Braun', meta: 'Unter 16', since: '15:15', duration: '13 min', hasTool: false, overnight: false, minor: true }
+    ];
+    const people = workshop === 'empty' ? [] : workshop === 'one' ? allPeople.filter((p) => p.name === 'Sophie Wagner') : allPeople;
+    const minorsCount = people.filter((p) => p.minor).length;
+    // check-ins today: 22; whoever is inside since today is not checked out yet (Mia since yesterday)
+    const insideSinceToday = people.filter((p) => !p.overnight).length;
+    const gateOffline = attention !== 'none';
     return {
       themeClass: this.props.dark ? 'dark' : '',
+      navStatus: (people.length === 1 ? '1 Person' : people.length + ' Personen') + ' anwesend · ' + toolsInUse.length + (toolsInUse.length === 1 ? ' Werkzeug' : ' Werkzeuge') + ' aktiv',
+      loadError,
+      loaded: !loadError,
+      showAttention: !loadError && attention !== 'none',
+      attentionCount: String((gateOffline ? 1 : 0) + (attention === 'none' ? 0 : 2)),
+      gateOffline,
+      attentionOne: attention === 'one',
+      attentionSeveral: attention === 'several',
+      readersOnline: gateOffline ? '13' : '14',
+      peopleCount: String(people.length),
+      noPeople: people.length === 0,
+      hasMinors: minorsCount > 0,
+      minorsCount: String(minorsCount),
+      toolsInUseCount: String(toolsInUse.length),
+      hasToolsInUse: toolsInUse.length > 0,
+      toolsInUseNames: toolsInUse.map((t) => t.name).join(', '),
+      checkedOutCount: String(22 - insideSinceToday),
       areas: areaDefs.map((a) => ({
         label: a.label,
         count: String(a.id === 'ALL' ? allTools.length : allTools.filter((t) => t.area === a.id).length),
         cls: a.id === area ? 'on' : '',
         pressed: a.id === area ? 'true' : 'false',
-        pick: () => this.setState({ area: a.id })
+        pick: () => this.setState({ area: a.id, areaFor: areaProp })
       })),
       tools,
-      people: [
-        { initials: 'MF', name: 'Mia Fischer', meta: 'Erwachsener · Vereinsmitglied', since: '22.10.26, 18:03', duration: '21 h 25 min', hasTool: false, overnight: true },
-        { initials: 'AB', name: 'Anna Becker', meta: 'Erwachsener · Vereinsmitglied', since: '14:05', duration: '1 h 23 min', hasTool: true, tool: 'Drechselbank', overnight: false },
-        { initials: 'JW', name: 'Jonas Weber', meta: 'Erwachsener', since: '14:20', duration: '1 h 08 min', hasTool: true, tool: 'Schweißgerät MIG/MAG', overnight: false },
-        { initials: 'LH', name: 'Lena Hoffmann', meta: 'Erwachsener · Vereinsmitglied', since: '14:31', duration: '57 min', hasTool: true, tool: 'Lasercutter', overnight: false },
-        { initials: 'HK', name: 'Hannah Klein', meta: 'Unter 18', since: '15:02', duration: '26 min', hasTool: false, overnight: false },
-        { initials: 'SW', name: 'Sophie Wagner', meta: 'Erwachsener', since: '15:10', duration: '18 min', hasTool: false, overnight: false },
-        { initials: 'EB', name: 'Elias Braun', meta: 'Unter 16', since: '15:15', duration: '13 min', hasTool: false, overnight: false }
-      ].map((p) => ({ ...p, hasBadges: p.overnight || p.hasTool, durationColor: p.overnight ? 'var(--warn)' : 'var(--text)', sinceColor: p.overnight ? 'var(--warn)' : 'var(--text-3)' }))
+      people: people.map((p) => ({ ...p, hasBadges: p.overnight || p.hasTool, durationColor: p.overnight ? 'var(--warn)' : 'var(--text)', sinceColor: p.overnight ? 'var(--warn)' : 'var(--text-3)' }))
     };
   }
 }

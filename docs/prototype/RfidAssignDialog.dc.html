@@ -53,11 +53,11 @@
   <sc-if value="{{isWait}}" hint-placeholder-val="{{false}}">
     <div role="status" aria-live="polite" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
       <span aria-hidden="true" style="width: 72px; height: 72px; border-radius: 50%; background: #071021; color: #8CC80C; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(140,200,12,.18), 0 0 0 20px rgba(140,200,12,.08)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg></span>
-      <span style="font-size: 18px; font-weight: 700">{{kindLabel}} an das Lesegerät an der Theke halten</span>
+      <span style="font-size: 18px; font-weight: 700">{{waitTitle}}</span>
       <span style="color: var(--text-2, #4A5568); max-width: 400px">Sobald der Tag erkannt wird, ist er {{userName}} zugewiesen. Der Dialog kann geschlossen werden – die Anfrage bleibt bestehen.</span>
     </div>
     <footer style="display: flex; justify-content: center; gap: 10px; padding: 0 24px 24px">
-      <button type="button" onClick="{{back}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Zuweisung abbrechen</button>
+      <sc-if value="{{canCancel}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{back}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Zuweisung abbrechen</button></sc-if>
       <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Schließen</button>
     </footer>
   </sc-if>
@@ -74,29 +74,37 @@
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"replacing":{"editor":"boolean","default":false},"startStep":{"editor":"enum","options":["choose","wait"],"default":"choose"},"onClose":{"editor":null},"$preview":{"width":560,"height":600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"replacing":{"editor":"boolean","default":false},"startStep":{"editor":"enum","options":["choose","requesting","wait","done"],"default":"choose"},"kind":{"editor":"enum","options":["temporary","fixed"],"default":"temporary","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":560,"height":600}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: props.startStep ?? 'choose', kind: props.replacing ? 'fixed' : 'temp' };
+    // a click in the canvas holds until the Tweak it overrides changes
+    this.state = { step: null, stepFor: null, kind: null, kindFor: null };
     this.timer = null;
   }
   componentWillUnmount() {
     clearTimeout(this.timer);
   }
   renderVals() {
-    const step = this.state.step;
     const replacing = !!this.props.replacing;
+    // "requesting": the request is on its way, nothing to cancel yet; then "wait" until the tag is held to the reader
+    const stepProp = this.props.startStep ?? 'choose';
+    const step = this.state.step && this.state.stepFor === stepProp ? this.state.step : stepProp;
+    const setStep = (s) => this.setState({ step: s, stepFor: stepProp });
+    // without the Tweak (opened from the detail page): replacing suggests a fixed tag
+    const kindProp = this.props.kind ?? (replacing ? 'fixed' : 'temporary');
+    const kind = this.state.kind && this.state.kindFor === kindProp ? this.state.kind : kindProp;
     const userName = this.props.userName ?? 'Max Schulz';
     const kinds = [
-      { id: 'temp', label: 'Leihtag', desc: 'Nur für diesen Besuch. Wird beim Gehen an der Theke zurückgegeben.' },
+      { id: 'temporary', label: 'Leihtag', desc: 'Nur für diesen Besuch. Wird beim Gehen an der Theke zurückgegeben.' },
       { id: 'fixed', label: 'Fester Tag', desc: 'Gehört der Person dauerhaft, z. B. für Vereinsmitglieder und Stammgäste.' }
     ];
     const order = ['choose', 'wait', 'done'];
-    const idx = order.indexOf(step);
+    const idx = order.indexOf(step === 'requesting' ? 'wait' : step);
+    const kindLabel = kind === 'temporary' ? 'Leihtag' : 'Fester Tag';
     const close = () => {
       clearTimeout(this.timer);
-      this.setState({ step: 'choose' });
+      this.setState({ step: null, stepFor: null });
       if (this.props.onClose) this.props.onClose();
     };
     return {
@@ -105,10 +113,13 @@ class Component extends DCLogic {
       title: replacing ? 'RFID-Tag ersetzen' : 'RFID-Tag zuweisen',
       subtitle: 'für ' + userName,
       isChoose: step === 'choose',
-      isWait: step === 'wait',
+      isWait: step === 'wait' || step === 'requesting',
       isDone: step === 'done',
-      kindLabel: this.state.kind === 'temp' ? 'Leihtag' : 'Fester Tag',
-      doneTag: this.state.kind === 'temp' ? '1D20 8917 · T-04' : '04C9 5A12',
+      waitTitle: step === 'requesting' ? 'Tag wird angefordert …' : kindLabel + ' an das Lesegerät an der Theke halten',
+      // only a waiting request can be cancelled
+      canCancel: step === 'wait',
+      kindLabel,
+      doneTag: kind === 'temporary' ? '1D20 8917 · T-04' : '04C9 5A12',
       steps: ['Art wählen', 'Tag auflegen', 'Fertig'].map((label, i) => ({
         label,
         current: i === idx ? 'step' : 'false',
@@ -116,22 +127,22 @@ class Component extends DCLogic {
         color: i <= idx ? 'var(--text, #0B1526)' : 'var(--text-3, #5F6B7D)'
       })),
       kinds: kinds.map((k) => {
-        const on = k.id === this.state.kind;
+        const on = k.id === kind;
         return {
           label: k.label,
           desc: k.desc,
           checked: on,
           border: on ? '2px solid var(--accent, #8CC80C)' : '1px solid var(--border, #DFE4EB)',
           bg: on ? 'var(--accent-soft, #EEF7DC)' : 'var(--surface, #FFFFFF)',
-          pick: () => this.setState({ kind: k.id })
+          pick: () => this.setState({ kind: k.id, kindFor: kindProp })
         };
       }),
       start: () => {
-        this.setState({ step: 'wait' });
+        setStep('wait');
         clearTimeout(this.timer);
-        this.timer = setTimeout(() => this.setState({ step: 'done' }), 3000);
+        this.timer = setTimeout(() => setStep('done'), 3000);
       },
-      back: () => { clearTimeout(this.timer); this.setState({ step: 'choose' }); },
+      back: () => { clearTimeout(this.timer); setStep('choose'); },
       close
     };
   }

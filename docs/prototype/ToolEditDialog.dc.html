@@ -71,22 +71,26 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"area":{"editor":"enum","options":["HOLZ","METALL","KREATIV","FABLAB"],"default":"FABLAB"},"req":{"editor":"enum","options":["YELLOW","RED"],"default":"RED","section":"Zustand"},"certs":{"editor":"int","default":24},"onClose":{"editor":null},"$preview":{"width":720,"height":980}}'>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"area":{"editor":"enum","options":["HOLZ","METALL","KREATIV","FABLAB"],"default":"FABLAB"},"req":{"editor":"enum","options":["YELLOW","RED"],"default":"RED","section":"Zustand"},"certs":{"editor":"int","default":24},"changed":{"editor":"boolean","default":true,"section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":720,"height":980}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.initial = {
-      name: props.toolName ?? 'Lasercutter',
-      area: props.area ?? 'FABLAB',
-      req: props.req ?? 'RED',
-      desc: ''
-    };
-    // Demo: Einweisungspflicht ist bereits umgestellt, damit die Folgen-Warnung sichtbar ist
-    this.state = { ...this.initial, req: this.initial.req === 'RED' ? 'YELLOW' : 'RED' };
+    this.state = { edits: null, editsFor: null };
   }
   renderVals() {
-    const s = this.state;
-    const init = this.initial;
+    const init = {
+      name: this.props.toolName ?? 'Lasercutter',
+      area: this.props.area ?? 'FABLAB',
+      req: this.props.req ?? 'RED',
+      desc: ''
+    };
+    // the Tweak "changed" sets the starting state: the requirement already switched (shows the impact warning) or
+    // the saved values; edits win until the Tweak or the props change
+    const changedProp = this.props.changed ?? true;
+    const start = changedProp ? { ...init, req: init.req === 'RED' ? 'YELLOW' : 'RED' } : init;
+    const editsFor = JSON.stringify([changedProp, init]);
+    const s = this.state.edits && this.state.editsFor === editsFor ? this.state.edits : start;
+    const edit = (patch) => this.setState({ edits: { ...s, ...patch }, editsFor });
     const certs = this.props.certs ?? 24;
     const existing = ['Abricht- und Dickenhobel', 'Bandsäge', 'Dekupiersäge', 'Drechselbank', 'Formatkreissäge', 'Schleifmaschine', 'Drehbank', 'Metallbandsäge', 'Schweißgerät MIG/MAG', 'Ständerbohrmaschine', 'Winkelschleifer-Station', 'Nähmaschine', 'Schneideplotter', 'Siebdruck-Belichter', '3D-Drucker', 'CNC-Fräse', 'Lasercutter', 'Lötstation']
       .filter((n) => n !== init.name);
@@ -109,22 +113,22 @@ class Component extends DCLogic {
       origName: init.name,
       certs: String(certs),
       name: s.name,
-      setName: (e) => this.setState({ name: e.target.value }),
+      setName: (e) => edit({ name: e.target.value }),
       dup,
       empty,
       nameInvalid: dup || empty ? 'true' : 'false',
       nameBorder: dup || empty ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
       areas: [['HOLZ', 'Holz'], ['METALL', 'Metall'], ['KREATIV', 'Kreativ'], ['FABLAB', 'FabLab']].map(([id, label]) => ({
-        label, checked: s.area === id, ...card(s.area === id), pick: () => this.setState({ area: id })
+        label, checked: s.area === id, ...card(s.area === id), pick: () => edit({ area: id })
       })),
       reqs: [
         { id: 'YELLOW', label: 'Einweisung empfohlen', dot: '#FFB039', desc: 'Jeder darf das Werkzeug nutzen. Eine Einweisung wird empfohlen und angezeigt.' },
         { id: 'RED', label: 'Einweisung Pflicht', dot: '#FB582A', desc: 'Nur Personen mit aktiver Einweisung können das Werkzeug an der Schaltbox freischalten.' }
-      ].map((r) => ({ ...r, checked: s.req === r.id, ...card(s.req === r.id), pick: () => this.setState({ req: r.id }) })),
+      ].map((r) => ({ ...r, checked: s.req === r.id, ...card(s.req === r.id), pick: () => edit({ req: r.id }) })),
       showImpact: !!impact,
       impact,
       desc: s.desc,
-      setDesc: (e) => this.setState({ desc: e.target.value }),
+      setDesc: (e) => edit({ desc: e.target.value }),
       descLen: String(s.desc.length),
       statusText: changed.length === 0 ? 'Keine Änderungen' : (changed.length === 1 ? '1 ungespeicherte Änderung' : changed.length + ' ungespeicherte Änderungen'),
       blocked,

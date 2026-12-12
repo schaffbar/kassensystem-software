@@ -77,11 +77,12 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
       <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
       <span style="position: relative; display: inline-flex">
         <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
-        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="UserRowMenu" user-name="Anna Becker" can-delete="{{false}}" can-close-session="{{session.ready}}" no-tag="{{tagNone}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
+        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="UserRowMenu" user-name="Anna Becker" can-delete="{{canDelete}}" can-close-session="{{session.ready}}" no-tag="{{tagNone}}" show-open="{{false}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
       </span>
     </div>
   </header>
 
+  <sc-if value="{{session.open}}" hint-placeholder-val="{{true}}">
   <section aria-label="Offene Sitzung" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--border)">
     <div style="display: flex; align-items: center; gap: 14px">
       <sc-if value="{{session.inWorkshop}}" hint-placeholder-val="{{true}}"><span class="pulse" aria-hidden="true" style="display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--accent)"></span></sc-if>
@@ -94,6 +95,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
     </div>
     <button type="button" onClick="{{openSessionIfFree}}" disabled="{{session.locked}}" aria-describedby="{{session.describedBy}}" style="opacity: {{session.btnOpacity}}; cursor: {{session.cursor}}; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav); color: #FCFCFC; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>Sitzung beenden &amp; abrechnen</button>
   </section>
+  </sc-if>
 
   <div role="tablist" aria-label="Profilbereiche" style="display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border)">
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
@@ -157,7 +159,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
         <section aria-labelledby="certs" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px">
             <h2 id="certs" style="margin: 0; font-size: 16px; font-weight: 700">Einweisungen</h2>
-            <span style="font-size: 13px; color: var(--text-3)">3 aktiv · 1 pausiert · 1 entzogen</span>
+            <sc-if value="{{hasCerts}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: var(--text-3)">3 aktiv · 1 pausiert · 1 entzogen</span></sc-if>
           </div>
           <sc-for list="{{certs}}" as="c" hint-placeholder-count="5">
             <div style="position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-top: 1px solid var(--border); min-height: 60px; box-sizing: border-box">
@@ -178,6 +180,13 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
               </sc-if>
             </div>
           </sc-for>
+          <sc-if value="{{noCerts}}" hint-placeholder-val="{{false}}">
+          <div style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-top: 1px solid var(--border)">
+            <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+            <span style="font-size: 16px; font-weight: 700">Noch keine Einweisungen</span>
+            <span style="max-width: 420px; color: var(--text-2)">Einweisungen tragen die Einweiser auf der Seite des Werkzeugs ein.</span>
+          </div>
+          </sc-if>
         </section>
 
       </div>
@@ -185,15 +194,25 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
     <section aria-labelledby="danger" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
       <div style="display: flex; flex-direction: column; gap: 4px; max-width: 640px">
         <h2 id="danger" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--danger)">Gefahrenzone</h2>
-        <span style="color: var(--text-2)">Solange eine Sitzung offen ist, lässt sich der Benutzer nicht löschen. Zuerst die Sitzung beenden und abrechnen.</span>
+        <sc-if value="{{session.open}}" hint-placeholder-val="{{true}}"><span style="color: var(--text-2)">Solange eine Sitzung offen ist, lässt sich der Benutzer nicht löschen. Zuerst die Sitzung beenden und abrechnen.</span></sc-if>
+        <sc-if value="{{canDelete}}" hint-placeholder-val="{{false}}"><span style="color: var(--text-2)">Löscht das Profil mit allen Einweisungen dauerhaft, ein RFID-Tag wird wieder frei. Abgerechnete Sitzungen bleiben erhalten.</span></sc-if>
       </div>
-      <button type="button" class="btn2" onClick="{{toSessionTab}}">Zur offenen Sitzung</button>
+      <sc-if value="{{session.open}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" onClick="{{toSessionTab}}">Zur offenen Sitzung</button></sc-if>
+      <sc-if value="{{canDelete}}" hint-placeholder-val="{{false}}"><button type="button" class="btn2" onClick="{{openDelete}}" style="color: var(--danger)">Benutzer löschen …</button></sc-if>
     </section>
     </div>
   </sc-if>
 
   <sc-if value="{{showCerts}}" hint-placeholder-val="{{false}}">
     <section aria-label="Alle Einweisungen" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <sc-if value="{{noCerts}}" hint-placeholder-val="{{false}}">
+      <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+            <span style="font-size: 16px; font-weight: 700">Noch keine Einweisungen</span>
+            <span style="max-width: 420px; color: var(--text-2)">Einweisungen tragen die Einweiser auf der Seite des Werkzeugs ein.</span>
+          </div>
+      </sc-if>
+      <sc-if value="{{hasCerts}}" hint-placeholder-val="{{true}}">
       <div style="overflow-x: auto">
         <table style="width: 100%; border-collapse: collapse; min-width: 760px">
           <thead><tr><th style="padding-left: 20px">Werkzeug</th><th>Anforderung</th><th>Eingewiesen am</th><th>Einweiser</th><th>Status</th><th><span class="sr">Aktionen</span></th></tr></thead>
@@ -230,6 +249,17 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
           </tbody>
         </table>
       </div>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{showSessionEmpty}}" hint-placeholder-val="{{false}}">
+    <section aria-label="Offene Sitzung" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
+      <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg></span>
+            <span style="font-size: 16px; font-weight: 700">Keine offene Sitzung</span>
+            <span style="max-width: 420px; color: var(--text-2)">Eine Sitzung beginnt beim Betreten der Werkstatt und endet mit dem Abrechnen.</span>
+          </div>
     </section>
   </sc-if>
 
@@ -278,16 +308,17 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
     <sc-if value="{{dlg.session}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="SessionCloseDialog" user-name="Anna Becker" on-close="{{closeDialog}}" hint-size="100%,760px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="RfidAssignDialog" user-name="Anna Becker" replacing="{{replacing}}" start-step="{{assignStep}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unassign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RfidUnassignDialog" user-name="Anna Becker" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="UserDeleteDialog" user-name="Anna Becker" blocked="{{false}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.cert}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="CertActionDialog" action="{{certAction}}" user-name="Anna Becker" tool="{{certTool}}" date="{{certDate}}" by="{{certBy}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
   </div>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;overview&quot;,&quot;certs&quot;,&quot;session&quot;],&quot;default&quot;:&quot;overview&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;sessionState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;checkedIn&quot;,&quot;toolRunning&quot;,&quot;checkedOut&quot;],&quot;default&quot;:&quot;checkedIn&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;waitingForTag&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;overview&quot;,&quot;certs&quot;,&quot;session&quot;],&quot;default&quot;:&quot;overview&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;sessionState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;checkedIn&quot;,&quot;toolRunning&quot;,&quot;checkedOut&quot;,&quot;none&quot;],&quot;default&quot;:&quot;checkedIn&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;rfidTag&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;assigned&quot;,&quot;waiting&quot;,&quot;none&quot;],&quot;default&quot;:&quot;waiting&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;certifications&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;some&quot;,&quot;none&quot;],&quot;default&quot;:&quot;some&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: null, tabFor: null, dialog: null, certAction: 'pause', cert: null, certMenu: null, headerMenu: false, assignStep: 'choose', replacing: true, waitCancelled: false };
+    this.state = { tab: null, tabFor: null, dialog: null, certAction: 'pause', cert: null, certMenu: null, headerMenu: false, assignStep: 'choose', replacing: true, tagOverride: null, tagFor: null };
   }
   open(dialog, extra) {
     this.setState({ dialog, certMenu: null, headerMenu: false, ...(extra || {}) });
@@ -297,9 +328,10 @@ class Component extends DCLogic {
     const tabProp = this.props.tab ?? 'overview';
     const tab = this.state.tab && this.state.tabFor === tabProp ? this.state.tab : tabProp;
     const pickTab = (id) => this.setState({ tab: id, tabFor: tabProp });
+    const hasCerts = (this.props.certifications ?? 'some') !== 'none';
     const defs = [
       { id: 'overview', label: 'Übersicht' },
-      { id: 'certs', label: 'Einweisungen', count: '5' },
+      { id: 'certs', label: 'Einweisungen', count: hasCerts ? '5' : '0' },
       { id: 'session', label: 'Offene Sitzung' }
     ];
     const certs = [
@@ -342,19 +374,23 @@ class Component extends DCLogic {
     const cert = this.state.cert || certs[3];
     // closing is locked while the person is checked in or a tool runs (WS-5)
     const sessionState = this.props.sessionState ?? 'checkedIn';
-    const locked = sessionState !== 'checkedOut';
+    // "none": no open session – no banner, the tab shows the empty state, the person can be deleted (C-5)
+    const hasSession = sessionState !== 'none';
+    const locked = hasSession && sessionState !== 'checkedOut';
     const session = {
+      open: hasSession,
       inWorkshop: sessionState === 'checkedIn',
       outside: sessionState !== 'checkedIn',
       locked,
-      ready: !locked,
+      ready: hasSession && !locked,
       hint: sessionState === 'checkedIn' ? 'Abrechnen geht erst nach dem Auschecken am Ausgang.' : 'Abrechnen geht erst, wenn kein Werkzeug mehr läuft.',
       describedBy: locked ? 'close-session-hint' : '',
       btnOpacity: locked ? '0.45' : '1',
       cursor: locked ? 'not-allowed' : 'pointer'
     };
-    // the Tweak "waitingForTag" shows a waiting assignment; "Zuweisung abbrechen" leaves the person without a tag
-    const tagState = !this.props.waitingForTag ? 'assigned' : (this.state.waitCancelled ? 'none' : 'waiting');
+    // the Tweak "rfidTag" chooses the tag; "Zuweisung abbrechen" leaves the person without a tag until the Tweak changes
+    const tagProp = this.props.rfidTag ?? 'waiting';
+    const tagState = this.state.tagOverride && this.state.tagFor === tagProp ? this.state.tagOverride : tagProp;
     // per workshop visit: the stay, below it its tools by start time; a running row has no duration and no units yet
     const visitEnded = sessionState !== 'checkedIn';
     const latheEnded = sessionState === 'checkedOut';
@@ -388,8 +424,13 @@ class Component extends DCLogic {
       })),
       showOverview: tab === 'overview',
       showCerts: tab === 'certs',
-      showSession: tab === 'session',
-      certs,
+      showSession: tab === 'session' && hasSession,
+      showSessionEmpty: tab === 'session' && !hasSession,
+      certs: hasCerts ? certs : [],
+      hasCerts,
+      noCerts: !hasCerts,
+      canDelete: !hasSession,
+      openDelete: () => this.open('delete'),
       menuOpen: this.state.certMenu !== null || this.state.headerMenu,
       closeMenu: () => this.setState({ certMenu: null, headerMenu: false }),
       headerMenu: this.state.headerMenu,
@@ -405,13 +446,13 @@ class Component extends DCLogic {
       openSessionIfFree: () => { if (!locked) this.open('session'); },
       openAssign: () => this.open('assign', { assignStep: 'choose', replacing: false }),
       openWaiting: () => this.open('assign', { assignStep: 'wait', replacing: false }),
-      cancelWaiting: () => this.setState({ waitCancelled: true }),
+      cancelWaiting: () => this.setState({ tagOverride: 'none', tagFor: tagProp }),
       assignStep: this.state.assignStep,
       replacing: this.state.replacing,
       openReplace: () => this.open('assign', { assignStep: 'choose', replacing: true }),
       openUnassign: () => this.open('unassign'),
       dlgAny: !!d,
-      dlg: { edit: d === 'edit', session: d === 'session', assign: d === 'assign', unassign: d === 'unassign', cert: d === 'cert' },
+      dlg: { edit: d === 'edit', session: d === 'session', assign: d === 'assign', unassign: d === 'unassign', cert: d === 'cert', delete: d === 'delete' },
       certAction: this.state.certAction,
       certTool: cert.tool,
       certDate: cert.date,

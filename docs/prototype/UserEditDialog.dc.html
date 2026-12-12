@@ -22,6 +22,10 @@
   </header>
 
   <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 22px">
+    <sc-if value="{{showSummary}}" hint-placeholder-val="{{false}}">
+      <div role="alert" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--danger-soft, #FDEBE5); color: var(--danger, #C23A12); font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>{{summary}}</div>
+    </sc-if>
+
     <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 14px">
       <legend style="padding: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #5F6B7D)">Person</legend>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
@@ -82,7 +86,7 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"firstName":{"editor":"text","default":"Anna"},"lastName":{"editor":"text","default":"Becker"},"email":{"editor":"text","default":"anna.becker@example.org"},"onClose":{"editor":null},"$preview":{"width":720,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"firstName":{"editor":"text","default":"Anna"},"lastName":{"editor":"text","default":"Becker"},"email":{"editor":"text","default":"anna.becker@example.org"},"state":{"editor":"enum","options":["clean","changed","errors"],"default":"clean","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":720,"height":1000}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -100,19 +104,34 @@ class Component extends DCLogic {
       country: 'Deutschland'
     };
     this.initial = initial;
-    this.state = { f: { ...initial }, submitted: false };
+    // the input and the save attempt of the canvas hold until the Tweak "state" changes
+    this.state = { f: null, submitted: false, stateFor: null };
+  }
+  // the start of each value of the Tweak "state"
+  preset(st) {
+    if (st === 'changed') return { f: { ...this.initial, phone: '07031 123456', email: 'anna.b@example.org' }, submitted: false };
+    // after a save attempt with an invalid e-mail
+    if (st === 'errors') return { f: { ...this.initial, email: 'anna.becker@example' }, submitted: true };
+    return { f: { ...this.initial }, submitted: false };
+  }
+  current() {
+    const st = this.props.state ?? 'clean';
+    if (this.state.stateFor === st && this.state.f) return { st, f: this.state.f, submitted: this.state.submitted };
+    return { st, ...this.preset(st) };
   }
   renderVals() {
-    const f = this.state.f;
+    const { st, f, submitted } = this.current();
     const dirtyKeys = Object.keys(f).filter((k) => f[k] !== this.initial[k]);
     const dirty = dirtyKeys.length > 0;
     // the messages of the portal (shared.errors.*)
     const emailMsg = !f.email.trim() ? 'E-Mail ist erforderlich' : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) ? '' : 'Bitte eine gültige E-Mail-Adresse eingeben');
     // an invalid field shows its error after a save attempt; the button is disabled only while nothing changed
-    const emailErr = this.state.submitted && !!emailMsg;
+    const emailErr = submitted && !!emailMsg;
+    // like the portal: after a save attempt the summary counts the fields that still need attention
+    const invalidCount = submitted ? (emailMsg ? 1 : 0) : 0;
     const on = {};
     Object.keys(f).forEach((k) => {
-      on[k] = (e) => this.setState({ f: { ...this.state.f, [k]: k === 'member' ? e.target.checked : e.target.value } });
+      on[k] = (e) => this.setState({ f: { ...f, [k]: k === 'member' ? e.target.checked : e.target.value }, submitted, stateFor: st });
     });
     const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {
@@ -125,12 +144,14 @@ class Component extends DCLogic {
       statusText: dirty ? (dirtyKeys.length === 1 ? '1 ungespeicherte Änderung' : dirtyKeys.length + ' ungespeicherte Änderungen') : 'Keine Änderungen',
       emailErr,
       emailMsg,
+      showSummary: invalidCount > 0,
+      summary: invalidCount === 1 ? 'Bitte 1 Feld prüfen' : 'Bitte ' + invalidCount + ' Felder prüfen',
       emailInvalid: emailErr ? 'true' : 'false',
       emailBorder: emailErr ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
       close,
       save: () => {
         if (!dirty) return;
-        if (emailMsg) { this.setState({ submitted: true }); return; }
+        if (emailMsg) { this.setState({ f, submitted: true, stateFor: st }); return; }
         close();
       }
     };

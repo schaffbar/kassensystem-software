@@ -45,14 +45,24 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"readerName":{"editor":"text","default":"Tor Ausgang"},"socket":{"editor":"text","default":"gate-out"},"mac":{"editor":"text","default":"3C:71:BF:2A:8F:02"},"typeLabel":{"editor":"text","default":"Türwächter Ausgang"},"onClose":{"editor":null},"$preview":{"width":600,"height":720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"readerName":{"editor":"text","default":"Tor Ausgang"},"socket":{"editor":"text","default":"gate-out"},"mac":{"editor":"text","default":"3C:71:BF:2A:8F:02"},"typeLabel":{"editor":"text","default":"Türwächter Ausgang"},"onClose":{"editor":null},"variant":{"editor":"enum","options":["normal","noName","nameTaken"],"default":"normal","section":"Zustand"},"$preview":{"width":600,"height":720}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.initial = { name: props.readerName ?? 'Tor Ausgang', socket: props.socket ?? 'gate-out' };
-    this.state = { name: this.initial.name, socket: this.initial.socket };
+    this.reset(props);
+  }
+  // the Tweak "variant" sets the starting state on the canvas; a page never passes it and gets "normal"
+  reset(props) {
+    const variant = props.variant ?? 'normal';
+    this.variantFor = variant;
+    const savedName = variant === 'noName' ? '' : (props.readerName ?? 'Tor Ausgang');
+    // nameTaken: the field starts with the name of another reader (R-6)
+    const startName = variant === 'nameTaken' ? 'Tor Eingang' : savedName;
+    this.initial = { name: savedName, socket: props.socket ?? 'gate-out' };
+    this.state = { name: startName, socket: this.initial.socket };
   }
   renderVals() {
+    if ((this.props.variant ?? 'normal') !== this.variantFor) this.reset(this.props);
     const s = this.state;
     const init = this.initial;
     const others = ['Tor Eingang', 'Tor Ausgang', 'Theke Register', 'Theke Zuweiser', 'Schaltbox Abrichthobel', 'Schaltbox Bandsäge', 'Schaltbox Bohrmaschine', 'Schaltbox CNC', 'Schaltbox Drechselbank', 'Schaltbox Drehbank', 'Schaltbox Formatkreissäge', 'Schaltbox Lasercutter', 'Schaltbox Schweißgerät', 'Schaltbox 07'].filter((n) => n !== init.name);
