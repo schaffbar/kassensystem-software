@@ -94,7 +94,7 @@ Noch offen aus den Piloten:
 | Aufgabe | Notiz |
 | --- | --- |
 | Dialoge auf dem Handy | Formulardialoge sind auf dem Handy abgeschnitten: `minWidth: DIALOG_WIDTH.medium` (600 px) ragt bei 390 px links und rechts je 105 px über den Bildschirm – „Lesegerät bearbeiten“, „Werkzeug bearbeiten“, „Einweisungen eintragen“ (Browser-Check `certifiedBy` Pflicht, 09.12.2026), die Bestätigungsdialoge aus `shared/dialogs/confirm-action-dialog/confirm-action-dialog.service.ts` wie „RFID-Tag entfernen?“ und „Zuweisung aufheben“ (Browser-Check `/unassign` angleichen, 09.12.2026) und wohl alle mit `DIALOG_WIDTH`; in `shared/dialogs/dialog-constants.ts` und im Skill `portal-dialog` lösen, alle Dialoge auf dem Handy prüfen. Gefunden bei der Abnahme von R-6 (24.11.2026) |
-| Löschdialoge wie im Prototyp | „Benutzer löschen“, „Werkzeug löschen“ und „Lesegerät löschen“ nach den Artboards `UserDeleteDialog`, `ToolDeleteDialog` und `ReaderDeleteDialog` in [`prototype/`](prototype/): Titel als Frage mit dem Namen, die Folgen als Liste, Häkchen „nicht rückgängig“ – beim Werkzeug den Namen eintippen; der gesperrte Zustand bietet den nächsten Schritt an (wie heute). Danach die übrigen Bestätigungsdialoge: Titel als Frage, Folgen erklären |
+| Löschdialoge wie im Prototyp | „Benutzer löschen“, „Werkzeug löschen“ und „Lesegerät löschen“ nach den Artboards `UserDeleteDialog`, `ToolDeleteDialog` und `ReaderDeleteDialog` in [`prototype/`](prototype/): Titel als Frage mit dem Namen, die Folgen als Liste, Häkchen „nicht rückgängig“ – beim Werkzeug den Namen eintippen; der gesperrte Zustand bietet den nächsten Schritt an (wie heute). „Tag löschen …“ steht in jedem Zustand im ⋯-Menü; bei einem zugewiesenen Tag erklärt der Dialog RT-3 und bietet „Zuweisung aufheben …“ an (Artboard `TagActionDialog`) – heute fehlt der Eintrag dort. Danach die übrigen Bestätigungsdialoge: Titel als Frage, Folgen erklären |
 | Dunkel-Modus | Tokens sind mit `light-dark()` vorbereitet, der Umschalter fehlt; alle Seiten prüfen |
 | Tab-Leiste unten auf dem Handy | statt des Menü-Buttons, Prototyp „Übersicht – Mobil“ |
 | Sprachumschalter DE/EN | in der Seitenleiste |
@@ -104,6 +104,7 @@ Noch offen aus den Piloten:
 | Werkzeug vom Lesegerät aus zuordnen | „Werkzeug zuordnen …“ in der Liste der Lesegeräte und am Status „Nicht zugeordnet“; `PUT /tools/{toolId}/rfid-reader/{rfidReaderId}` gibt es |
 | ⋯-Menü der Werkzeugliste | „Bearbeiten …“ und „Einweisungen eintragen …“ – die Dialoge gibt es auf der Detailseite |
 | Personenauswahl zusammenführen | „Einweisungen eintragen“ und „Einweiser hinzufügen“ haben je eine eigene Suche mit Häkchen-Liste – eine gemeinsame dumb component mit ViewModel; wer wählbar ist, entscheidet weiter der Store. Ob nicht wählbare Personen ausgegraut erscheinen (Prototyp) oder fehlen (heute, siehe Entscheidung „Einweiser hinzufügen“), vorher klären |
+| Socket-Name in der Lesegeräteliste | aus der Tabelle der Schaltboxen und aus den Karten entfernen, wie im Prototyp |
 | Weitere Filter | z. B. „Unter 18“, „Ohne RFID-Tag“ in der Benutzerliste – nach Bedarf |
 
 ## Backend-Funktionen für das Portal
@@ -176,15 +177,13 @@ Aggregats. Reihenfolge:
 | --- | --- | --- |
 | Deaktivieren / Reaktivieren | verlorene Tags sperren, mit Grund | RT-4: Endpunkte und Feld „Grund“; `RfidTag.active` gibt es schon, geprüft wird es nirgends |
 | Leihtag-Nummer | Beschriftung des physischen Tags („T-04“) neben der ID | Feld des Tags |
-| Rückgabe bestätigen | Status „Rückgabe ausstehend“ und Leihtag an der Theke als zurückgegeben markieren (Prototyp) | einen solchen Zustand gibt es nicht (`RfidTagAssignmentStatus` kennt nur `WAITING_FOR_ASSIGNMENT` und `ASSIGNED`) – erst klären, ob er nötig ist |
 | Liste mit Zustand | Zustand, Person, Art und Datum in einem Aufruf – heute setzt das Portal Tags, Zuweisungen und Benutzer zusammen | Felder in `GET /rfid-tags` |
-| Zuletzt gelesen | „Zuletzt gelesen am Tor Eingang um 14:05“ | Lese-Protokoll (siehe RFID-Lesegeräte) |
 
 ### RFID-Lesegeräte
 
 | Funktion | Beschreibung | Backend |
 | --- | --- | --- |
-| Online-Status | „Online“ / „Offline seit 12:40“, „zuletzt gesehen“, „verbunden seit“ in Liste und Detailseite, Offline-Banner mit Prüfschritten | Heartbeat der Lesegeräte, Felder am Lesegerät |
+| Online-Status | „Online“ / „Offline“ in der Liste; „Offline seit 12:40“, „zuletzt gesehen“, „verbunden seit“ auf der Detailseite, Offline-Banner mit Prüfschritten | Heartbeat der Lesegeräte, Felder am Lesegerät |
 | Lese-Protokoll | letzte Lesevorgänge, auch abgelehnte Tags (z. B. ohne Einweisung) | Protokoll der Lesevorgänge mit Ergebnis, Endpunkt pro Lesegerät |
 | Verbindung erneut prüfen | Button auf der Detailseite | Endpunkt, der das Lesegerät anfragt |
 | Personen manuell auschecken | im Offline-Banner eines Tors am Ausgang (Prototyp) | Endpunkt für `WorkshopUsageStop` – heute beendet nur das Gerät einen Werkstattbesuch |
@@ -206,7 +205,5 @@ Fragen an die Werkstatt, nicht an den Code – vor den Funktionen, die davon abh
 - [ ] Gibt es einen Zustand „Werkstatt geöffnet“ oder Öffnungszeiten?
 - [ ] Welche Kennzahlen sind an der Theke nützlich? Die vier Kacheln des Prototyps sind ein Vorschlag.
 - [ ] Altersgruppen: unter 16 / unter 18 / Erwachsen mit Stichtag heute – richtig?
-- [ ] „Rückgabe ausstehend“ (Prototyp): gibt es den Fall – ein Leihtag, der nach dem Auschecken nicht zurück ist? Nur,
-  wenn das Tor am Ausgang offline war?
 - [ ] Tag-IDs: immer 4 oder 7 Byte (8 bzw. 14 Hex-Zeichen)? – für „Tag manuell erfassen“.
 - [ ] Gibt es einen Leihtag-Kasten mit nummerierten Tags? – für die Leihtag-Nummer.

@@ -333,7 +333,7 @@
     "n5": {
       "fill": "purple",
       "size": 24,
-      "text": "RFID-Lesegeräte\n• Gruppiert nach Einsatzort: Neue Geräte – Typ festlegen / Eingang & Theke / Schaltboxen\n• Online-Status + „zuletzt gesehen“ (braucht Heartbeat im Backend)\n• Schaltbox zeigt zugeordnetes Werkzeug, freie Schaltbox direkt zuordnen\n\nDetails\n• Offline-Banner mit Prüfschritten\n• Typ als Auswahlkarten, wirkt sofort beim Speichern – ohne Bestätigung\n• Letzte Lesevorgänge zur Fehlersuche\n• Tweaks → offline: Online-/Offline-Zustand umschalten\n• Tweaks → toolAssigned: Schaltbox mit Werkzeug – Typ und Löschen führen „Zum Werkzeug“\n\nDialoge\n• Name optional, Socket-Name als freier Text\n• Löschen gesperrt, solange ein Werkzeug zugeordnet ist",
+      "text": "RFID-Lesegeräte\n• Gruppiert nach Einsatzort: Neue Geräte – Typ festlegen / Eingang, Ausgang & Theke / Schaltboxen\n• Online-Status + „zuletzt gesehen“ (braucht Heartbeat im Backend)\n• Schaltbox zeigt zugeordnetes Werkzeug, freie Schaltbox direkt zuordnen\n\nDetails\n• Offline-Banner mit Prüfschritten\n• Typ als Auswahlkarten, wirkt sofort beim Speichern – ohne Bestätigung\n• Letzte Lesevorgänge zur Fehlersuche\n• Tweaks → offline: Online-/Offline-Zustand umschalten\n• Tweaks → toolAssigned: Schaltbox mit Werkzeug – Typ und Löschen führen „Zum Werkzeug“\n\nDialoge\n• Name optional, Socket-Name als freier Text\n• Löschen gesperrt, solange ein Werkzeug zugeordnet ist",
       "w": 420,
       "x": 5360,
       "y": 6240

@@ -100,7 +100,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-3)">
               <span class="mono" style="font-size: 12px">{{r.mac}}</span>
-              <span>{{r.seen}}</span>
             </div>
           </a>
         </sc-for>
@@ -128,7 +127,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-3)">
               <span class="mono" style="font-size: 12px">{{r.mac}}</span>
-              <span>{{r.seen}}</span>
             </div>
           </a>
         </sc-for>
@@ -141,8 +139,8 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
       <h2 id="boxes" style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3)">Schaltboxen an Werkzeugen · {{boxCount}}</h2>
       <div style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
         <div style="overflow-x: auto">
-          <table style="width: 100%; border-collapse: collapse; min-width: 820px">
-            <thead><tr><th style="padding-left: 20px">Status</th><th>Name</th><th>Werkzeug</th><th>MAC-Adresse</th><th>Socket</th><th>Zuletzt gesehen</th><th style="width: 56px"><span class="sr">Aktionen</span></th></tr></thead>
+          <table style="width: 100%; border-collapse: collapse; min-width: 640px">
+            <thead><tr><th style="padding-left: 20px">Status</th><th>Name</th><th>Werkzeug</th><th>MAC-Adresse</th><th style="width: 56px"><span class="sr">Aktionen</span></th></tr></thead>
             <tbody>
               <sc-for list="{{boxes}}" as="r" hint-placeholder-count="10">
                 <tr>
@@ -156,8 +154,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
                     <sc-if value="{{r.noTool}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{r.openAssign}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600; cursor: pointer">Nicht zugeordnet · Zuordnen …</button></sc-if>
                   </td>
                   <td><span class="mono" style="color: var(--text-2)">{{r.mac}}</span></td>
-                  <td><span class="mono" style="color: var(--text-3)">{{r.socket}}</span></td>
-                  <td style="color: var(--text-3)">{{r.seen}}</td>
                   <td style="text-align: right; padding-right: 12px; position: relative"><button type="button" class="iconbtn" aria-label="Aktionen für {{r.name}}" aria-haspopup="menu" aria-expanded="{{r.menuExpanded}}" onClick="{{r.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
                     <sc-if value="{{r.menuDown}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; top: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" is-box="{{true}}" has-tool="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>
                     <sc-if value="{{r.menuUp}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; bottom: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" is-box="{{true}}" has-tool="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>

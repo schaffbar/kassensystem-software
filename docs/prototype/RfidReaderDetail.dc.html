@@ -207,19 +207,20 @@ dd{margin:0;font-weight:500}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"offline":{"editor":"boolean","default":true,"section":"Zustand"},"toolAssigned":{"editor":"boolean","default":false,"section":"Zustand"},"$preview":{"width":1440,"height":1160}}'>
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;offline&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Zustand&quot;},&quot;toolAssigned&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { editing: false, type: null, selected: null, dialog: null, headerMenu: false };
   }
   renderVals() {
-    const offline = this.props.offline ?? true;
+    // the Tweak "offline" shows the gate; the switch box of the example is online, as in the list
+    const offline = (this.props.offline ?? true) && !this.props.toolAssigned;
     // a switch box with a tool keeps its type until it is disconnected at the tool (R-3)
     const toolAssigned = !!this.props.toolAssigned;
-    const toolName = 'Bandsäge';
+    const toolName = 'Lasercutter';
     const rd = toolAssigned
-      ? { name: 'Schaltbox Bandsäge', mac: '3C:71:BF:2A:90:04', socket: 'box-bandsaege', type: 'SWITCH_BOX', place: 'am Werkzeug', offlineEffect: 'Die Bandsäge lässt sich nicht freischalten.' }
+      ? { name: 'Schaltbox Lasercutter', mac: '3C:71:BF:2A:90:14', socket: 'box-laser', type: 'SWITCH_BOX', place: 'am Werkzeug', offlineEffect: 'Der Lasercutter lässt sich nicht freischalten.' }
       : { name: 'Tor Ausgang', mac: '3C:71:BF:2A:8F:02', socket: 'gate-out', type: 'GATE_KEEPER_OUT', place: 'am Tor', offlineEffect: 'Auschecken über dieses Tor ist nicht möglich. Leihtags werden nicht zurückgebucht.' };
     const current = this.state.type ?? rd.type;
     const selected = this.state.selected ?? current;
@@ -240,11 +241,11 @@ class Component extends DCLogic {
     const cur = types.find((t) => t.id === current);
     const recent = [
       { time: '12:38', who: 'Paula Krüger', tag: '1D20 8902 · Leihtag T-02', result: 'Ausgecheckt', ok: true },
-      { time: '12:31', who: 'Felix Lang', tag: '04C8 11E0', result: 'Ausgecheckt', ok: true },
+      { time: '12:31', who: 'Paul Richter', tag: '04B7 720E', result: 'Ausgecheckt', ok: true },
       { time: '12:30', who: 'Unbekannter Tag', tag: '1D20 89F1', result: 'Abgelehnt', ok: false },
-      { time: '12:12', who: 'Clara Vogel', tag: '049B 7D42', result: 'Ausgecheckt', ok: true },
-      { time: '11:57', who: 'Ben Hartmann', tag: '04F7 2C08', result: 'Ausgecheckt', ok: true },
-      { time: '11:40', who: 'Felix Lang', tag: '04C8 11E0', result: 'Nicht eingecheckt', ok: false }
+      { time: '12:12', who: 'Hannah Klein', tag: '04E0 193B', result: 'Ausgecheckt', ok: true },
+      { time: '11:40', who: 'Jonas Weber', tag: '04A9 E614', result: 'Nicht eingecheckt', ok: false },
+      { time: '11:15', who: 'Anna Becker', tag: '04A3 1F9C', result: 'Ausgecheckt', ok: true }
     ].map((l) => ({ ...l, fail: !l.ok }));
     return {
       themeClass: this.props.dark ? 'dark' : '',

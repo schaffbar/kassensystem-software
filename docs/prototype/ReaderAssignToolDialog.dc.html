@@ -57,12 +57,12 @@
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { q: '', sel: '3D-Drucker' };
+    this.state = { q: '', sel: '' };
   }
   renderVals() {
     const all = [
-      ['3D-Drucker', 'FabLab', 'H'], ['Dekupiersäge', 'Holz', 'H'], ['Lötstation', 'FabLab', 'H'], ['Metallbandsäge', 'Metall', 'H'],
-      ['Nähmaschine', 'Kreativ', 'H'], ['Schleifmaschine', 'Holz', 'H'], ['Schneideplotter', 'Kreativ', 'H'], ['Siebdruck-Belichter', 'Kreativ', 'H'], ['Winkelschleifer-Station', 'Metall', 'H']
+      ['3D-Drucker', 'FabLab', 'YELLOW'], ['Dekupiersäge', 'Holz', 'YELLOW'], ['Lötstation', 'FabLab', 'YELLOW'], ['Metallbandsäge', 'Metall', 'YELLOW'],
+      ['Nähmaschine', 'Kreativ', 'YELLOW'], ['Schleifmaschine', 'Holz', 'YELLOW'], ['Schneideplotter', 'Kreativ', 'YELLOW'], ['Siebdruck-Belichter', 'Kreativ', 'YELLOW'], ['Winkelschleifer-Station', 'Metall', 'YELLOW']
     ];
     const q = this.state.q.trim().toLowerCase();
     const tools = all
@@ -75,12 +75,12 @@ class Component extends DCLogic {
           checked: on,
           pick: () => this.setState({ sel: name }),
           bg: on ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
-          req: req === 'P' ? 'Einweisung Pflicht' : 'Einweisung empfohlen',
-          reqBg: req === 'P' ? 'var(--danger-soft, #FDEBE5)' : 'var(--warn-soft, #FFF3DF)',
-          reqFg: req === 'P' ? 'var(--danger, #C23A12)' : 'var(--warn, #9A5B00)'
+          req: req === 'RED' ? 'Einweisung Pflicht' : 'Einweisung empfohlen',
+          reqBg: req === 'RED' ? 'var(--danger-soft, #FDEBE5)' : 'var(--warn-soft, #FFF3DF)',
+          reqFg: req === 'RED' ? 'var(--danger, #C23A12)' : 'var(--warn, #9A5B00)'
         };
       });
-    const sel = this.state.sel;
+    const sel = tools.some((t) => t.name === this.state.sel) ? this.state.sel : '';
     const readerName = this.props.readerName ?? 'Schaltbox 07';
     const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {

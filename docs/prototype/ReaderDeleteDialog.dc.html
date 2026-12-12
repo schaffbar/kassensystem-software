@@ -46,7 +46,8 @@
       <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--danger, #C23A12); color: var(--on-danger, #FFFFFF); font: inherit; font-weight: 600; cursor: pointer">Lesegerät löschen</button>
     </sc-if>
     <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
-      <button type="button" onClick="{{unlink}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: pointer">Zuordnung lösen …</button>
+      <sc-if value="{{canUnlink}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{unlink}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: pointer">Zuordnung lösen …</button></sc-if>
+      <sc-if value="{{toTool}}" hint-placeholder-val="{{false}}"><a href="ToolDetail.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font-weight: 600; text-decoration: none">Zum Werkzeug</a></sc-if>
     </sc-if>
   </footer>
 </div>
@@ -71,6 +72,8 @@ class Component extends DCLogic {
       title: blocked ? readerName + ' kann gerade nicht gelöscht werden' : readerName + ' löschen?',
       cancelLabel: blocked ? 'Schließen' : 'Abbrechen',
       close,
+      canUnlink: !!this.props.onUnlink,
+      toTool: !this.props.onUnlink,
       unlink: () => { if (this.props.onUnlink) this.props.onUnlink(); else close(); }
     };
   }

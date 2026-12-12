@@ -5,7 +5,7 @@ prototype (ADR [0010](../adr/0010-prototype-in-the-repository.md)); the Claude a
 <https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM> shows them as a clickable canvas (Play, Tweaks) to whoever it is
 shared with. Both are kept equal with the skill `prototype-sync`.
 
-**Synced with the artifact:** version `1797072066-0cf5`, 12.12.2026 – the files as they were then: `sync.sha256`
+**Synced with the artifact:** version `1797077458-657f`, 12.12.2026 – the files as they were then: `sync.sha256`
 
 ## Files
 
