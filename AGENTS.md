@@ -51,7 +51,7 @@ The UI speaks German, the code English – and not always word for word.
 | Einweisung empfohlen / Pflicht | `CertificationRequirement` `YELLOW` / `RED` | only `RED` blocks the switch box without certification |
 | RFID-Tag | `RfidTag` | the physical tag; id = hex string (`04A31F9C`, shown `04A3 1F9C`) |
 | Leihtag / fester Tag | `RfidTagAssignmentType` `TEMPORARY` / `FIXED` | a loan tag is given back at the counter when leaving |
-| Zuweisung, wartet auf Tag | `RfidTagAssignment` (`WAITING_FOR_ASSIGNMENT` → `ASSIGNED`) | requested in the portal, completed when the tag is held to the reader at the counter; only one request may wait at a time |
+| Zuweisung, wartet auf Tag, Zuweisung aufheben | `RfidTagAssignment` (`WAITING_FOR_ASSIGNMENT` → `ASSIGNED`), unassign | requested in the portal, completed when the tag is held to the reader at the counter; only one request may wait at a time; "Zuweisung aufheben" ends it (not "Tag entfernen") – the tag stays registered and is free again |
 | RFID-Lesegerät | `RfidReader` | a device that reads tags; its type decides what it does |
 | RFID-Tag-Register, -Zuweiser | `RFID_TAG_REGISTER`, `RFID_TAG_ASSIGNER` | registers new tags / completes a requested assignment (the reader at the counter) |
 | Türwächter Eingang / Ausgang | `GATE_KEEPER_IN` / `GATE_KEEPER_OUT` | check-in / check-out at the gate |
