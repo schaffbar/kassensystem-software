@@ -11,13 +11,11 @@ deleted.
 
 ## Overview
 
-- **Refresh** (2026-11-11) – the page reloads itself every minute (without a progress bar) and by a button.
+- **Refresh** (2026-11-11) – the page reloads itself quietly every minute, and at once by a button.
 - **"Braucht Aufmerksamkeit"** (2026-11-11) – only when there is something: readers without a type, tools without
-  switch box or WLAN relay; one entry links straight to it, several show the first names and link to the list. Not
-  "eingecheckt ohne Tag".
+  switch box or WLAN relay; one entry links straight to it, several show the first names and link to the list.
 - **Two key figures** (2026-11-11) – "In der Werkstatt" and "Werkzeuge in Benutzung"; "Check-ins heute" and
   "Lesegeräte online" only when the backend delivers them.
-- **Two lists, each half the width** (2026-11-11) – the prototype has 60/40.
 - **Times with a date** (2026-11-11) – a time of the session that is not from today shows its date (`timeWithDay`);
   whoever is checked in since an earlier day gets "Nicht ausgecheckt".
 - **Left out** (2026-11-11) – the global search and "Benutzer hinzufügen" in the header.

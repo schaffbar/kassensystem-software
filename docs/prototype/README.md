@@ -5,7 +5,7 @@ prototype (ADR [0010](../adr/0010-prototype-in-the-repository.md)); the Claude a
 <https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM> shows them as a clickable canvas (Play, Tweaks) to whoever it is
 shared with. Both are kept equal with the skill `prototype-sync`.
 
-**Synced with the artifact:** version `1797068701-c2a1`, 12.12.2026 – the files as they were then: `sync.sha256`
+**Synced with the artifact:** version `1797069125-0a73`, 12.12.2026 – the files as they were then: `sync.sha256`
 
 ## Files
 
@@ -39,7 +39,8 @@ is not in the repository. Read them as source:
   `hint-placeholder-val` and `hint-placeholder-count` only tell the editor which state to draw; they are not behaviour.
 - `<dc-import name="ReaderEditDialog" …>` – another artboard embedded with its inputs (a dialog opened from this
   page).
-- `data-props` on the script – the Tweaks of the artboard (e.g. `dark`, `offline`, a dialog variant).
+- `data-props` on the script – the Tweaks of the artboard (e.g. `dark`, `tab`, `offline`, a dialog variant). A Tweak
+  changed in the canvas is saved as the artboard's default.
 
 ## Changing the prototype
 

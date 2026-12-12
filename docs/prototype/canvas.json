@@ -301,7 +301,7 @@
     "n1": {
       "fill": "green",
       "size": 24,
-      "text": "Übersicht\n• Ausnahmen zuerst: „Braucht Aufmerksamkeit“ statt sie in Tabellen zu verstecken\n• Live-Kennzahlen statt manueller Refresh-Buttons\n• Werkzeugstatus mit Text + Icon (nicht nur Farbpunkt), filterbar nach Bereich\n• Ganze Zeile klickbar → Profil\n\nMobil\n• Dunkel-Modus wie die Website\n• Tab-Leiste unten, Touch-Ziele ≥ 44 px",
+      "text": "Übersicht\n• Ausnahmen zuerst: „Braucht Aufmerksamkeit“ statt sie in Tabellen zu verstecken – Lesegeräte ohne Typ, Werkzeuge ohne Hardware\n• Wer seit einem früheren Tag eingecheckt ist: Zeit mit Datum, „Nicht ausgecheckt“\n• Lädt sich jede Minute neu, dazu „Neu laden“ – sofort erst mit Server-Sent Events (Aufgabe im Backend)\n• Werkzeugstatus mit Text + Icon (nicht nur Farbpunkt), filterbar nach Bereich\n• Ganze Zeile klickbar → Profil\n\nMobil\n• Dunkel-Modus wie die Website\n• Tab-Leiste unten, Touch-Ziele ≥ 44 px",
       "w": 420,
       "x": 1990,
       "y": 0
