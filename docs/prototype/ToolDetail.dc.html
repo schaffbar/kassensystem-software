@@ -239,17 +239,20 @@ Aus:  http://192.168.10.42/rpc/Switch.Set?id=0&amp;on=false</code>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"$preview":{"width":1440,"height":1160}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Theme"},"tab":{"editor":"enum","options":["details","certs","hardware"],"default":"details","section":"Zustand"},"$preview":{"width":1440,"height":1160}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'details', dialog: null, menu: null, t: null };
+    this.state = { tab: null, tabFor: null, dialog: null, menu: null, t: null };
   }
   open(dialog, t) {
     this.setState({ dialog, menu: null, t: t || null });
   }
   renderVals() {
-    const tab = this.state.tab;
+    // the Tweak "tab" chooses the tab; a click wins until the Tweak changes
+    const tabProp = this.props.tab ?? 'details';
+    const tab = this.state.tab && this.state.tabFor === tabProp ? this.state.tab : tabProp;
+    const pickTab = (id) => this.setState({ tab: id, tabFor: tabProp });
     const defs = [
       { id: 'details', label: 'Details' },
       { id: 'certs', label: 'Einweisungen', count: '24' },
@@ -319,9 +322,9 @@ class Component extends DCLogic {
         hasCount: !!d.count,
         cls: d.id === tab ? 'on' : '',
         selected: d.id === tab ? 'true' : 'false',
-        pick: () => this.setState({ tab: d.id })
+        pick: () => pickTab(d.id)
       })),
-      toHardware: () => this.setState({ tab: 'hardware' }),
+      toHardware: () => pickTab('hardware'),
       showDetails: tab === 'details',
       showCerts: tab === 'certs',
       showHardware: tab === 'hardware',
