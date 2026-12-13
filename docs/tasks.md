@@ -144,8 +144,6 @@ Aggregats. Reihenfolge:
 
 | Funktion | Beschreibung | Backend |
 | --- | --- | --- |
-| Betrag | im Dialog „Sitzung beenden & abrechnen“ und in der Zusammenfassung | Preise (Werkstatt-Einheit, Werkzeug-Einheit, Mitgliedsrabatt?) und Berechnung beim Abschluss, Betrag in der Sitzung speichern |
-| Zahlungsart | Bar / EC-Karte / Rechnung im Abschluss-Dialog | Feld der Sitzung, Parameter von `PUT /workshop-sessions/{customerId}/close` – fachlich klären |
 | Laufende Werkzeuge beim Abschluss ausschalten | „Drechselbank ist noch eingeschaltet und wird beim Abschluss ausgeschaltet“ – heute sperrt das Backend den Abschluss (WS-5) | der Abschluss schaltet laufende Werkzeuge per Relais aus und beendet die Nutzungen – fachlich klären |
 | Bestätigung „Sitzung abgeschlossen“ | zweiter Schritt im Dialog mit dem Ergebnis | Antwort von `close` mit den abgerechneten Summen (heute ohne Body) |
 
@@ -202,8 +200,6 @@ Aggregats. Reihenfolge:
 
 Fragen an die Werkstatt, nicht an den Code – vor den Funktionen, die davon abhängen:
 
-- [ ] Zahlungsart beim Abschluss: gewollt? Welche Arten (Bar, EC-Karte, Rechnung)?
-- [ ] Preise und Rabatte: Werkstatt-Einheit, Werkzeug-Einheit, Rabatt für Vereinsmitglieder?
 - [ ] Schaltet „Sitzung beenden & abrechnen“ laufende Werkzeuge aus? Heute sperrt das Backend den Abschluss (WS-5).
 - [ ] Gibt es einen Zustand „Werkstatt geöffnet“ oder Öffnungszeiten?
 - [ ] Welche Kennzahlen sind an der Theke nützlich? Die vier Kacheln des Prototyps sind ein Vorschlag.

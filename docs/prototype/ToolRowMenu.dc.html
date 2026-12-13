@@ -19,11 +19,13 @@
   <sc-if value="{{showCertify}}" hint-placeholder-val="{{true}}">
     <button type="button" role="menuitem" onClick="{{doCerts}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text, #0B1526); font: inherit; font-weight: 500; text-align: left; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3, #5F6B7D)"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>Einweisungen eintragen …</button>
   </sc-if>
+  <sc-if value="{{showDelete}}" hint-placeholder-val="{{true}}">
   <div role="separator" style="height: 1px; margin: 6px 4px; background: var(--border, #DFE4EB)"></div>
   <button type="button" role="menuitem" onClick="{{doDelete}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--danger, #C23A12); font: inherit; font-weight: 600; text-align: left; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>Werkzeug löschen …</button>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"showOpen":{"editor":"boolean","default":true,"section":"Zustand"},"showCertify":{"editor":"boolean","default":true,"section":"Zustand"},"onAction":{"editor":null},"$preview":{"width":280,"height":340}}'>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"showOpen":{"editor":"boolean","default":true,"section":"Zustand"},"showCertify":{"editor":"boolean","default":true,"section":"Zustand"},"showDelete":{"editor":"boolean","default":true,"section":"Zustand"},"onAction":{"editor":null},"$preview":{"width":280,"height":340}}'>
 class Component extends DCLogic {
   renderVals() {
     const act = (a) => () => { if (this.props.onAction) this.props.onAction(a); };
@@ -31,6 +33,8 @@ class Component extends DCLogic {
       toolName: this.props.toolName ?? 'Lasercutter',
       showOpen: this.props.showOpen ?? true,
       showCertify: this.props.showCertify ?? true,
+      // a running tool cannot be deleted (T-17) – the entry is left out, as in the portal
+      showDelete: this.props.showDelete ?? true,
       doEdit: act('edit'),
       doCerts: act('certs'),
       doDelete: act('delete')
