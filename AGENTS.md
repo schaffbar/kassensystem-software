@@ -74,7 +74,9 @@ The UI speaks German, the code English – and not always word for word.
   then the rest of the open tasks and their order: `docs/tasks.md` – a finished task is deleted there, git keeps the
   history; a decision made on the way goes where "Decisions" says.
 - Labels of an issue: the part (`portal`, `backend`, `prototype`), the feature (`dashboard`, `user`, `tool`,
-  `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`, `enhancement`, `question`).
+  `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`, `enhancement`, `question`), the priority
+  (`prio: high` – disturbs the work at the counter or gives wrong data, next in line; `prio: medium` – planned, no
+  hurry; `prio: low` – nice to have).
 - An issue is ready (Definition of Ready) when a visible bug has a screenshot of today ("Aktuell") and a bug or a
   feature with a design has a screenshot of the prototype ("Erwartet" / "Wie es aussehen soll", artboard and Tweak
   named); screenshots show no real personal data – the repository is public. Work starts on a ready issue only.

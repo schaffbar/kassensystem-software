@@ -182,7 +182,7 @@ Times of a session always use `timeWithDay`, not `date: 'shortTime'` – except 
 ## Loading and errors
 
 As drawn in the prototype (artboard `Styleguide`, "Laden & Fehler"; Tweaks `list` / `load` on the pages). Decided
-13.12.2026; the pages still show the progress bar and the red error line until the issue for it is done.
+13.12.2026; the pages still show the progress bar and the red error line until issue #3 is done.
 
 | State | Shows |
 | --- | --- |
