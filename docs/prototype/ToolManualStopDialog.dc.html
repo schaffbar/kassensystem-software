@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Werkzeug ausschalten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.spin{animation:spin .9s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</helmet>
+<div role="alertdialog" aria-modal="true" aria-labelledby="mo-title" aria-describedby="mo-desc" style="width: 100%; max-width: 520px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+  <div style="padding: 24px 24px 8px; display: flex; flex-direction: column; gap: 14px">
+    <h2 id="mo-title" style="margin: 0; font-size: 20px; font-weight: 700">{{toolName}} jetzt ausschalten?</h2>
+
+    <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2, #EEF1F5)">
+      <span aria-hidden="true" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--info-soft, #E5F0FD); color: var(--info, #1A5FB4); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{initials}}</span>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-weight: 600">{{person}}</span>
+        <span style="font-size: 13px; color: var(--text-2, #4A5568)">seit {{since}} · {{duration}} · {{units}} Einheiten · {{startedVia}}</span>
+      </div>
+    </div>
+
+    <sc-if value="{{relayError}}" hint-placeholder-val="{{false}}">
+    <div role="alert" style="display: flex; gap: 12px; padding: 14px; border-radius: 12px; background: var(--danger-soft, #FDEBE5); color: var(--danger, #C23A12)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+      <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 700">Das WLAN-Relais antwortet nicht – {{toolName}} hat vielleicht noch Strom</span><span style="color: var(--text-2, #4A5568)">Die Maschine am Not-Aus oder Hauptschalter ausschalten. Ist sie aus, hier nur die Nutzung beenden, damit {{person}} nicht weiter abgerechnet wird.</span></span>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{noError}}" hint-placeholder-val="{{true}}">
+    <div id="mo-desc" style="display: flex; flex-direction: column; gap: 8px; color: var(--text-2, #4A5568)">
+      <span>Das WLAN-Relais schaltet den Strom sofort ab. Die Nutzung von {{person}} endet jetzt und wird abgerechnet.</span>
+      <span style="display: flex; gap: 8px; color: var(--warn, #9A5B00); font-weight: 500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Vorher Bescheid geben: Verliert die Maschine im Betrieb den Strom, kann das Werkstück oder das Werkzeug Schaden nehmen.</span>
+    </div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
+    <button type="button" onClick="{{close}}" autofocus style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <sc-if value="{{relayError}}" hint-placeholder-val="{{false}}">
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--danger, #C23A12); font: inherit; font-weight: 600; cursor: pointer">Nur Nutzung beenden</button>
+    </sc-if>
+    <button type="button" onClick="{{stop}}" disabled="{{switching}}" aria-busy="{{busy}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--danger, #C23A12); color: var(--on-danger, #FFFFFF); font: inherit; font-weight: 600; cursor: pointer">
+      <sc-if value="{{switching}}" hint-placeholder-val="{{false}}"><svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg></sc-if>
+      {{stopLabel}}
+    </button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"person":{"editor":"text","default":"Lena Hoffmann"},"since":{"editor":"text","default":"14:31"},"startedVia":{"editor":"enum","options":["switchBox","portal"],"default":"switchBox","section":"Zustand"},"state":{"editor":"enum","options":["confirm","switching","relayError"],"default":"confirm","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":520,"height":600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: null, phaseFor: null };
+  }
+  renderVals() {
+    const person = this.props.person ?? 'Lena Hoffmann';
+    const stateProp = this.props.state ?? 'confirm';
+    // a click plays "switching", then closes – until the Tweak "state" changes
+    const phase = this.state.phaseFor === stateProp ? this.state.phase : null;
+    const state = phase || stateProp;
+    const switching = state === 'switching';
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    return {
+      toolName: this.props.toolName ?? 'Lasercutter',
+      person,
+      initials: person.split(' ').map((w) => w[0]).join('').slice(0, 2),
+      since: this.props.since ?? '14:31',
+      // each started 6 minutes is one unit: 47 min → 8
+      duration: '47 min',
+      units: '8',
+      startedVia: (this.props.startedVia ?? 'switchBox') === 'portal' ? 'manuell freigeschaltet' : 'an der Schaltbox gestartet',
+      relayError: state === 'relayError',
+      noError: state !== 'relayError',
+      switching,
+      busy: switching ? 'true' : 'false',
+      stopLabel: switching ? 'Wird ausgeschaltet …' : state === 'relayError' ? 'Erneut versuchen' : 'Ausschalten',
+      close,
+      stop: () => {
+        if (switching) return;
+        this.setState({ phase: 'switching', phaseFor: stateProp });
+        setTimeout(() => { this.setState({ phase: null }); close(); }, 1200);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

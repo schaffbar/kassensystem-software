@@ -200,11 +200,14 @@ dd{margin:0 0 12px;font-weight:500}
           <span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">FabLab</span>
           <sc-if value="{{mandatory}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--danger-soft); color: var(--danger); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>Einweisung Pflicht</span></sc-if>
           <sc-if value="{{recommended}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Einweisung empfohlen</span></sc-if>
-          <sc-if value="{{inUse}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>In Benutzung · Lena Hoffmann seit 14:31</span></sc-if>
+          <sc-if value="{{inUse}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>{{inUseLabel}}</span></sc-if>
         </div>
       </div>
     </div>
-    <div style="display: flex; gap: 8px">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-if value="{{canStart}}" hint-placeholder-val="{{false}}"><button type="button" class="btn2" onClick="{{openManualStart}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>Freischalten …</button></sc-if>
+      <sc-if value="{{startBlocked}}" hint-placeholder-val="{{false}}"><button type="button" class="btn2" disabled aria-describedby="start-hint" title="Ohne WLAN-Relais kann das Portal das Werkzeug nicht schalten." style="opacity: .45; cursor: not-allowed"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>Freischalten …</button><span id="start-hint" class="sr">Ohne WLAN-Relais kann das Portal das Werkzeug nicht schalten.</span></sc-if>
+      <sc-if value="{{inUse}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" onClick="{{openManualStop}}" style="color: var(--danger)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>Ausschalten …</button></sc-if>
       <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
       <span style="position: relative; display: inline-flex">
         <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
@@ -215,6 +218,18 @@ dd{margin:0 0 12px;font-weight:500}
 
   <sc-if value="{{isReloading}}" hint-placeholder-val="{{false}}">
     <div role="progressbar" aria-label="Werkzeug wird geladen" style="position: relative; height: 4px; margin: -12px 0 -4px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><div class="indet" style="position: absolute; top: 0; bottom: 0; width: 30%; background: var(--accent)"></div></div>
+  </sc-if>
+
+  <sc-if value="{{boxOffline}}" hint-placeholder-val="{{false}}">
+  <section role="status" aria-label="Schaltbox antwortet nicht" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 16px; border-radius: 12px; background: var(--warn-soft); border: 1px solid var(--warn)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--warn)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+    <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-weight: 700">Die Schaltbox antwortet nicht – zuletzt vor 2 h</span>
+      <span style="color: var(--text-2)">{{offlineText}}</span>
+    </div>
+    <sc-if value="{{canStart}}" hint-placeholder-val="{{false}}"><button type="button" class="btn2" onClick="{{openManualStart}}">Freischalten …</button></sc-if>
+    <sc-if value="{{inUse}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" onClick="{{openManualStop}}" style="color: var(--danger)">Ausschalten …</button></sc-if>
+  </section>
   </sc-if>
 
   <div role="tablist" aria-label="Werkzeugbereiche" style="display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border)">
@@ -267,7 +282,7 @@ dd{margin:0 0 12px;font-weight:500}
           <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
             <span style="font-size: 13px; color: var(--text-3)">RFID-Lesegerät (Schaltbox)</span>
             <a href="RfidReaderDetail.dc.html" style="font-weight: 600; color: var(--text)">Schaltbox Lasercutter</a>
-            <span style="font-size: 13px; color: var(--accent-text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: var(--accent)"></span>Online · zuletzt vor 4 s</span>
+            <span style="font-size: 13px; color: {{boxColor}}; font-weight: 600; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{boxDot}}"></span>{{boxStatus}}</span>
           </div>
         </div>
         </sc-if>
@@ -367,12 +382,12 @@ dd{margin:0 0 12px;font-weight:500}
         <span style="font-size: 13px; color: var(--text-3); margin-top: -8px">Es werden nur Lesegeräte vom Typ „Schaltbox“ angezeigt, die noch keinem Werkzeug zugeordnet sind.</span>
         <sc-if value="{{hasBox}}" hint-placeholder-val="{{true}}">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
-          <span style="display: flex; align-items: center; gap: 8px; color: var(--accent-text); font-weight: 600"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent)"></span>Online · zuletzt vor 4 s</span>
+          <span style="display: flex; align-items: center; gap: 8px; color: {{boxColor}}; font-weight: 600"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{boxDot}}"></span>{{boxStatus}}</span>
           <sc-if value="{{inUse}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" disabled style="color: var(--danger); opacity: .45; cursor: not-allowed" aria-describedby="unlink-hint">Schaltbox trennen …</button></sc-if>
           <sc-if value="{{free}}" hint-placeholder-val="{{false}}"><button type="button" class="btn2" onClick="{{openUnlink}}" style="color: var(--danger)">Schaltbox trennen …</button></sc-if>
         </div>
         </sc-if>
-        <sc-if value="{{inUse}}" hint-placeholder-val="{{true}}">
+        <sc-if value="{{unlinkHint}}" hint-placeholder-val="{{true}}">
         <span id="unlink-hint" style="font-size: 13px; color: var(--text-3)">Das Werkzeug läuft gerade – trennen ist erst nach dem Ausschalten möglich.</span>
         </sc-if>
       </section>
@@ -418,11 +433,13 @@ Aus:  http://192.168.10.42/rpc/Switch.Set?id=0&amp;on=false</code>
     <sc-if value="{{dlg.cert}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="CertActionDialog" action="{{t.certAction}}" user-name="{{t.certUser}}" tool="Lasercutter" date="{{t.certDate}}" by="{{t.certBy}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="Lasercutter" reader-name="Schaltbox Lasercutter" in-use="{{inUse}}" in-use-by="Lena Hoffmann" mac="3C:71:BF:2A:90:14" since="14:31" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.relay}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RelayRemoveDialog" tool-name="Lasercutter" relay-type="Shelly Pro" ip="192.168.10.42" on-close="{{closeDialog}}" hint-size="100%,440px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.manualStart}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="ToolManualStartDialog" tool-name="Lasercutter" relay-type="Shelly Pro" ip="192.168.10.42" requirement="{{requirement}}" on-close="{{closeDialog}}" hint-size="100%,720px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.manualStop}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ToolManualStopDialog" tool-name="Lasercutter" person="Lena Hoffmann" since="14:31" started-via="{{startedVia}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
   </div>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;,&quot;notFound&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;details&quot;,&quot;certs&quot;,&quot;hardware&quot;],&quot;default&quot;:&quot;details&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;inUse&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Zustand&quot;},&quot;hardware&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;complete&quot;,&quot;noSwitchBox&quot;,&quot;noRelay&quot;,&quot;none&quot;],&quot;default&quot;:&quot;complete&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;instructors&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;none&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;requirement&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;RED&quot;,&quot;YELLOW&quot;],&quot;default&quot;:&quot;RED&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;,&quot;notFound&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;details&quot;,&quot;certs&quot;,&quot;hardware&quot;],&quot;default&quot;:&quot;hardware&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;inUse&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Zustand&quot;},&quot;startedVia&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;switchBox&quot;,&quot;portal&quot;],&quot;default&quot;:&quot;switchBox&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;switchBox&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;online&quot;,&quot;offline&quot;],&quot;default&quot;:&quot;online&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;hardware&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;complete&quot;,&quot;noSwitchBox&quot;,&quot;noRelay&quot;,&quot;none&quot;],&quot;default&quot;:&quot;complete&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;instructors&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;none&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;requirement&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;RED&quot;,&quot;YELLOW&quot;],&quot;default&quot;:&quot;RED&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -450,11 +467,15 @@ class Component extends DCLogic {
       { id: 'hardware', label: 'Hardware' }
     ];
     const menu = this.state.menu;
-    // Tweaks: hardware set up, instructors, requirement; a tool without switch box cannot be in use
+    // Tweaks: hardware set up, instructors, requirement
     const hardware = this.props.hardware ?? 'complete';
     const hasBox = hardware === 'complete' || hardware === 'noRelay';
     const hasRelay = hardware === 'complete' || hardware === 'noSwitchBox';
-    const inUse = (this.props.inUse ?? true) && hasBox;
+    // switched only over the WLAN relais (T-23): without one the tool is never in use;
+    // without a switch box only a manual start from the portal can have started it
+    const startedVia = (this.props.startedVia ?? 'switchBox') === 'portal' || !hasBox ? 'portal' : 'switchBox';
+    const inUse = (this.props.inUse ?? true) && hasRelay;
+    const boxOffline = hasBox && (this.props.switchBox ?? 'online') === 'offline';
     const requirement = this.props.requirement ?? 'RED';
     const instructorsProp = this.props.instructors ?? 'several';
     const allInstructors = [
@@ -537,14 +558,31 @@ class Component extends DCLogic {
       openUnlink: () => this.open('unlink'),
       openDelete: () => this.open('delete'),
       openRelay: () => this.open('relay'),
+      openManualStart: () => this.open('manualStart'),
+      openManualStop: () => this.open('manualStop'),
       dlgAny: loaded && !!dl,
-      dlg: { edit: dl === 'edit', delete: dl === 'delete', batch: dl === 'batch', instrAdd: dl === 'instrAdd', instrRemove: dl === 'instrRemove', cert: dl === 'cert', unlink: dl === 'unlink', relay: dl === 'relay' },
+      dlg: { edit: dl === 'edit', delete: dl === 'delete', batch: dl === 'batch', instrAdd: dl === 'instrAdd', instrRemove: dl === 'instrRemove', cert: dl === 'cert', unlink: dl === 'unlink', relay: dl === 'relay', manualStart: dl === 'manualStart', manualStop: dl === 'manualStop' },
       t: { person: t.person || '', given: t.given || 0, last: !!t.last, certAction: t.certAction || 'pause', certUser: t.certUser || '', certDate: t.certDate || '', certBy: t.certBy || '' },
       closeDialog: () => this.setState({ dialog: null }),
       themeClass: this.props.dark ? 'dark' : '',
       inUse,
       free: !inUse,
       inUseBy: inUse ? 'Lena Hoffmann' : '',
+      inUseLabel: 'In Benutzung · Lena Hoffmann seit 14:31' + (startedVia === 'portal' ? ' · manuell freigeschaltet' : ''),
+      startedVia,
+      unlinkHint: inUse && hasBox,
+      // the portal switches over the WLAN relais: without one there is nothing to switch
+      canStart: !inUse && hasRelay,
+      startBlocked: !inUse && !hasRelay,
+      boxOffline,
+      boxStatus: boxOffline ? 'Antwortet nicht · zuletzt vor 2 h' : 'Online · zuletzt vor 4 s',
+      boxColor: boxOffline ? 'var(--warn)' : 'var(--accent-text)',
+      boxDot: boxOffline ? 'var(--warn)' : 'var(--accent)',
+      offlineText: inUse
+        ? 'Mit dem Tag lässt sich der Lasercutter gerade nicht ausschalten. Im Notfall hier im Portal ausschalten.'
+        : hasRelay
+          ? 'Mit dem Tag lässt sich der Lasercutter gerade nicht freischalten. Im Notfall hier im Portal für eine Person freischalten.'
+          : 'Mit dem Tag lässt sich der Lasercutter gerade nicht freischalten. Ohne WLAN-Relais geht es auch im Portal nicht.',
       hasBox,
       noBox: !hasBox,
       hasRelay,

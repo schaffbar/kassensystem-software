@@ -5,7 +5,7 @@ prototype (ADR [0010](../adr/0010-prototype-in-the-repository.md)); the Claude a
 <https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM> shows them as a clickable canvas (Play, Tweaks) to whoever it is
 shared with. Both are kept equal with the skill `prototype-sync`.
 
-**Synced with the artifact:** version `1797171997-118d`, 13.12.2026 – the files as they were then: `sync.sha256`
+**Synced with the artifact:** version `1797185590-b3a6`, 13.12.2026 – the files as they were then: `sync.sha256`
 
 ## Files
 
@@ -20,7 +20,7 @@ shared with. Both are kept equal with the skill `prototype-sync`.
 | --- | --- |
 | Übersicht (dashboard) | `Main`, `Mobile` |
 | Benutzer (users) | `Users`, `UserRowMenu`, `UserNewDialog`, `UserDetail`, `UserEditDialog`, `UserDeleteDialog`, `SessionCloseDialog`, `RfidAssignDialog`, `RfidUnassignDialog`, `CertActionDialog` |
-| Werkzeuge (tools) | `ToolList`, `ToolRowMenu`, `ToolNewDialog`, `ToolDetail`, `ToolEditDialog`, `ToolDeleteDialog`, `CertBatchDialog`, `InstructorAddDialog`, `InstructorRemoveDialog`, `ReaderUnlinkDialog`, `RelayRemoveDialog` |
+| Werkzeuge (tools) | `ToolList`, `ToolRowMenu`, `ToolNewDialog`, `ToolDetail`, `ToolEditDialog`, `ToolDeleteDialog`, `CertBatchDialog`, `InstructorAddDialog`, `InstructorRemoveDialog`, `ReaderUnlinkDialog`, `RelayRemoveDialog`, `ToolManualStartDialog`, `ToolManualStopDialog` |
 | RFID-Tags | `RfidTags`, `TagRowMenu`, `TagActionDialog`, `TagAssignUserDialog`, `TagManualDialog` |
 | RFID-Lesegeräte | `RfidReaders`, `ReaderRowMenu`, `RfidReaderDetail`, `ReaderEditDialog`, `ReaderAssignToolDialog`, `ReaderDeleteDialog` |
 | Styleguide | `Styleguide` – colors, type, components |

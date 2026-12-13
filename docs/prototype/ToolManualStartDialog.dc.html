@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog Werkzeug manuell freischalten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.spin{animation:spin .9s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="ms-title" aria-describedby="ms-desc" style="width: 100%; max-width: 640px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="ms-title" style="margin: 0; font-size: 20px; font-weight: 700">{{toolName}} manuell freischalten</h2>
+      <span id="ms-desc" style="color: var(--text-2, #4A5568)">Für eine Person in der Werkstatt, wenn es mit dem Tag an der Schaltbox nicht geht. Die Nutzung läuft und wird abgerechnet wie an der Schaltbox.</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <sc-if value="{{relayError}}" hint-placeholder-val="{{false}}">
+    <div role="alert" style="display: flex; gap: 12px; padding: 14px; border-radius: 12px; background: var(--danger-soft, #FDEBE5); color: var(--danger, #C23A12)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><path d="M12 20h.01"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path><path d="M5 12.86a10 10 0 0 1 5.17-2.69"></path><path d="M19 12.86a10 10 0 0 0-2.01-1.52"></path><path d="M2 8.82a15 15 0 0 1 4.18-2.65"></path><path d="M22 8.82a15 15 0 0 0-11.29-3.76"></path><path d="m2 2 20 20"></path></svg>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">Das WLAN-Relais antwortet nicht – {{toolName}} ist nicht freigeschaltet</span><span style="color: var(--text-2, #4A5568)">Es wurde keine Nutzung gestartet. Prüfen, ob das Relais Strom und WLAN hat, dann noch einmal versuchen.</span></span>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{hasPeople}}" hint-placeholder-val="{{true}}">
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+      <legend style="padding: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Wer benutzt das Werkzeug? <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">· {{peopleCount}} in der Werkstatt</span></legend>
+      <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; color: var(--text-3, #5F6B7D)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <input type="search" aria-label="Person suchen" value="{{q}}" onChange="{{setQ}}" placeholder="Name suchen" style="flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--text, #0B1526)">
+      </label>
+      <div style="max-height: 336px; overflow-y: auto; border: 1px solid var(--border, #DFE4EB); border-radius: 10px">
+        <sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+          <label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; box-sizing: border-box; border-bottom: 1px solid var(--border, #DFE4EB); cursor: {{p.cursor}}; background: {{p.bg}}">
+            <input type="radio" name="manualPerson" checked="{{p.checked}}" disabled="{{p.locked}}" onChange="{{p.pick}}" style="width: 18px; height: 18px; margin: 0; flex: 0 0 auto; accent-color: #3F6A00">
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+              <span style="font-weight: 600; color: {{p.color}}">{{p.name}}</span>
+              <span style="font-size: 12px; color: var(--text-3, #5F6B7D)">{{p.meta}}</span>
+            </span>
+            <span style="font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: {{p.noteBg}}; color: {{p.noteFg}}; white-space: nowrap">{{p.note}}</span>
+          </label>
+        </sc-for>
+        <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}">
+          <p style="margin: 0; padding: 16px 14px; color: var(--text-3, #5F6B7D)">Niemand in der Werkstatt heißt so.</p>
+        </sc-if>
+      </div>
+      <span style="font-size: 13px; color: var(--text-3, #5F6B7D)">{{ruleHint}}</span>
+    </fieldset>
+
+    <div style="display: flex; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2, #EEF1F5); color: var(--text-2, #4A5568); font-size: 13px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>
+      <span>Das WLAN-Relais <span style="font-weight: 600">{{relayType}} · <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500">{{ip}}</span></span> schaltet sofort ein. Ausgeschaltet wird auf der Seite des Werkzeugs mit „Ausschalten“ – oder mit dem Tag an der Schaltbox, sobald sie wieder geht.</span>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{nobody}}" hint-placeholder-val="{{false}}">
+    <div style="padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border: 1px dashed var(--border, #DFE4EB); border-radius: 12px">
+      <span aria-hidden="true" style="width: 48px; height: 48px; margin-bottom: 4px; border-radius: 50%; background: var(--surface-2, #EEF1F5); color: var(--text-3, #5F6B7D); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="m17 8 5 5"></path><path d="m22 8-5 5"></path></svg></span>
+      <span style="font-size: 16px; font-weight: 700">Niemand ist eingecheckt</span>
+      <span style="max-width: 420px; color: var(--text-2, #4A5568)">Freischalten geht nur für eine Person in der Werkstatt. Ist das Tor am Eingang auch gestört, die Person zuerst an der Theke einchecken.</span>
+    </div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">{{cancelLabel}}</button>
+    <sc-if value="{{hasPeople}}" hint-placeholder-val="{{true}}">
+    <button type="button" onClick="{{start}}" disabled="{{blocked}}" aria-busy="{{busy}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: {{btnCursor}}; opacity: {{btnOpacity}}">
+      <sc-if value="{{switching}}" hint-placeholder-val="{{false}}"><svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg></sc-if>
+      <sc-if value="{{idle}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg></sc-if>
+      {{startLabel}}
+    </button>
+    </sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"relayType":{"editor":"text","default":"Shelly Pro"},"ip":{"editor":"text","default":"192.168.10.42"},"requirement":{"editor":"enum","options":["RED","YELLOW"],"default":"RED","section":"Zustand"},"state":{"editor":"enum","options":["choose","switching","relayError","nobody"],"default":"choose","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":640,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', sel: 'Mia Fischer', phase: null, phaseFor: null };
+  }
+  renderVals() {
+    const toolName = this.props.toolName ?? 'Lasercutter';
+    const red = (this.props.requirement ?? 'RED') === 'RED';
+    const stateProp = this.props.state ?? 'choose';
+    // a click on the button plays "switching", then closes – until the Tweak "state" changes
+    const phase = this.state.phaseFor === stateProp ? this.state.phase : null;
+    const state = phase || stateProp;
+    // only people checked in (running workshop usage, TU-2); the rules of the switch box apply (TU-1, TU-10)
+    const all = [
+      { name: 'Mia Fischer', meta: 'Erwachsener · in der Werkstatt seit 13:05', cert: 'active' },
+      { name: 'Jonas Weber', meta: 'Erwachsener · in der Werkstatt seit 14:02 · nutzt Bandsäge', cert: 'active' },
+      { name: 'Hannah Klein', meta: 'Unter 18 · in der Werkstatt seit 14:40', cert: 'active' },
+      { name: 'Max Schulz', meta: 'Unter 18 · in der Werkstatt seit 15:12', cert: 'none' },
+      { name: 'Anna Becker', meta: 'Erwachsener · in der Werkstatt seit 09:30', cert: 'paused' },
+      { name: 'Sophie Wagner', meta: 'Erwachsener · in der Werkstatt seit 15:10', cert: 'active', two: true }
+    ];
+    const q = this.state.q.trim().toLowerCase();
+    const people = all
+      .filter((p) => !q || p.name.toLowerCase().includes(q))
+      .map((p) => {
+        let note, kind;
+        if (p.two) { note = 'Nutzt schon 2 Werkzeuge'; kind = 'block'; }
+        else if (p.cert === 'active') { note = 'Eingewiesen'; kind = 'ok'; }
+        else if (red) { note = p.cert === 'paused' ? 'Einweisung pausiert' : 'Keine Einweisung'; kind = 'block'; }
+        else { note = p.cert === 'paused' ? 'Einweisung pausiert' : 'Ohne Einweisung'; kind = 'warn'; }
+        const locked = kind === 'block';
+        const checked = !locked && this.state.sel === p.name;
+        return {
+          name: p.name,
+          meta: p.meta,
+          locked,
+          checked,
+          pick: () => this.setState({ sel: p.name }),
+          cursor: locked ? 'default' : 'pointer',
+          bg: checked ? 'var(--accent-soft, #EEF7DC)' : 'transparent',
+          color: locked ? 'var(--text-3, #5F6B7D)' : 'var(--text, #0B1526)',
+          note,
+          noteBg: kind === 'ok' ? 'var(--accent-soft, #EEF7DC)' : kind === 'warn' ? 'var(--warn-soft, #FFF3DF)' : 'var(--surface-2, #EEF1F5)',
+          noteFg: kind === 'ok' ? 'var(--accent-text, #3F6A00)' : kind === 'warn' ? 'var(--warn, #9A5B00)' : 'var(--text-2, #4A5568)'
+        };
+      });
+    const pick = people.find((p) => p.checked);
+    const sel = pick ? pick.name : null;
+    const switching = state === 'switching';
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    const nobody = state === 'nobody';
+    return {
+      toolName,
+      relayType: this.props.relayType ?? 'Shelly Pro',
+      ip: this.props.ip ?? '192.168.10.42',
+      q: this.state.q,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      people,
+      peopleCount: String(all.length),
+      noMatch: people.length === 0,
+      ruleHint: red
+        ? 'Einweisung Pflicht: nur Personen mit aktiver Einweisung. Jede Person nutzt höchstens 2 Werkzeuge gleichzeitig.'
+        : 'Einweisung empfohlen: alle in der Werkstatt dürfen. Jede Person nutzt höchstens 2 Werkzeuge gleichzeitig.',
+      hasPeople: !nobody,
+      nobody,
+      relayError: state === 'relayError',
+      switching,
+      idle: !switching,
+      busy: switching ? 'true' : 'false',
+      blocked: !sel || switching,
+      btnOpacity: !sel ? '0.45' : '1',
+      btnCursor: !sel || switching ? 'default' : 'pointer',
+      startLabel: switching ? 'Wird freigeschaltet …' : state === 'relayError' ? 'Erneut versuchen' : sel ? 'Für ' + sel + ' freischalten' : 'Freischalten',
+      cancelLabel: nobody ? 'Schließen' : 'Abbrechen',
+      close,
+      start: () => {
+        if (!sel || switching) return;
+        this.setState({ phase: 'switching', phaseFor: stateProp });
+        setTimeout(() => { this.setState({ phase: null }); close(); }, 1200);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
