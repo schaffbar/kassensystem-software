@@ -150,8 +150,8 @@
       "y": 1460
     },
     "Styleguide.dc.html": {
-      "h": 1400,
-      "title": "Styleguide – Farben, Typo, Komponenten",
+      "h": 2150,
+      "title": "Styleguide – Farben, Typo, Komponenten, Laden & Fehler",
       "w": 1280,
       "x": 0,
       "y": 7780
@@ -341,7 +341,7 @@
     "n6": {
       "fill": "orange",
       "size": 24,
-      "text": "Designsystem\n• Farben aus schaffbar-bb.de: Navy #071021, Neon-Grün #8CC80C, Akzente Blau/Orange/Amber\n• Inter wie auf der Website\n• Neon-Grün nur als Fläche (Kontrast 2:1 auf Weiß) – als Text dunkles Grün #3F6A00\n• Hell-Modus für den Alltag, Dunkel-Modus per Schalter (Tweaks → dark)",
+      "text": "Designsystem\n• Farben aus schaffbar-bb.de: Navy #071021, Neon-Grün #8CC80C, Akzente Blau/Orange/Amber\n• Inter wie auf der Website\n• Neon-Grün nur als Fläche (Kontrast 2:1 auf Weiß) – als Text dunkles Grün #3F6A00\n• Hell-Modus für den Alltag, Dunkel-Modus per Schalter (Tweaks → dark)\n• Laden: Gerüst für Seiten, Balken für „Neu laden“, Spinner für Dialoge und Buttons\n• Fehler: Karte mit „Erneut laden“; Detailseite unbekannt: „nicht gefunden“ mit Weg zur Liste",
       "w": 420,
       "x": 1360,
       "y": 7780

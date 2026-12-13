@@ -12,9 +12,16 @@
 <style>
 body{margin:0}
 button,input{font:inherit}
+.skel{display:block;border-radius:6px;background:linear-gradient(90deg,#EEF1F5 25%,#DFE4EB 50%,#EEF1F5 75%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite}
+@keyframes skel{from{background-position:150% 0}to{background-position:-50% 0}}
+.indet{animation:indet 1.6s ease-in-out infinite}
+@keyframes indet{from{left:-30%}to{left:100%}}
+.spin{animation:spin .9s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.skel,.indet,.spin{animation:none}}
 </style>
 </helmet>
-<div style="width: 1280px; height: 1400px; box-sizing: border-box; background: #F4F6F9; color: #0B1526; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+<div style="width: 1280px; height: 2150px; box-sizing: border-box; background: #F4F6F9; color: #0B1526; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
 
   <header style="background: #071021; padding: 28px 48px; display: flex; align-items: center; justify-content: space-between; gap: 24px">
     <div style="display: flex; align-items: center; gap: 28px">
@@ -141,10 +148,58 @@ button,input{font:inherit}
         <div style="display: flex; align-items: center; gap: 12px"><div style="width: 44px; height: 44px; border-radius: 10px; border: 2px dashed #2A8FFB; box-sizing: border-box"></div><span style="color: #4A5568; max-width: 220px">mind. 44 × 44 px – Bedienung am Tablet an der Theke</span></div>
       </div>
     </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5F6B7D">Laden &amp; Fehler</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px">
+        <div style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 14px">
+          <strong>Gerüst – erstes Laden einer Seite</strong>
+          <div role="status" aria-label="Beispiel: Gerüst" style="border-radius: 10px; border: 1px solid #DFE4EB; overflow: hidden">
+            <div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-bottom: 1px solid #DFE4EB"><span class="skel" style="width: 32px; height: 32px; border-radius: 50%"></span><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: 60%; height: 12px"></span><span class="skel" style="width: 40%; height: 10px"></span></span><span class="skel" style="width: 64px; height: 22px; border-radius: 999px"></span></div>
+            <div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-bottom: 1px solid #DFE4EB"><span class="skel" style="width: 32px; height: 32px; border-radius: 50%"></span><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: 48%; height: 12px"></span><span class="skel" style="width: 30%; height: 10px"></span></span><span class="skel" style="width: 80px; height: 22px; border-radius: 999px"></span></div>
+            <div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px"><span class="skel" style="width: 32px; height: 32px; border-radius: 50%"></span><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: 55%; height: 12px"></span><span class="skel" style="width: 36%; height: 10px"></span></span><span class="skel" style="width: 56px; height: 22px; border-radius: 999px"></span></div>
+          </div>
+          <span style="font-size: 13px; color: #4A5568">Listen, Übersicht, Detailseiten: graue Blöcke in der Form der Seite, die leicht schimmern – Kopf mit Titel bleibt, Zahlen und Hinweise erst mit den Daten. Bei „weniger Bewegung“ ohne Schimmern.</span>
+        </div>
+        <div style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 14px">
+          <strong>Balken – Seite lädt neu</strong>
+          <div role="progressbar" aria-label="Beispiel: lädt neu" style="position: relative; height: 4px; margin: 14px 0; border-radius: 2px; background: #EEF1F5; overflow: hidden"><div class="indet" style="position: absolute; top: 0; bottom: 0; width: 30%; border-radius: 2px; background: #8CC80C"></div></div>
+          <span style="font-size: 13px; color: #4A5568">Nur wenn die Seite schon Daten zeigt („Neu laden“, Neuladen im Hintergrund): 4 px unter dem Kopf, die Seite bleibt stehen und springt nicht.</span>
+        </div>
+        <div style="padding: 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; display: flex; flex-direction: column; gap: 14px">
+          <strong>Spinner – Dialog und Button</strong>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px">
+            <span role="status" aria-label="Beispiel: Dialog lädt" style="width: 96px; height: 64px; border-radius: 10px; border: 1px solid #DFE4EB; display: flex; align-items: center; justify-content: center"><svg class="spin" width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#DFE4EB" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="#3F6A00" stroke-width="3" stroke-linecap="round"></path></svg></span>
+            <button type="button" disabled style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #8CC80C; color: #071021; font-weight: 600; opacity: .8"><svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#DFE4EB" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="#071021" stroke-width="3" stroke-linecap="round"></path></svg>Speichern …</button>
+          </div>
+          <span style="font-size: 13px; color: #4A5568">Wo kein Gerüst lohnt: Inhalt eines Dialogs, der lädt, und ein Button, der gerade speichert (gesperrt, Text bleibt).</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px">
+        <section role="alert" aria-label="Beispiel: Ladefehler" style="border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; overflow: hidden">
+          <div style="padding: 36px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: #FDEBE5; color: #C23A12; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"></path><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"></path><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.8 5.1"></path></svg></span>
+            <span style="font-size: 16px; font-weight: 700">Daten konnten nicht geladen werden</span>
+            <span style="max-width: 420px; color: #4A5568">Der Server antwortet gerade nicht. Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen.</span>
+            <button type="button" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 10px; border: 1px solid #DFE4EB; background: #FFFFFF; color: #0B1526; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><path d="M21 3v5h-5"></path></svg>Erneut laden</button>
+            <span style="margin-top: 8px; font-size: 13px; color: #4A5568">Ladefehler: statt des Inhalts, unter dem Kopf. Keine leere Liste mit „0“.</span>
+          </div>
+        </section>
+        <section aria-label="Beispiel: nicht gefunden" style="border-radius: 14px; background: #FFFFFF; border: 1px solid #DFE4EB; overflow: hidden">
+          <div style="padding: 36px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+            <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: #EEF1F5; color: #5F6B7D; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="m13.5 8.5-5 5"></path></svg></span>
+            <span style="font-size: 16px; font-weight: 700">Werkzeug nicht gefunden</span>
+            <span style="max-width: 420px; color: #4A5568">Das Werkzeug wurde vielleicht gelöscht, oder der Link ist veraltet.</span>
+            <a href="ToolList.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DFE4EB; background: #FFFFFF; color: #0B1526; font-weight: 600; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Zur Werkzeugliste</a>
+            <span style="margin-top: 8px; font-size: 13px; color: #4A5568">Detailseite mit unbekannter Id: neutral, mit dem Weg zurück zur Liste.</span>
+          </div>
+        </section>
+      </div>
+    </section>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2150}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};
