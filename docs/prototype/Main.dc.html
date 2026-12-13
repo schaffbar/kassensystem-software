@@ -27,6 +27,11 @@ button,input{font:inherit;color:inherit}
 .seg.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(7,16,33,.12)}
 .pulse{animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
+.indet{animation:indet 1.6s ease-in-out infinite}
+@keyframes indet{from{left:-30%}to{left:100%}}
+.skel{display:block;border-radius:6px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--border) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite}
+@keyframes skel{from{background-position:150% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.skel,.indet{animation:none}}
 </style>
 </helmet>
 <div class="app {{themeClass}}" style="min-height: 1080px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
@@ -65,14 +70,73 @@ button,input{font:inherit;color:inherit}
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
     <div style="display: flex; flex-direction: column; gap: 4px">
       <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Übersicht</h1>
-      <span style="color: var(--text-3); font-size: 14px">Freitag, 23. Oktober 2026 · aktualisiert um 15:28</span>
+      <span style="color: var(--text-3); font-size: 14px">Freitag, 23. Oktober 2026<sc-if value="{{showUpdated}}" hint-placeholder-val="{{true}}"> · aktualisiert um 15:28</sc-if><sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><span class="skel" aria-hidden="true" style="display: inline-block; vertical-align: middle; width: 150px; height: 12px; margin-left: 12px"></span></sc-if></span>
     </div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
       <button type="button" aria-label="Neu laden" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg></button>
     </div>
   </header>
 
-  <sc-if value="{{loadError}}" hint-placeholder-val="{{false}}"><p style="margin: 0; color: var(--danger)">Die Daten konnten nicht geladen werden.</p></sc-if>
+  <sc-if value="{{isReloading}}" hint-placeholder-val="{{false}}">
+    <div role="progressbar" aria-label="Übersicht wird geladen" style="position: relative; height: 4px; margin: -16px 0 -8px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><div class="indet" style="position: absolute; top: 0; bottom: 0; width: 30%; background: var(--accent)"></div></div>
+  </sc-if>
+
+  <sc-if value="{{loadError}}" hint-placeholder-val="{{false}}">
+  <section role="alert" aria-label="Ladefehler Übersicht" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"></path><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"></path><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.8 5.1"></path></svg></span>
+      <span style="font-size: 16px; font-weight: 700">Daten konnten nicht geladen werden</span>
+      <span style="max-width: 420px; color: var(--text-2)">Der Server antwortet gerade nicht. Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen.</span>
+      <button type="button" onClick="{{retry}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><path d="M21 3v5h-5"></path></svg>Erneut laden</button>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+  <div role="status" aria-label="Übersicht wird geladen" style="display: flex; flex-direction: column; gap: 24px">
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
+      <sc-for list="{{skelKpis}}" as="k" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
+          <span class="skel" style="width: {{k.label}}px; height: 13px"></span>
+          <span class="skel" style="width: {{k.value}}px; height: 34px; border-radius: 8px"></span>
+          <span class="skel" style="width: {{k.sub}}px; height: 12px"></span>
+        </div>
+      </sc-for>
+    </div>
+    <div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 16px 20px; min-height: 26px">
+          <span class="skel" style="width: 150px; height: 18px"></span>
+          <span class="skel" style="width: 28px; height: 22px; border-radius: 999px"></span>
+        </div>
+        <sc-for list="{{skelPeople}}" as="p" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 12px 20px; min-height: 60px; box-sizing: border-box; border-top: 1px solid var(--border)">
+            <span class="skel" style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%"></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: {{p.name}}px; max-width: 100%; height: 14px"></span><span class="skel" style="width: {{p.meta}}px; max-width: 100%; height: 11px"></span></span>
+            <span style="flex: 0 0 auto; min-width: 92px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span class="skel" style="width: {{p.duration}}px; height: 14px"></span><span class="skel" style="width: 64px; height: 11px"></span></span>
+          </div>
+        </sc-for>
+      </section>
+      <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px">
+            <span class="skel" style="width: 140px; height: 18px"></span>
+            <span class="skel" style="width: 120px; height: 12px"></span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0">
+            <sc-for list="{{skelAreas}}" as="c" hint-placeholder-count="5"><span class="skel" style="width: {{c.w}}px; height: 36px; border-radius: 8px"></span></sc-for>
+          </div>
+        </div>
+        <sc-for list="{{skelTools}}" as="t" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 11px 20px; min-height: 58px; box-sizing: border-box; border-top: 1px solid var(--border)">
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: {{t.name}}px; max-width: 100%; height: 14px"></span><span class="skel" style="width: {{t.meta}}px; max-width: 100%; height: 11px"></span></span>
+            <span class="skel" style="flex: 0 0 auto; width: {{t.badge}}px; height: 24px; border-radius: 999px"></span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </div>
+  </sc-if>
 
   <sc-if value="{{showAttention}}" hint-placeholder-val="{{true}}">
   <section aria-labelledby="attn" style="display: flex; flex-direction: column; border-radius: 14px; background: var(--warn-soft); border: 1px solid var(--border)">
@@ -196,7 +260,7 @@ button,input{font:inherit;color:inherit}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;attention&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;one&quot;,&quot;several&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;workshop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;loadError&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Zustand&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ALL&quot;,&quot;HOLZ&quot;,&quot;METALL&quot;,&quot;KREATIV&quot;,&quot;FABLAB&quot;],&quot;default&quot;:&quot;ALL&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;attention&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;one&quot;,&quot;several&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;workshop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ALL&quot;,&quot;HOLZ&quot;,&quot;METALL&quot;,&quot;KREATIV&quot;,&quot;FABLAB&quot;],&quot;default&quot;:&quot;ALL&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -206,7 +270,14 @@ class Component extends DCLogic {
   renderVals() {
     const attention = this.props.attention ?? 'several';
     const workshop = this.props.workshop ?? 'several';
-    const loadError = this.props.loadError ?? false;
+    const loadProp = this.props.load ?? 'loaded';
+    // "Erneut laden" shows the first load, then the page – until the Tweak "load" changes
+    // a retry belongs to the Tweak value it was clicked in – changing the Tweak forgets it
+    if (this.loadSeen !== loadProp) { this.loadSeen = loadProp; this.retryOn = false; }
+    const retry = this.retryOn ? this.state.retryPhase : null;
+    const load = retry === 'loading' ? 'loading' : retry === 'done' ? 'loaded' : loadProp;
+    // `loading` and `error` know no data yet – only `loaded` and `reloading` show the page
+    const loaded = load === 'loaded' || load === 'reloading';
     const areaProp = this.props.area ?? 'ALL';
     const area = this.state.area && this.state.areaFor === areaProp ? this.state.area : areaProp;
     const areaDefs = [
@@ -277,10 +348,24 @@ class Component extends DCLogic {
     const gateOffline = attention !== 'none';
     return {
       themeClass: this.props.dark ? 'dark' : '',
-      navStatus: (people.length === 1 ? '1 Person' : people.length + ' Personen') + ' anwesend · ' + toolsInUse.length + (toolsInUse.length === 1 ? ' Werkzeug' : ' Werkzeuge') + ' aktiv',
-      loadError,
-      loaded: !loadError,
-      showAttention: !loadError && attention !== 'none',
+      navStatus: loaded
+        ? (people.length === 1 ? '1 Person' : people.length + ' Personen') + ' anwesend · ' + toolsInUse.length + (toolsInUse.length === 1 ? ' Werkzeug' : ' Werkzeuge') + ' aktiv'
+        : '– Personen anwesend · – Werkzeuge aktiv',
+      isLoading: load === 'loading',
+      isReloading: load === 'reloading',
+      loadError: load === 'error',
+      loaded,
+      showUpdated: loaded,
+      skelKpis: [[110, 48, 96], [150, 64, 170], [104, 48, 140], [120, 64, 72]].map(([label, value, sub]) => ({ label, value, sub })),
+      skelPeople: [[120, 190, 72], [110, 150, 64], [128, 170, 64], [96, 80, 56], [116, 150, 56]].map(([name, meta, duration]) => ({ name, meta, duration })),
+      skelAreas: [66, 72, 82, 84, 84].map((w) => ({ w })),
+      skelTools: [[96, 190, 110], [124, 170, 110], [168, 210, 110], [150, 180, 72], [84, 60, 52], [176, 60, 52]].map(([name, meta, badge]) => ({ name, meta, badge })),
+      retry: () => {
+        this.retryOn = true;
+        this.setState({ retryPhase: 'loading' });
+        setTimeout(() => this.setState({ retryPhase: 'done' }), 1200);
+      },
+      showAttention: loaded && attention !== 'none',
       attentionCount: String((gateOffline ? 1 : 0) + (attention === 'none' ? 0 : 2)),
       gateOffline,
       attentionOne: attention === 'one',
