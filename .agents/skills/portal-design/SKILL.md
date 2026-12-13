@@ -179,6 +179,21 @@ Times of a session always use `timeWithDay`, not `date: 'shortTime'` – except 
 | something normal that is just absent – a user without tag at home | dash or nothing, not a warning |
 | a running thing | "läuft" in `--info`, badge `tone="info"` icon `play_circle` |
 
+## Loading and errors
+
+As drawn in the prototype (artboard `Styleguide`, "Laden & Fehler"; Tweaks `list` / `load` on the pages). Decided
+13.12.2026; the pages still show the progress bar and the red error line until the issue for it is done.
+
+| State | Shows |
+| --- | --- |
+| first load of a page (list, overview, detail) | skeleton: grey `.skel` blocks in the shape of the page, shimmering (none with reduced motion); the header keeps its title, counts and hints that depend on data wait for the data |
+| reload of a page that already shows data | the thin progress bar under the header – the page stays and does not jump |
+| loading inside a dialog, a button that saves | spinner (`mat-spinner`; in a button small, the button disabled, its text kept) |
+| load error | instead of the content, under the header: a card like `schbar-empty-state` with a danger icon, "Daten konnten nicht geladen werden", the cause in one sentence and "Erneut laden" – never an empty list with "0" counts |
+| detail page with an unknown id | a neutral card "… nicht gefunden" with the way back to the list |
+
+On a detail page that is loading or failed there is no name for the header: only the breadcrumb back to the list.
+
 ## List page
 
 Header with count in the subtitle and the main action ("Benutzer hinzufügen") → `schbar-filter-chips` with the
