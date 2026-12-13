@@ -33,6 +33,11 @@ th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
 td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
 dt{font-size:13px;color:var(--text-3)}
 dd{margin:0 0 12px;font-weight:500}
+.indet{animation:indet 1.6s ease-in-out infinite}
+@keyframes indet{from{left:-30%}to{left:100%}}
+.skel{display:block;border-radius:6px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--border) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite}
+@keyframes skel{from{background-position:150% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.skel,.indet{animation:none}}
 </style>
 </helmet>
 <div class="app {{themeClass}}" style="min-height: 1160px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
@@ -57,10 +62,135 @@ dd{margin:0 0 12px;font-weight:500}
 
 <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
 
+  <sc-if value="{{loaded}}" hint-placeholder-val="{{true}}">
   <nav aria-label="Brotkrumen" style="font-size: 13px; color: var(--text-3); display: flex; gap: 8px; align-items: center">
     <a href="ToolList.dc.html" style="text-decoration: none; font-weight: 500">Werkzeuge</a><span aria-hidden="true">/</span><span aria-current="page" style="color: var(--text-2)">Lasercutter</span>
   </nav>
+  </sc-if>
+  <sc-if value="{{noData}}" hint-placeholder-val="{{false}}">
+  <nav aria-label="Brotkrumen" style="font-size: 13px; color: var(--text-3); display: flex; gap: 8px; align-items: center">
+    <a href="ToolList.dc.html" style="text-decoration: none; font-weight: 500">Werkzeuge</a><sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><span aria-hidden="true">/</span><span class="skel" aria-hidden="true" style="width: 88px; height: 12px"></span></sc-if>
+  </nav>
+  </sc-if>
 
+  <sc-if value="{{loadError}}" hint-placeholder-val="{{false}}">
+  <section role="alert" aria-label="Ladefehler Werkzeug" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"></path><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"></path><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.8 5.1"></path></svg></span>
+      <span style="font-size: 16px; font-weight: 700">Daten konnten nicht geladen werden</span>
+      <span style="max-width: 420px; color: var(--text-2)">Der Server antwortet gerade nicht. Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen.</span>
+      <button type="button" onClick="{{retry}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><path d="M21 3v5h-5"></path></svg>Erneut laden</button>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{notFound}}" hint-placeholder-val="{{false}}">
+  <section aria-label="Werkzeug nicht gefunden" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="m8 8 6 6"></path><path d="m14 8-6 6"></path></svg></span>
+      <span style="font-size: 16px; font-weight: 700">Werkzeug nicht gefunden</span>
+      <span style="max-width: 420px; color: var(--text-2)">Das Werkzeug wurde vielleicht gelöscht, oder der Link ist veraltet.</span>
+      <a href="ToolList.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; box-sizing: border-box; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Zur Werkzeugliste</a>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+  <div role="status" aria-label="Werkzeug wird geladen" style="display: flex; flex-direction: column; gap: 20px">
+    <div aria-hidden="true" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <span class="skel" style="flex: 0 0 auto; width: 64px; height: 64px; border-radius: 16px"></span>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span class="skel" style="width: 200px; height: 28px; border-radius: 8px"></span>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{skelBadges}}" as="b" hint-placeholder-count="3"><span class="skel" style="width: {{b.w}}px; height: 24px; border-radius: 999px"></span></sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <span class="skel" style="width: 128px; height: 40px; border-radius: 10px"></span>
+        <span class="skel" style="width: 40px; height: 40px; border-radius: 10px"></span>
+      </div>
+    </div>
+
+    <div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--border)">
+      <sc-for list="{{skelTabs}}" as="s" hint-placeholder-count="3"><span class="skel" style="width: {{s.w}}px; height: 14px; margin: 0 4px"></span></sc-for>
+    </div>
+
+    <sc-if value="{{skelDetails}}" hint-placeholder-val="{{true}}">
+    <div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div style="flex: 2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <div style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
+          <span class="skel" style="width: 190px; height: 18px"></span>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span class="skel" style="width: 100%; max-width: 560px; height: 13px"></span><span class="skel" style="width: 70%; max-width: 400px; height: 13px"></span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 24px">
+            <sc-for list="{{skelFacts}}" as="f" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 8px"><span class="skel" style="width: {{f.label}}px; height: 12px"></span><span class="skel" style="width: {{f.value}}px; height: 14px"></span></div></sc-for>
+          </div>
+          <span class="skel" style="height: 44px; border-radius: 10px"></span>
+        </div>
+        <div style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px">
+            <span class="skel" style="width: 120px; height: 18px"></span>
+            <span class="skel" style="width: 190px; height: 40px; border-radius: 10px"></span>
+          </div>
+          <sc-for list="{{skelPeople}}" as="p" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--border)">
+              <span class="skel" style="flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%"></span>
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: {{p.name}}px; max-width: 100%; height: 14px"></span><span class="skel" style="width: {{p.meta}}px; max-width: 100%; height: 11px"></span></span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex: 1 1 320px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px">
+        <span class="skel" style="width: 96px; height: 18px"></span>
+        <sc-for list="{{skelDevices}}" as="d" hint-placeholder-count="2">
+          <div style="display: flex; gap: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border)">
+            <span class="skel" style="flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px"></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px"><span class="skel" style="width: {{d.label}}px; max-width: 100%; height: 12px"></span><span class="skel" style="width: {{d.name}}px; max-width: 100%; height: 14px"></span><span class="skel" style="width: {{d.meta}}px; max-width: 100%; height: 12px"></span></span>
+          </div>
+        </sc-for>
+        <span class="skel" style="width: 210px; height: 40px; border-radius: 10px"></span>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{skelCerts}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px">
+        <span class="skel" style="flex: 0 1 360px; height: 44px; border-radius: 10px"></span>
+        <span class="skel" style="width: 250px; height: 44px; border-radius: 10px"></span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr 1.1fr .8fr 40px; align-items: center; gap: 16px; padding: 14px 16px 14px 20px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border)">
+        <span class="skel" style="width: 56px; height: 12px"></span><span class="skel" style="width: 104px; height: 12px"></span><span class="skel" style="width: 72px; height: 12px"></span><span class="skel" style="width: 52px; height: 12px"></span><span></span>
+      </div>
+      <sc-for list="{{skelCertRows}}" as="r" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr 1.1fr .8fr 40px; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px 0 20px; border-bottom: 1px solid var(--border)">
+          <span class="skel" style="width: {{r.name}}px; max-width: 100%; height: 14px"></span>
+          <span class="skel" style="width: 80px; max-width: 100%; height: 14px"></span>
+          <span class="skel" style="width: {{r.by}}px; max-width: 100%; height: 14px"></span>
+          <span class="skel" style="width: {{r.badge}}px; max-width: 100%; height: 24px; border-radius: 999px"></span>
+          <span class="skel" style="justify-self: center; width: 18px; height: 6px; border-radius: 3px"></span>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{skelHardware}}" hint-placeholder-val="{{false}}">
+    <div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <sc-for list="{{skelCfgCards}}" as="c" hint-placeholder-count="2">
+        <div style="flex: 1 1 380px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px">
+          <span class="skel" style="width: {{c.title}}px; height: 18px"></span>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: {{c.label}}px; height: 12px"></span><span class="skel" style="height: 44px; border-radius: 10px"></span></div>
+          <span class="skel" style="width: {{c.line}}px; max-width: 100%; height: 12px"></span>
+          <span class="skel" style="width: {{c.foot}}px; max-width: 100%; height: 14px"></span>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{loaded}}" hint-placeholder-val="{{true}}">
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
     <div style="display: flex; align-items: center; gap: 16px">
       <span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px; background: var(--nav); color: #8CC80C; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>
@@ -83,11 +213,16 @@ dd{margin:0 0 12px;font-weight:500}
     </div>
   </header>
 
+  <sc-if value="{{isReloading}}" hint-placeholder-val="{{false}}">
+    <div role="progressbar" aria-label="Werkzeug wird geladen" style="position: relative; height: 4px; margin: -12px 0 -4px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><div class="indet" style="position: absolute; top: 0; bottom: 0; width: 30%; background: var(--accent)"></div></div>
+  </sc-if>
+
   <div role="tablist" aria-label="Werkzeugbereiche" style="display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border)">
     <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
       <button type="button" role="tab" class="tab {{t.cls}}" aria-selected="{{t.selected}}" onClick="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{t.count}}</span></sc-if></button>
     </sc-for>
   </div>
+  </sc-if>
 
   <sc-if value="{{showDetails}}" hint-placeholder-val="{{true}}">
     <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
@@ -287,7 +422,7 @@ Aus:  http://192.168.10.42/rpc/Switch.Set?id=0&amp;on=false</code>
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;details&quot;,&quot;certs&quot;,&quot;hardware&quot;],&quot;default&quot;:&quot;details&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;inUse&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Zustand&quot;},&quot;hardware&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;complete&quot;,&quot;noSwitchBox&quot;,&quot;noRelay&quot;,&quot;none&quot;],&quot;default&quot;:&quot;none&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;instructors&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;none&quot;],&quot;default&quot;:&quot;none&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;requirement&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;RED&quot;,&quot;YELLOW&quot;],&quot;default&quot;:&quot;RED&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;,&quot;notFound&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;details&quot;,&quot;certs&quot;,&quot;hardware&quot;],&quot;default&quot;:&quot;details&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;inUse&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Zustand&quot;},&quot;hardware&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;complete&quot;,&quot;noSwitchBox&quot;,&quot;noRelay&quot;,&quot;none&quot;],&quot;default&quot;:&quot;none&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;instructors&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;none&quot;],&quot;default&quot;:&quot;none&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;requirement&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;RED&quot;,&quot;YELLOW&quot;],&quot;default&quot;:&quot;RED&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -297,6 +432,14 @@ class Component extends DCLogic {
     this.setState({ dialog, menu: null, t: t || null });
   }
   renderVals() {
+    const loadProp = this.props.load ?? 'loaded';
+    // "Erneut laden" shows the first load, then the page – until the Tweak "load" changes
+    // a retry belongs to the Tweak value it was clicked in – changing the Tweak forgets it
+    if (this.loadSeen !== loadProp) { this.loadSeen = loadProp; this.retryOn = false; }
+    const retry = this.retryOn ? this.state.retryPhase : null;
+    const load = retry === 'loading' ? 'loading' : retry === 'done' ? 'loaded' : loadProp;
+    // `loading`, `error` and `notFound` know no tool yet – only `loaded` and `reloading` show the page
+    const loaded = load === 'loaded' || load === 'reloading';
     // the Tweak "tab" chooses the tab; a click wins until the Tweak changes
     const tabProp = this.props.tab ?? 'details';
     const tab = this.state.tab && this.state.tabFor === tabProp ? this.state.tab : tabProp;
@@ -360,9 +503,31 @@ class Component extends DCLogic {
     const dl = this.state.dialog;
     const t = this.state.t || {};
     return {
-      menuOpen: !!menu,
+      loaded,
+      noData: !loaded,
+      isLoading: load === 'loading',
+      isReloading: load === 'reloading',
+      loadError: load === 'error',
+      notFound: load === 'notFound',
+      retry: () => {
+        this.retryOn = true;
+        this.setState({ retryPhase: 'loading' });
+        setTimeout(() => this.setState({ retryPhase: 'done' }), 1200);
+      },
+      // the skeleton mirrors the loaded page: header, tab bar and the cards of the tab the Tweak shows
+      skelBadges: [56, 132, 210].map((w) => ({ w })),
+      skelTabs: [52, 118, 70].map((w) => ({ w })),
+      skelDetails: tab === 'details',
+      skelCerts: tab === 'certs',
+      skelHardware: tab === 'hardware',
+      skelFacts: [[56, 72], [120, 128], [124, 84]].map(([label, value]) => ({ label, value })),
+      skelPeople: [[112, 170], [120, 150], [96, 160]].map(([name, meta]) => ({ name, meta })),
+      skelDevices: [[170, 150, 130], [90, 190, 96]].map(([label, name, meta]) => ({ label, name, meta })),
+      skelCertRows: [[100, 104, 72], [92, 104, 64], [96, 96, 52], [108, 104, 52], [112, 104, 52], [88, 96, 52]].map(([name, by, badge]) => ({ name, by, badge })),
+      skelCfgCards: [[130, 150, 300, 170], [110, 40, 200, 230]].map(([title, label, line, foot]) => ({ title, label, line, foot })),
+      menuOpen: loaded && !!menu,
       closeMenu: () => this.setState({ menu: null }),
-      headerMenu: menu === 'header',
+      headerMenu: loaded && menu === 'header',
       headerExpanded: menu === 'header' ? 'true' : 'false',
       toggleHeaderMenu: () => this.setState({ menu: menu === 'header' ? null : 'header' }),
       headerAction: (a) => this.open(a === 'certs' ? 'batch' : a),
@@ -372,7 +537,7 @@ class Component extends DCLogic {
       openUnlink: () => this.open('unlink'),
       openDelete: () => this.open('delete'),
       openRelay: () => this.open('relay'),
-      dlgAny: !!dl,
+      dlgAny: loaded && !!dl,
       dlg: { edit: dl === 'edit', delete: dl === 'delete', batch: dl === 'batch', instrAdd: dl === 'instrAdd', instrRemove: dl === 'instrRemove', cert: dl === 'cert', unlink: dl === 'unlink', relay: dl === 'relay' },
       t: { person: t.person || '', given: t.given || 0, last: !!t.last, certAction: t.certAction || 'pause', certUser: t.certUser || '', certDate: t.certDate || '', certBy: t.certBy || '' },
       closeDialog: () => this.setState({ dialog: null }),
@@ -403,9 +568,9 @@ class Component extends DCLogic {
         pick: () => pickTab(d.id)
       })),
       toHardware: () => pickTab('hardware'),
-      showDetails: tab === 'details',
-      showCerts: tab === 'certs',
-      showHardware: tab === 'hardware',
+      showDetails: loaded && tab === 'details',
+      showCerts: loaded && tab === 'certs',
+      showHardware: loaded && tab === 'hardware',
       instructors,
       certs: certList
     };
