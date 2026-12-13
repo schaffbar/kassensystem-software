@@ -69,8 +69,17 @@ The UI speaks German, the code English – and not always word for word.
 
 ## Open tasks
 
-- The open tasks and their order: `docs/tasks.md`. A finished task is deleted there – git keeps the history; a
-  decision made on the way goes where "Decisions" says.
+- New tasks are GitHub issues of `schaffbar/kassensystem-software`, in German, from the templates in
+  `.github/ISSUE_TEMPLATE/` (`bug.md`, `feature.md`); `docs/tasks.md` and `TODO.md` move there step by step. Until
+  then the rest of the open tasks and their order: `docs/tasks.md` – a finished task is deleted there, git keeps the
+  history; a decision made on the way goes where "Decisions" says.
+- Labels of an issue: the part (`portal`, `backend`, `prototype`), the feature (`dashboard`, `user`, `tool`,
+  `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`, `enhancement`, `question`).
+- An issue is ready (Definition of Ready) when a visible bug has a screenshot of today ("Aktuell") and a bug or a
+  feature with a design has a screenshot of the prototype ("Erwartet" / "Wie es aussehen soll", artboard and Tweak
+  named); screenshots show no real personal data – the repository is public. Work starts on a ready issue only.
+- Agents create and edit issues with `gh` (setup: `docs/github-cli-wsl.md`) and show title, body and labels before
+  creating one. `gh` cannot attach images – the maintainer adds the screenshots by hand.
 - Tasks have no numbers or abbreviations – they are named by what they are about. Rule ids (`R-6`, `TA-3`) stay: they
   live in the aggregate READMEs and the test names.
 
