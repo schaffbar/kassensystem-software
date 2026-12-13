@@ -305,7 +305,8 @@ class Component extends DCLogic {
       loadError: listProp === 'error',
       // the empty state replaces search, filters and view switch (after an error they stay, as in the portal)
       noTools: listProp === 'empty',
-      showToolbar: listProp !== 'empty',
+      // like the other lists: on a load error only the header and the error line
+      showToolbar: listProp !== 'empty' && listProp !== 'error',
       isCards: view === 'cards' && tools.length > 0,
       isList: view === 'list' && tools.length > 0,
       noResults: raw.length > 0 && tools.length === 0,
