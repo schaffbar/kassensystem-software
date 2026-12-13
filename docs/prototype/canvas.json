@@ -303,6 +303,22 @@
    "w": 520,
    "x": 10100,
    "y": 3000
+  },
+  "CheckInDialog.dc.html": {
+   "h": 480,
+   "is_interactive": true,
+   "title": "Benutzer – Dialog: Manuell einchecken (Tweaks: session, state)",
+   "w": 520,
+   "x": 8680,
+   "y": 1460
+  },
+  "CheckOutDialog.dc.html": {
+   "h": 620,
+   "is_interactive": true,
+   "title": "Benutzer – Dialog: Manuell auschecken (Tweaks: tools, state)",
+   "w": 520,
+   "x": 9280,
+   "y": 1460
   }
  },
  "createdOnFiles": {
@@ -417,6 +433,14 @@
    "x": 10700,
    "y": 3000,
    "text": "Manuell freischalten (Notfall)\n• Wenn die Schaltbox fehlt oder kaputt ist: Werkzeug-Details → „Freischalten …“ / „Ausschalten …“, bei „Schaltbox antwortet nicht“ zusätzlich als Hinweis\n• Immer für eine eingecheckte Person – die Nutzung wird abgerechnet wie an der Schaltbox, die Regeln gelten (TU-1, TU-2, TU-10)\n• Ausschalten geht auch, wenn an der Schaltbox gestartet\n• Ohne WLAN-Relais gesperrt\n• Backend neu: schaltet das Relais selbst (heute nur die Schaltbox); antwortet es nicht, startet keine Nutzung\n• Offen: Relais beim Auschecken (TU-4) ausschalten? Merken, dass manuell gestartet? „Nur Nutzung beenden“, wenn das Relais nicht antwortet?\n• Tweaks → Details: inUse, startedVia, switchBox; Dialoge: state"
+  },
+  "n8": {
+   "fill": "orange",
+   "size": 24,
+   "w": 420,
+   "x": 9880,
+   "y": 1460,
+   "text": "Manuell ein- und auschecken\n• Wenn das Tor nicht geht oder der Tag fehlt: Benutzerprofil → „Einchecken …“ / „Auschecken …“ im Kopf\n• Immer mit der aktuellen Uhrzeit – keine Zeit nachtragen\n• Gleiche Regeln wie am Tor: WU-1 (nur einmal drin), WU-2/WU-9 (Auschecken nur wenn drin), WU-4 (erstes Einchecken startet die Sitzung), WU-5 (laufende Werkzeuge enden)\n• Kam die Person gerade am Tor zuvor: Hinweis statt Fehler\n• Backend neu: Endpunkte zum Ein- und Auschecken aus dem Portal (heute nur /device/card)\n• Tweaks → Benutzer-Details: sessionState; Dialoge: session/tools, state"
   }
  },
  "order": [
@@ -432,6 +456,8 @@
   "RfidAssignDialog.dc.html",
   "RfidUnassignDialog.dc.html",
   "CertActionDialog.dc.html",
+  "CheckInDialog.dc.html",
+  "CheckOutDialog.dc.html",
   "ToolList.dc.html",
   "ToolRowMenu.dc.html",
   "ToolNewDialog.dc.html",
