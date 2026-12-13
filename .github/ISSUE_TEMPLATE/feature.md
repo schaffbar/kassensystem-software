@@ -10,7 +10,8 @@ Bereit (Definition of Ready, AGENTS.md "Open tasks"):
   fehlt der Entwurf, kommt er zuerst in den Prototyp (Skill prototype-sync)
 - Screenshots ohne echte Personendaten (Namen, Geburtsdaten, Tag-IDs) – das Repository ist öffentlich
 - die offenen Fragen sind beantwortet
-Labels: Teil (portal, backend, prototype) und Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global.
+Labels: Teil (portal, backend, prototype), Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global,
+Priorität (prio: high, prio: medium, prio: low).
 -->
 
 ## Worum es geht

@@ -9,7 +9,8 @@ Bereit (Definition of Ready, AGENTS.md "Open tasks"):
 - ein sichtbarer Fehler hat einen Screenshot von heute ("Aktuell")
 - gibt es einen Entwurf im Prototyp, hat er einen Screenshot davon ("Erwartet") mit Artboard und Tweak
 - Screenshots ohne echte Personendaten (Namen, Geburtsdaten, Tag-IDs) – das Repository ist öffentlich
-Labels: Teil (portal, backend, prototype) und Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global.
+Labels: Teil (portal, backend, prototype), Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global,
+Priorität (prio: high, prio: medium, prio: low).
 -->
 
 ## Was passiert
