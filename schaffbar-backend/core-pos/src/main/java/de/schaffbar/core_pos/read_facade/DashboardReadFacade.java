@@ -2,6 +2,8 @@ package de.schaffbar.core_pos.read_facade;
 
 import static java.util.Comparator.comparing;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import lombok.NonNull;
@@ -19,9 +21,11 @@ import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.CheckInsTodayView;
 import de.schaffbar.core_pos.shared.cqrs.Query;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 
 @Service
 @Validated
@@ -51,6 +55,19 @@ public class DashboardReadFacade {
         return this.toolUsageService.getRunningToolUsages().stream() //
                 .map(this::toActiveToolUsageView) //
                 .toList();
+    }
+
+    @Query
+    public CheckInsTodayView getCheckInsToday() {
+        LocalDate today = WorkshopTime.today();
+        Instant entryTimeFromInclusive = today.atStartOfDay(WorkshopTime.ZONE).toInstant();
+        Instant entryTimeUntilExclusive = today.plusDays(1).atStartOfDay(WorkshopTime.ZONE).toInstant();
+
+        return CheckInsTodayView.builder() //
+                .totalCheckIns(this.workshopUsageService.getWorkshopUsageCount(entryTimeFromInclusive, entryTimeUntilExclusive)) //
+                .checkedOutCheckIns(
+                        this.workshopUsageService.getCheckedOutWorkshopUsageCount(entryTimeFromInclusive, entryTimeUntilExclusive)) //
+                .build();
     }
 
     // ------------------------------------------------------------------------

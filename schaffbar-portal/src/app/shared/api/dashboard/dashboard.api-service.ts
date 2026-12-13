@@ -10,6 +10,8 @@ import {
   activeToolUsageSchema,
   ActiveWorkshopUserApiModel,
   activeWorkshopUserSchema,
+  CheckInsTodayApiModel,
+  checkInsTodaySchema,
 } from './dashboard.api-model';
 
 const DASHBOARD_API_URL = `${API_URL}/dashboard`;
@@ -28,6 +30,12 @@ export class DashboardApiService {
   activeToolsResource(): HttpResourceRef<ActiveToolUsageApiModel[] | undefined> {
     return httpResource(() => `${DASHBOARD_API_URL}/active-tools`, {
       parse: parseWith(z.array(activeToolUsageSchema), 'GET /dashboard/active-tools'),
+    });
+  }
+
+  checkInsTodayResource(): HttpResourceRef<CheckInsTodayApiModel | undefined> {
+    return httpResource(() => `${DASHBOARD_API_URL}/check-ins-today`, {
+      parse: parseWith(checkInsTodaySchema, 'GET /dashboard/check-ins-today'),
     });
   }
 }

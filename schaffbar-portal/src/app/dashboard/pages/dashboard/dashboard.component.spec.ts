@@ -14,7 +14,7 @@ import { ActiveUsersCardComponent } from '../../components/active-users-card/act
 import { DashboardAttentionComponent } from '../../components/dashboard-attention/dashboard-attention.component';
 import { StatTileComponent } from '../../components/stat-tile/stat-tile.component';
 import { ToolStatusCardComponent } from '../../components/tool-status-card/tool-status-card.component';
-import { ActiveTool, ActiveUser, RfidReader, Tool, User } from '../../dashboard.model';
+import { ActiveTool, ActiveUser, CheckInsToday, RfidReader, Tool, User } from '../../dashboard.model';
 import { DashboardStore } from '../../dashboard.store';
 import { DashboardComponent } from './dashboard.component';
 
@@ -58,6 +58,7 @@ describe('DashboardComponent', () => {
     activeUsers: WritableSignal<ActiveUser[]>;
     users: WritableSignal<User[]>;
     minorsInWorkshopCount: WritableSignal<number>;
+    checkInsToday: WritableSignal<CheckInsToday | null>;
     toolsWithoutHardware: WritableSignal<Tool[]>;
     rfidReadersWithoutType: WritableSignal<RfidReader[]>;
     reloadDashboard: Mock;
@@ -74,6 +75,7 @@ describe('DashboardComponent', () => {
       activeUsers: signal(activeUsers),
       users: signal(users),
       minorsInWorkshopCount: signal(1),
+      checkInsToday: signal({ total: 12, checkedOut: 7 }),
       toolsWithoutHardware: signal([lathe]),
       rfidReadersWithoutType: signal([newReader]),
       reloadDashboard: vi.fn(),
@@ -140,6 +142,7 @@ describe('DashboardComponent', () => {
     expect(tiles.map((tile: StatTileComponent) => [tile.label(), tile.value(), tile.total(), tile.detail()])).toEqual([
       ['dashboard.stats.inWorkshop', 2, null, 'dashboard.stats.minors'],
       ['dashboard.stats.toolsInUse', 1, 2, 'Bandsäge'],
+      ['dashboard.stats.checkInsToday', 12, null, 'dashboard.stats.checkedOut'],
     ]);
   });
 

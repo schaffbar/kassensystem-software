@@ -7,13 +7,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../environments/environment';
 import { customerFixture } from '../shared/api/customers/customer.api-fixtures';
-import { ActiveToolUsageApiModel, ActiveWorkshopUserApiModel } from '../shared/api/dashboard/dashboard.api-model';
+import {
+  ActiveToolUsageApiModel,
+  ActiveWorkshopUserApiModel,
+  CheckInsTodayApiModel,
+} from '../shared/api/dashboard/dashboard.api-model';
 import { RfidReaderApiModel } from '../shared/api/rfid-readers/rfid-reader.api-model';
 import { toolFixture } from '../shared/api/tools/tool.api-fixtures';
 import { AgeGroup } from '../shared/models/age-group';
 import { RfidReaderType } from '../shared/models/rfid-reader-type';
 import { WlanRelaisType } from '../shared/models/wlan-relais-type';
-import { toActiveTool, toActiveUser, toRfidReader, toTool } from './dashboard.mapper';
+import { toActiveTool, toActiveUser, toCheckInsToday, toRfidReader, toTool } from './dashboard.mapper';
 import { DashboardStore } from './dashboard.store';
 
 describe('DashboardStore', () => {
@@ -30,6 +34,7 @@ describe('DashboardStore', () => {
   const activeTools: ActiveToolUsageApiModel[] = [
     { toolId: 'tool-1', toolName: 'Bandsäge', customerId: 'user-1', firstName: 'Max', lastName: 'Mustermann' },
   ];
+  const checkInsToday: CheckInsTodayApiModel = { totalCheckIns: 12, checkedOutCheckIns: 7 };
   const users = [
     customerFixture(),
     customerFixture({ id: 'user-2', ageGroup: AgeGroup.Under16 }),
@@ -83,9 +88,10 @@ describe('DashboardStore', () => {
 
   const expectGet = (path: string): TestRequest => httpMock.expectOne({ method: 'GET', url: `${api}${path}` });
 
-  function respond(overrides: { activeUsers?: unknown } = {}): void {
+  function respond(overrides: { activeUsers?: unknown; checkInsToday?: unknown } = {}): void {
     expectGet('/dashboard/active-users').flush(overrides.activeUsers ?? activeUsers);
     expectGet('/dashboard/active-tools').flush(activeTools);
+    expectGet('/dashboard/check-ins-today').flush(overrides.checkInsToday ?? checkInsToday);
     expectGet('/tools').flush(tools);
     expectGet('/customers').flush(users);
     expectGet('/rfid-readers').flush(rfidReaders);
@@ -102,6 +108,7 @@ describe('DashboardStore', () => {
 
     expect(store.activeUsers()).toEqual(activeUsers.map(toActiveUser));
     expect(store.activeTools()).toEqual(activeTools.map(toActiveTool));
+    expect(store.checkInsToday()).toEqual(toCheckInsToday(checkInsToday));
     expect(store.tools()).toEqual(tools.map(toTool));
     expect(store.rfidReaders()).toEqual(rfidReaders.map(toRfidReader));
     expect(store.users().map((user) => user.id)).toEqual(['user-1', 'user-2', 'user-3']);
@@ -159,6 +166,7 @@ describe('DashboardStore', () => {
     trigger();
     expectGet('/dashboard/active-users').flush(activeUsers);
     expectGet('/dashboard/active-tools').flush('boom', { status: 500, statusText: 'Server Error' });
+    expectGet('/dashboard/check-ins-today').flush(checkInsToday);
     expectGet('/tools').flush(tools);
     expectGet('/customers').flush(users);
     expectGet('/rfid-readers').flush(rfidReaders);
@@ -180,5 +188,21 @@ describe('DashboardStore', () => {
 
     expect(store.hasLoadError()).toBe(true);
     expect(store.activeUsers()).toEqual([]);
+  });
+
+  it.each([
+    { description: 'fractional total', response: { totalCheckIns: 1.5, checkedOutCheckIns: 1 } },
+    { description: 'negative total', response: { totalCheckIns: -1, checkedOutCheckIns: 1 } },
+    { description: 'fractional checked-out count', response: { totalCheckIns: 1, checkedOutCheckIns: 0.5 } },
+    { description: 'negative checked-out count', response: { totalCheckIns: 1, checkedOutCheckIns: -1 } },
+  ])('should expose a load error for a check-ins response with a $description', async ({ response }) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    trigger();
+    respond({ checkInsToday: response });
+    await settle();
+
+    expect(store.hasLoadError()).toBe(true);
+    expect(store.checkInsToday()).toBeNull();
   });
 });

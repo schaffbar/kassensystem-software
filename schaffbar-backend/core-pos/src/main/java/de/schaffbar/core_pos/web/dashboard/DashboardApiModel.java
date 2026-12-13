@@ -11,6 +11,7 @@ import org.mapstruct.factory.Mappers;
 
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.CheckInsTodayView;
 import de.schaffbar.core_pos.shared.id.ValueObjectMapper;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.ERROR)
@@ -28,6 +29,8 @@ public interface DashboardApiModel extends ValueObjectMapper {
     @Mapping(target = "customerId", source = "customerId.value")
     ActiveToolUsageApiDto toActiveToolUsageApiDto(ActiveToolUsageView view);
 
+    CheckInsTodayApiDto toCheckInsTodayApiDto(CheckInsTodayView view);
+
     // ------------------------------------------------------------------------
     // response
 
@@ -44,6 +47,11 @@ public interface DashboardApiModel extends ValueObjectMapper {
             @NotBlank String customerId, //
             @NotBlank String firstName, //
             @NotBlank String lastName //
+    ) {}
+
+    record CheckInsTodayApiDto( //
+            long totalCheckIns, //
+            long checkedOutCheckIns //
     ) {}
 
 }
