@@ -53,11 +53,6 @@ button,input{font:inherit;color:inherit}
     <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span></a>
   </div>
   <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 12px; background: var(--nav-2)">
-    <div style="display: flex; align-items: center; gap: 10px">
-      <span class="pulse" style="width: 10px; height: 10px; border-radius: 50%; background: #8CC80C" aria-hidden="true"></span>
-      <span style="color: #FCFCFC; font-weight: 600">Werkstatt geöffnet</span>
-    </div>
-    <span style="font-size: 13px; color: var(--nav-text)">{{navStatus}}</span>
     <div style="display: flex; gap: 6px" role="group" aria-label="Sprache">
       <button type="button" aria-pressed="true" style="min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #383C43; background: #1F2632; color: #FCFCFC; font-size: 12px; font-weight: 600">DE</button>
       <button type="button" aria-pressed="false" style="min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #383C43; background: transparent; color: var(--nav-text); font-size: 12px; font-weight: 600">EN</button>
@@ -247,9 +242,6 @@ button,input{font:inherit;color:inherit}
           <sc-if value="{{t.free}}" hint-placeholder-val="{{true}}">
             <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Frei</span>
           </sc-if>
-          <sc-if value="{{t.offline}}" hint-placeholder-val="{{false}}">
-            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path><path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path><path d="M5 12.86a10 10 0 0 1 5.17-2.69"></path><path d="m2 2 20 20"></path></svg>Offline</span>
-          </sc-if>
         </a>
       </sc-for>
       <a href="ToolList.dc.html" style="padding: 14px 20px; border-top: 1px solid var(--border); font-weight: 600; text-decoration: none">Alle 18 Werkzeuge anzeigen →</a>
@@ -293,7 +285,7 @@ class Component extends DCLogic {
       { name: 'Lasercutter', area: 'FABLAB', status: 'use', who: 'Lena Hoffmann · 57 min' },
       { name: 'Drechselbank', area: 'HOLZ', status: 'use', who: 'Anna Becker · 48 min' },
       { name: 'Schweißgerät MIG/MAG', area: 'METALL', status: 'use', who: 'Jonas Weber · 1 h 02 min' },
-      { name: 'Ständerbohrmaschine', area: 'METALL', status: 'offline', who: 'WLAN-Relais antwortet nicht' },
+      { name: 'Ständerbohrmaschine', area: 'METALL', status: 'free' },
       { name: '3D-Drucker', area: 'FABLAB', status: 'free' },
       { name: 'Abricht- und Dickenhobel', area: 'HOLZ', status: 'free' },
       { name: 'Bandsäge', area: 'HOLZ', status: 'free' },
@@ -318,7 +310,6 @@ class Component extends DCLogic {
     const mapped = toolDefs.map(toTool);
     const allTools = [
       ...mapped.filter((t) => t.status === 'use'),
-      ...mapped.filter((t) => t.status === 'offline'),
       ...mapped.filter((t) => t.status === 'free').sort((a, b) => a.name.localeCompare(b.name, 'de'))
     ];
     const toolsInUse = allTools.filter((t) => t.status === 'use');
@@ -329,8 +320,7 @@ class Component extends DCLogic {
         name: t.name,
         meta: areaLabel[t.area] + (t.who ? ' · ' + t.who : ''),
         inUse: t.status === 'use',
-        free: t.status === 'free',
-        offline: t.status === 'offline'
+        free: t.status === 'free'
       }));
     const allPeople = [
       { initials: 'MF', name: 'Mia Fischer', meta: 'Erwachsener · Vereinsmitglied', since: '22.10.26, 18:03', duration: '21 h 25 min', hasTool: false, overnight: true, minor: false },
@@ -348,9 +338,6 @@ class Component extends DCLogic {
     const gateOffline = attention !== 'none';
     return {
       themeClass: this.props.dark ? 'dark' : '',
-      navStatus: loaded
-        ? (people.length === 1 ? '1 Person' : people.length + ' Personen') + ' anwesend · ' + toolsInUse.length + (toolsInUse.length === 1 ? ' Werkzeug' : ' Werkzeuge') + ' aktiv'
-        : '– Personen anwesend · – Werkzeuge aktiv',
       isLoading: load === 'loading',
       isReloading: load === 'reloading',
       loadError: load === 'error',

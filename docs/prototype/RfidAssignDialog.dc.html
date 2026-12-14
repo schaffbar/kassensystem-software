@@ -119,7 +119,7 @@ class Component extends DCLogic {
       // only a waiting request can be cancelled
       canCancel: step === 'wait',
       kindLabel,
-      doneTag: kind === 'temporary' ? '1D20 8917 · T-04' : '04C9 5A12',
+      doneTag: kind === 'temporary' ? '1D20 8917' : '04C9 5A12',
       steps: ['Art wählen', 'Tag auflegen', 'Fertig'].map((label, i) => ({
         label,
         current: i === idx ? 'step' : 'false',

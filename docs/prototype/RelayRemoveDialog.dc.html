@@ -29,10 +29,6 @@
       <span>Das Gerät selbst bleibt unverändert und kann jederzeit neu eingerichtet werden.</span>
     </div>
 
-    <label style="display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); font-weight: 500; cursor: pointer">
-      <input type="checkbox" checked="{{switchOff}}" onChange="{{toggleSwitchOff}}" style="width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #3F6A00">
-      <span style="display: flex; flex-direction: column"><span>Relais vorher ausschalten</span><span style="font-size: 13px; font-weight: 400; color: var(--text-3, #5F6B7D)">Empfohlen, damit das Werkzeug nicht dauerhaft Strom hat.</span></span>
-    </label>
   </div>
 
   <footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px">
@@ -43,17 +39,11 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"relayType":{"editor":"text","default":"Shelly Pro"},"ip":{"editor":"text","default":"192.168.10.42"},"onClose":{"editor":null},"$preview":{"width":520,"height":520}}'>
 class Component extends DCLogic {
-  constructor(props) {
-    super(props);
-    this.state = { switchOff: true };
-  }
   renderVals() {
     return {
       toolName: this.props.toolName ?? 'Lasercutter',
       relayType: this.props.relayType ?? 'Shelly Pro',
       ip: this.props.ip ?? '192.168.10.42',
-      switchOff: this.state.switchOff,
-      toggleSwitchOff: (e) => this.setState({ switchOff: e.target.checked }),
       close: () => { if (this.props.onClose) this.props.onClose(); }
     };
   }

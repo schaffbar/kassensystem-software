@@ -148,7 +148,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
                   <td style="padding-left: 20px">
                     <div style="display: flex; flex-direction: column; gap: 1px">
                       <span class="mono" style="font-size: 14px; color: var(--text)">{{t.id}}</span>
-                      <sc-if value="{{t.hasLabel}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: var(--text-3)">Leihtag {{t.label}}</span></sc-if>
                     </div>
                   </td>
                   <td>
@@ -226,7 +225,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
 
 <sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
-    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="TagAssignUserDialog" tag-id="{{target.id}}" label="{{target.label}}" on-close="{{closeDialog}}" hint-size="100%,820px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unassign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RfidUnassignDialog" user-name="{{target.user}}" tag-id="{{target.id}}" tag-meta="{{target.meta}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.action}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="TagActionDialog" action="{{target.action}}" tag-id="{{target.id}}" tag-meta="{{target.meta}}" user-name="{{target.user}}" on-close="{{closeDialog}}" on-unassign="{{toUnassign}}" hint-size="100%,520px"></dc-import></div></sc-if>
   </div>
@@ -257,13 +255,13 @@ class Component extends DCLogic {
       { id: '04A9 E614', state: 'assigned', user: 'Jonas Weber', kind: 'Fest', since: '11.11.2025' },
       { id: '0491 AA27', state: 'assigned', user: 'Lena Hoffmann', kind: 'Fest', since: '08.01.2025' },
       { id: '04C1 D533', state: 'assigned', user: 'Mia Fischer', kind: 'Fest', since: '20.05.2025' },
-      { id: '1D20 88A4', label: 'T-01', state: 'assigned', user: 'Sophie Wagner', kind: 'Leihtag', since: '15:10' },
-      { id: '1D20 88B9', label: 'T-03', state: 'assigned', user: 'Elias Braun', kind: 'Leihtag', since: '15:15' },
-      { id: '1D20 8902', label: 'T-02', state: 'free', note: 'Im Leihtag-Kasten' },
+      { id: '1D20 88A4', state: 'assigned', user: 'Sophie Wagner', kind: 'Leihtag', since: '15:10' },
+      { id: '1D20 88B9', state: 'assigned', user: 'Elias Braun', kind: 'Leihtag', since: '15:15' },
+      { id: '1D20 8902', state: 'free' },
       { id: '04B7 720E', state: 'assigned', user: 'Paul Richter', kind: 'Fest', since: '17.09.2024' },
       { id: '04E0 193B', state: 'assigned', user: 'Hannah Klein', kind: 'Fest', since: '02.03.2026' },
-      { id: '1D20 8917', label: 'T-04', state: 'free', note: 'Im Leihtag-Kasten' },
-      { id: '1D20 8930', label: 'T-05', state: 'free', note: 'Im Leihtag-Kasten' },
+      { id: '1D20 8917', state: 'free' },
+      { id: '1D20 8930', state: 'free' },
       { id: '04D5 6B11', state: 'off', note: 'Deaktiviert am 14.08.2026' }
     ];
     const defs = [
@@ -336,7 +334,7 @@ class Component extends DCLogic {
       menuOpen: !!this.state.openRow,
       closeMenu: () => this.setState({ openRow: null }),
       dlgAny: !!this.state.dialog,
-      dlg: { assign: this.state.dialog === 'assign', unassign: this.state.dialog === 'unassign', action: this.state.dialog === 'action' },
+      dlg: { unassign: this.state.dialog === 'unassign', action: this.state.dialog === 'action' },
       target: this.state.target || { id: '', label: '', user: '', meta: '', action: 'deactivate' },
       closeDialog: () => this.setState({ dialog: null })
     };

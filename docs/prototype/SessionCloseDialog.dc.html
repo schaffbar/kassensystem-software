@@ -21,7 +21,6 @@
     <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
   </header>
 
-  <sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
     <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
       <sc-if value="{{noSession}}" hint-placeholder-val="{{false}}">
       <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft, #E5F0FD); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px; color: var(--info, #1A5FB4)"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>Keine offene Sitzung für diesen Benutzer.</span></div>
@@ -60,26 +59,11 @@
       <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; margin-right: auto; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
       <button type="button" onClick="{{finish}}" disabled="{{notReady}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font: inherit; font-weight: 600; cursor: {{confirmCursor}}; opacity: {{confirmOpacity}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>Beenden &amp; abrechnen · {{payLabel}}</button>
     </footer>
-  </sc-if>
 
-  <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
-    <div role="status" style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
-      <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: var(--accent, #8CC80C); color: #071021; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
-      <span style="font-size: 18px; font-weight: 700">Sitzung abgeschlossen</span>
-      <span style="color: var(--text-2, #4A5568)">Die Sitzung von {{userName}} ist abgerechnet.</span>
-    </div>
-    <footer style="display: flex; justify-content: center; gap: 10px; padding: 0 24px 24px">
-      <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer">Fertig</button>
-    </footer>
-  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;userName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Anna Becker&quot;},&quot;overMidnight&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Zustand&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ready&quot;,&quot;running&quot;,&quot;noSession&quot;],&quot;default&quot;:&quot;ready&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;onClose&quot;:{&quot;editor&quot;:null},&quot;$preview&quot;:{&quot;width&quot;:640,&quot;height&quot;:860}}">
 class Component extends DCLogic {
-  constructor(props) {
-    super(props);
-    this.state = { done: false };
-  }
   renderVals() {
     // like the portal: one row "Werkstatt" from the first entry to the last exit with the totals of all visits,
     // then one total row per tool from its first start to its last end.
@@ -115,10 +99,9 @@ class Component extends DCLogic {
       notReady: !ready,
       confirmCursor: ready ? 'pointer' : 'not-allowed',
       confirmOpacity: ready ? '1' : '0.45',
-      done: this.state.done,
-      notDone: !this.state.done,
-      finish: () => { if (ready) this.setState({ done: true }); },
-      close: () => { this.setState({ done: false }); if (this.props.onClose) this.props.onClose(); }
+      // the portal closes the dialog and confirms with a snackbar
+      finish: () => { if (ready && this.props.onClose) this.props.onClose(); },
+      close: () => { if (this.props.onClose) this.props.onClose(); }
     };
   }
 }
