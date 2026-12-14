@@ -2,7 +2,6 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -34,7 +33,6 @@ const HARDWARE_TAB = 2;
   imports: [
     MatTabsModule,
     MatButtonModule,
-    MatDividerModule,
     MatIconModule,
     MatMenuModule,
     MatProgressBarModule,

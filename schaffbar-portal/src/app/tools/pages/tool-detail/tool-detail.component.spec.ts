@@ -186,11 +186,8 @@ describe('ToolDetailComponent', () => {
     expect(detailsStoreMock.deleteTool).toHaveBeenCalledExactlyOnceWith({ toolId: 'tool-1' });
   });
 
-  it('should not offer to delete a tool in use and tell the details tab who uses it', async () => {
-    query('schbar-row-menu button')?.click();
-    await fixture.whenStable();
-
-    expect(document.querySelector('.danger-menu-item')).toBeNull();
+  it('should leave out the ⋯ menu for a tool in use and tell the details tab who uses it', () => {
+    expect(query('schbar-row-menu')).toBeNull();
     expect(fixture.debugElement.query(By.directive(ToolDetailTabInfoComponent)).componentInstance.usedBy()).toBe(
       'Anna Becker',
     );

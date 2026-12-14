@@ -665,7 +665,6 @@
         },
         "actions": {
           "edit": "Bearbeiten",
-          "editMenu": "Bearbeiten …",
           "delete": "Werkzeug löschen …",
           "configureHardware": "Hardware konfigurieren",
           "addInstructors": "Einweiser hinzufügen",

@@ -665,7 +665,6 @@
         },
         "actions": {
           "edit": "Edit",
-          "editMenu": "Edit …",
           "delete": "Delete tool …",
           "configureHardware": "Configure hardware",
           "addInstructors": "Add instructors",
