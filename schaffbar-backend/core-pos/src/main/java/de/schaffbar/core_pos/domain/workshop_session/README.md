@@ -48,6 +48,8 @@
   - Enforced in: `WorkshopSessionClose` use case — `RunningWorkshopUsageExistsForSessionException` (checked first:
     checking out stops the tools too, so through the API only this one occurs) /
     `RunningToolUsageExistsForSessionException` (409)
+  - Why: kept on 14.12.2026 – closing never switches a tool off: the person checks out first, and checking out stops
+    their tool usages (TU-4).
 - **WS-6** – Closing stores the final billing totals (workshop, tools)
   - Enforced in: `WorkshopSessionClose` use case reads them (`getBillingTotal()` of both usage services, without `now`),
     `WorkshopSession.close()` stores them
