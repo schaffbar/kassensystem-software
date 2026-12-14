@@ -14,10 +14,8 @@ Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): d
 
 1. [Nach dem nächsten Deploy prüfen](#nach-dem-nächsten-deploy-prüfen) – sobald Backend und Portal auf dem Server
    laufen.
-2. [Backend-Funktionen für das Portal](#backend-funktionen-für-das-portal) – vorher das
-   [fachlich zu Klärende](#fachlich-zu-klären).
-3. [Englische Bezeichner im Code](#englische-bezeichner-im-code) – über die Pipeline.
-4. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
+2. [Englische Bezeichner im Code](#englische-bezeichner-im-code) – über die Pipeline.
+3. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
 
 ## Nach dem nächsten Deploy prüfen
 
@@ -34,32 +32,20 @@ Pfade geändert. Auf dem Server prüfen:
 
 ## Englische Bezeichner im Code
 
-Code und Bezeichner sind englisch (`AGENTS.md`, „Languages“) – zwei Begriffe sind es nicht. Beide sind Teil der API,
-der Datenbank und der Events: Die Umbenennung ändert den Vertrag mit dem Portal und gehört durch die Pipeline (Backend
-und Portal), nicht nebenbei. Es bleiben die deutschen UI-Texte („WLAN-Relais“, „Holz“) und der Text am Display
-(„Kein WLAN-Relais“, ADR 0005). Die englische UI sagt seit dem 02.12.2026 schon „Wi-Fi relay“.
+Code und Bezeichner sind englisch (`AGENTS.md`, „Languages“) – die Bereiche der Werkzeuge sind es nicht. Sie sind Teil
+der API, der Datenbank und der Events: Die Umbenennung ändert den Vertrag mit dem Portal und gehört durch die Pipeline
+(Backend und Portal), nicht nebenbei. Es bleiben die deutschen UI-Texte („Holz“). `WlanRelais…` wird mit dem neuen
+Feature umbenannt (#28). Es gibt noch keine Produktion: Alte Events und Daten dürfen per Migration umgeschrieben
+werden.
 
-- [ ] **WLAN-Relais** (`WlanRelais…`, etwa 65 Dateien):
-  - Backend: `WlanRelaisType`, das Feld `wlanRelaisType`, `SetWlanRelaisCommand`, die Use Cases `ToolSetWlanRelais`
-    und `ToolClearWlanRelais`, die Endpunkte `PUT` / `DELETE /tools/{toolId}/wlan-relais`, die Events
-    `TOOL_WLAN_RELAIS_SET` / `TOOL_WLAN_RELAIS_CLEARED` mit ihren Payloads, die Spalte `tool.wlan_relais_type`
-    (Flyway-Migration), die Bruno-Requests in `core-pos/api/tool/`, die `README.md` des Aggregats `tool`.
-  - Portal: `shared/api/tools`, das Feature `tools` (Komponente `tool-wlan-relais`), `dashboard`, die
-    Übersetzungsschlüssel `…wlanRelais…` in `de.json` und `en.json`, Kommentare und Testnamen („WLAN relais“), die
-    Skills `portal-feature` und `portal-component`.
-  - Die Firmware ist nicht betroffen: Die Antwort an die Schaltbox (`/device/init`) hat eigene Feldnamen
-    (`STARTHTTP`, `DEVIP`, `SWITCHON`, `SWITCHOFF`).
 - [ ] **Bereiche** `HOLZ`, `METALL`, `KREATIV` (`FABLAB` passt schon; etwa 20 Dateien): `ToolArea`, die Werte der
   Spalte `tool.area` (Migration), `POST` / `PUT /tools`, Bruno, im Portal `shared/models/tool-area.ts`, die
   Schlüssel `shared.toolAreas.*` und Testdaten.
-- [ ] Beides auch im Glossar von `AGENTS.md`.
+- [ ] Auch im Glossar von `AGENTS.md`.
 
 Vorher klären:
 
-- [ ] Die neuen Namen: `WifiRelay…` oder nur `Relay…`? `WOOD`, `METAL`, `CREATIVE`, `FABLAB`?
-- [ ] Alte Events in der Outbox behalten ihren Typ und ihre Felder (`TOOL_WLAN_RELAIS_SET`, `wlanRelaisType`, `area`
-  mit `HOLZ`): stehen lassen – die Outbox ist das Änderungsprotokoll (ADR 0002) – oder per Migration umschreiben?
-- [ ] Eine Aufgabe für beides oder zwei?
+- [ ] Die neuen Namen: `WOOD`, `METAL`, `CREATIVE`, `FABLAB`?
 
 ## Agenten-Pipeline
 
@@ -88,48 +74,8 @@ Noch offen aus den Piloten:
 - [ ] Last unter WSL: Unter hoher Last (≈ 39 bei 4 Kernen) brach `npm run check` mit Zeitüberschreitungen in fremden
   Specs ab, und WSL stürzte einmal während der Rolle Portal ab – beobachten.
 
-## Backend-Funktionen für das Portal
-
-Was dem Portal fehlt, weil das Backend die Daten oder Aktionen noch nicht hat – je Funktion, was das Portal zeigen
-oder tun soll und was das Backend dafür braucht. Ein Punkt mit Regel-Id steht als „Planned“ im `README.md` seines
-Aggregats. Reihenfolge:
-
-1. Online-Status der Lesegeräte (Heartbeat) – davon hängen Übersicht, Lesegeräte und Werkzeug-Hardware ab.
-2. Der Rest nach Bedarf.
-
-### RFID-Tag-Zuweisung
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Beim Entfernen deaktivieren | Auswahl „wieder freigeben“ oder „deaktivieren (verloren)“ | TA-9: Option an `PUT /rfid-tag-assignments/{customerId}/unassign`, braucht RT-4 |
-
-### RFID-Tags
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Deaktivieren / Reaktivieren | verlorene Tags sperren, mit Grund | RT-4: Endpunkte und Feld „Grund“; `RfidTag.active` gibt es schon, geprüft wird es nirgends |
-| Leihtag-Nummer | Beschriftung des physischen Tags („T-04“) neben der ID | Feld des Tags |
-| Liste mit Zustand | Zustand, Person, Art und Datum in einem Aufruf – heute setzt das Portal Tags, Zuweisungen und Benutzer zusammen | Felder in `GET /rfid-tags` |
-
-### RFID-Lesegeräte
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Online-Status | „Online“ / „Offline“ in der Liste; „Offline seit 12:40“, „zuletzt gesehen“, „verbunden seit“ auf der Detailseite, Offline-Banner mit Prüfschritten | Heartbeat der Lesegeräte, Felder am Lesegerät |
-| Lese-Protokoll | letzte Lesevorgänge, auch abgelehnte Tags (z. B. ohne Einweisung) | Protokoll der Lesevorgänge mit Ergebnis, Endpunkt pro Lesegerät |
-| Verbindung erneut prüfen | Button auf der Detailseite | Endpunkt, der das Lesegerät anfragt |
-| Personen manuell auschecken | im Offline-Banner eines Tors am Ausgang (Prototyp) | Endpunkt für `WorkshopUsageStop` – heute beendet nur das Gerät einen Werkstattbesuch |
-
-### Querschnitt
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Sofort aktualisieren überall | Listen und Detailseiten aktualisieren sich bei Änderungen | SSE oder WebSocket (siehe Übersicht) |
-| API-Code generieren | die handgeschriebenen `*.api-model.ts` und API-Services werden aus dem Backend erzeugt (orval oder hey-api) | OpenAPI aus dem Backend (springdoc) |
-
 ## Fachlich zu klären
 
 Fragen an die Werkstatt, nicht an den Code – vor den Funktionen, die davon abhängen:
 
 - [ ] Altersgruppen: unter 16 / unter 18 / Erwachsen mit Stichtag heute – richtig?
-- [ ] Gibt es einen Leihtag-Kasten mit nummerierten Tags? – für die Leihtag-Nummer.
