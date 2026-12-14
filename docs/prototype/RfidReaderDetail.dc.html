@@ -342,11 +342,12 @@ class Component extends DCLogic {
     // a saved type belongs to the reader it was saved for (the Tweaks switch the reader)
     const current = (this.state.typeFor === rd.mac ? this.state.type : null) ?? rd.type;
     const selected = this.state.selected ?? current;
+    // the order of the portal (the order of RfidReaderType)
     const types = [
-      { id: 'GATE_KEEPER_IN', label: 'Türwächter Eingang', desc: 'Checkt Personen beim Betreten der Werkstatt ein.' },
-      { id: 'GATE_KEEPER_OUT', label: 'Türwächter Ausgang', desc: 'Checkt Personen beim Verlassen aus.' },
       { id: 'RFID_TAG_REGISTER', label: 'RFID-Tag-Register', desc: 'Nimmt neue Tags ins System auf.' },
       { id: 'RFID_TAG_ASSIGNER', label: 'RFID-Tag-Zuweiser', desc: 'Weist einen Tag der Person zu, die gerade darauf wartet.' },
+      { id: 'GATE_KEEPER_IN', label: 'Türwächter Eingang', desc: 'Checkt Personen beim Betreten der Werkstatt ein.' },
+      { id: 'GATE_KEEPER_OUT', label: 'Türwächter Ausgang', desc: 'Checkt Personen beim Verlassen aus.' },
       { id: 'SWITCH_BOX', label: 'Schaltbox', desc: 'Gibt ein Werkzeug nur mit gültiger Einweisung frei.' }
     ];
     // no type yet: label and description of the portal for "none"
