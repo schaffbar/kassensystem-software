@@ -209,10 +209,12 @@ dd{margin:0 0 12px;font-weight:500}
       <sc-if value="{{startBlocked}}" hint-placeholder-val="{{false}}"><button type="button" class="btn2" disabled aria-describedby="start-hint" title="Ohne WLAN-Relais kann das Portal das Werkzeug nicht schalten." style="opacity: .45; cursor: not-allowed"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>Freischalten …</button><span id="start-hint" class="sr">Ohne WLAN-Relais kann das Portal das Werkzeug nicht schalten.</span></sc-if>
       <sc-if value="{{inUse}}" hint-placeholder-val="{{true}}"><button type="button" class="btn2" onClick="{{openManualStop}}" style="color: var(--danger)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>Ausschalten …</button></sc-if>
       <button type="button" class="btn2" onClick="{{openEdit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>Bearbeiten</button>
-      <span style="position: relative; display: inline-flex">
-        <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
-        <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="ToolRowMenu" tool-name="Lasercutter" show-open="{{false}}" show-certify="{{false}}" show-delete="{{free}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
-      </span>
+      <sc-if value="{{free}}" hint-placeholder-val="{{true}}">
+        <span style="position: relative; display: inline-flex">
+          <button type="button" class="iconbtn" aria-label="Weitere Aktionen" aria-haspopup="menu" aria-expanded="{{headerExpanded}}" onClick="{{toggleHeaderMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+          <sc-if value="{{headerMenu}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 48px; z-index: 30"><dc-import name="ToolRowMenu" tool-name="Lasercutter" show-open="{{false}}" show-delete="{{free}}" on-action="{{headerAction}}" hint-size="260px,200px"></dc-import></div></sc-if>
+        </span>
+      </sc-if>
     </div>
   </header>
 
