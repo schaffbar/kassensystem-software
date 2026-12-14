@@ -22,8 +22,7 @@ written into the spec file names them.
 | `verify` | section 4 "Browser check" | "checked" (without a "must") |
 | `review` | section 5 "Review" | "review done" |
 
-Background and the stages still to come (branch, rights, CI, GitHub Action): `docs/tasks.md`, "Agenten-Pipeline";
-the decision behind it: ADR 0007 (`docs/adr/0007-agent-pipeline-with-roles.md`).
+The decision behind it: ADR 0007 (`docs/adr/0007-agent-pipeline-with-roles.md`).
 
 **This skill and the skill `business-rule`:** this skill says *who* does what and when – for any task, a rule, a
 feature or backend only; it says nothing about how something is built. `business-rule` says *what* a rule needs and in

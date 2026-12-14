@@ -29,7 +29,8 @@ empty or has an open question, or when section 4 is already filled (ask whether 
   request to the backend except `GET` (skill `portal-verify-ui`, "Block writes"). A state that needs a write is
   simulated with `route.fulfill` – never sent.
 - The dev server: check whether one answers on `http://localhost:4200`; only if not, start one in the background with
-  its output outside the repo. You never start the backend – if it does not answer, stop and say so.
+  its output outside the repo – and stop it when you are done (Claude Code: `TaskStop`); one that was already running
+  stays. You never start the backend – if it does not answer, stop and say so.
 - Every state of "For the browser check", and what the contract says the user sees: the explanation before the
   action, the error message of a rejected action (the `409` with its code, simulated), an empty and a full list where
   it matters.
