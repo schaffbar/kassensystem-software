@@ -31,7 +31,7 @@
           <sc-if value="{{hasBox}}" hint-placeholder-val="{{true}}"><li>die WLAN-Relais-Konfiguration</li></sc-if>
         </ul>
         <span>Abgerechnete Nutzungen bleiben in den Sitzungen erhalten.</span>
-        <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Zum Bestätigen „{{toolName}}“ eintippen
+        <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Zum Bestätigen „{{toolName}}“ eintippen</span>
           <input type="text" value="{{typed}}" onChange="{{setTyped}}" autocomplete="off" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
         </label>
       </div>
@@ -51,7 +51,7 @@
       <button type="button" onClick="{{confirm}}" disabled="{{notMatch}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--danger, #C23A12); color: var(--on-danger, #FFFFFF); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">Werkzeug endgültig löschen</button>
     </sc-if>
     <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
-      <a href="UserDetail.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font-weight: 600; text-decoration: none">Zur Sitzung von {{inUseBy}}</a>
+      <a href="UserDetail.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--nav, #071021); color: #FCFCFC; font-weight: 600; text-decoration: none"><span>Zur Sitzung von {{inUseBy}}</span></a>
     </sc-if>
   </footer>
 </div>

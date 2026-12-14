@@ -238,12 +238,12 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
                   <td><a href="RfidReaderDetail.dc.html" style="color: var(--text); font-weight: 600; text-decoration: none">{{r.name}}</a></td>
                   <td>
                     <sc-if value="{{r.hasTool}}" hint-placeholder-val="{{true}}"><a href="ToolDetail.dc.html" style="font-weight: 500">{{r.tool}}</a></sc-if>
-                    <sc-if value="{{r.noTool}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{r.openAssign}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600; cursor: pointer">Nicht zugeordnet · Zuordnen …</button></sc-if>
+                    <sc-if value="{{r.noTool}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600">Nicht zugeordnet</span></sc-if>
                   </td>
                   <td><span class="mono" style="color: var(--text-2)">{{r.mac}}</span></td>
                   <td style="text-align: right; padding-right: 12px; position: relative"><button type="button" class="iconbtn" aria-label="Aktionen für {{r.name}}" aria-haspopup="menu" aria-expanded="{{r.menuExpanded}}" onClick="{{r.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
-                    <sc-if value="{{r.menuDown}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; top: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" is-box="{{true}}" has-tool="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>
-                    <sc-if value="{{r.menuUp}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; bottom: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" is-box="{{true}}" has-tool="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>
+                    <sc-if value="{{r.menuDown}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; top: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>
+                    <sc-if value="{{r.menuUp}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; bottom: 52px; z-index: 30; text-align: left"><dc-import name="ReaderRowMenu" reader-name="{{r.name}}" on-action="{{r.onAction}}" hint-size="260px,240px"></dc-import></div></sc-if>
                   </td>
                 </tr>
               </sc-for>
@@ -269,7 +269,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
 
 <sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
   <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
-    <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="ReaderAssignToolDialog" reader-name="{{target.name}}" mac="{{target.mac}}" on-close="{{closeDialog}}" hint-size="100%,800px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="{{target.tool}}" reader-name="{{target.name}}" in-use="{{target.inUse}}" in-use-by="{{target.inUseBy}}" mac="{{target.mac}}" since="{{target.since}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderDeleteDialog" reader-name="{{target.name}}" type-label="Schaltbox" mac="{{target.mac}}" tool-name="{{target.tool}}" online="{{target.online}}" on-close="{{closeDialog}}" on-unlink="{{toUnlink}}" hint-size="100%,420px"></dc-import></div></sc-if>
   </div>
@@ -399,14 +398,13 @@ class Component extends DCLogic {
           menuUp: open && i >= boxes.length - 4,
           menuExpanded: open ? 'true' : 'false',
           toggleMenu: () => this.setState({ openRow: open ? null : r.name }),
-          onAction: (a) => this.openDialog(a, target),
-          openAssign: () => this.openDialog('assign', target)
+          onAction: (a) => this.openDialog(a, target)
         };
       }),
       menuOpen: !!this.state.openRow,
       closeMenu: () => this.setState({ openRow: null }),
       dlgAny: !!this.state.dialog,
-      dlg: { assign: this.state.dialog === 'assign', unlink: this.state.dialog === 'unlink', delete: this.state.dialog === 'delete' },
+      dlg: { unlink: this.state.dialog === 'unlink', delete: this.state.dialog === 'delete' },
       target: this.state.target || { name: '', mac: '', socket: '', tool: '', online: true, inUse: false, inUseBy: '', since: '' },
       closeDialog: () => this.setState({ dialog: null }),
       toUnlink: () => this.setState({ dialog: 'unlink' }),

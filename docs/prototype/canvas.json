@@ -50,20 +50,12 @@
    "x": 1520,
    "y": 0
   },
-  "ReaderAssignToolDialog.dc.html": {
-   "h": 880,
-   "is_interactive": true,
-   "title": "RFID-Lesegeräte – Dialog: Werkzeug zuordnen",
-   "w": 600,
-   "x": 1880,
-   "y": 6240
-  },
   "ReaderDeleteDialog.dc.html": {
    "h": 600,
    "is_interactive": true,
    "title": "RFID-Lesegeräte – Dialog: Löschen (Tweaks: Werkzeug)",
    "w": 520,
-   "x": 4760,
+   "x": 4080,
    "y": 6240
   },
   "ReaderEditDialog.dc.html": {
@@ -71,7 +63,7 @@
    "is_interactive": true,
    "title": "RFID-Lesegeräte – Dialog: Bearbeiten",
    "w": 600,
-   "x": 4080,
+   "x": 3400,
    "y": 6240
   },
   "ReaderRowMenu.dc.html": {
@@ -112,7 +104,7 @@
    "is_interactive": true,
    "title": "RFID-Lesegeräte – Details",
    "w": 1440,
-   "x": 2560,
+   "x": 1880,
    "y": 6240
   },
   "RfidReaders.dc.html": {
@@ -170,14 +162,6 @@
    "title": "RFID-Tags – Dialog: Person zuweisen",
    "w": 640,
    "x": 1880,
-   "y": 4620
-  },
-  "TagManualDialog.dc.html": {
-   "h": 720,
-   "is_interactive": true,
-   "title": "RFID-Tags – Dialog: Tag manuell erfassen",
-   "w": 560,
-   "x": 3220,
    "y": 4620
   },
   "TagRowMenu.dc.html": {
@@ -357,17 +341,17 @@
   "n4": {
    "fill": "teal",
    "size": 24,
-   "text": "RFID-Tags\n• „Aktiv: true“ wird zu klaren Zuständen: Zugewiesen / Frei / Deaktiviert\n• Zugewiesene Person direkt verlinkt\n• Neuer Tag: Live-Karte „Tag an Register-Lesegerät halten“ statt Formular\n• Wer auf einen Tag wartet, steht als Banner über der Liste\n• Tweaks → list: gefüllt / leer / keine Treffer / lädt (Gerüst) / lädt neu (Balken) / Fehler mit „Erneut laden“; waiting: niemand / Leihtag / fester Tag\n\nDialoge\n• ⋯-Menü passt sich dem Zustand an; „Tag löschen …“ immer – bei einem zugewiesenen Tag mit Grund und „Zuweisung aufheben …“\n• Zuweisen: die wartende Person steht oben\n• Deaktivieren mit Grund (Verloren / Defekt)\n• Manuelle Erfassung als Notlösung, mit Prüfung auf Format und Duplikate",
+   "text": "RFID-Tags\n• „Aktiv: true“ wird zu klaren Zuständen: Zugewiesen / Frei / Deaktiviert\n• Zugewiesene Person direkt verlinkt\n• Neuer Tag: Live-Karte „Tag an Register-Lesegerät halten“ statt Formular\n• Wer auf einen Tag wartet, steht als Banner über der Liste\n• Tweaks → list: gefüllt / leer / keine Treffer / lädt (Gerüst) / lädt neu (Balken) / Fehler mit „Erneut laden“; waiting: niemand / Leihtag / fester Tag\n\nDialoge\n• ⋯-Menü passt sich dem Zustand an; „Tag löschen …“ immer – bei einem zugewiesenen Tag mit Grund und „Zuweisung aufheben …“\n• Zuweisen: die wartende Person steht oben\n• Deaktivieren mit Grund (Verloren / Defekt)",
    "w": 420,
-   "x": 3860,
+   "x": 3220,
    "y": 4620
   },
   "n5": {
    "fill": "purple",
    "size": 24,
-   "text": "RFID-Lesegeräte\n• Gruppiert nach Einsatzort: Neue Geräte – Typ festlegen / Eingang, Ausgang & Theke / Schaltboxen\n• Online-Status (braucht Heartbeat im Backend)\n• Schaltbox zeigt zugeordnetes Werkzeug, freie Schaltbox direkt zuordnen\n• Tweaks → list: gefüllt / ohne neue Geräte / leer / keine Treffer / lädt (Gerüst) / lädt neu (Balken) / Fehler mit „Erneut laden“\n\nDetails\n• Offline-Banner mit Prüfschritten\n• Typ als Auswahlkarten, wirkt sofort beim Speichern – ohne Bestätigung\n• Letzte Lesevorgänge zur Fehlersuche\n• Tweaks → load: geladen / lädt (Gerüst) / lädt neu (Balken) / Fehler / nicht gefunden\n• Tweaks → offline: Online-/Offline-Zustand umschalten\n• Tweaks → toolAssigned: Schaltbox mit Werkzeug – Typ und Löschen führen „Zum Werkzeug“\n• Tweaks → newReader: neues Gerät ohne Name und Typ\n\nDialoge\n• Name optional, Socket-Name als freier Text\n• Tweaks → variant (Bearbeiten): normal / ohne Name / Name vergeben\n• Löschen gesperrt, solange ein Werkzeug zugeordnet ist",
+   "text": "RFID-Lesegeräte\n• Gruppiert nach Einsatzort: Neue Geräte – Typ festlegen / Eingang, Ausgang & Theke / Schaltboxen\n• Online-Status (braucht Heartbeat im Backend)\n• Schaltbox zeigt zugeordnetes Werkzeug oder „Nicht zugeordnet“ – zugeordnet wird beim Werkzeug\n• Tweaks → list: gefüllt / ohne neue Geräte / leer / keine Treffer / lädt (Gerüst) / lädt neu (Balken) / Fehler mit „Erneut laden“\n\nDetails\n• Offline-Banner mit Prüfschritten\n• Typ als Auswahlkarten, wirkt sofort beim Speichern – ohne Bestätigung\n• Letzte Lesevorgänge zur Fehlersuche\n• Tweaks → load: geladen / lädt (Gerüst) / lädt neu (Balken) / Fehler / nicht gefunden\n• Tweaks → offline: Online-/Offline-Zustand umschalten\n• Tweaks → toolAssigned: Schaltbox mit Werkzeug – Typ und Löschen führen „Zum Werkzeug“\n• Tweaks → newReader: neues Gerät ohne Name und Typ\n\nDialoge\n• Name optional, Socket-Name als freier Text\n• Tweaks → variant (Bearbeiten): normal / ohne Name / Name vergeben\n• Löschen gesperrt, solange ein Werkzeug zugeordnet ist",
    "w": 420,
-   "x": 5360,
+   "x": 4680,
    "y": 6240
   },
   "n6": {
@@ -475,10 +459,8 @@
   "TagRowMenu.dc.html",
   "TagAssignUserDialog.dc.html",
   "TagActionDialog.dc.html",
-  "TagManualDialog.dc.html",
   "RfidReaders.dc.html",
   "ReaderRowMenu.dc.html",
-  "ReaderAssignToolDialog.dc.html",
   "RfidReaderDetail.dc.html",
   "ReaderEditDialog.dc.html",
   "ReaderDeleteDialog.dc.html",

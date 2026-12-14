@@ -209,7 +209,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
           <li>Der Tag erscheint sofort als „Frei“ in der Liste.</li>
           <li>Zuweisung an eine Person im Benutzerprofil.</li>
         </ol>
-        <button type="button" onClick="{{openManual}}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #383C43; background: transparent; color: #FCFCFC; font-weight: 600; cursor: pointer">Lesegerät nicht da? ID manuell eingeben …</button>
       </section>
 
       <section aria-labelledby="legend" style="padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px">
@@ -230,7 +229,6 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
     <sc-if value="{{dlg.assign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="TagAssignUserDialog" tag-id="{{target.id}}" label="{{target.label}}" on-close="{{closeDialog}}" hint-size="100%,820px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unassign}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RfidUnassignDialog" user-name="{{target.user}}" tag-id="{{target.id}}" tag-meta="{{target.meta}}" on-close="{{closeDialog}}" hint-size="100%,460px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.action}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="TagActionDialog" action="{{target.action}}" tag-id="{{target.id}}" tag-meta="{{target.meta}}" user-name="{{target.user}}" on-close="{{closeDialog}}" on-unassign="{{toUnassign}}" hint-size="100%,520px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.manual}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 560px"><dc-import name="TagManualDialog" on-close="{{closeDialog}}" hint-size="100%,640px"></dc-import></div></sc-if>
   </div>
 </sc-if>
 </div>
@@ -337,9 +335,8 @@ class Component extends DCLogic {
       toUnassign: () => this.setState({ dialog: 'unassign' }),
       menuOpen: !!this.state.openRow,
       closeMenu: () => this.setState({ openRow: null }),
-      openManual: () => this.openDialog('manual', null),
       dlgAny: !!this.state.dialog,
-      dlg: { assign: this.state.dialog === 'assign', unassign: this.state.dialog === 'unassign', action: this.state.dialog === 'action', manual: this.state.dialog === 'manual' },
+      dlg: { assign: this.state.dialog === 'assign', unassign: this.state.dialog === 'unassign', action: this.state.dialog === 'action' },
       target: this.state.target || { id: '', label: '', user: '', meta: '', action: 'deactivate' },
       closeDialog: () => this.setState({ dialog: null })
     };

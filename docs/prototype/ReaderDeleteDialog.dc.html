@@ -52,18 +52,18 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"readerName":{"editor":"text","default":"Tor Ausgang"},"typeLabel":{"editor":"text","default":"Türwächter Ausgang"},"mac":{"editor":"text","default":"3C:71:BF:2A:8F:02"},"toolName":{"editor":"text","default":""},"online":{"editor":"boolean","default":false},"onClose":{"editor":null},"onUnlink":{"editor":null},"$preview":{"width":520,"height":600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"readerName":{"editor":"text","default":"Schaltbox 07"},"typeLabel":{"editor":"text","default":"Schaltbox"},"mac":{"editor":"text","default":"3C:71:BF:2A:91:02"},"toolName":{"editor":"text","default":""},"online":{"editor":"boolean","default":false},"onClose":{"editor":null},"onUnlink":{"editor":null},"$preview":{"width":520,"height":600}}'>
 class Component extends DCLogic {
   renderVals() {
-    const readerName = this.props.readerName ?? 'Tor Ausgang';
+    const readerName = this.props.readerName ?? 'Schaltbox 07';
     const toolName = this.props.toolName ?? '';
     const blocked = !!toolName;
     const online = !!this.props.online;
     const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {
       readerName,
-      typeLabel: this.props.typeLabel ?? 'Türwächter Ausgang',
-      mac: this.props.mac ?? '3C:71:BF:2A:8F:02',
+      typeLabel: this.props.typeLabel ?? 'Schaltbox',
+      mac: this.props.mac ?? '3C:71:BF:2A:91:02',
       toolName,
       blocked,
       allowed: !blocked,
