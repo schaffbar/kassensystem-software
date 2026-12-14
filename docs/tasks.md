@@ -93,16 +93,6 @@ Noch offen aus den Piloten:
 
 | Aufgabe | Notiz |
 | --- | --- |
-| Dialoge auf dem Handy | Formulardialoge sind auf dem Handy abgeschnitten: `minWidth: DIALOG_WIDTH.medium` (600 px) ragt bei 390 px links und rechts je 105 px über den Bildschirm – „Lesegerät bearbeiten“, „Werkzeug bearbeiten“, „Einweisungen eintragen“ (Browser-Check `certifiedBy` Pflicht, 09.12.2026), die Bestätigungsdialoge aus `shared/dialogs/confirm-action-dialog/confirm-action-dialog.service.ts` wie „RFID-Tag entfernen?“ und „Zuweisung aufheben“ (Browser-Check `/unassign` angleichen, 09.12.2026) und wohl alle mit `DIALOG_WIDTH`; in `shared/dialogs/dialog-constants.ts` und im Skill `portal-dialog` lösen, alle Dialoge auf dem Handy prüfen. Gefunden bei der Abnahme von R-6 (24.11.2026) |
-| Löschdialoge wie im Prototyp | „Benutzer löschen“, „Werkzeug löschen“ und „Lesegerät löschen“ nach den Artboards `UserDeleteDialog`, `ToolDeleteDialog` und `ReaderDeleteDialog` in [`prototype/`](prototype/): Titel als Frage mit dem Namen, die Folgen als Liste, Häkchen „nicht rückgängig“ – beim Werkzeug den Namen eintippen; der gesperrte Zustand bietet den nächsten Schritt an (wie heute). „Tag löschen …“ steht in jedem Zustand im ⋯-Menü; bei einem zugewiesenen Tag erklärt der Dialog RT-3 und bietet „Zuweisung aufheben …“ an (Artboard `TagActionDialog`) – heute fehlt der Eintrag dort. Danach die übrigen Bestätigungsdialoge: Titel als Frage, Folgen erklären |
-| Dunkel-Modus | Tokens sind mit `light-dark()` vorbereitet, der Umschalter fehlt; alle Seiten prüfen |
-| Tab-Leiste unten auf dem Handy | statt des Menü-Buttons, Prototyp „Übersicht – Mobil“ |
-| Sprachumschalter DE/EN | in der Seitenleiste |
-| Seiten aktualisieren sich selbst | Listen und Detailseiten wie die Übersicht per Polling statt Neu-laden-Button (Skill `portal-feature`); sofort erst mit SSE/WebSocket (Backend) |
-| Live-Dauer im Banner | „In der Werkstatt seit 14:05 · 1 h 23 min“ – die Startzeit ist da |
-| Tag manuell erfassen | Dialog „ID manuell eingeben“ auf der Seite RFID-Tags; `POST /rfid-tags` gibt es; vorher das Format der Tag-ID klären ([fachlich zu klären](#fachlich-zu-klären)) |
-| Werkzeug vom Lesegerät aus zuordnen | „Werkzeug zuordnen …“ in der Liste der Lesegeräte und am Status „Nicht zugeordnet“; `PUT /tools/{toolId}/rfid-reader/{rfidReaderId}` gibt es |
-| ⋯-Menü der Werkzeugliste | „Bearbeiten …“ und „Einweisungen eintragen …“ – die Dialoge gibt es auf der Detailseite |
 | Personenauswahl zusammenführen | „Einweisungen eintragen“ und „Einweiser hinzufügen“ haben je eine eigene Suche mit Häkchen-Liste – eine gemeinsame dumb component mit ViewModel; wer wählbar ist, entscheidet weiter der Store. Ob nicht wählbare Personen ausgegraut erscheinen (Prototyp) oder fehlen (heute, siehe Entscheidung „Einweiser hinzufügen“), vorher klären |
 | Socket-Name in der Lesegeräteliste | aus der Tabelle der Schaltboxen und aus den Karten entfernen, wie im Prototyp |
 | Reihenfolge der Gerätetypen | auf der Detailseite eines Lesegeräts im Ablauf: Türwächter Eingang, Türwächter Ausgang, RFID-Tag-Register, RFID-Tag-Zuweiser, Schaltbox – heute in der Reihenfolge des Enums (Prototyp `RfidReaderDetail`) |
@@ -204,5 +194,4 @@ Fragen an die Werkstatt, nicht an den Code – vor den Funktionen, die davon abh
 - [ ] Gibt es einen Zustand „Werkstatt geöffnet“ oder Öffnungszeiten?
 - [ ] Welche Kennzahlen sind an der Theke nützlich? Die vier Kacheln des Prototyps sind ein Vorschlag.
 - [ ] Altersgruppen: unter 16 / unter 18 / Erwachsen mit Stichtag heute – richtig?
-- [ ] Tag-IDs: immer 4 oder 7 Byte (8 bzw. 14 Hex-Zeichen)? – für „Tag manuell erfassen“.
 - [ ] Gibt es einen Leihtag-Kasten mit nummerierten Tags? – für die Leihtag-Nummer.
