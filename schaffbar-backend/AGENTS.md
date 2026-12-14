@@ -78,6 +78,10 @@ core_pos/
 
 - Changes only through a new Flyway migration `core-pos/src/main/resources/db/migration/V<next>__<what>.sql` – never
   edit an applied one. `ddl-auto: validate`: entity and migration must match.
+- When changing the schema, check `core-pos/data/users.sql` and `core-pos/data/seed.mjs` and update them as needed;
+  also check the API seeder when changing an API or business rule it uses. Keep their example data aligned, except for
+  the documented API limitations and extra RFID data. Validate changes against a disposable database, never the running
+  deployment; run `node --test core-pos/data/seed.test.mjs` from `schaffbar-backend/` when changing the API seeder.
 - **No foreign keys between aggregates** (`V6__remove_foreign_keys.sql`, DDD): the database does not protect
   references. Deleting something that others point to is a use case that cleans up or rejects (`CustomerDelete`,
   `RfidReaderDelete`, `ToolDelete`).
