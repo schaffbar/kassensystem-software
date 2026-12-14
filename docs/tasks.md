@@ -97,23 +97,6 @@ Aggregats. Reihenfolge:
 1. Online-Status der Lesegeräte (Heartbeat) – davon hängen Übersicht, Lesegeräte und Werkzeug-Hardware ab.
 2. Der Rest nach Bedarf.
 
-### Benutzer
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Suche und Seiten | Suche über Name, E-Mail und Tag-ID, Filter-Zählungen, Seiten – heute lädt das Portal alle Benutzer | `GET /customers` mit Suche, Filtern, Zählungen und Paginierung |
-| „Zuletzt da“ | Spalte der Benutzerliste | Feld in `GET /customers` (letzte Sitzung) |
-| Doppeleintrag erkennen | Hinweis „Es gibt bereits …“ beim Anlegen – heute nur aus der geladenen Liste | Endpunkt, der ähnliche Benutzer findet (Name + Geburtsdatum, E-Mail) |
-| Bearbeiten in einem Schritt | der Dialog speichert Person, Kontakt und Adresse – heute bis zu drei Aufrufe nacheinander, nicht atomar | ein Endpunkt für alle drei Teile |
-| Löschen vorab ausblenden | die Liste blendet „Benutzer löschen“ bei offener Sitzung aus, statt erst beim Klick zu prüfen | offene Sitzungen aller Benutzer in einem Aufruf (oder ein Feld in `GET /customers`) |
-
-### Sitzung und Abrechnung
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Laufende Werkzeuge beim Abschluss ausschalten | „Drechselbank ist noch eingeschaltet und wird beim Abschluss ausgeschaltet“ – heute sperrt das Backend den Abschluss (WS-5) | der Abschluss schaltet laufende Werkzeuge per Relais aus und beendet die Nutzungen – fachlich klären |
-| Bestätigung „Sitzung abgeschlossen“ | zweiter Schritt im Dialog mit dem Ergebnis | Antwort von `close` mit den abgerechneten Summen (heute ohne Body) |
-
 ### RFID-Tag-Zuweisung
 
 | Funktion | Beschreibung | Backend |
@@ -167,6 +150,5 @@ Aggregats. Reihenfolge:
 
 Fragen an die Werkstatt, nicht an den Code – vor den Funktionen, die davon abhängen:
 
-- [ ] Schaltet „Sitzung beenden & abrechnen“ laufende Werkzeuge aus? Heute sperrt das Backend den Abschluss (WS-5).
 - [ ] Altersgruppen: unter 16 / unter 18 / Erwachsen mit Stichtag heute – richtig?
 - [ ] Gibt es einen Leihtag-Kasten mit nummerierten Tags? – für die Leihtag-Nummer.
