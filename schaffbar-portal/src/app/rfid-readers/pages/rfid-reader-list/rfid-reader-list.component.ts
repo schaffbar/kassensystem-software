@@ -23,7 +23,6 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
 import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
-import { OrDashPipe } from '../../../shared/pipes/or-dash.pipe';
 import { RfidReaderTypeIconPipe } from '../../rfid-reader-type-icon.pipe';
 import { RfidReaderTypeKeyPipe } from '../../rfid-reader-type-key.pipe';
 import {
@@ -61,7 +60,6 @@ const FILTERS: Record<RfidReaderFilter, (rfidReader: RfidReaderListItem) => bool
     TranslatePipe,
     RfidReaderTypeKeyPipe,
     RfidReaderTypeIconPipe,
-    OrDashPipe,
     PageHeaderComponent,
     EmptyStateComponent,
     FilterChipsComponent,
@@ -82,7 +80,7 @@ export class RfidReaderListComponent {
     this.translate.stream(Object.keys(FILTERS).map(toFilterLabelKey)),
   );
 
-  protected readonly switchBoxColumns = ['name', 'tool', 'macAddress', 'socketName', 'actions'];
+  protected readonly switchBoxColumns = ['name', 'tool', 'macAddress', 'actions'];
   protected readonly toolsLink = `/${ROUTE.TOOLS}`;
   protected readonly canDeleteRfidReader = canDeleteRfidReader;
 

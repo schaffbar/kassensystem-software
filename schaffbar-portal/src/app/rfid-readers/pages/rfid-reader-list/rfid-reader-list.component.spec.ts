@@ -33,7 +33,13 @@ describe('RfidReaderListComponent', () => {
     }),
     reader({ id: 'box-07', name: 'Schaltbox 07', macAddress: '3C:02' }),
     reader({ id: 'gate-out', name: 'Tor Ausgang', macAddress: '3C:03', type: RfidReaderType.GateKeeperOut }),
-    reader({ id: 'desk', name: 'Theke Register', macAddress: '3C:04', type: RfidReaderType.RfidTagRegister }),
+    reader({
+      id: 'desk',
+      name: 'Theke Register',
+      macAddress: '3C:04',
+      socketName: 'desk-register',
+      type: RfidReaderType.RfidTagRegister,
+    }),
     reader({ id: 'new', macAddress: '3C:05', type: null }),
   ];
 
@@ -128,7 +134,12 @@ describe('RfidReaderListComponent', () => {
         'Bandsäge',
       ]);
       expect(query('.tool-link')?.getAttribute('href')).toBe('/tools/tool-1');
-      expect(texts('.switch-boxes td.socket-name')).toEqual(['–', 'box-bandsaege']);
+    });
+
+    // the socket name is only on the detail page (prototype `RfidReaders`); the search still finds it
+    it('should show the MAC address but not the socket name', () => {
+      expect(texts('.switch-boxes th')).not.toContain('rfidReaders.shared.rfidReaderProperties.socketName');
+      expect(texts('.desk-readers .card-footer')).toEqual(['3C:04', '3C:03']);
     });
 
     it('should leave out a group without readers', async () => {
