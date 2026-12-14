@@ -98,7 +98,7 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
    answer may go.
 5. **Specs** for the changed model, store and component (skill `portal-testing`); `npm run check` passes.
 6. **In the browser** (skill `portal-verify-ui`): the explanation before the action, and the error message – the `409`
-   with the code simulated with `route.fulfill`, nothing written to the database; desktop and phone.
+   with the code simulated with `route.fulfill`, nothing written to the database; on the desktop.
 
 ## 4. Docs
 

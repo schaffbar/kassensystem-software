@@ -1,13 +1,13 @@
 ---
 name: portal-verify-ui
-description: How to check a change of schaffbar-portal in the real browser without touching the database – start the dev server, drive it with the Playwright MCP server, block every write request to the backend, simulate states with intercepted responses (open session, waiting RFID tag, tool in use, new reader), take screenshots on desktop and phone, and check for horizontal scrolling and misplaced elements. Use after changing a page, component, style or dialog of the portal, when asked to look at, screenshot or click through the portal, or when a UI change must be verified before handing it over.
+description: How to check a change of schaffbar-portal in the real browser without touching the database – start the dev server, drive it with the Playwright MCP server, block every write request to the backend, simulate states with intercepted responses (open session, waiting RFID tag, tool in use, new reader), take screenshots on the desktop, and check for horizontal scrolling and misplaced elements. Use after changing a page, component, style or dialog of the portal, when asked to look at, screenshot or click through the portal, or when a UI change must be verified before handing it over.
 ---
 
 # Verifying the portal in the browser
 
 Tests prove the logic; only the browser shows whether a page looks and behaves right – content projection, wrapping,
-an element that lands in the wrong place, a dialog that is cut off. Every UI change is looked at on desktop and phone
-before it is handed over.
+an element that lands in the wrong place, a dialog that is cut off. Every UI change is looked at on the desktop
+before it is handed over; the phone is deferred (skill `portal-design`, "Phone").
 
 **The database is the real one** (the backend at `http://127.0.0.1:5000/api/v1`, `environment.apiBaseUrl`). Nothing
 may be changed there: every request except `GET` is intercepted – aborted, or answered by the test itself.
@@ -105,7 +105,7 @@ await page.waitForTimeout(2600);                                    // the next 
 
 ## 5. Looking at it
 
-Two sizes, always:
+On the desktop:
 
 ```js
 const dir = '<scratchpad>/';
@@ -113,13 +113,8 @@ await page.setViewportSize({ width: 1440, height: 1000 });         // desktop
 await page.goto('http://localhost:4200/users/' + id);
 await page.waitForSelector('schbar-user-session-banner');           // what the page must show, not a fixed wait
 await page.waitForTimeout(500);                                     // fonts and animations
-await page.screenshot({ path: dir + 'user-desktop.png', fullPage: true });
-
-await page.setViewportSize({ width: 390, height: 844 });            // phone
-await page.waitForTimeout(500);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-await page.screenshot({ path: dir + 'user-phone.png', fullPage: true });
-await page.setViewportSize({ width: 1440, height: 1000 });          // back for the next call
+await page.screenshot({ path: dir + 'user-desktop.png', fullPage: true });
 return { overflow };
 ```
 
@@ -140,7 +135,7 @@ the order of elements. Screenshots go into the scratchpad, never into the repo.
 
 - Header meta (badges) next to the title, not among the actions – content projection into nested control flow
   (skill `portal-design`).
-- Nothing scrolls sideways on the phone except a table inside `table-scroll`; badges not cut off; columns wrap.
+- Nothing scrolls sideways except a table inside `table-scroll`; badges not cut off; columns wrap.
 - A disabled button explains why next to it; a dialog fits without scrolling where it should.
 - Texts are German and translated (no `users.pages.…` keys on screen).
 - The progress bar does not flicker on a page that reloads itself.

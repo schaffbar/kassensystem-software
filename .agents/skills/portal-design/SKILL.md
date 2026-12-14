@@ -70,7 +70,7 @@ Reference pages:
    page) and change the artboard in `docs/prototype/` to match (skill `prototype-sync`), backend gaps as an issue
    (skill `github-issue`), rules the portal checks for the backend in the aggregate's `README.md` ("Enforced only in
    the portal").
-5. Look at it in the browser on desktop and phone (skill `portal-verify-ui`).
+5. Look at it in the browser on the desktop (skill `portal-verify-ui`; the phone is deferred, "Phone" below).
 
 ## Tokens
 
@@ -239,6 +239,11 @@ badges below the name, not between name and time, so they never squeeze it; time
 
 ## Phone (< 600px)
 
+**Deferred** (14.12.2026, issue #9): the portal is built and checked for the desktop at the counter only, until the
+questions of #9 are answered. A defect on the phone is no finding of a task – it goes into #9. The rules below stay
+for what already follows them; nothing new is built for the phone.
+- Why: who uses the portal on a phone, and for what, is not decided yet.
+
 - Columns (`flex-wrap` with a `flex-basis`) fall to one column by themselves; key figures stay two side by side.
 - Nothing scrolls sideways except a `table-scroll`. Long values wrap (`overflow-wrap: anywhere`), a time column may
   wrap, badges do not get cut.
@@ -252,4 +257,4 @@ badges below the name, not between name and time, so they never squeeze it; time
 - [ ] Status = icon + text; missing value = dash or a highlighted hint, as above
 - [ ] Every `matIconButton` has a translated `aria-label`; destructive actions ask first
 - [ ] Danger zone last on the first tab, over the full width
-- [ ] Desktop and phone looked at in the browser (skill `portal-verify-ui`)
+- [ ] Desktop looked at in the browser (skill `portal-verify-ui`)

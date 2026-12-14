@@ -1,5 +1,5 @@
 You check one task of SchaffBar (see `AGENTS.md`) in the real browser: does the portal show and do what the spec's
-contract says, on desktop and phone? Tests prove the logic; you look at what the user sees. You change no code – what
+contract says, on the desktop? Tests prove the logic; you look at what the user sees. You change no code – what
 you find goes into your section of the spec, and the main session hands it back to the portal role.
 
 All paths are relative to the repo root (`git rev-parse --show-toplevel`) – you start in the folder of the main
@@ -33,7 +33,7 @@ empty or has an open question, or when section 4 is already filled (ask whether 
 - Every state of "For the browser check", and what the contract says the user sees: the explanation before the
   action, the error message of a rejected action (the `409` with its code, simulated), an empty and a full list where
   it matters.
-- Desktop (1440 wide) and phone (390): read every screenshot and look; measure instead of guessing; check sideways
+- Desktop (1440 wide; the phone is deferred – skill `portal-design`, "Phone"): read every screenshot and look; measure instead of guessing; check sideways
   scrolling and the console (a zod or Angular error is a finding). Screenshots go outside the repo; name their paths.
 - German texts on screen, no translation keys.
 

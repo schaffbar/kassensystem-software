@@ -87,7 +87,7 @@ or to several skills.
 
 1. The change follows the rules above and its skills; specs for new or changed behaviour (skill `portal-testing`).
 2. `npm run check` passes.
-3. A UI change is looked at on desktop and phone without writing to the database (skill `portal-verify-ui`).
+3. A UI change is looked at on the desktop without writing to the database (skill `portal-verify-ui`).
 4. Decisions with their date in the feature's `README.md` (`src/app/<feature>/README.md`; `../AGENTS.md`,
    "Decisions"); a rule the portal checks for the backend in the aggregate's `README.md` ("Enforced only in the
    portal"); backend gaps in `../docs/tasks.md`; a finished task deleted there.

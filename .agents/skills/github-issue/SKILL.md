@@ -89,15 +89,15 @@ Only for a bug the user can see. A bug of the backend alone describes "Aktuell" 
 
 - **After the issue was created** – its number names the folder. The body has the placeholder from the start: under
   "Aktuell" `<!-- Screenshots Portal -->` and one sentence how the screenshots were made ("Ladefehler – alle
-  GET-Anfragen mit 500 beantwortet, Desktop und Handy."). "Nachstellen" says how to get the state again.
-- **How:** skill `portal-verify-ui` – write protection first, the state simulated, desktop (1440) and, for a layout
-  bug, phone (390), as the template asks.
+  GET-Anfragen mit 500 beantwortet, Desktop."). "Nachstellen" says how to get the state again.
+- **How:** skill `portal-verify-ui` – write protection first, the state simulated, on the desktop (1440); the phone
+  is deferred (#9).
 - **No real personal data.** The portal runs against the real database: answer every request whose response shows
   people, dates of birth or tag ids with example data in the style of the prototype (`route.fulfill`, names like
   "Anna Becker"). Read every screenshot before it is kept; one with a real name, date of birth or tag id is deleted.
 - **Folder:** outside the repository, where the maintainer drags from in Windows – `schaffbar-issues/issue-<n>/` in
-  the Windows pictures folder, the files `aktuell-<page>-desktop.png` and `aktuell-<page>-phone.png` (`<page>` in
-  English kebab-case: `rfid-tags`, `user-detail`). The folder under WSL:
+  the Windows pictures folder, the files `aktuell-<page>-desktop.png` (`<page>` in English kebab-case: `rfid-tags`,
+  `user-detail`). The folder under WSL:
 
   ```bash
   pictures=$(wslpath "$(powershell.exe -NoProfile -Command '[Environment]::GetFolderPath("MyPictures")' | tr -d '\r')")

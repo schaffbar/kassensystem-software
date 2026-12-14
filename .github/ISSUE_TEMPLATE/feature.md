@@ -36,4 +36,4 @@ Priorität (prio: high, prio: medium, prio: low), screenshots, wenn Bilder aus d
 
 - [ ] …
 - [ ] Tests für das neue Verhalten
-- [ ] im Browser auf Desktop und Handy angesehen
+- [ ] im Browser am Desktop angesehen

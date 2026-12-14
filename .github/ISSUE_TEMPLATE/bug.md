@@ -6,8 +6,8 @@ labels: bug
 
 <!--
 Bereit (Definition of Ready, AGENTS.md "Open tasks"):
-- ein sichtbarer Fehler hat Screenshots von heute ("Aktuell", Desktop, bei Layout-Fehlern auch Handy) und darunter
-  einen Satz, unter welchem Zustand sie entstanden sind
+- ein sichtbarer Fehler hat Screenshots von heute ("Aktuell", Desktop) und darunter einen Satz, unter welchem
+  Zustand sie entstanden sind
 - gibt es einen Entwurf im Prototyp, hat er Screenshots davon ("Erwartet") mit Artboard und Tweak, und das Issue
   hat bis dahin das Label screenshots (Skill github-issue)
 - Ohne Entwurf: "Erwartet" in Worten statt des Platzhalters, ohne Label screenshots.
@@ -36,4 +36,4 @@ Priorität (prio: high, prio: medium, prio: low), screenshots, wenn Bilder aus d
 
 - [ ] …
 - [ ] Test für das Verhalten
-- [ ] im Browser auf Desktop und Handy angesehen
+- [ ] im Browser am Desktop angesehen
