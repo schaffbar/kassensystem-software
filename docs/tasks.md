@@ -101,26 +101,7 @@ Aggregats. Reihenfolge:
 
 | Funktion | Beschreibung | Backend |
 | --- | --- | --- |
-| Restzeit einer Anfrage | Anzeige „noch N min“ im Dialog „RFID-Tag zuweisen“, auf der Karte und im Banner | Zeitpunkt der Anfrage oder Ablaufzeit in `GET /rfid-tag-assignments` – die Frist kennt nur das Backend (TA-13) |
-| Tag ersetzen | „Tag ersetzen …“ in einem Schritt – heute erst entfernen, dann neu zuweisen | Endpunkt, der die Zuweisung aufhebt und eine neue Anfrage anlegt |
 | Beim Entfernen deaktivieren | Auswahl „wieder freigeben“ oder „deaktivieren (verloren)“ | TA-9: Option an `PUT /rfid-tag-assignments/{customerId}/unassign`, braucht RT-4 |
-| Zuweisung vom Tag aus | auf der Seite RFID-Tags einem freien Tag eine Person zuweisen, ohne das Lesegerät an der Theke | Endpunkt Tag → Person |
-
-### Einweisungen
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Datum der Einweisung | beim Eintragen ein früheres Datum wählen (nachgetragene Einweisungen) | TC-6: Feld in `POST /tool-certifications/batch` |
-| Grund | beim Pausieren (optional) und Entziehen (Pflicht), Anzeige in der Liste | TC-7: Feld der Einweisung, Parameter von `pause` / `revoke` |
-
-### Werkzeuge
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Online-Status des WLAN-Relais | „Online“ / „Antwortet nicht“ auf der Karte Hardware und im Werkzeugstatus | Heartbeat oder regelmäßige Abfrage des Relais, Status am Werkzeug |
-| Verbindung testen | Button „Verbindung testen“ im Tab Hardware | T-19: Endpunkt, der das Relais anfragt und das Ergebnis liefert |
-| Relais vorher ausschalten | Option beim Entfernen des WLAN-Relais | T-18: Option an `DELETE /tools/{toolId}/wlan-relais`, schaltet erst aus |
-| Kennzahlen in der Liste | Anzahl aktiver Einweisungen und aktuelle Nutzung pro Werkzeug ohne Zusatzaufrufe | Felder in `GET /tools` |
 
 ### RFID-Tags
 
