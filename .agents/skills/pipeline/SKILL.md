@@ -46,6 +46,10 @@ Every role reads the spec file, not the chat – a role knows nothing of this se
 Start the session in the repo root. Before the first role, note the base commit: `git rev-parse HEAD` – the review
 compares against it, also when the maintainer commits between the roles.
 
+**An issue** goes in only when it is ready (skill `github-issue`, "Ready, then work"); otherwise tell the maintainer
+what is missing. Before the first role, run prototype-sync "1. Check" and "2. Pull": the design of the issue was made
+in the artifact, and the roles read it in `docs/prototype/`.
+
 **After every role: stop and report to the maintainer** – what the role did, its findings with "must" / "should", its
 open questions word for word, what it did not check, and its duration and tokens (from the end of the call). Go on only
 when the maintainer says so.

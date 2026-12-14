@@ -1,6 +1,6 @@
 ---
 name: prototype-sync
-description: How the prototype of the portal in docs/prototype/ (the source, in git) and its Claude artifact (the clickable canvas) are kept equal - checking which side changed by sha256, pulling a change made in the artifact into the repository, publishing a change made in the repository to the artifact, adding or removing an artboard, and what to do when both sides changed. Needs Claude Code with the claude-artifacts tools and the artifact's owner. Use when the maintainer asks to sync, pull or publish the prototype, after the prototype was changed on either side, or before changing an artboard.
+description: How the prototype of the portal in docs/prototype/ (the source, in git) and its Claude artifact (the clickable canvas) are kept equal - checking which side changed by sha256, pulling a change made in the artifact into the repository, publishing a change made in the repository to the artifact, adding or removing an artboard, and what to do when both sides changed. Needs Claude Code with the claude-artifacts tools and the artifact's owner. Use when the maintainer asks to sync, pull or publish the prototype, after the prototype was changed on either side, before changing an artboard, or before the work on an issue with a design starts.
 ---
 
 # Syncing the prototype
@@ -13,6 +13,10 @@ both equal. How an artboard is read: [`docs/prototype/README.md`](../../../docs/
 Only the owner of the artifact can sync, from Claude Code with the `claude-artifacts` tools (`list_files`,
 `read_file`, `publish_files`). A client without them changes the files in the repository and leaves the publishing to
 the owner – it does not claim the artifact was updated.
+
+The design of an issue is made in the artifact, by the task "Issue: Prototyp entwerfen und Screenshots einfügen" in
+the Claude app (skill `github-issue`) – a change of the artifact like any other. Before that task designs, both sides
+are equal (1. Check, publish the repository's changes); before the work on the issue starts, 2. Pull.
 
 ## Which files
 

@@ -6,12 +6,14 @@ labels: enhancement
 
 <!--
 Bereit (Definition of Ready, AGENTS.md "Open tasks"):
-- eine sichtbare Änderung hat einen Screenshot aus dem Prototyp ("Wie es aussehen soll") mit Artboard und Tweak –
-  fehlt der Entwurf, kommt er zuerst in den Prototyp (Skill prototype-sync)
+- eine sichtbare Änderung hat Screenshots aus dem Prototyp ("Wie es aussehen soll") mit Artboard und Tweak –
+  fehlt der Entwurf, bekommt das Issue das Label screenshots, und der Task in der Claude-App entwirft ihn
+  (Skill github-issue)
+- Ohne sichtbare Änderung: "Keine sichtbare Änderung." statt des Platzhalters, ohne Label screenshots.
 - Screenshots ohne echte Personendaten (Namen, Geburtsdaten, Tag-IDs) – das Repository ist öffentlich
 - die offenen Fragen sind beantwortet
 Labels: Teil (portal, backend, prototype), Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global,
-Priorität (prio: high, prio: medium, prio: low).
+Priorität (prio: high, prio: medium, prio: low), screenshots, wenn Bilder aus dem Prototyp fehlen.
 -->
 
 ## Worum es geht
@@ -20,7 +22,7 @@ Priorität (prio: high, prio: medium, prio: low).
 
 ## Wie es aussehen soll
 
-<!-- Screenshot aus dem Prototyp: Artboard `…`, Tweak `…`. -->
+<!-- Screenshots Prototyp -->
 
 ## Backend
 

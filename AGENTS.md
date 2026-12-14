@@ -11,7 +11,7 @@ Staff run it at the counter with the portal.
 | `schaffbar-portal/` | the staff portal – Angular 22, Material M3, NgRx signal store; own `AGENTS.md`, skills `portal-*` |
 | `schaffbar-backend/core-pos/` | the backend – Spring Boot 3.5, Java 25, PostgreSQL with Flyway; one aggregate per folder in `domain/` with a `README.md` of its rules, use cases in `use_case/`; Bruno collection in `api/`, DDD overview in `docs/`; `AGENTS.md` in `schaffbar-backend/`, skills `backend-*` |
 | `infrastructure/` | `docker-compose.yml`, the database init and the Shelly mock for local development (`shelly-mock/`, profile `dev`) |
-| `.agents/skills/` | all skills: `backend-*` and `portal-*` for one part, across both `business-rule` (one rule from the README to the portal) and `pipeline` (how the main session runs a task through the roles); `prototype-sync` (the prototype and its artifact); `angular-*` installed from outside (`skills-lock.json`) |
+| `.agents/skills/` | all skills: `backend-*` and `portal-*` for one part, across both `business-rule` (one rule from the README to the portal) and `pipeline` (how the main session runs a task through the roles); `prototype-sync` (the prototype and its artifact); `github-issue` (an issue from the template to ready); `angular-*` installed from outside (`skills-lock.json`) |
 | `.agents/roles/` | the roles of the agent pipeline – `spec`, `implement-backend`, `implement-portal`, `verify`, `review` (skill `pipeline`); they hand over through `docs/specs/<name>.md` |
 | `docs/` | `tasks.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/template.md`, deleted after the merge), `prototype/` (the design of the portal, one artboard per page and dialog, synced with its Claude artifact by the skill `prototype-sync`), setup notes (`playwright-wsl.md`, `github-cli-wsl.md`, …) |
 | `TODO.md` | loose tasks and ideas of the maintainer |
@@ -76,12 +76,17 @@ The UI speaks German, the code English – and not always word for word.
 - Labels of an issue: the part (`portal`, `backend`, `prototype`), the feature (`dashboard`, `user`, `tool`,
   `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`, `enhancement`, `question`), the priority
   (`prio: high` – disturbs the work at the counter or gives wrong data, next in line; `prio: medium` – planned, no
-  hurry; `prio: low` – nice to have).
+  hurry; `prio: low` – nice to have), and `screenshots` while it still needs images – and a design – from the
+  prototype.
 - An issue is ready (Definition of Ready) when a visible bug has a screenshot of today ("Aktuell") and a bug or a
   feature with a design has a screenshot of the prototype ("Erwartet" / "Wie es aussehen soll", artboard and Tweak
-  named); screenshots show no real personal data – the repository is public. Work starts on a ready issue only.
+  named), and a feature's open questions are answered; screenshots show no real personal data – the repository is
+  public. Work starts on a ready issue only.
+- The way of an issue – skill `github-issue`: an agent in Claude Code writes it and takes the screenshots of the portal;
+  the task "Issue: Prototyp entwerfen und Screenshots einfügen" in the Claude app designs in the prototype's artifact
+  and renders its screenshots; then Claude Code pulls the design (skill `prototype-sync`) and runs the pipeline.
 - Agents create and edit issues with `gh` (setup: `docs/github-cli-wsl.md`) and show title, body and labels before
-  creating one. `gh` cannot attach images – the maintainer adds the screenshots by hand.
+  creating one. `gh` cannot attach images – the maintainer drags the screenshots into the issue by hand.
 - Tasks have no numbers or abbreviations – they are named by what they are about. Rule ids (`R-6`, `TA-3`) stay: they
   live in the aggregate READMEs and the test names.
 
