@@ -14,11 +14,10 @@ Wie gearbeitet wird (nie committen, Prüfungen, Browser ohne Schreibzugriffe): d
 
 1. [Nach dem nächsten Deploy prüfen](#nach-dem-nächsten-deploy-prüfen) – sobald Backend und Portal auf dem Server
    laufen.
-2. [Portal ohne Backend](#portal-ohne-backend).
-3. [Backend-Funktionen für das Portal](#backend-funktionen-für-das-portal) – vorher das
+2. [Backend-Funktionen für das Portal](#backend-funktionen-für-das-portal) – vorher das
    [fachlich zu Klärende](#fachlich-zu-klären).
-4. [Englische Bezeichner im Code](#englische-bezeichner-im-code) – über die Pipeline.
-5. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
+3. [Englische Bezeichner im Code](#englische-bezeichner-im-code) – über die Pipeline.
+4. [Agenten-Pipeline](#agenten-pipeline): Branch, Rechte, CI, GitHub.
 
 ## Nach dem nächsten Deploy prüfen
 
@@ -89,17 +88,6 @@ Noch offen aus den Piloten:
 - [ ] Last unter WSL: Unter hoher Last (≈ 39 bei 4 Kernen) brach `npm run check` mit Zeitüberschreitungen in fremden
   Specs ab, und WSL stürzte einmal während der Rolle Portal ab – beobachten.
 
-## Portal ohne Backend
-
-| Aufgabe | Notiz |
-| --- | --- |
-| Personenauswahl zusammenführen | „Einweisungen eintragen“ und „Einweiser hinzufügen“ haben je eine eigene Suche mit Häkchen-Liste – eine gemeinsame dumb component mit ViewModel; wer wählbar ist, entscheidet weiter der Store. Ob nicht wählbare Personen ausgegraut erscheinen (Prototyp) oder fehlen (heute, siehe Entscheidung „Einweiser hinzufügen“), vorher klären |
-| Socket-Name in der Lesegeräteliste | aus der Tabelle der Schaltboxen und aus den Karten entfernen, wie im Prototyp |
-| Reihenfolge der Gerätetypen | auf der Detailseite eines Lesegeräts im Ablauf: Türwächter Eingang, Türwächter Ausgang, RFID-Tag-Register, RFID-Tag-Zuweiser, Schaltbox – heute in der Reihenfolge des Enums (Prototyp `RfidReaderDetail`) |
-| Leihtag seit … | in der Liste RFID-Tags für heute die Uhrzeit, sonst das Datum (`timeWithDay`) – heute nur das Datum |
-| Styleguide-Artboard | `Styleguide.dc.html` neu: die Tokens hell und dunkel aus `styles.scss`, die Badges mit Ton und Symbol des Portals, Snackbar ohne Button, die Bausteine aus `shared/components/` (Seitenkopf, Leerzustand, Kennzahl, „Braucht Aufmerksamkeit“, Gefahrenzone) |
-| Weitere Filter | z. B. „Unter 18“, „Ohne RFID-Tag“ in der Benutzerliste – nach Bedarf |
-
 ## Backend-Funktionen für das Portal
 
 Was dem Portal fehlt, weil das Backend die Daten oder Aktionen noch nicht hat – je Funktion, was das Portal zeigen
@@ -108,17 +96,6 @@ Aggregats. Reihenfolge:
 
 1. Online-Status der Lesegeräte (Heartbeat) – davon hängen Übersicht, Lesegeräte und Werkzeug-Hardware ab.
 2. Der Rest nach Bedarf.
-
-### Übersicht
-
-| Funktion | Beschreibung | Backend |
-| --- | --- | --- |
-| Check-ins heute | Kennzahl „Check-ins heute“ mit „N bereits ausgecheckt“ | Anzahl der Werkstatt-Eintritte des Tages und davon ausgecheckt (eigener Endpunkt oder Kennzahlen-Endpunkt) |
-| Lesegeräte online | Kennzahl „Lesegeräte online N / gesamt“, Hinweis „Lesegerät offline“ unter „Braucht Aufmerksamkeit“ | Online-Status der Lesegeräte (siehe RFID-Lesegeräte) |
-| Werkzeug gestört | Status „Offline“ im Werkzeugstatus, Hinweis „WLAN-Relais antwortet nicht“ | Online-Status des WLAN-Relais (siehe Werkzeuge) |
-| Dauer der Werkzeugnutzung | „Lena Hoffmann · 57 min“ im Werkzeugstatus | `GET /dashboard/active-tools` mit der Startzeit der laufenden Nutzung |
-| Sofort aktualisieren | heute lädt die Übersicht jede Minute neu; später sofort, wenn jemand ein- oder auscheckt | Server-Sent Events oder WebSocket für Ein- und Auschecken und Werkzeug an/aus |
-| Statusbox „Werkstatt geöffnet“ | in der Seitenleiste: geöffnet, Personen anwesend, Werkzeuge aktiv, nicht eingerichtete Lesegeräte | ein Öffnungszustand der Werkstatt (gibt es ihn fachlich?), sonst aus vorhandenen Daten |
 
 ### Benutzer
 
@@ -191,7 +168,5 @@ Aggregats. Reihenfolge:
 Fragen an die Werkstatt, nicht an den Code – vor den Funktionen, die davon abhängen:
 
 - [ ] Schaltet „Sitzung beenden & abrechnen“ laufende Werkzeuge aus? Heute sperrt das Backend den Abschluss (WS-5).
-- [ ] Gibt es einen Zustand „Werkstatt geöffnet“ oder Öffnungszeiten?
-- [ ] Welche Kennzahlen sind an der Theke nützlich? Die vier Kacheln des Prototyps sind ein Vorschlag.
 - [ ] Altersgruppen: unter 16 / unter 18 / Erwachsen mit Stichtag heute – richtig?
 - [ ] Gibt es einen Leihtag-Kasten mit nummerierten Tags? – für die Leihtag-Nummer.
