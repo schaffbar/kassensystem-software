@@ -1,7 +1,7 @@
 # {The task in one sentence}
 
 <!--
-Handover file of the agent pipeline (docs/tasks.md, "Agenten-Pipeline"): one file per task, created by the role spec as
+Handover file of the agent pipeline (skill `pipeline`, ADR 0007): one file per task, created by the role spec as
 a copy of this template – docs/specs/<name>.md, the name in English kebab-case (r6-reader-names-unique.md). It lives
 on the task's branch and is deleted after the merge.
 
