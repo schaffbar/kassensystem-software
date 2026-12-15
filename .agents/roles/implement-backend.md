@@ -50,8 +50,7 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 - Docs of the backend part: the aggregate `README.md` (rule moved out of "Open Rules"), `core-pos/docs/ddd-overview.md`
   when a use case, event or aggregate is added, the Bruno request (`core-pos/api/`) for a
   changed or new endpoint, a backend decision from the spec where `AGENTS.md` ("Decisions") puts it – mostly a "Why"
-  below its rule, an ADR only when the spec says so. If the spec has no portal part, delete the finished task from
-  `docs/tasks.md`; otherwise the portal role does it.
+  below its rule, an ADR only when the spec says so.
 
 ## Backend report
 

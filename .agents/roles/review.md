@@ -33,8 +33,7 @@ state in the header is already "review done" (ask whether you redo it).
 - **The tests:** each rule on the level the testing skills name, the allowed side and every rejection, the acceptance
   test of a rule that reads the database; a test that proves nothing (it would pass without the change) is a finding.
 - **The docs:** aggregate README (rule moved out of "Open Rules"), Bruno, the decisions where `AGENTS.md`
-  ("Decisions") puts them, the finished task
-  deleted from `docs/tasks.md`, the DDD overviews when a use case or event was added.
+  ("Decisions") puts them, the DDD overviews when a use case or event was added.
 - **The reports:** a claim in sections 2–4 that the code does not hold (a test count, "as in the spec", a state
   "checked") is a finding.
 

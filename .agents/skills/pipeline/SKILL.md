@@ -5,7 +5,7 @@ description: How the main session runs one task of SchaffBar through the agent p
 
 # Running a task through the agent pipeline
 
-The pipeline turns one task – a row of `docs/tasks.md`, an issue, a rule id – into a change that the maintainer merges.
+The pipeline turns one task – an issue, a rule id – into a change that the maintainer merges.
 The work is done by five roles (defined in `.agents/roles/`, called as subagents through the adapters in
 `.claude/agents/` and `.github/agents/`); **the main session only leads**: it calls the roles in their order, puts their
 questions to the maintainer and writes into the spec file what belongs to no role. It writes no code and decides nothing
@@ -53,7 +53,7 @@ in the artifact, and the roles read it in `docs/prototype/`.
 open questions word for word, what it did not check, and its duration and tokens (from the end of the call). Go on only
 when the maintainer says so.
 
-1. **`spec`** with the task (the section or row of `docs/tasks.md`, the issue text, the rule id). Put its open
+1. **`spec`** with the task (the issue text, the rule id). Put its open
    questions to the maintainer word for word, each with the options and the recommendation of the spec.
 2. **The maintainer's answers:** call `spec` again with the answers word for word – it writes them under its questions
    and carries them into the contract. Continue its run with the client's follow-up mechanism when possible (Claude
@@ -81,8 +81,7 @@ Left out – the task has no portal part (section 1, Scope: "Portal: no change")
 session, 28.11.2026).
 ```
 
-Without a portal part `verify` is left out as well. Without a portal part the backend role deletes the finished task
-in `docs/tasks.md`, otherwise the portal role does.
+Without a portal part `verify` is left out as well.
 
 ### A role stops with a question
 
@@ -106,7 +105,7 @@ questions" in its section and stops. Put it to the maintainer word for word, wri
 3. **You set the state of each finding** under it: `State: fixed (role portal, called again, <date> –
    "Fix after the review" in section 3)`, or `State: not fixed – <the decision>`.
 
-What no role owns – a change to a skill, a row in `docs/tasks.md` the maintainer asks for – you do only on the
+What no role owns – a change to a skill, an issue the maintainer asks for – you do only on the
 maintainer's word, and note it under the finding. A fix that changes what the user sees is shown to the maintainer;
 whether `verify` looks again is their call.
 

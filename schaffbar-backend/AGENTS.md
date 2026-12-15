@@ -150,6 +150,5 @@ them with `mvn -q spotless:apply`, the rest of the style is not checked.
    use case, event or aggregate is added.
 3. Portal impact named: API change → portal `shared/api`; rule the portal checked so far → it may drop a pure
    pre-check (skill `business-rule`).
-4. A finished task deleted from `../docs/tasks.md`, a decision with its date where `../AGENTS.md` ("Decisions")
-   puts it; nothing committed (`../AGENTS.md`).
+4. A decision with its date where `../AGENTS.md` ("Decisions") puts it; nothing committed (`../AGENTS.md`).
 5. The report says what was tested, what needs a restart or a migration, and what was not checked.

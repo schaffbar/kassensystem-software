@@ -13,7 +13,7 @@ Staff run it at the counter with the portal.
 | `infrastructure/` | `docker-compose.yml`, the database init and the Shelly mock for local development (`shelly-mock/`, profile `dev`) |
 | `.agents/skills/` | all skills: `backend-*` and `portal-*` for one part, across both `business-rule` (one rule from the README to the portal) and `pipeline` (how the main session runs a task through the roles); `prototype-sync` (the prototype and its artifact); `github-issue` (an issue from the template to ready); `angular-*` installed from outside (`skills-lock.json`) |
 | `.agents/roles/` | the roles of the agent pipeline – `spec`, `implement-backend`, `implement-portal`, `verify`, `review` (skill `pipeline`); they hand over through `docs/specs/<name>.md` |
-| `docs/` | `tasks.md` (open tasks in their order, what the portal still needs from the backend), `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/template.md`, deleted after the merge), `prototype/` (the design of the portal, one artboard per page and dialog, synced with its Claude artifact by the skill `prototype-sync`), setup notes (`playwright-wsl.md`, `github-cli-wsl.md`, …) |
+| `docs/` | `adr/` (architecture decisions), `specs/` (the handover file of a task in the agent pipeline, from `specs/template.md`, deleted after the merge), `prototype/` (the design of the portal, one artboard per page and dialog, synced with its Claude artifact by the skill `prototype-sync`), setup notes (`playwright-wsl.md`, `github-cli-wsl.md`, …) |
 | `TODO.md` | loose tasks and ideas of the maintainer |
 | `deployment.md` | deployment on the workshop server |
 
@@ -29,9 +29,9 @@ relevant files in `.agents/` explicitly; do not assume unavailable tools or suba
 - Code, identifiers, code comments, `AGENTS.md`, skills, the aggregate READMEs and the technical docs – the specs in
   `docs/specs/`, the ADRs in `docs/adr/`, the setup notes in `docs/` (`playwright-wsl.md`, `github-cli-wsl.md`, …):
   English.
-- File and folder names: English, also where the content is German (`docs/tasks.md`).
+- File and folder names: English, also where the content is German (`TODO.md`).
 - The UI is German (English as second language in `schaffbar-portal/public/i18n/`), so are the texts of the prototype in
-  `docs/prototype/`; `docs/tasks.md` and `TODO.md` are German (both to be replaced by GitHub issues).
+  `docs/prototype/`; `TODO.md` is German (to be replaced by GitHub issues).
 - Answer in the language of the request.
 
 ## Glossary
@@ -70,9 +70,8 @@ The UI speaks German, the code English – and not always word for word.
 ## Open tasks
 
 - New tasks are GitHub issues of `schaffbar/kassensystem-software`, in German, from the templates in
-  `.github/ISSUE_TEMPLATE/` (`bug.md`, `feature.md`); `docs/tasks.md` and `TODO.md` move there step by step. Until
-  then the rest of the open tasks and their order: `docs/tasks.md` – a finished task is deleted there, git keeps the
-  history; a decision made on the way goes where "Decisions" says.
+  `.github/ISSUE_TEMPLATE/` (`bug.md`, `feature.md`); `TODO.md` moves there step by step. An issue is closed when its
+  change is merged; a decision made on the way goes where "Decisions" says.
 - Labels of an issue: the part (`portal`, `backend`, `prototype`), the feature (`dashboard`, `user`, `tool`,
   `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`, `enhancement`, `question`), the priority
   (`prio: high` – disturbs the work at the counter or gives wrong data, next in line; `prio: medium` – planned, no

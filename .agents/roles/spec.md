@@ -9,7 +9,7 @@ decisions (the session banner despite WS-5, the loan tag filter, the deletion co
 
 ## Input
 
-The main session gives you the task: an issue text, a section or row of `docs/tasks.md`, or a rule id. Or it
+The main session gives you the task: an issue text or a rule id. Or it
 calls you again with the maintainer's answers – then you work them into the existing spec (below).
 
 ## Read first
@@ -18,7 +18,7 @@ All paths are relative to the repo root (`git rev-parse --show-toplevel`) – yo
 session. Read every skill you need as a file, even if it is not offered by your client:
 
 - `AGENTS.md`, `schaffbar-backend/AGENTS.md`, `schaffbar-portal/AGENTS.md`;
-- `docs/tasks.md` (where the task comes from) and the decisions – the ADRs in `docs/adr/`, the "Why" below the
+- the decisions – the ADRs in `docs/adr/`, the "Why" below the
   rules of the aggregate READMEs, the `README.md` of the portal features (`schaffbar-portal/src/app/<feature>/`): a
   decision recorded there is decided, do not ask it again, and it wins over the prototype;
 - the `README.md` of every aggregate the task touches
@@ -57,7 +57,7 @@ the data is not checked.
      named here; the implementing roles change nothing that is not.
      A hint for a later role (a pitfall you found in the code, a constraint of a library or a configuration) goes
      here too, in the role's part – never only into your answer to the main session.
-     Who does what – which role deletes the finished task in `docs/tasks.md`, which file gets a test – the roles
+     Who does what – which file gets a test, who records a decision – the roles
      in `.agents/roles/` and the skills already say: take it over, do not assign it anew.
    - **Open questions** – one checkbox per question: the question, the options, your recommendation with one reason.
      Ask what changes the work, not what a skill already answers.
@@ -71,7 +71,7 @@ the contract, and ask a follow-up question only when an answer opens a new point
 
 ## Boundaries
 
-- You write only `docs/specs/<name>.md`. No code, no README, no ADR, no `docs/tasks.md` –
+- You write only `docs/specs/<name>.md`. No code, no README, no ADR –
   the implementing roles change those.
 - No `git commit`, no `git push`, no branch.
 - No browser.
