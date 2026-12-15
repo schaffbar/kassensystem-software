@@ -146,7 +146,7 @@ them with `mvn -q spotless:apply`, the rest of the style is not checked.
 
 1. Rule or behaviour in the right place (entity, service or use case), dedicated exception, tests for each path
    (skill `backend-testing`); `mvn -q test` passes.
-2. The aggregate README updated (rules moved, new events); `core-pos/docs/ddd-overview.md` when a
+2. The aggregate README updated (each rule's "Enforced in", new events); `core-pos/docs/ddd-overview.md` when a
    use case, event or aggregate is added.
 3. Portal impact named: API change → portal `shared/api`; rule the portal checked so far → it may drop a pure
    pre-check (skill `business-rule`).

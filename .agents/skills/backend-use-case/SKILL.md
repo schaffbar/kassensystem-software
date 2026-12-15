@@ -148,7 +148,7 @@ public class RfidReaderChangeType {
 - **A use case that only forwards** (`RfidReaderCreate`, `ToolUpdate`) is written anyway – one class per change, so
   every controller looks the same. It has one path and no test of its own.
 - A rule a use case enforces is an entry in the README of the aggregate it belongs to, "Enforced in"
-  `` `RfidReaderChangeType` use case ``; implementing an open rule moves it from "Open Rules" to "Business Rules".
+  `` `RfidReaderChangeType` use case ``; implementing a rule turns its "Not enforced yet" into "Enforced in".
 - **A value "until now"** (a cutoff, a point in time to compare with) is a parameter of `process`, `@NotNull
   Instant` – the caller computes it once, so a test can pass a fixed one instead of the clock
   (`RfidTagAssignmentCancelExpired.process(Instant requestedBefore)`).

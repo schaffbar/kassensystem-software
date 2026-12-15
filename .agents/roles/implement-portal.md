@@ -41,7 +41,7 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 - Specs for the changed model, store and components (skill `portal-testing`); then `npm run check` – lint, Prettier,
   types of the specs, all tests, build. A file you changed with a script is formatted with `npx prettier --write`.
 - Docs of the portal part: a decision about the portal behaviour in the feature's `README.md` with its date, a rule the
-  portal checks for the backend in the aggregate's README ("Enforced only in the portal").
+  portal checks for the backend in the aggregate's README ("Enforced only in the portal: <function>").
 
 ## Portal report
 

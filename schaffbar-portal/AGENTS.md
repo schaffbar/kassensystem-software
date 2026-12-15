@@ -90,6 +90,6 @@ or to several skills.
 3. A UI change is looked at on the desktop without writing to the database (skill `portal-verify-ui`).
 4. Decisions with their date in the feature's `README.md` (`src/app/<feature>/README.md`; `../AGENTS.md`,
    "Decisions"); a rule the portal checks for the backend in the aggregate's `README.md` ("Enforced only in the
-   portal"); a backend gap found on the way named in the report – the maintainer files it as an issue.
+   portal: <function>"); a backend gap found on the way named in the report – the maintainer files it as an issue.
 5. Nothing committed (`../AGENTS.md`).
 6. The report says what was checked and what was not.

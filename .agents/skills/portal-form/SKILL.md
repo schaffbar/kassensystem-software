@@ -85,8 +85,8 @@ protected readonly toolForm = form(this.model, (schema) => {
   (`existingTools: Signal<ExistingToolViewModel[]>`), in a card as an input; never from a store. As a signal the
   check runs again when the list changes while the form is open.
 - The portal's validation helps before saving; the backend checks the rule as well (`ToolNameAlreadyUsedException`).
-  A rule the portal checks **only** for the backend belongs in the aggregate's `README.md`, "Enforced only in the
-  portal" (skill `business-rule`).
+  A rule the portal checks **only** for the backend has its entry in the aggregate's `README.md` with "Enforced only
+  in the portal: <function>" (skill `business-rule`).
 
 ## Template
 

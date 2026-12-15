@@ -58,7 +58,7 @@ In this order, with the skills of the backend; run from `schaffbar-backend/core-
 1. **README entry** in "Business Rules / Invariants" of the aggregate – `- **R-6** – <rule>`, below it
    `  - Enforced in: <class>` (skill `backend-aggregate`, "README"): the class that checks it
    (`RfidReaderService.updateRfidReader()`, `` `RfidReaderDelete` use case ``) with exception and status.
-   A rule that was in "Open Rules" ("Enforced only in the portal", "Planned") moves out of there in the same change.
+   A rule that said "Not enforced yet" or "Enforced only in the portal" gets its "Enforced in" in the same change.
 2. **The exception** in `shared/exception/` (skill `backend-aggregate`, "Where a rule lives"): extends
    `BusinessRuleViolationException`, `public static final String CODE` in UPPER_SNAKE_CASE, English message with the
    ids, static factories for variants. An existing exception whose code and portal text fit is used instead.
@@ -102,8 +102,8 @@ In this order, with the skills of the portal; run from `schaffbar-portal/`.
 
 ## 4. Docs
 
-- The aggregate `README.md` – the rule's entry (backend, step 1); a rule the portal checks for the backend stays in
-  "Enforced only in the portal" until the backend enforces it.
+- The aggregate `README.md` – the rule's entry (backend, step 1); a rule the portal checks for the backend says
+  "Enforced only in the portal: <function>" until the backend enforces it.
 - A decision of the contract that is not obvious from the code, with its date, where `AGENTS.md` ("Decisions") puts
   it: the portal behaviour in the feature's `README.md`, an exception or an accepted risk as "Why" below the rule.
 
@@ -123,7 +123,7 @@ The same places, from the README on:
 ## Checklist
 
 - [ ] Contract written down, open points asked – not guessed.
-- [ ] README entry with id and "Enforced in"; moved out of "Open Rules".
+- [ ] README entry with id and "Enforced in" (no "Not enforced yet" left).
 - [ ] Exception with `CODE` (or an existing one), the check as `ensure…` with the rule id, in its place.
 - [ ] API change of the contract: controller, `…ApiModel`, Bruno request, portal schema and mapper.
 - [ ] Backend tests: allowed + each rejection on its level, acceptance test if it reads the database, controller

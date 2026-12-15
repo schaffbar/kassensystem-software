@@ -131,8 +131,8 @@ backend README (`T-17, only in the portal`). The store uses it in `withComputed`
 `toolsWithoutHardware`), the page passes the result on. Components never decide a rule (skill `portal-component`). Each
 rule gets a spec in `<entity>.model.spec.ts`.
 
-When the portal checks a rule the backend does not enforce yet, it goes into the aggregate's `README.md`, section
-"Enforced only in the portal".
+When the portal checks a rule the backend does not enforce yet, its entry in the aggregate's `README.md` says
+"Enforced only in the portal: <function>".
 
 ### Commands
 

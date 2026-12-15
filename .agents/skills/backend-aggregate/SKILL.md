@@ -561,16 +561,21 @@ public class ToolId implements ValueObject<ToolId> {
 ## README
 
 Each aggregate has a `README.md`: aggregate root and identity, attributes (field, type, constraints), enums, commands,
-**Business Rules / Invariants**, **Open Rules** (enforced only in the portal / planned) and **Domain Events**. Changed
-together with the code: a new rule, event or field is a new entry; implementing an open rule moves it to "Business
-Rules".
+**Business Rules / Invariants** and **Domain Events**. Changed together with the code: a new rule, event or field is a
+new entry.
 
-- **Rules are a list**, one entry per rule – the id, the rule as one English sentence, and below it where it is
-  enforced (an open rule: its status). A changed rule changes only its entry; lines wrap at 120 like the code:
+- **Rules are a list**, one entry per rule – the id, the rule as one English sentence, and below it one line that says
+  whether it holds: `Enforced in:` the class that checks it; `Enforced only in the portal:` the function there, as
+  long as the backend does not check it; `Not enforced yet: issue #<n>` and what is missing. A rule is part of the
+  domain whether it is built or not – there is no separate list of open rules; the issue tracks the work (decided
+  2026-12-15). Implementing it changes only that line. A changed rule changes only its entry; lines wrap at 120 like
+  the code:
 
   ```markdown
   - **T-17** – A tool cannot be deleted while it is in use – the usage of the person at the tool would never end
     - Enforced in: `ToolDelete` use case (`ToolInUseException`, `409`)
+  - **TC-6** – The date of the certification can be set when certifying (default today)
+    - Not enforced yet: issue #22 – `certifiedAt` is always the current time; `ToolCertificationCreate` takes no date
   ```
 
 - **A decision behind a rule** that the rule does not say – an accepted risk, a path chosen over another, a value

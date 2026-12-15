@@ -47,7 +47,7 @@ The main session names the spec, `docs/specs/<name>.md`. Stop and say why when:
 - A test that fails for a reason outside your change is reported with its message, not fixed in passing. Known:
   "Billable duration must not be negative" after a backwards jump of the clock in the log (WSL) – an environment
   issue the maintainer is watching.
-- Docs of the backend part: the aggregate `README.md` (rule moved out of "Open Rules"), `core-pos/docs/ddd-overview.md`
+- Docs of the backend part: the aggregate `README.md` (the rule's "Enforced in"), `core-pos/docs/ddd-overview.md`
   when a use case, event or aggregate is added, the Bruno request (`core-pos/api/`) for a
   changed or new endpoint, a backend decision from the spec where `AGENTS.md` ("Decisions") puts it – mostly a "Why"
   below its rule, an ADR only when the spec says so.
