@@ -13,7 +13,7 @@ on the task's branch and is deleted after the merge.
 - The comments of this template may stay.
 -->
 
-- **Source:** {issue, section in docs/tasks.md, artboard of the prototype}
+- **Source:** {issue #n, artboard of the prototype}
 - **Branch:** {name}
 - **State:** spec – waiting for release | released | backend done | portal done | checked | review done
 
@@ -42,7 +42,7 @@ portal behaviour, devices. Every row decided or an open question below.
 
 ### Scope
 
-<!-- What backend, portal and docs change (classes, pages, README, ADR, tasks.md) – and what explicitly does not
+<!-- What backend, portal and docs change (classes, pages, README, ADR) – and what explicitly does not
 belong to it. -->
 
 ### Open questions
