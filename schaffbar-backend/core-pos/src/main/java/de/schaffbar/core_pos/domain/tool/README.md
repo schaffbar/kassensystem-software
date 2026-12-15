@@ -85,22 +85,6 @@
     address is missing, otherwise the path and the commands of the `WlanRelaisType`; creating or editing a tool does not
     require one yet
 
-## Open Rules
-
-Rules the portal already follows or the UI redesign plans, but the backend does not enforce yet. When one is
-implemented, move it to "Business Rules / Invariants".
-
-### Enforced only in the portal
-
-None.
-
-### Planned (not implemented yet)
-
-- **T-18** – Removing the WLAN relais can switch it off first ("Relais vorher ausschalten", on by default)
-  - Status: New option for clearing the WLAN relais. The portal only asks for confirmation
-- **T-19** – Test the connection to the WLAN relais ("Verbindung testen")
-  - Status: New endpoint
-
 ## Domain Events
 
 | Event | Payload |

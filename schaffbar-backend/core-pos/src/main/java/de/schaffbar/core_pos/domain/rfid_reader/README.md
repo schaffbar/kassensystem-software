@@ -65,19 +65,6 @@
   - Enforced in: `DeviceController` – `/device/init` creates it via `RfidReaderCreate` and answers `STATE: ERROR`
     "Lesegerät ohne Typ"
 
-## Open Rules
-
-Rules the portal already follows or the UI redesign plans, but the backend does not enforce yet. When one is
-implemented, move it to "Business Rules / Invariants".
-
-### Enforced only in the portal
-
-None.
-
-### Planned (not implemented yet)
-
-None.
-
 ## Domain Events
 
 | Event | Payload |

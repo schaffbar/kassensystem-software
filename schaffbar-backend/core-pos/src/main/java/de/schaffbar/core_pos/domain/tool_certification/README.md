@@ -45,6 +45,10 @@
     (`404`), then TC-8, TC-5, TC-1, TC-2 (`409`)
 - **TC-5** – Instructors of a tool are not certified for it – they need no certification
   - Enforced in: `ToolCertificationCreate` — `CustomerIsInstructorException` (409)
+- **TC-6** – The date of the certification can be set when certifying (default today)
+  - Not enforced yet: issue #22 – `certifiedAt` is always the current time; `ToolCertificationCreate` takes no date
+- **TC-7** – A reason when pausing (optional) and revoking (required)
+  - Not enforced yet: issue #23 – no field yet
 - **TC-8** – Only an instructor of the tool certifies customers for it
   - Enforced in: `ToolCertificationCreate` — `CustomerNotInstructorException` (409)
 - **TC-9** – `certifiedBy` can name a customer who was deleted – the certification stays valid; whoever shows its
@@ -53,22 +57,6 @@
 
 A certification that does not exist answers `404` (`ResourceNotFoundException.toolCertification(customerId, toolId)`)
 when it is paused, reactivated, revoked or deleted.
-
-## Open Rules
-
-Rules the portal already follows or the UI redesign plans, but the backend does not enforce yet. When one is
-implemented, move it to "Business Rules / Invariants".
-
-### Enforced only in the portal
-
-None.
-
-### Planned (not implemented yet)
-
-- **TC-6** – The date of the certification can be set when certifying (default today)
-  - Status: `certifiedAt` is always the current time; `ToolCertificationCreate` takes no date
-- **TC-7** – A reason when pausing (optional) and revoking (required)
-  - Status: No field yet
 
 ## Domain Events
 

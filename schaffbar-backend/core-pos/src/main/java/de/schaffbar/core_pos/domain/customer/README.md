@@ -74,13 +74,6 @@ C-13 was part of C-11 until 2026-11-24.
 C-6 to C-8 were enforced only in the portal until 2026-11-17. They check new and changed data; existing rows that
 violate them stay until they are edited.
 
-## Open Rules
-
-Rules the portal already follows or the UI redesign plans, but the backend does not enforce yet. When one is
-implemented, move it to "Business Rules / Invariants".
-
-None.
-
 ## Domain Events
 
 | Event | Payload |

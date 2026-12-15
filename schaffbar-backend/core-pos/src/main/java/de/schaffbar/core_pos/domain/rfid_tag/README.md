@@ -30,19 +30,11 @@ No command records – both changes take only the id:
   - Enforced in: `RfidTag.of()` sets `active = true`
 - **RT-3** – An assigned RFID tag cannot be deleted – it must be unassigned first
   - Enforced in: `RfidTagDelete` use case (`RfidTagAssignedToCustomerException`, `409`)
+- **RT-4** – A tag can be deactivated (lost) and reactivated; a deactivated tag cannot be assigned and unlocks nothing
+  - Not enforced yet: issue #24 – `active` exists, but there is no endpoint, and `RfidTagAssignmentAssignRfidTag`,
+    `WorkshopUsageStart`, `ToolUsageStart` do not check it
 - **RT-5** – A tag (hardware id) is registered only once
   - Enforced in: `RfidTagService.createRfidTag()` (`RfidTagAlreadyRegisteredException`, `409`)
-
-## Open Rules
-
-Rules the portal already follows or the UI redesign plans, but the backend does not enforce yet. When one is
-implemented, move it to "Business Rules / Invariants".
-
-### Planned (not implemented yet)
-
-- **RT-4** – A tag can be deactivated (lost) and reactivated; a deactivated tag cannot be assigned and unlocks nothing
-  - Status: `active` exists, but there is no endpoint, and `RfidTagAssignmentAssignRfidTag`, `WorkshopUsageStart`,
-    `ToolUsageStart` do not check it
 
 ## Domain Events
 

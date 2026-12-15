@@ -77,6 +77,8 @@ No command records – each change takes one or two values:
   - Enforced in: `RfidTagAssignmentRequest` use case (`404`)
 - **TA-8** – RFID tag must exist before it can be assigned
   - Enforced in: `RfidTagAssignmentAssignRfidTag` use case (`404`)
+- **TA-9** – Unassigning can deactivate the tag at the same time (lost tag) instead of releasing it
+  - Not enforced yet: issue #24 – a new option for unassigning; needs RT-4 in `RfidTag`
 - **TA-10** – A waiting request (`WAITING_FOR_ASSIGNMENT`) can be cancelled – it is deleted without history
   - Enforced in: `RfidTagAssignmentService.cancelRfidTagAssignment()` finds the waiting request
     (`NoRfidTagAssignmentWaitingException`, `409`), used by `RfidTagAssignmentCancel`
@@ -102,16 +104,6 @@ No command records – each change takes one or two values:
     failed assignment shows "Unerwarteter Fehler" at the counter – accepted like two requests at the same time (WU-1).
     Closing the dialog in the portal does not cancel. Decided 2026-11-28 (10 minutes first, 3 minutes the same day);
     the job: ADR 0006
-
-## Open Rules
-
-Rules the portal already follows or the UI redesign plans, but the backend does not enforce yet. When one is
-implemented, move it to "Business Rules / Invariants".
-
-### Planned (not implemented yet)
-
-- **TA-9** – Unassigning can deactivate the tag at the same time (lost tag) instead of releasing it
-  - Status: New option for unassigning; needs RT-4 in `RfidTag`
 
 ## Domain Events
 
