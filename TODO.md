@@ -6,7 +6,3 @@
       nicht mehr aus der Zeitzone des Servers.
 - [ ] Fehlermeldungen gegen das echte Backend: eine Aktion, die das Backend ablehnt, zeigt im Portal den übersetzten
       Text des Codes, nicht die allgemeine Meldung „Speichern fehlgeschlagen“.
-
-## TODO
-
-- [PostgreSql] init.sql Add NOT NULL constraints to customer
