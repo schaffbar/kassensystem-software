@@ -72,11 +72,11 @@ The UI speaks German, the code English – and not always word for word.
 - New tasks are GitHub issues of `schaffbar/kassensystem-software`, in German, from the templates in
   `.github/ISSUE_TEMPLATE/` (`bug.md`, `feature.md`); `TODO.md` moves there step by step. An issue is closed when its
   change is merged; a decision made on the way goes where "Decisions" says.
-- Labels of an issue: the part (`portal`, `backend`, `prototype`), the feature (`dashboard`, `user`, `tool`,
-  `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`, `enhancement`, `question`), the priority
-  (`prio: high` – disturbs the work at the counter or gives wrong data, next in line; `prio: medium` – planned, no
-  hurry; `prio: low` – nice to have), and `screenshots` while it still needs images – and a design – from the
-  prototype.
+- Labels of an issue: the part (`portal`, `backend`, `prototype`, `production` – the server of the workshop), the
+  feature (`dashboard`, `user`, `tool`, `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`,
+  `enhancement`, `question`), the priority (`prio: high` – disturbs the work at the counter or gives wrong data, next
+  in line; `prio: medium` – planned, no hurry; `prio: low` – nice to have), and `screenshots` while it still needs
+  images – and a design – from the prototype.
 - An issue is ready (Definition of Ready) when a visible bug has a screenshot of today ("Aktuell") and a bug or a
   feature with a design has a screenshot of the prototype ("Erwartet" / "Wie es aussehen soll", artboard and Tweak
   named), and a feature's open questions are answered; screenshots show no real personal data – the repository is

@@ -12,7 +12,7 @@ Bereit (Definition of Ready, AGENTS.md "Open tasks"):
   hat bis dahin das Label screenshots (Skill github-issue)
 - Ohne Entwurf: "Erwartet" in Worten statt des Platzhalters, ohne Label screenshots.
 - Screenshots ohne echte Personendaten (Namen, Geburtsdaten, Tag-IDs) – das Repository ist öffentlich
-Labels: Teil (portal, backend, prototype), Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global,
+Labels: Teil (portal, backend, prototype, production), Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global,
 Priorität (prio: high, prio: medium, prio: low), screenshots, wenn Bilder aus dem Prototyp fehlen.
 -->
 
