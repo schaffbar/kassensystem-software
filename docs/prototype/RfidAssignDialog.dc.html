@@ -74,7 +74,7 @@
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Max Schulz"},"replacing":{"editor":"boolean","default":false},"startStep":{"editor":"enum","options":["choose","requesting","wait","done"],"default":"choose"},"kind":{"editor":"enum","options":["temporary","fixed"],"default":"temporary","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":560,"height":600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Anna Becker"},"replacing":{"editor":"boolean","default":false},"startStep":{"editor":"enum","options":["choose","requesting","wait","done"],"default":"choose"},"kind":{"editor":"enum","options":["auto","temporary","fixed"],"default":"auto","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":560,"height":600}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -91,10 +91,10 @@ class Component extends DCLogic {
     const stepProp = this.props.startStep ?? 'choose';
     const step = this.state.step && this.state.stepFor === stepProp ? this.state.step : stepProp;
     const setStep = (s) => this.setState({ step: s, stepFor: stepProp });
-    // without the Tweak (opened from the detail page): replacing suggests a fixed tag
-    const kindProp = this.props.kind ?? (replacing ? 'fixed' : 'temporary');
+    // without the Tweak or with "auto" (opened from the detail page): replacing suggests a fixed tag
+    const kindProp = this.props.kind && this.props.kind !== 'auto' ? this.props.kind : (replacing ? 'fixed' : 'temporary');
     const kind = this.state.kind && this.state.kindFor === kindProp ? this.state.kind : kindProp;
-    const userName = this.props.userName ?? 'Max Schulz';
+    const userName = this.props.userName ?? 'Anna Becker';
     const kinds = [
       { id: 'temporary', label: 'Leihtag', desc: 'Nur für diesen Besuch. Wird beim Gehen an der Theke zurückgegeben.' },
       { id: 'fixed', label: 'Fester Tag', desc: 'Gehört der Person dauerhaft, z. B. für Vereinsmitglieder und Stammgäste.' }

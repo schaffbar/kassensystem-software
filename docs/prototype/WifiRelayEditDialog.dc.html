@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dialog WLAN-Relais anlegen / bearbeiten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.spin{animation:spin .9s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</helmet>
+<div role="dialog" aria-modal="true" aria-labelledby="we-title" style="width: 100%; max-width: 600px; box-sizing: border-box; border-radius: 16px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); border: 1px solid var(--border, #DFE4EB); box-shadow: 0 24px 64px rgba(7,16,33,.28); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid var(--border, #DFE4EB)">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="we-title" style="margin: 0; font-size: 20px; font-weight: 700">{{title}}</h2>
+      <span style="color: var(--text-3, #5F6B7D)">{{subtitle}}</span>
+    </div>
+    <button type="button" onClick="{{close}}" aria-label="Dialog schließen" style="flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text-3, #5F6B7D); cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+  </header>
+
+  <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Typ</span>
+        <select value="{{type}}" onChange="{{setType}}" style="min-height: 44px; padding: 0 10px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-size: 14px; font-weight: 400">
+          <option value="SHELLY_1">Shelly 1</option>
+          <option value="SHELLY_2">Shelly 2</option>
+          <option value="SHELLY_PRO">Shelly Pro</option>
+        </select>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>IP-Adresse</span>
+        <input type="text" inputmode="decimal" value="{{ip}}" onChange="{{setIp}}" placeholder="192.168.10.42" spellcheck="false" aria-invalid="{{ipInvalid}}" aria-describedby="we-ip-msg" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: {{ipBorder}}; border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px">
+      </label>
+    </div>
+    <sc-if value="{{ipErr}}" hint-placeholder-val="{{false}}">
+      <span id="we-ip-msg" role="alert" style="margin-top: -10px; color: var(--danger, #C23A12); font-weight: 500; font-size: 13px">{{ipMsg}}</span>
+    </sc-if>
+
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Socket-Name <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">(optional)</span></span>
+      <input type="text" value="{{socket}}" onChange="{{setSocket}}" placeholder="z. B. relay-laser" spellcheck="false" style="min-height: 44px; padding: 0 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border, #DFE4EB); border-radius: 10px; background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px">
+      <span style="font-weight: 400; color: var(--text-3, #5F6B7D)">Freier Text, z. B. wie die Steckdose am Werkzeug beschriftet ist.</span>
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)">Befehle (aus dem Typ)</span>
+      <code style="display: block; padding: 12px; border-radius: 10px; background: var(--surface-2, #EEF1F5); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.7; color: var(--text-2, #4A5568); white-space: pre-wrap; word-break: break-all">{{commands}}</code>
+    </div>
+
+    <sc-if value="{{hasTool}}" hint-placeholder-val="{{true}}">
+      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft, #E5F0FD); color: var(--text, #0B1526)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px; color: var(--info, #1A5FB4)"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg><span>Zugeordnet zu „{{toolName}}“. Die Schaltbox holt geänderte Befehle erst bei ihrem nächsten Start – danach die Schaltbox neu starten.</span></div>
+    </sc-if>
+    <sc-if value="{{isNew}}" hint-placeholder-val="{{false}}">
+      <span style="color: var(--text-3, #5F6B7D); font-size: 13px">Danach beim Werkzeug im Tab „Hardware“ zuordnen.</span>
+    </sc-if>
+
+    <sc-if value="{{failed}}" hint-placeholder-val="{{false}}">
+    <div role="alert" style="display: flex; gap: 12px; padding: 14px; border-radius: 12px; background: var(--danger-soft, #FDEBE5); color: var(--danger, #C23A12)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 1px"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">Speichern hat nicht geklappt</span><span style="color: var(--text-2, #4A5568)">Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen.</span></span>
+    </div>
+    </sc-if>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border, #DFE4EB)">
+    <span role="status" style="margin-right: auto; font-size: 13px; color: var(--text-3, #5F6B7D)">{{statusText}}</span>
+    <button type="button" onClick="{{close}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border, #DFE4EB); background: var(--surface, #FFFFFF); color: var(--text, #0B1526); font: inherit; font-weight: 600; cursor: pointer">Abbrechen</button>
+    <button type="button" onClick="{{save}}" disabled="{{blocked}}" aria-busy="{{busy}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent, #8CC80C); color: var(--on-accent, #071021); font: inherit; font-weight: 600; cursor: pointer; opacity: {{btnOpacity}}">
+      <sc-if value="{{saving}}" hint-placeholder-val="{{false}}"><svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg></sc-if>
+      <span>{{saveLabel}}</span>
+    </button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;new&quot;,&quot;edit&quot;],&quot;default&quot;:&quot;edit&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;confirm&quot;,&quot;saving&quot;,&quot;error&quot;,&quot;ipTaken&quot;],&quot;default&quot;:&quot;confirm&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;relayType&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;SHELLY_1&quot;,&quot;SHELLY_2&quot;,&quot;SHELLY_PRO&quot;],&quot;default&quot;:&quot;SHELLY_PRO&quot;},&quot;ip&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;192.168.10.42&quot;},&quot;socket&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;relay-laser&quot;},&quot;toolName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Lasercutter&quot;},&quot;onClose&quot;:{&quot;editor&quot;:null},&quot;$preview&quot;:{&quot;width&quot;:600,&quot;height&quot;:620}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: null, phaseFor: null };
+    this.reset(props);
+  }
+  // the Tweaks "mode" and "state" set the starting values on the canvas; a page passes its own relay
+  reset(props) {
+    const mode = props.mode ?? 'edit';
+    const st = props.state ?? 'confirm';
+    this.resetFor = mode + '|' + st;
+    const isNew = mode === 'new';
+    this.initial = isNew
+      ? { type: 'SHELLY_PRO', ip: '', socket: '' }
+      : { type: props.relayType ?? 'SHELLY_PRO', ip: props.ip ?? '192.168.10.42', socket: props.socket ?? 'relay-laser' };
+    // ipTaken: the field holds the IP address of the relay at the Formatkreissäge (T-4)
+    const start = st === 'ipTaken'
+      ? { ...this.initial, ip: '192.168.10.31', socket: isNew ? 'relay-07' : this.initial.socket }
+      : { ...this.initial };
+    this.state = { ...this.state, ...start };
+  }
+  renderVals() {
+    const mode = this.props.mode ?? 'edit';
+    const stateProp = this.props.state ?? 'confirm';
+    if (mode + '|' + stateProp !== this.resetFor) this.reset(this.props);
+    const isNew = mode === 'new';
+    const s = this.state;
+    // a click plays "saving", then closes – until a Tweak changes
+    const phase = this.state.phaseFor === this.resetFor ? this.state.phase : null;
+    const state = phase || stateProp;
+    const saving = state === 'saving';
+    // IP addresses in use by other relays (T-4: one IP address, one relay)
+    const taken = { '192.168.10.31': 'Formatkreissäge', '192.168.10.32': 'Abricht- und Dickenhobel', '192.168.10.33': 'Bandsäge', '192.168.10.44': 'CNC-Fräse', '192.168.10.60': '' };
+    if (isNew) taken['192.168.10.42'] = 'Lasercutter';
+    const ipTrim = s.ip.trim();
+    const takenBy = Object.prototype.hasOwnProperty.call(taken, ipTrim) ? taken[ipTrim] : null;
+    const format = ipTrim === '' || /^(\d{1,3}\.){3}\d{1,3}$/.test(ipTrim);
+    const ipErr = takenBy !== null || !format;
+    const ipMsg = !format
+      ? 'Bitte eine IP-Adresse wie 192.168.10.42 eingeben.'
+      : takenBy
+      ? 'Diese IP-Adresse hat schon das WLAN-Relais der ' + takenBy + '. Jede IP-Adresse gehört zu genau einem Relais.'
+      : 'Diese IP-Adresse hat schon ein anderes WLAN-Relais. Jede IP-Adresse gehört zu genau einem Relais.';
+    const ipShown = ipTrim || '<IP-Adresse>';
+    const rpc = s.type === 'SHELLY_PRO';
+    const commands = rpc
+      ? 'Ein:      http://' + ipShown + '/rpc/Switch.Set?id=0&on=true\nAus:      http://' + ipShown + '/rpc/Switch.Set?id=0&on=false'
+      : 'Ein:      http://' + ipShown + '/relay/0?turn=on\nAus:      http://' + ipShown + '/relay/0?turn=off';
+    const changed = ['type', 'ip', 'socket'].filter((k) => s[k] !== this.initial[k]).length;
+    const blocked = saving || ipErr || ipTrim === '' || (!isNew && changed === 0 && stateProp !== 'error');
+    const toolName = this.props.toolName ?? 'Lasercutter';
+    const close = () => { if (this.props.onClose) this.props.onClose(); };
+    const typeLabel = { SHELLY_1: 'Shelly 1', SHELLY_2: 'Shelly 2', SHELLY_PRO: 'Shelly Pro' };
+    return {
+      title: isNew ? 'WLAN-Relais hinzufügen' : 'WLAN-Relais bearbeiten',
+      subtitle: isNew ? 'Das Relais muss im WLAN der Werkstatt eine feste IP-Adresse haben.' : (this.initial.ip + ' · ' + typeLabel[this.initial.type]),
+      type: s.type,
+      setType: (e) => this.setState({ type: e.target.value }),
+      ip: s.ip,
+      setIp: (e) => this.setState({ ip: e.target.value }),
+      ipErr,
+      ipMsg,
+      ipInvalid: ipErr ? 'true' : 'false',
+      ipBorder: ipErr ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
+      socket: s.socket,
+      setSocket: (e) => this.setState({ socket: e.target.value }),
+      commands,
+      hasTool: !isNew && !!toolName,
+      toolName,
+      isNew,
+      failed: state === 'error',
+      saving,
+      busy: saving ? 'true' : 'false',
+      statusText: isNew ? '' : (changed === 0 ? 'Keine Änderungen' : changed === 1 ? '1 ungespeicherte Änderung' : changed + ' ungespeicherte Änderungen'),
+      blocked,
+      btnOpacity: blocked && !saving ? '0.45' : '1',
+      saveLabel: saving ? 'Wird gespeichert …' : state === 'error' ? 'Erneut versuchen' : isNew ? 'WLAN-Relais anlegen' : 'Änderungen speichern',
+      close,
+      save: () => {
+        if (blocked) return;
+        this.setState({ phase: 'saving', phaseFor: this.resetFor });
+        setTimeout(() => { this.setState({ phase: null }); close(); }, 1200);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

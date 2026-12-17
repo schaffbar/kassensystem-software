@@ -5,7 +5,7 @@ prototype (ADR [0010](../adr/0010-prototype-in-the-repository.md)); the Claude a
 <https://claude.ai/artifact/MUj2FTVMMR2MEUWdbJ5vEM> shows them as a clickable canvas (Play, Tweaks) to whoever it is
 shared with. Both are kept equal with the skill `prototype-sync`.
 
-**Synced with the artifact:** version `1797273536-3d98`, 14.12.2026 – the files as they were then: `sync.sha256`
+**Synced with the artifact:** version `1797497440-0894`, 17.12.2026 – the files as they were then: `sync.sha256`
 
 ## Files
 
@@ -23,6 +23,7 @@ shared with. Both are kept equal with the skill `prototype-sync`.
 | Werkzeuge (tools) | `ToolList`, `ToolRowMenu`, `ToolNewDialog`, `ToolDetail`, `ToolEditDialog`, `ToolDeleteDialog`, `CertBatchDialog`, `InstructorAddDialog`, `InstructorRemoveDialog`, `ReaderUnlinkDialog`, `RelayRemoveDialog`, `ToolManualStartDialog`, `ToolManualStopDialog` |
 | RFID-Tags | `RfidTags`, `TagRowMenu`, `TagActionDialog` |
 | RFID-Lesegeräte | `RfidReaders`, `ReaderRowMenu`, `RfidReaderDetail`, `ReaderEditDialog`, `ReaderDeleteDialog` |
+| WLAN-Relais (wifi relays) | `WifiRelays`, `RelayRowMenu`, `WifiRelayDetail`, `WifiRelayEditDialog`, `RelaySwitchOffDialog` (`RelayRemoveDialog` from the tools) |
 | Styleguide | `Styleguide` – colors, type, components |
 
 ## Reading an artboard

@@ -51,6 +51,7 @@ button,input{font:inherit;color:inherit}
     <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
     <a class="navlink" href="RfidTags.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
     <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span></a>
+    <a class="navlink" href="WifiRelays.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.86a10 10 0 0 1 14 0"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>WLAN-Relais</a>
   </div>
   <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 12px; background: var(--nav-2)">
     <div style="display: flex; gap: 6px" role="group" aria-label="Sprache">
@@ -99,7 +100,8 @@ button,input{font:inherit;color:inherit}
       </sc-for>
     </div>
     <div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
-      <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <section style="display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
         <div style="display: flex; align-items: center; gap: 10px; padding: 16px 20px; min-height: 26px">
           <span class="skel" style="width: 150px; height: 18px"></span>
           <span class="skel" style="width: 28px; height: 22px; border-radius: 999px"></span>
@@ -112,6 +114,20 @@ button,input{font:inherit;color:inherit}
           </div>
         </sc-for>
       </section>
+      <section style="display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px">
+          <span style="display: flex; align-items: center; gap: 10px; min-height: 26px"><span class="skel" style="width: 230px; height: 18px"></span><span class="skel" style="width: 28px; height: 22px; border-radius: 999px"></span></span>
+          <span class="skel" style="width: 300px; max-width: 100%; height: 12px"></span>
+        </div>
+        <sc-for list="{{skelOpen}}" as="p" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 12px 20px; min-height: 60px; box-sizing: border-box; border-top: 1px solid var(--border)">
+            <span class="skel" style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%"></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span class="skel" style="width: {{p.name}}px; max-width: 100%; height: 14px"></span><span class="skel" style="width: {{p.meta}}px; max-width: 100%; height: 11px"></span></span>
+            <span style="flex: 0 0 auto; min-width: 92px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span class="skel" style="width: 110px; height: 14px"></span><span class="skel" style="width: 96px; height: 11px"></span></span>
+          </div>
+        </sc-for>
+      </section>
+      </div>
       <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
         <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px">
@@ -145,7 +161,7 @@ button,input{font:inherit;color:inherit}
       <a href="RfidReaderDetail.dc.html" style="font-weight: 600; min-height: 36px; display: inline-flex; align-items: center">Einrichten →</a>
     </div></sc-if>
     <sc-if value="{{attentionSeveral}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px; border-top: 1px solid var(--border)">
-      <span style="color: var(--text)"><strong>2 RFID-Lesegeräte</strong> haben noch keinen Typ und tun nichts, bis sie eingerichtet sind: 3C:71:BF:2A:91:07, 3C:71:BF:2A:91:08</span>
+      <span style="color: var(--text)"><strong>1 RFID-Lesegerät</strong> hat noch keinen Typ und tut nichts, bis es eingerichtet ist: 3C:71:BF:2A:91:07</span>
       <a href="RfidReaders.dc.html" style="font-weight: 600; min-height: 36px; display: inline-flex; align-items: center">Lesegeräte ansehen →</a>
     </div></sc-if>
     <sc-if value="{{attentionOne}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 8px 20px 14px; border-top: 1px solid var(--border)">
@@ -178,7 +194,7 @@ button,input{font:inherit;color:inherit}
     </div>
     <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
       <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">Lesegeräte online</span>
-      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">{{readersOnline}} <span style="font-size: 18px; font-weight: 500; color: var(--text-3)">/ 14</span></span>
+      <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">{{readersOnline}} <span style="font-size: 18px; font-weight: 500; color: var(--text-3)">/ 15</span></span>
       <sc-if value="{{gateOffline}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: var(--warn); font-weight: 600; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>1 offline</span></sc-if>
     </div>
   </section>
@@ -187,7 +203,8 @@ button,input{font:inherit;color:inherit}
   <sc-if value="{{loaded}}" hint-placeholder-val="{{true}}">
   <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 
-    <section aria-labelledby="present" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+    <section aria-labelledby="present" style="display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px">
         <h2 id="present" style="margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px">In der Werkstatt <span style="font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{peopleCount}}</span></h2>
       </div>
@@ -217,6 +234,36 @@ button,input{font:inherit;color:inherit}
         </a>
       </sc-for>
     </section>
+
+    <section aria-labelledby="unbilled" style="display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 20px">
+        <h2 id="unbilled" style="margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px"><span>Ausgecheckt, nicht abgerechnet</span> <span style="font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2)">{{openCount}}</span></h2>
+        <span style="font-size: 13px; color: var(--text-3)">Sitzung noch offen – Pause oder auf dem Weg zur Theke. Abgerechnet wird im Profil unter „Offene Sitzung“.</span>
+      </div>
+      <sc-if value="{{noOpen}}" hint-placeholder-val="{{false}}">
+        <div style="padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; border-top: 1px solid var(--border)">
+          <span aria-hidden="true" style="width: 48px; height: 48px; margin-bottom: 4px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></span>
+          <span style="font-size: 16px; font-weight: 700">Alle Sitzungen sind abgerechnet</span>
+          <span style="max-width: 420px; color: var(--text-2)">Wer am Ausgang auscheckt und noch nicht abgerechnet hat, erscheint hier.</span>
+        </div>
+      </sc-if>
+      <sc-for list="{{openSessions}}" as="s" hint-placeholder-count="3">
+        <a href="UserDetail.dc.html" class="row" aria-label="{{s.label}}" style="display: flex; align-items: center; gap: 14px; padding: 12px 20px; min-height: 60px; box-sizing: border-box; border-top: 1px solid var(--border)">
+          <span aria-hidden="true" style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{s.initials}}</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-weight: 600; font-size: 14px; color: var(--text)">{{s.name}}</span>
+            <span style="font-size: 13px; color: var(--text-3)">{{s.meta}}</span>
+            <sc-if value="{{s.old}}" hint-placeholder-val="{{false}}"><span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span>Sitzung von gestern</span></span></span></sc-if>
+          </span>
+          <span style="flex: 0 0 auto; min-width: 92px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums">
+            <span style="font-weight: 600; color: {{s.color}}">ausgecheckt {{s.out}}</span>
+            <span style="font-size: 12px; color: {{s.subColor}}">Sitzung seit {{s.start}}</span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-3)"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+      </sc-for>
+    </section>
+    </div>
 
     <section aria-labelledby="tools" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
       <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px">
@@ -252,7 +299,7 @@ button,input{font:inherit;color:inherit}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;attention&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;one&quot;,&quot;several&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;workshop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ALL&quot;,&quot;HOLZ&quot;,&quot;METALL&quot;,&quot;KREATIV&quot;,&quot;FABLAB&quot;],&quot;default&quot;:&quot;ALL&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;attention&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;one&quot;,&quot;several&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;workshop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;openSessions&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ALL&quot;,&quot;HOLZ&quot;,&quot;METALL&quot;,&quot;KREATIV&quot;,&quot;FABLAB&quot;],&quot;default&quot;:&quot;ALL&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -336,7 +383,26 @@ class Component extends DCLogic {
     // check-ins today: 22; whoever is inside since today is not checked out yet (Mia since yesterday)
     const insideSinceToday = people.filter((p) => !p.overnight).length;
     const gateOffline = attention !== 'none';
+    // open session (OPEN) without a running workshop usage – checked out, not billed yet; oldest checkout first,
+    // a forgotten session of an earlier day shows its dates in warn and a badge (the same list, as decided 15.12.2026)
+    // a click on a row opens the profile on the tab "Offene Sitzung" (billing happens there, not here)
+    const openSessionsProp = this.props.openSessions ?? 'several';
+    const openDefs = [
+      { initials: 'PR', name: 'Paul Richter', meta: 'Erwachsener · Vereinsmitglied', out: '22.10.26, 19:42', start: '22.10.26, 17:05', old: true },
+      { initials: 'DS', name: 'David Schwarz', meta: 'Erwachsener', out: '14:52', start: '11:20', old: false },
+      { initials: 'LN', name: 'Laura Neumann', meta: 'Erwachsener · Vereinsmitglied', out: '15:21', start: '13:02', old: false }
+    ];
+    const open = openSessionsProp === 'empty' ? [] : openDefs;
     return {
+      openCount: String(open.length),
+      noOpen: open.length === 0,
+      openSessions: open.map((s) => ({
+        ...s,
+        label: s.name + ', ausgecheckt ' + s.out + ', Sitzung seit ' + s.start + ' – offene Sitzung im Profil öffnen',
+        color: s.old ? 'var(--warn)' : 'var(--text)',
+        subColor: s.old ? 'var(--warn)' : 'var(--text-3)'
+      })),
+      skelOpen: [[118, 180], [104, 90], [126, 170]].map(([name, meta]) => ({ name, meta })),
       themeClass: this.props.dark ? 'dark' : '',
       isLoading: load === 'loading',
       isReloading: load === 'reloading',
@@ -357,7 +423,7 @@ class Component extends DCLogic {
       gateOffline,
       attentionOne: attention === 'one',
       attentionSeveral: attention === 'several',
-      readersOnline: gateOffline ? '13' : '14',
+      readersOnline: gateOffline ? '14' : '15',
       peopleCount: String(people.length),
       noPeople: people.length === 0,
       hasMinors: minorsCount > 0,

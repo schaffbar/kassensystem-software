@@ -83,9 +83,9 @@
    "y": 3000
   },
   "RelayRemoveDialog.dc.html": {
-   "h": 520,
+   "h": 560,
    "is_interactive": true,
-   "title": "Werkzeuge – Dialog: WLAN-Relais entfernen",
+   "title": "Werkzeuge / WLAN-Relais – Dialog: Trennen / Löschen (Tweaks: action, state)",
    "w": 520,
    "x": 8280,
    "y": 3000
@@ -295,6 +295,48 @@
    "w": 520,
    "x": 9280,
    "y": 1460
+  },
+  "WifiRelays.dc.html": {
+   "expand": "fill",
+   "h": 1160,
+   "is_interactive": true,
+   "title": "WLAN-Relais – Übersicht (Tweaks: list)",
+   "w": 1440,
+   "x": 0,
+   "y": 10350
+  },
+  "WifiRelayDetail.dc.html": {
+   "expand": "fill",
+   "h": 1240,
+   "is_interactive": true,
+   "title": "WLAN-Relais – Details (Tweaks: load, assigned, relay, toolInUse, test)",
+   "w": 1440,
+   "x": 1520,
+   "y": 10350
+  },
+  "WifiRelayEditDialog.dc.html": {
+   "h": 620,
+   "is_interactive": true,
+   "title": "WLAN-Relais – Dialog: Hinzufügen / Bearbeiten (Tweaks: mode, state)",
+   "w": 600,
+   "x": 3040,
+   "y": 10350
+  },
+  "RelayRowMenu.dc.html": {
+   "h": 220,
+   "is_interactive": true,
+   "title": "WLAN-Relais – Aktionsmenü (⋯) (Tweaks: assigned)",
+   "w": 280,
+   "x": 4220,
+   "y": 10350
+  },
+  "RelaySwitchOffDialog.dc.html": {
+   "h": 520,
+   "is_interactive": true,
+   "title": "WLAN-Relais – Dialog: Ausschalten (Tweaks: assigned, state)",
+   "w": 520,
+   "x": 4580,
+   "y": 10350
   }
  },
  "createdOnFiles": {
@@ -417,6 +459,30 @@
    "x": 9880,
    "y": 1460,
    "text": "Manuell ein- und auschecken\n• Wenn das Tor nicht geht oder der Tag fehlt: Benutzerprofil → „Einchecken …“ / „Auschecken …“ im Kopf\n• Immer mit der aktuellen Uhrzeit – keine Zeit nachtragen\n• Gleiche Regeln wie am Tor: WU-1 (nur einmal drin), WU-2/WU-9 (Auschecken nur wenn drin), WU-4 (erstes Einchecken startet die Sitzung), WU-5 (laufende Werkzeuge enden)\n• Kam die Person gerade am Tor zuvor: Hinweis statt Fehler\n• Backend neu: Endpunkte zum Ein- und Auschecken aus dem Portal (heute nur /device/card)\n• Tweaks → Benutzer-Details: sessionState; Dialoge: session/tools, state"
+  },
+  "row7": {
+   "kind": "title1",
+   "maxW": 5100,
+   "text": "WLAN-Relais",
+   "w": 240,
+   "x": 0,
+   "y": 10050
+  },
+  "n9": {
+   "fill": "orange",
+   "size": 24,
+   "w": 420,
+   "x": 3720,
+   "y": 10350,
+   "text": "WLAN-Relais als eigenes Feature (Issue #28)\n• Liste unter Hardware → „WLAN-Relais“: Werkzeug, Typ, IP, Socket-Name; „WLAN-Relais hinzufügen“\n• Zugeordnet wird beim Werkzeug, Tab „Hardware“ – nur freie Relais zur Auswahl (wie Schaltboxen)\n• Details: Zustand live beim Öffnen, Relais und Werkzeug nebeneinander, Hinweis bei Widerspruch; „Verbindung testen“ fragt nur an, schaltet nicht (T-19)\n• Trennen (Werkzeug) und Löschen (Details, Liste) schalten erst aus (T-18); antwortet das Relais nicht: „Erneut versuchen“ oder „Trotzdem …“\n• Trennen gesperrt, solange das Werkzeug läuft; Löschen, solange zugeordnet – in der Liste im ⋯-Menü mit Grund\n• „Relais ausschalten …“ auf der Detailseite, wenn es an ist und keine Nutzung läuft; läuft eine, endet sie beim Werkzeug mit „Ausschalten …“\n• Backend neu: Aggregat WifiRelay mit Socket-Name, Endpunkte Liste, Detail, Anlegen, Bearbeiten, Zuordnen, Trennen, Löschen, Ausschalten, Test, Zustand\n• Offen: Wofür steht der Socket-Name? Befehle an die Schaltbox erst nach Neustart? Bearbeiten sperren, solange das Werkzeug läuft?\n• Tweaks → Liste: list; Details: load, assigned, relay, toolInUse, test; Dialoge: mode, state, action"
+  },
+  "n10": {
+   "fill": "orange",
+   "size": 24,
+   "w": 420,
+   "x": 2490,
+   "y": 0,
+   "text": "Ausgecheckt, nicht abgerechnet (Issue #31)\n• Zweite Karte unter „In der Werkstatt“: wer ausgecheckt hat, aber noch eine offene Sitzung hat – erst beide zusammen sind alle im Schaffbar\n• Zeile: Name, Altersgruppe/Verein, „ausgecheckt um …“, „Sitzung seit …“; älteste zuerst\n• Offene Sitzung von gestern in derselben Liste: Zeiten mit Datum in Orange, Badge „Sitzung von gestern“\n• Klick auf die Zeile → Profil, Tab „Offene Sitzung“; abgerechnet wird dort, nicht in der Übersicht\n• Leer: „Alle Sitzungen sind abgerechnet“\n• Regeln: WS-1, WS-4, WS-5 (Abrechnen erst nach dem Auschecken), WU-2, WU-4\n• Backend neu: GET /dashboard/open-sessions – offene Sitzungen (OPEN) ohne laufenden Werkstattbesuch: Person, Ende des letzten Besuchs, Beginn der Sitzung\n• Offen: Zählt die Kennzahl „In der Werkstatt“ diese Personen mit an? Mobil-Ansicht?\n• Tweaks → openSessions: several / empty"
   }
  },
  "order": [
@@ -455,7 +521,12 @@
   "RfidReaderDetail.dc.html",
   "ReaderEditDialog.dc.html",
   "ReaderDeleteDialog.dc.html",
-  "Styleguide.dc.html"
+  "Styleguide.dc.html",
+  "WifiRelays.dc.html",
+  "WifiRelayDetail.dc.html",
+  "WifiRelayEditDialog.dc.html",
+  "RelayRowMenu.dc.html",
+  "RelaySwitchOffDialog.dc.html"
  ],
  "pages": [],
  "title": "SchaffBar Portal Redesign"

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>WLAN-Relais – SchaffBar Werkstatt-Portal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.app{--bg:#F4F6F9;--surface:#FFFFFF;--surface-2:#EEF1F5;--border:#DFE4EB;--text:#0B1526;--text-2:#4A5568;--text-3:#5F6B7D;--accent:#8CC80C;--on-accent:#071021;--accent-text:#3F6A00;--accent-soft:#EEF7DC;--info:#1A5FB4;--info-soft:#E5F0FD;--warn:#9A5B00;--warn-soft:#FFF3DF;--danger:#C23A12;--danger-soft:#FDEBE5;--nav:#071021;--nav-2:#131C2C;--nav-text:#BFC2C9;--nav-muted:#8A93A3;--focus:#2A8FFB;--on-danger:#FFFFFF}
+.app.dark{--bg:#071021;--surface:#131C2C;--surface-2:#1F2632;--border:#2C3442;--text:#FCFCFC;--text-2:#BFC2C9;--text-3:#A5ADBA;--accent-text:#9FDA1F;--accent-soft:rgba(140,200,12,.14);--info:#5AA9FF;--info-soft:rgba(42,143,251,.16);--warn:#FFB039;--warn-soft:rgba(255,176,57,.12);--danger:#FF7A52;--danger-soft:rgba(251,88,42,.14);--nav:#040B1A;--nav-2:#131C2C;--on-danger:#071021}
+a{color:var(--accent-text)}a:hover{color:var(--text)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--nav-text);text-decoration:none;font-size:14px;font-weight:500}
+.navlink:hover{background:var(--nav-2);color:#FCFCFC}
+.navlink.on{background:rgba(140,200,12,.14);color:#FCFCFC}
+.navlink.on svg{color:#8CC80C}
+.iconbtn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--text-3);cursor:pointer}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font-size:13px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--text-3)}
+.chip.on{background:var(--nav);border-color:var(--nav);color:#FCFCFC}
+.app.dark .chip.on{background:#8CC80C;border-color:#8CC80C;color:#071021}
+tbody tr:hover td{background:var(--surface-2)}
+th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
+.indet{animation:indet 1.6s ease-in-out infinite}
+@keyframes indet{from{left:-30%}to{left:100%}}
+.skel{display:block;border-radius:6px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--border) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite}
+@keyframes skel{from{background-position:150% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.skel,.indet{animation:none}}
+</style>
+</helmet>
+<div class="app {{themeClass}}" style="min-height: 1160px; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Hauptnavigation" style="flex: 1 1 248px; box-sizing: border-box; background: var(--nav); color: var(--nav-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 28px">
+  <a href="Main.dc.html" style="display: flex; flex-direction: column; gap: 2px; padding: 4px 8px; text-decoration: none">
+    <img src="/_blob/0ae3c7633ee1056dafe9159260bacf99" alt="SchaffBar" style="width: 180px; height: auto; display: block">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--nav-muted); padding-left: 6px">Werkstatt-Portal</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Betrieb</span>
+    <a class="navlink" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>Übersicht</a>
+    <a class="navlink" href="Users.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Benutzer</a>
+    <a class="navlink" href="ToolList.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>Werkzeuge</a>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nav-muted); padding: 0 12px 6px">Hardware</span>
+    <a class="navlink" href="RfidTags.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"></path><circle cx="7" cy="7" r="1.5"></circle></svg>RFID-Tags</a>
+    <a class="navlink" href="RfidReaders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg><span style="flex: 1 1 auto">RFID-Lesegeräte</span></a>
+    <a class="navlink on" href="WifiRelays.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.86a10 10 0 0 1 14 0"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>WLAN-Relais</a>
+  </div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">WLAN-Relais</h1>
+      <sc-if value="{{showSubtitle}}" hint-placeholder-val="{{true}}"><span style="color: var(--text-3)">{{subtitle}}</span></sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><span class="skel" aria-hidden="true" style="width: 420px; max-width: 100%; height: 14px; margin: 4px 0 3px"></span></sc-if>
+    </div>
+    <button type="button" onClick="{{openNew}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>WLAN-Relais hinzufügen</button>
+  </header>
+
+  <sc-if value="{{isReloading}}" hint-placeholder-val="{{false}}">
+    <div role="progressbar" aria-label="WLAN-Relais werden geladen" style="position: relative; height: 4px; margin: -12px 0 -4px; border-radius: 2px; background: var(--surface-2); overflow: hidden"><div class="indet" style="position: absolute; top: 0; bottom: 0; width: 30%; background: var(--accent)"></div></div>
+  </sc-if>
+
+  <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+  <div role="status" aria-label="WLAN-Relais werden geladen" style="display: flex; flex-direction: column; gap: 20px">
+    <div aria-hidden="true" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <span class="skel" style="flex: 1 1 300px; height: 44px; border-radius: 10px"></span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{skelChips}}" as="c" hint-placeholder-count="3"><span class="skel" style="width: {{c.w}}px; height: 36px; border-radius: 999px"></span></sc-for>
+      </div>
+    </div>
+    <div aria-hidden="true" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--border)">
+        <span style="flex: 1 1 0"><span class="skel" style="width: 80px; height: 12px"></span></span>
+        <span style="flex: 0 0 120px"><span class="skel" style="width: 36px; height: 12px"></span></span>
+        <span style="flex: 0 0 160px"><span class="skel" style="width: 84px; height: 12px"></span></span>
+        <span style="flex: 0 0 160px"><span class="skel" style="width: 92px; height: 12px"></span></span>
+      </div>
+      <sc-for list="{{skelRows}}" as="k" hint-placeholder-count="8">
+        <div style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 20px; border-bottom: 1px solid var(--border)">
+          <span style="flex: 1 1 0; min-width: 0"><span class="skel" style="width: {{k.tool}}px; max-width: 100%; height: 14px"></span></span>
+          <span style="flex: 0 0 120px"><span class="skel" style="width: 72px; height: 14px"></span></span>
+          <span style="flex: 0 0 160px"><span class="skel" style="width: 112px; height: 14px"></span></span>
+          <span style="flex: 0 0 160px"><span class="skel" style="width: {{k.socket}}px; height: 14px"></span></span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{loadError}}" hint-placeholder-val="{{false}}">
+  <section role="alert" aria-label="Ladefehler WLAN-Relais" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"></path><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"></path><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.8 5.1"></path></svg></span>
+      <span style="font-size: 16px; font-weight: 700">Daten konnten nicht geladen werden</span>
+      <span style="max-width: 420px; color: var(--text-2)">Der Server antwortet gerade nicht. Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen.</span>
+      <button type="button" onClick="{{retry}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path><path d="M21 3v5h-5"></path></svg>Erneut laden</button>
+    </div>
+  </section>
+  </sc-if>
+
+  <sc-if value="{{listEmpty}}" hint-placeholder-val="{{false}}">
+    <section aria-label="WLAN-Relais" style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+      <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+        <span aria-hidden="true" style="width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.86a10 10 0 0 1 14 0"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg></span>
+        <span style="font-size: 16px; font-weight: 700">Noch keine WLAN-Relais</span>
+        <span style="max-width: 440px; color: var(--text-2)">Ein WLAN-Relais schaltet den Strom eines Werkzeugs. Erst hier anlegen, dann beim Werkzeug im Tab „Hardware“ zuordnen.</span>
+        <button type="button" onClick="{{openNew}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>WLAN-Relais hinzufügen</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{showList}}" hint-placeholder-val="{{true}}">
+  <sc-if value="{{hasFree}}" hint-placeholder-val="{{true}}">
+  <a href="ToolList.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 20px; border-radius: 14px; background: var(--info-soft); border: 1px solid var(--border); text-decoration: none">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--info)"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+    <span style="flex: 1 1 360px; color: var(--text)">{{freeText}}</span>
+    <span style="font-weight: 600; color: var(--accent-text)">Zu den Werkzeugen →</span>
+  </a>
+  </sc-if>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+    <label style="flex: 1 1 300px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-3)">
+      <span class="sr">WLAN-Relais durchsuchen</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input type="search" value="{{q}}" onInput="{{onSearch}}" placeholder="Werkzeug, IP-Adresse oder Socket-Name" style="flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text)">
+    </label>
+    <div role="group" aria-label="Filter" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+        <button type="button" class="chip {{f.cls}}" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}">{{f.label}}<span style="font-size: 12px; font-weight: 600; opacity: .8">{{f.count}}</span></button>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{hasRows}}" hint-placeholder-val="{{true}}">
+  <div style="border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden">
+    <div style="overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; min-width: 680px">
+        <thead><tr><th style="padding-left: 20px">Werkzeug</th><th>Typ</th><th>IP-Adresse</th><th>Socket-Name</th><th style="width: 56px"><span class="sr">Aktionen</span></th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+            <tr>
+              <td style="padding-left: 20px">
+                <sc-if value="{{r.hasTool}}" hint-placeholder-val="{{true}}"><a href="ToolDetail.dc.html" style="color: var(--text); font-weight: 600; text-decoration: none">{{r.tool}}</a></sc-if>
+                <sc-if value="{{r.noTool}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 600">Nicht zugeordnet</span></sc-if>
+              </td>
+              <td style="color: var(--text-2)">{{r.typeLabel}}</td>
+              <td><a href="WifiRelayDetail.dc.html" class="mono" style="color: var(--text); font-weight: 500">{{r.ip}}</a></td>
+              <td><span class="mono" style="color: var(--text-2)">{{r.socketLabel}}</span></td>
+              <td style="text-align: right; padding-right: 12px; position: relative"><button type="button" class="iconbtn" aria-label="Aktionen für WLAN-Relais {{r.ip}}" aria-haspopup="menu" aria-expanded="{{r.menuExpanded}}" onClick="{{r.toggleMenu}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+                <sc-if value="{{r.menuDown}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; top: 52px; z-index: 30; text-align: left"><dc-import name="RelayRowMenu" ip="{{r.ip}}" tool-name="{{r.tool}}" assigned="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,220px"></dc-import></div></sc-if>
+                <sc-if value="{{r.menuUp}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 12px; bottom: 52px; z-index: 30; text-align: left"><dc-import name="RelayRowMenu" ip="{{r.ip}}" tool-name="{{r.tool}}" assigned="{{r.hasTool}}" on-action="{{r.onAction}}" hint-size="260px,220px"></dc-import></div></sc-if>
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <span style="font-size: 13px; color: var(--text-3)">Ob ein Relais gerade ein- oder ausgeschaltet ist, zeigt seine Detailseite – sie fragt es beim Öffnen ab.</span>
+  </sc-if>
+
+  <sc-if value="{{noResults}}" hint-placeholder-val="{{false}}">
+    <div style="padding: 40px 20px; border-radius: 14px; border: 1px dashed var(--border); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <span style="font-weight: 600">Kein WLAN-Relais gefunden</span>
+      <span style="color: var(--text-3)">Suchbegriff oder Filter anpassen.</span>
+    </div>
+  </sc-if>
+  </sc-if>
+</main>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+  <button type="button" aria-label="Menü schließen" onClick="{{closeMenu}}" style="position: fixed; inset: 0; z-index: 20; border: 0; background: transparent; cursor: default"></button>
+</sc-if>
+
+<sc-if value="{{dlgAny}}" hint-placeholder-val="{{false}}">
+  <div style="position: fixed; inset: 0; z-index: 50; box-sizing: border-box; padding: 48px 16px; overflow-y: auto; background: rgba(7,16,33,.55); display: flex; justify-content: center; align-items: flex-start">
+    <sc-if value="{{dlg.create}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 600px"><dc-import name="WifiRelayEditDialog" mode="new" on-close="{{closeDialog}}" hint-size="100%,640px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.delete}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RelayRemoveDialog" action="delete" relay-type="{{target.typeLabel}}" ip="{{target.ip}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;list&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;filled&quot;,&quot;empty&quot;,&quot;noResults&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;filled&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1160}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', q: '', qFor: null, dialog: null, openRow: null, target: null };
+  }
+  renderVals() {
+    const listProp = this.props.list ?? 'filled';
+    // "Erneut laden" shows the first load, then the list – until the Tweak "list" changes
+    if (this.listSeen !== listProp) { this.listSeen = listProp; this.retryOn = false; }
+    const retry = this.retryOn ? this.state.retryPhase : null;
+    const listState = retry === 'loading' ? 'loading' : retry === 'done' ? 'filled' : listProp;
+    // a search typed in the canvas holds until the Tweak "list" changes
+    const qText = this.state.qFor === listState ? this.state.q : (listState === 'noResults' ? 'xyz' : '');
+    const typeLabel = { SHELLY_1: 'Shelly 1', SHELLY_2: 'Shelly 2', SHELLY_PRO: 'Shelly Pro' };
+    // the same tools and switch boxes as in the readers; one relay is free (T-3/T-4: one tool, one IP)
+    const all = [
+      { tool: 'Abricht- und Dickenhobel', type: 'SHELLY_PRO', ip: '192.168.10.32', socket: 'relay-hobel' },
+      { tool: 'Bandsäge', type: 'SHELLY_1', ip: '192.168.10.33', socket: 'relay-bandsaege' },
+      { tool: 'CNC-Fräse', type: 'SHELLY_2', ip: '192.168.10.44', socket: 'relay-cnc' },
+      { tool: 'Drechselbank', type: 'SHELLY_1', ip: '192.168.10.35', socket: 'relay-drechsel' },
+      { tool: 'Drehbank', type: 'SHELLY_2', ip: '192.168.10.52', socket: 'relay-drehbank' },
+      { tool: 'Formatkreissäge', type: 'SHELLY_PRO', ip: '192.168.10.31', socket: 'relay-fks' },
+      { tool: 'Lasercutter', type: 'SHELLY_PRO', ip: '192.168.10.42', socket: 'relay-laser' },
+      { tool: 'Schweißgerät MIG/MAG', type: 'SHELLY_PRO', ip: '192.168.10.51', socket: 'relay-schweiss' },
+      { tool: 'Ständerbohrmaschine', type: 'SHELLY_1', ip: '192.168.10.37', socket: '' },
+      { tool: '', type: 'SHELLY_1', ip: '192.168.10.60', socket: 'relay-07' }
+    ];
+    const relays = listState === 'empty' || listState === 'loading' || listState === 'error' ? [] : all;
+    const free = relays.filter((r) => !r.tool).length;
+    const subtitle = (relays.length === 1 ? '1 Relais' : relays.length + ' Relais')
+      + (relays.length > 0 ? ' · ' + (relays.length - free) + ' zugeordnet' : '')
+      + ' · Zugeordnet wird beim Werkzeug im Tab „Hardware“';
+    const defs = [
+      { id: 'all', label: 'Alle', test: () => true },
+      { id: 'assigned', label: 'Zugeordnet', test: (r) => !!r.tool },
+      { id: 'free', label: 'Nicht zugeordnet', test: (r) => !r.tool }
+    ];
+    const active = defs.find((d) => d.id === this.state.filter);
+    const q = qText.trim().toLowerCase();
+    const rows = relays
+      .filter(active.test)
+      .filter((r) => !q || (r.tool + ' ' + r.ip + ' ' + r.socket + ' ' + typeLabel[r.type]).toLowerCase().includes(q))
+      // free ones first, then by tool – like the readers sort by name
+      .sort((a, b) => (a.tool ? 1 : 0) - (b.tool ? 1 : 0) || a.tool.localeCompare(b.tool, 'de'))
+      .map((r, i, arr) => {
+        const open = this.state.openRow === r.ip;
+        const target = { ...r, typeLabel: typeLabel[r.type] };
+        return {
+          ...r,
+          typeLabel: typeLabel[r.type],
+          socketLabel: r.socket || '–',
+          hasTool: !!r.tool,
+          noTool: !r.tool,
+          // the last rows open their menu upwards, like the readers
+          menuDown: open && i < arr.length - 3,
+          menuUp: open && i >= arr.length - 3,
+          menuExpanded: open ? 'true' : 'false',
+          toggleMenu: () => this.setState({ openRow: open ? null : r.ip }),
+          // a relay with a tool cannot be deleted – the menu says why (like the readers, R-5)
+          onAction: (a) => this.setState({ openRow: null, dialog: a, target })
+        };
+      });
+    const showList = listState !== 'empty' && listState !== 'error' && listState !== 'loading';
+    return {
+      themeClass: this.props.dark ? 'dark' : '',
+      subtitle,
+      showSubtitle: listState !== 'loading' && listState !== 'error',
+      isLoading: listState === 'loading',
+      isReloading: listState === 'reloading',
+      loadError: listState === 'error',
+      listEmpty: listState === 'empty',
+      showList,
+      skelChips: [58, 116, 152].map((w) => ({ w })),
+      skelRows: [[168, 96], [96, 120], [112, 72], [124, 110], [104, 120], [140, 72], [110, 96], [176, 112]].map(([tool, socket]) => ({ tool, socket })),
+      retry: () => {
+        this.retryOn = true;
+        this.setState({ retryPhase: 'loading' });
+        setTimeout(() => this.setState({ retryPhase: 'done' }), 1200);
+      },
+      hasFree: free > 0,
+      freeText: free === 1 ? '1 Relais ist noch keinem Werkzeug zugeordnet. Zuordnen beim Werkzeug im Tab „Hardware“.' : free + ' Relais sind noch keinem Werkzeug zugeordnet. Zuordnen beim Werkzeug im Tab „Hardware“.',
+      q: qText,
+      onSearch: (e) => this.setState({ q: e.target.value, qFor: listState }),
+      filters: defs.map((d) => ({
+        label: d.label,
+        count: String(relays.filter(d.test).length),
+        cls: d.id === this.state.filter ? 'on' : '',
+        pressed: d.id === this.state.filter ? 'true' : 'false',
+        pick: () => this.setState({ filter: d.id })
+      })),
+      rows,
+      hasRows: rows.length > 0,
+      noResults: relays.length > 0 && rows.length === 0,
+      openNew: () => this.setState({ dialog: 'create' }),
+      menuOpen: !!this.state.openRow,
+      closeMenu: () => this.setState({ openRow: null }),
+      dlgAny: !!this.state.dialog,
+      dlg: { create: this.state.dialog === 'create', delete: this.state.dialog === 'delete' },
+      target: this.state.target || { type: 'SHELLY_1', typeLabel: 'Shelly 1', ip: '', socket: '', tool: '' },
+      closeDialog: () => this.setState({ dialog: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
