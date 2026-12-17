@@ -72,6 +72,8 @@ The UI speaks German, the code English – and not always word for word.
 - New tasks are GitHub issues of `schaffbar/kassensystem-software`, in German, from the templates in
   `.github/ISSUE_TEMPLATE/` (`bug.md`, `feature.md`); `TODO.md` moves there step by step. An issue is closed when its
   change is merged; a decision made on the way goes where "Decisions" says.
+- The commit (or the pull request) that finishes an issue says `Closes #<n>` in its message, so GitHub closes the issue
+  when it reaches `main` – one keyword per issue (`Closes #43, closes #44`); `[issue #<n>]` alone only links it.
 - Labels of an issue: the part (`portal`, `backend`, `prototype`, `production` – the server of the workshop), the
   feature (`dashboard`, `user`, `tool`, `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`,
   `enhancement`, `question`), the priority (`prio: high` – disturbs the work at the counter or gives wrong data, next
