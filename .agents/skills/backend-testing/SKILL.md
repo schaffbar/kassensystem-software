@@ -344,9 +344,9 @@ void cancelExpiredRfidTagAssignment_cancelsWhatWasRequestedBeforeNowMinusTheTime
 ## Controller
 
 Standalone `MockMvcTester` – no Spring context: the controller is built by hand with mocked use cases and read facade,
-the converters of its value objects, the JSON converter with Boot's Jackson configuration and the
-`ApiExceptionHandler`, in a standalone MockMvc that `MockMvcTester.create(…)` wraps (field `private MockMvcTester mvc`,
-as in `SchaffbarApi`):
+the converters of its value objects, the JSON converter with Boot's Jackson configuration, the `ApiExceptionHandler`
+and the `ApiResponseValidationAdvice`, in a standalone MockMvc that `MockMvcTester.create(…)` wraps (field `private
+MockMvcTester mvc`, as in `SchaffbarApi`):
 
 ```java
 DefaultFormattingConversionService conversionService = new DefaultFormattingConversionService();
@@ -356,9 +356,16 @@ conversionService.addConverter(new StringToMacAddressConverter());
 this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
         .setConversionService(conversionService) //
         .setMessageConverters(Json.messageConverter()) //
-        .setControllerAdvice(new ApiExceptionHandler()) //
+        .setControllerAdvice(new ApiExceptionHandler(), new ApiResponseValidationAdvice(Validation.buildDefaultValidatorFactory().getValidator())) //
         .build());
 ```
+
+The advice is registered in every controller test, so the test builds the stack of production and each success test
+also proves that its response meets its `…ApiDto` – a mapping that loses a required field fails in the test of its
+endpoint, not at the counter (decided 17.12.2026). Its `Validator` comes from
+`Validation.buildDefaultValidatorFactory().getValidator()` (`jakarta.validation.Validation`), which reads the same
+annotations as the one Boot provides. A fixture that breaks the contract answers `500` – fix the fixture
+(`ViewBuilder`), never the annotation, unless the annotation is wrong.
 
 All HTTP tests use `MockMvcTester` with AssertJ – one style for the controller and the integration tests, AssertJ like
 every other test (decided 17.12.2026, issue #43). A request is built as in `SchaffbarApi` – path variables in the URI
@@ -396,8 +403,11 @@ of the request body, and the problem code of each rejection the use case can thr
   (`BillingTotal.minutes()`, `units()`) as a number of the same type:
   `extractingPath("$.totalUnits").asNumber().extracting(Number::longValue).isEqualTo(total.units())`. Not
   `convertTo(Long.class)`: it needs message converters on the tester, which `MockMvcTester.create(…)` does not have.
-- The same rules hold for `shared/web/ApiExceptionHandlerTest`: its test controller stands in for the real ones, and
-  every request goes through a method of its `// when` section.
+- The same rules hold for `shared/web/ApiExceptionHandlerTest` and `ApiResponseValidationAdviceTest`: their test
+  controllers in the test package `de.schaffbar.core_pos.domain` stand in for the real ones (the advices only apply
+  there; `@TestComponent` keeps them out of the integration context), and every request goes through a method of the
+  `// when` section. An exception an advice resolved (the `IllegalStateException` behind a `500`) is read with
+  `result.getMvcResult().getResolvedException()` – it is what `ApiExceptionHandler` logs.
 
 ```java
 @Test

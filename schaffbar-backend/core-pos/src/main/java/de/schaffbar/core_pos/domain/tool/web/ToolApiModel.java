@@ -59,7 +59,7 @@ public interface ToolApiModel extends ValueObjectMapper {
             String rfidReaderId, //
             WlanRelaisType wlanRelaisType, //
             String ipAddress, //
-            @NotNull Set<String> instructors //
+            @NotNull Set<@NotBlank String> instructors //
     ) {}
 
     // ------------------------------------------------------------------------

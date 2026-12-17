@@ -18,6 +18,7 @@ import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
  */
 @Slf4j
 // only the portal API: the device endpoints (web/device/) answer the firmware in their own format
+// the same packages as ApiResponseValidationAdvice – both lists stay equal
 @RestControllerAdvice(basePackages = {"de.schaffbar.core_pos.domain", "de.schaffbar.core_pos.web.dashboard"})
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 

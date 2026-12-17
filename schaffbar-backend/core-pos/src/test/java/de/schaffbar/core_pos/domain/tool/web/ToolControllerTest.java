@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import jakarta.validation.Validation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,6 +56,7 @@ import de.schaffbar.core_pos.shared.id.ToolId;
 import de.schaffbar.core_pos.shared.util.StringToRfidReaderIdConverter;
 import de.schaffbar.core_pos.shared.util.StringToToolIdConverter;
 import de.schaffbar.core_pos.shared.web.ApiExceptionHandler;
+import de.schaffbar.core_pos.shared.web.ApiResponseValidationAdvice;
 import de.schaffbar.core_pos.support.Json;
 import de.schaffbar.core_pos.use_case.ToolAddInstructors;
 import de.schaffbar.core_pos.use_case.ToolAssignRfidReader;
@@ -114,7 +116,7 @@ class ToolControllerTest {
         this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
-                .setControllerAdvice(new ApiExceptionHandler()) //
+                .setControllerAdvice(new ApiExceptionHandler(), new ApiResponseValidationAdvice(Validation.buildDefaultValidatorFactory().getValidator())) //
                 .build());
     }
 

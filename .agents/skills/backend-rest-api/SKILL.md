@@ -1,6 +1,6 @@
 ---
 name: backend-rest-api
-description: How the HTTP side of the core-pos backend is built and answers – REST controllers in `domain/<aggregate>/web/` and `web/<object>/` (paths, methods, status codes, value objects as path variables and request parameters, one endpoint = one query or one command), the `*ApiModel` (MapStruct mapper, `…ApiDto` responses with ids as strings, `…RequestBody` requests with value objects, nullability as the contract with the portal), the error answers (`ResourceNotFoundException` → 404, `BusinessRuleViolationException` → 409 with its `code`, format errors → 400, bugs → 500 – `ApiExceptionHandler`, `ProblemDetail`, the translation in the portal), and the device endpoints in `web/device/` (the firmware's contract, `*Response` records, always 200 with a text from `DeviceMessages`). Use when adding or changing an endpoint, a request or response field, a status code or an error code, when an exception has to reach the portal or a device, when a device answer changes, or when reviewing a controller or an API model.
+description: How the HTTP side of the core-pos backend is built and answers – REST controllers in `domain/<aggregate>/web/` and `web/<object>/` (paths, methods, status codes, value objects as path variables and request parameters, one endpoint = one query or one command), the `*ApiModel` (MapStruct mapper, `…ApiDto` responses with ids as strings, `…RequestBody` requests with value objects, nullability as the contract with the portal, checked on every response before it is sent – `ApiResponseValidationAdvice`), the error answers (`ResourceNotFoundException` → 404, `BusinessRuleViolationException` → 409 with its `code`, format errors → 400, bugs → 500 – `ApiExceptionHandler`, `ProblemDetail`, the translation in the portal), and the device endpoints in `web/device/` (the firmware's contract, `*Response` records, always 200 with a text from `DeviceMessages`). Use when adding or changing an endpoint, a request or response field, a status code or an error code, when an exception has to reach the portal or a device, when a device answer changes, when a response answers `500` because it breaks its `…ApiDto`, or when reviewing a controller or an API model.
 ---
 
 # The REST API of core-pos
@@ -16,7 +16,8 @@ A controller only translates between HTTP and the application: a change goes to 
 facade (skill `backend-use-case`) – never a service, no logic of its own beyond choosing which call to make.
 
 Reference implementations: `domain/rfid_reader/web/` (`RfidReaderController`, `RfidReaderApiModel`) – query, filter,
-create with `Location`, update, change of one field, delete; `shared/web/ApiExceptionHandler`; `web/device/`
+create with `Location`, update, change of one field, delete; `shared/web/ApiExceptionHandler`,
+`shared/web/ApiResponseValidationAdvice`; `web/device/`
 (`DeviceController`, `DeviceApiModel`, `DeviceMessages`).
 
 ## Controller
@@ -78,7 +79,8 @@ public class RfidReaderController {
   aggregate and a query in the same read facade – no controller of its own (`GET /rfid-tag-assignments/history`).
 - A controller of **no aggregate** is `web/<object>/<Object>Controller`, path `/api/v1/<object>`
   (`DashboardController`, `/api/v1/dashboard`). A new one that the portal calls is added to `basePackages` of
-  `ApiExceptionHandler`, else its errors become Spring's default answers.
+  `ApiExceptionHandler` **and** of `ApiResponseValidationAdvice` – both lists stay equal –, else its errors become
+  Spring's default answers and its responses go out unchecked.
 - `@Validated` `@RestController` `@RequiredArgsConstructor` `@RequestMapping(path = …)`, `public class`; the
   dependencies are `private final @NonNull` fields – **its read facade and its use cases, no other bean**.
 - Sections `// query` and `// command`; a section only exists when it has content.
@@ -201,6 +203,23 @@ public interface RfidReaderApiModel extends ValueObjectMapper {
 - **The annotations are the contract.** A response field without `@NotNull` / `@NotBlank` (or a primitive) can be
   `null`, and Jackson writes it as `null` – the portal's schema has it `.nullable()`. Making a field nullable,
   renaming or removing one is a change of the contract (below).
+- **The annotations are checked before a response is sent.** `shared/web/ApiResponseValidationAdvice` (a
+  `ResponseBodyAdvice` with the `basePackages` of `ApiExceptionHandler`) validates every body of the portal API – a
+  single `…ApiDto` as is, a list element by element, an empty body (`ResponseEntity.ok(null)`) not at all; a
+  violation answers `500` (see "Errors"). Why: a broken response was only noticed in the portal, where zod rejects it
+  and the bug is searched in the wrong place – now the backend log names endpoint, field and value (decided
+  16.12.2026, issue #33). A `null` element of a list body is a violation too (`[1] must not be null`, `500`): the
+  portal's `z.array(…)` rejects it, and passing it to `Validator.validate(null)` would throw an
+  `IllegalArgumentException`, which `ApiExceptionHandler` answers with `400` (decided 17.12.2026). So the annotations
+  of an `…ApiDto` say exactly what the portal relies on:
+  - **a nested `…ApiDto` carries `@Valid`**, else it is not checked: `@NotNull @Valid CustomerAddressApiDto address`;
+    in a list on the type argument, as in the views – `@NotNull List<@Valid @NotNull WorkshopUsageApiDto>`;
+  - the elements of a collection of values carry their constraint too: `@NotNull Set<@NotBlank String> instructors`;
+  - **a number that can be `0` is `@PositiveOrZero`**, never `@Positive` – a usage closed in its first second has 0
+    minutes and 0 units;
+  - **no response constraint depends on the clock** – no `@PastOrPresent`, `@Past`, `@Future` on an `…ApiDto` (they
+    stay on the views). Why: they compare with the JVM's clock at the moment of the answer, and a clock step back
+    would turn the session at the counter into a `500` (decided 17.12.2026).
 - MapStruct maps by name; a field the mapping cannot fill is a compile error (`ReportingPolicy.ERROR`), so a new view
   field cannot silently be missing in the response.
 
@@ -215,6 +234,7 @@ Where a rule lives and how its exception is written (message, `CODE`, static fac
 | a violated rule | a subclass of `BusinessRuleViolationException` (`RfidReaderHasToolAssignedException.delete(id)`) | `409`, its `code` (`RFID_READER_HAS_TOOL_ASSIGNED`) |
 | a format | Bean Validation, a value object (`IllegalArgumentException`), Spring (unreadable body, wrong parameter) | `400`, no `code` |
 | a bug, broken data | `IllegalStateException` with the ids | `500`, `detail: "Unexpected error"` |
+| a response that breaks its `…ApiDto` | `IllegalStateException` from `ApiResponseValidationAdvice` – the message names method and path, and per violation the field as path in the body (`[2].email`, `workshopUsages[0].durationInMinutes`), the constraint and the value | `500`, `detail: "Unexpected error"`; logged once by `ApiExceptionHandler` |
 
 - **`shared/web/ApiExceptionHandler`** (`@RestControllerAdvice` for `domain` and `web.dashboard`, extends Spring's
   `ResponseEntityExceptionHandler`, which answers Spring's own `400`s) turns them into `ProblemDetail`
@@ -269,12 +289,19 @@ Backend and portal are deployed together; an agent does not deploy – it says t
 The details are in skill `backend-testing` ("Controller", "Integration tests"); what an endpoint needs:
 
 - **A controller test for every endpoint** (`domain/<aggregate>/web/<Aggregate>ControllerTest`, standalone
-  `MockMvcTester` with the converters, `Json.messageConverter()` and `ApiExceptionHandler`): the success with status and
-  every JSON field the portal reads (dates compared with their value), a filter with and without a match, `404` with
-  `ResourceNotFoundException.CODE` and `resource`, `400` for an invalid value object and per constraint of the body
-  (`<endpoint>_with<WhatIsWrong>_is400`), and the code of each rejection the use case can throw.
+  `MockMvcTester` with the converters, `Json.messageConverter()`, `ApiExceptionHandler` and
+  `ApiResponseValidationAdvice` – so every success test also proves that its response meets its `…ApiDto`): the
+  success with status and every JSON field the portal reads (dates compared with their value), a filter with and
+  without a match, `404` with `ResourceNotFoundException.CODE` and `resource`, `400` for an invalid value object and
+  per constraint of the body (`<endpoint>_with<WhatIsWrong>_is400`), and the code of each rejection the use case can
+  throw.
 - **The device endpoints** are tested in `integration/device/` – one class per reader type, the whole answer compared
   field by field; a changed answer changes these tests in the same step.
+- `shared/web/ApiResponseValidationAdviceTest` proves the check: a valid body is sent, a broken field, list element,
+  `null` list element, nested part and element of a nested list answer `500`, an empty body passes, a controller
+  outside the packages is not checked, and the message names endpoint, field and value. A changed constraint of an
+  `…ApiDto` is proven in the controller test of its endpoint (`getOpenWorkshopSession_usageClosedInItsFirstSecond_isSent`
+  for `@PositiveOrZero`).
 - `shared/web/ApiExceptionHandlerTest` proves the mapping of each kind, with the literal `RESOURCE_NOT_FOUND` as the
   contract with the portal.
 
@@ -294,7 +321,9 @@ ArchUnit in `core-pos/src/test/java/de/schaffbar/core_pos/architecture/`, part o
 | an exception is a `ResourceNotFoundException` or a `BusinessRuleViolationException` and declares its `CODE`; no generic exceptions | `ExceptionArchitectureTest` |
 
 Not checked by ArchUnit: paths, methods and status codes, the sections, the Bruno collection, the portal's
-translation – they are in this skill and in the review.
+translation, `@Valid` on a nested `…ApiDto` (no rule, decided 17.12.2026: four fields, rarely a new one, and ArchUnit
+does not see an annotation on a type argument; the advice test proves the cascade) – they are in this skill and in
+the review.
 
 ## Checklist
 
@@ -302,8 +331,11 @@ translation – they are in this skill and in the review.
       the table; query parameters in camelCase.
 - [ ] Path variables and parameters as value objects with converter; body `@NotNull @Valid`, the id from the path.
 - [ ] Status: `200` / `201` + `Location` / `204`; `404` from the controller or the use case, `409` from the rule.
-- [ ] API model: `…ApiDto` with strings, enums, `Instant` / `LocalDate`, nullability by annotation; `…RequestBody`
-      with value objects and the command's constraints; mapping in MapStruct.
+- [ ] API model: `…ApiDto` with strings, enums, `Instant` / `LocalDate`, nullability by annotation; `@Valid` on a
+      nested `…ApiDto` (`List<@Valid @NotNull …ApiDto>`), `@PositiveOrZero` for a number that can be `0`, no
+      constraint on the clock; `…RequestBody` with value objects and the command's constraints; mapping in MapStruct.
+- [ ] A new `web/<object>/` controller of the portal: in `basePackages` of `ApiExceptionHandler` and
+      `ApiResponseValidationAdvice`.
 - [ ] New error code: translation in the portal (`de.json`, `en.json`); reachable from a device: `DeviceMessages`.
 - [ ] Device endpoint: firmware names, always `200`, texts from `DeviceMessages`, device tests changed with it.
 - [ ] Portal `shared/api` and feature, Bruno in the same step; controller tests;

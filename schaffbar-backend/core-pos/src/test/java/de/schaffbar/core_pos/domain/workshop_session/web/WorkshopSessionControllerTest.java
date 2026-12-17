@@ -1,14 +1,21 @@
 package de.schaffbar.core_pos.domain.workshop_session.web;
 
+import static de.schaffbar.core_pos.builder.ViewBuilder.finishedToolUsageView;
+import static de.schaffbar.core_pos.builder.ViewBuilder.finishedWorkshopUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.openWorkshopSessionView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.openWorkshopSessionWithUsagesView;
+import static de.schaffbar.core_pos.builder.ViewBuilder.toolUsageSummaryView;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Optional;
 
+import jakarta.validation.Validation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,15 +33,18 @@ import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUs
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSessionView;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView;
 import de.schaffbar.core_pos.read_facade.WorkshopSessionReadFacade;
+import de.schaffbar.core_pos.shared.billing.BillableDuration;
 import de.schaffbar.core_pos.shared.exception.NoOpenWorkshopSessionException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
 import de.schaffbar.core_pos.shared.exception.RunningToolUsageExistsForSessionException;
 import de.schaffbar.core_pos.shared.exception.RunningWorkshopUsageExistsForSessionException;
 import de.schaffbar.core_pos.shared.id.CustomerId;
+import de.schaffbar.core_pos.shared.id.ToolId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
 import de.schaffbar.core_pos.shared.util.StringToCustomerIdConverter;
 import de.schaffbar.core_pos.shared.web.ApiExceptionHandler;
+import de.schaffbar.core_pos.shared.web.ApiResponseValidationAdvice;
 import de.schaffbar.core_pos.support.Json;
 import de.schaffbar.core_pos.use_case.WorkshopSessionClose;
 
@@ -59,7 +69,7 @@ class WorkshopSessionControllerTest {
         this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
-                .setControllerAdvice(new ApiExceptionHandler()) //
+                .setControllerAdvice(new ApiExceptionHandler(), new ApiResponseValidationAdvice(Validation.buildDefaultValidatorFactory().getValidator())) //
                 .build());
     }
 
@@ -104,6 +114,22 @@ class WorkshopSessionControllerTest {
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].id").isEqualTo(toolUsage.id().getValue().toString());
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].startTime").isEqualTo(toolUsage.startTime().toString());
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].endTime").isEqualTo(toolUsage.endTime().toString());
+    }
+
+    @Test
+    void getOpenWorkshopSession_usageClosedInItsFirstSecond_isSent() {
+        // given
+        OpenWorkshopSessionView open = givenOpenSessionWithUsagesClosedInTheirFirstSecond();
+
+        // when
+        MvcTestResult result = getOpenWorkshopSession(open.session().customerId());
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].durationInMinutes").isEqualTo(0);
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].unitsUsed").isEqualTo(0);
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].durationInMinutes").isEqualTo(0);
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].unitsUsed").isEqualTo(0);
     }
 
     @Test
@@ -209,6 +235,32 @@ class WorkshopSessionControllerTest {
     private OpenWorkshopSessionView givenOpenSession() {
         WorkshopSessionView session = openWorkshopSessionView().build();
         OpenWorkshopSessionView open = openWorkshopSessionWithUsagesView(session).build();
+        when(this.workshopSessionReadFacade.getOpenWorkshopSession(session.customerId())).thenReturn(Optional.of(open));
+
+        return open;
+    }
+
+    // a visit and a tool usage that ended in the second they started (times truncated to seconds): 0 minutes, 0 units
+    private OpenWorkshopSessionView givenOpenSessionWithUsagesClosedInTheirFirstSecond() {
+        WorkshopSessionView session = openWorkshopSessionView().build();
+        Instant start = Instant.now().minusSeconds(60).truncatedTo(ChronoUnit.SECONDS);
+        ToolId toolId = ToolId.random();
+        WorkshopUsageView visit = finishedWorkshopUsageView() //
+                .workshopSessionId(session.id()) //
+                .entryTime(start) //
+                .exitTime(start) //
+                .billableDuration(BillableDuration.between(start, start)) //
+                .build();
+        ToolUsageView toolUsage = finishedToolUsageView(toolId) //
+                .workshopSessionId(session.id()) //
+                .startTime(start) //
+                .endTime(start) //
+                .billableDuration(BillableDuration.between(start, start)) //
+                .build();
+        OpenWorkshopSessionView open = openWorkshopSessionWithUsagesView(session) //
+                .workshopUsages(List.of(visit)) //
+                .toolUsageSummaries(List.of(toolUsageSummaryView(toolId).usages(List.of(toolUsage)).build())) //
+                .build();
         when(this.workshopSessionReadFacade.getOpenWorkshopSession(session.customerId())).thenReturn(Optional.of(open));
 
         return open;

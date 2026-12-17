@@ -4,7 +4,6 @@ import java.time.Instant;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -36,7 +35,7 @@ public interface DashboardApiModel extends ValueObjectMapper {
             @NotBlank String customerId, //
             @NotBlank String firstName, //
             @NotBlank String lastName, //
-            @NotNull @PastOrPresent Instant entryTime //
+            @NotNull Instant entryTime //
     ) {}
 
     record ActiveToolUsageApiDto( //

@@ -3,10 +3,9 @@ package de.schaffbar.core_pos.domain.workshop_session.web;
 import java.time.Instant;
 import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -63,16 +62,16 @@ public interface WorkshopSessionApiModel extends ValueObjectMapper {
             @NotNull WorkshopSessionStatus status, //
             @PositiveOrZero long totalWorkshopDurationInMinutes, //
             @PositiveOrZero long totalWorkshopUnits, //
-            @NotNull List<WorkshopUsageApiDto> workshopUsages, //
-            @NotNull List<ToolUsageSummaryApiDto> toolUsageSummaries //
+            @NotNull List<@Valid @NotNull WorkshopUsageApiDto> workshopUsages, //
+            @NotNull List<@Valid @NotNull ToolUsageSummaryApiDto> toolUsageSummaries //
     ) {}
 
     record WorkshopUsageApiDto( //
             @NotBlank String id, //
-            @NotNull @PastOrPresent Instant entryTime, //
-            @PastOrPresent Instant exitTime, //
-            @Positive Long durationInMinutes, //
-            @Positive Long unitsUsed //
+            @NotNull Instant entryTime, //
+            Instant exitTime, //
+            @PositiveOrZero Long durationInMinutes, //
+            @PositiveOrZero Long unitsUsed //
     ) {}
 
     record ToolUsageSummaryApiDto( //
@@ -81,15 +80,15 @@ public interface WorkshopSessionApiModel extends ValueObjectMapper {
             boolean running, //
             @PositiveOrZero long totalDurationInMinutes, //
             @PositiveOrZero long totalUnits, //
-            @NotNull List<ToolUsageDetailApiDto> usages //
+            @NotNull List<@Valid @NotNull ToolUsageDetailApiDto> usages //
     ) {}
 
     record ToolUsageDetailApiDto( //
             @NotBlank String id, //
-            @NotNull @PastOrPresent Instant startTime, //
-            @PastOrPresent Instant endTime, //
-            @Positive Long durationInMinutes, //
-            @Positive Long unitsUsed //
+            @NotNull Instant startTime, //
+            Instant endTime, //
+            @PositiveOrZero Long durationInMinutes, //
+            @PositiveOrZero Long unitsUsed //
     ) {}
 
 }

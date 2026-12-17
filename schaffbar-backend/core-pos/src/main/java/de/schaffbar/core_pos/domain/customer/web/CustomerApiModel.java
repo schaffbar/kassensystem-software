@@ -3,6 +3,7 @@ package de.schaffbar.core_pos.domain.customer.web;
 import java.time.Instant;
 import java.time.LocalDate;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -59,7 +60,7 @@ public interface CustomerApiModel extends ValueObjectMapper {
             boolean clubMember, //
             @NotBlank String email, //
             String phone, //
-            @NotNull CustomerAddressApiDto address, //
+            @NotNull @Valid CustomerAddressApiDto address, //
             @NotNull Instant createdAt, //
             @NotNull Instant updatedAt //
     ) {}
