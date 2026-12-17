@@ -1,6 +1,6 @@
 ---
 name: backend-testing
-description: How the core-pos backend (Spring Boot, JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit) is tested – the test levels (value object and entity, service, use case, job, controller, integration as acceptance and technical test, architecture), which level proves which rule, where a test lives and how it is named, the structure of a test (given / when / then, given… and expect… methods), test data (CommandBuilder, ViewBuilder, RandomValues, no data in fields), the integration test setup with @IntegrationTest, SchaffbarFixture (given / api / then), Scenario and RandomValues, and how to run the tests. Use when writing, fixing or reviewing a backend test, when adding a business rule or a use case that needs tests, when extending the integration fixture, when a test needs a database or Docker, or when deciding which kind of test a change needs.
+description: How the core-pos backend (Spring Boot, JUnit 6, Mockito, AssertJ, Testcontainers, ArchUnit) is tested – the test levels (value object and entity, service, use case, job, controller, integration as acceptance and technical test, architecture), which level proves which rule, where a test lives and how it is named, the structure of a test (given / when / then, given… and expect… methods), test data (CommandBuilder, ViewBuilder, RandomValues, no data in fields), the integration test setup with @IntegrationTest, SchaffbarFixture (given / api / then), Scenario and RandomValues, and how to run the tests. Use when writing, fixing or reviewing a backend test, when adding a business rule or a use case that needs tests, when extending the integration fixture, when a test needs a database or Docker, or when deciding which kind of test a change needs.
 ---
 
 # Tests in core-pos
@@ -169,11 +169,11 @@ void createRfidReader_rejectsAUsedMacAddress() {
   view gets its methods there.
 - **JSON bodies** of controller and fixture requests: `support/Json.write(command)` when a command has the fields of
   the request body (the id in the body is ignored, the path decides); a short body the test writes itself as a string
-  (`"{}"`, `"{\"type\":\"COFFEE_MACHINE\"}"`), a longer one as a text block – never an own `ObjectMapper`.
+  (`"{}"`, `"{\"type\":\"COFFEE_MACHINE\"}"`), a longer one as a text block – never an own `JsonMapper`.
 
 ## Common
 
-- JUnit 5, AssertJ (`assertThat`, `catchThrowable`), Mockito with `@ExtendWith(MockitoExtension.class)`, `@Mock`,
+- JUnit 6, AssertJ (`assertThat`, `catchThrowable`), Mockito with `@ExtendWith(MockitoExtension.class)`, `@Mock`,
   `@InjectMocks`, `@Captor`. `this.` for fields, as in the main code.
 - **Mockito runs strict:** a stub a test does not use fails it – stub per test in its `given…` methods, never in a
   shared `@BeforeEach`.
@@ -357,9 +357,11 @@ this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
         .build();
 ```
 
-`Json.messageConverter()` (`support/Json`) uses the same `ObjectMapper` as `Json.write`: `JavaTimeModule`, dates not
-as timestamps – what Boot configures, as long as `application.yml` sets no `spring.jackson.*`. A setting there is
-added to `Json` in the same change.
+`Json.messageConverter()` (`support/Json`) uses the same `JsonMapper` as `Json.write`: the Jackson 3 defaults (skill
+`backend-rest-api`, "JSON") and the `ProblemDetailJacksonMixin`, which writes `code` and `resource` of a
+`ProblemDetail` at the top level – what Boot configures, as long as `application.yaml` sets no `spring.jackson.*`. Boot
+adds the mixin with a customizer of its own, so a standalone MockMvc only gets it from `Json`. A setting in
+`application.yaml` is added to `Json` in the same change.
 
 Every endpoint has at least its success test. Per endpoint: the status (`200`, `201` with `Location`, `204`), the
 JSON fields the portal reads (`jsonPath`; the portal's zod schema in

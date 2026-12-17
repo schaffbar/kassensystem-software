@@ -188,10 +188,16 @@ public interface RfidReaderApiModel extends ValueObjectMapper {
   `String` (`@Mapping(target = "id", source = "id.value")`; a `Set<CustomerId>` maps with `ValueObjectMapper.toValue`),
   enums their enum type, dates `Instant` / `LocalDate` – Jackson writes them as ISO strings (`"2026-11-22T09:15:00Z"`,
   `"1990-01-31"`). A nested part is a record of its own (`CustomerAddressApiDto`).
+- **JSON with the Jackson 3 defaults** – `application.yaml` sets no `spring.jackson.*` (decided 2026-12-17, with the
+  migration to Spring Boot 4): fields in alphabetical order, dates and durations as ISO strings, unknown fields
+  ignored, `null` for a primitive rejected. Why: the portal reads the fields by name (zod) and the request bodies take
+  value objects, so nothing depends on the old defaults of Jackson 2. A setting there is also added to `support/Json`
+  (skill `backend-testing`, "Controller").
 - **A request** is a record `<Change>RequestBody`. It takes value objects (their `@JsonCreator` reads and checks the
   JSON value – a broken one answers `400`) and enums, and carries the same constraints as the command, so the
   controller answers `400` before a use case runs: a shared constraint (`@PostalCode`, `@ToolDescription`) is used on
-  both, never copied.
+  both, never copied. A primitive (`boolean clubMember`) is required: missing or `null` answers `400`
+  (`FAIL_ON_NULL_FOR_PRIMITIVES`), it never falls back to `false` or `0`.
 - **The annotations are the contract.** A response field without `@NotNull` / `@NotBlank` (or a primitive) can be
   `null`, and Jackson writes it as `null` – the portal's schema has it `.nullable()`. Making a field nullable,
   renaming or removing one is a change of the contract (below).

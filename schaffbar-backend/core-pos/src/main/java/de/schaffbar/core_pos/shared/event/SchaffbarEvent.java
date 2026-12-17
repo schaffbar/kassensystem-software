@@ -5,16 +5,14 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.validation.ValidationException;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Value;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import de.schaffbar.core_pos.shared.event.payload.CustomerEventPayload;
 import de.schaffbar.core_pos.shared.event.payload.RfidReaderEventPayload;
@@ -41,9 +39,8 @@ import de.schaffbar.core_pos.shared.id.WorkshopUsageId;
 @JsonInclude(Include.NON_NULL)
 public class SchaffbarEvent {
 
-    private static final ObjectMapper objectMapper = new ObjectMapper() //
-            .registerModule(new JavaTimeModule()) //
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    // Jackson 3 defaults: Java time built in, dates as ISO strings
+    private static final JsonMapper JSON = JsonMapper.shared();
 
     UUID id;
 
@@ -141,21 +138,16 @@ public class SchaffbarEvent {
     // serialization
 
     public String serialize() {
-        try {
-            return objectMapper.writeValueAsString(this);
-        }
-        catch (JsonProcessingException e) {
-            throw new ValidationException("Unable to serialize the event", e);
-        }
+        return JSON.writeValueAsString(this);
     }
 
     public <T extends EventPayload> T deserializeAndValidatePayload(Class<T> payloadType) {
         try {
-            T payload = objectMapper.treeToValue(this.payload, payloadType);
+            T payload = JSON.treeToValue(this.payload, payloadType);
             payload.validate();
             return payload;
         }
-        catch (JsonProcessingException | IllegalArgumentException | ValidationException e) {
+        catch (JacksonException | IllegalArgumentException | ValidationException e) {
             throw new ValidationException("Unable to de-serialize payload", e);
         }
     }
@@ -176,7 +168,7 @@ public class SchaffbarEvent {
     }
 
     private static JsonNode toJsonNode(EventPayload payload) {
-        return objectMapper.valueToTree(payload);
+        return JSON.valueToTree(payload);
     }
 
     public enum EventVersion {

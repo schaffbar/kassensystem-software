@@ -9,7 +9,7 @@ Staff run it at the counter with the portal.
 | Folder | What |
 | --- | --- |
 | `schaffbar-portal/` | the staff portal – Angular 22, Material M3, NgRx signal store; own `AGENTS.md`, skills `portal-*` |
-| `schaffbar-backend/core-pos/` | the backend – Spring Boot 3.5, Java 25, PostgreSQL with Flyway; one aggregate per folder in `domain/` with a `README.md` of its rules, use cases in `use_case/`; Bruno collection in `api/`, DDD overview in `docs/`; `AGENTS.md` in `schaffbar-backend/`, skills `backend-*` |
+| `schaffbar-backend/core-pos/` | the backend – Spring Boot 4.2, Java 25, PostgreSQL with Flyway; one aggregate per folder in `domain/` with a `README.md` of its rules, use cases in `use_case/`; Bruno collection in `api/`, DDD overview in `docs/`; `AGENTS.md` in `schaffbar-backend/`, skills `backend-*` |
 | `infrastructure/` | `docker-compose.yml`, the database init and the Shelly mock for local development (`shelly-mock/`, profile `dev`) |
 | `.agents/skills/` | all skills: `backend-*` and `portal-*` for one part, across both `business-rule` (one rule from the README to the portal) and `pipeline` (how the main session runs a task through the roles); `prototype-sync` (the prototype and its artifact); `github-issue` (an issue from the template to ready); `angular-*` installed from outside (`skills-lock.json`) |
 | `.agents/roles/` | the roles of the agent pipeline – `spec`, `implement-backend`, `implement-portal`, `verify`, `review` (skill `pipeline`); they hand over through `docs/specs/<name>.md` |
@@ -75,8 +75,9 @@ The UI speaks German, the code English – and not always word for word.
 - Labels of an issue: the part (`portal`, `backend`, `prototype`, `production` – the server of the workshop), the
   feature (`dashboard`, `user`, `tool`, `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`,
   `enhancement`, `question`), the priority (`prio: high` – disturbs the work at the counter or gives wrong data, next
-  in line; `prio: medium` – planned, no hurry; `prio: low` – nice to have), and `screenshots` while it still needs
-  images – and a design – from the prototype.
+  in line; `prio: medium` – planned, no hurry; `prio: low` – nice to have), `technical` for a task without a change
+  of behaviour (dependencies, tests, code quality), and `screenshots` while it still needs images – and a design –
+  from the prototype.
 - An issue is ready (Definition of Ready) when a visible bug has a screenshot of today ("Aktuell") and a bug or a
   feature with a design has a screenshot of the prototype ("Erwartet" / "Wie es aussehen soll", artboard and Tweak
   named), and a feature's open questions are answered; screenshots show no real personal data – the repository is

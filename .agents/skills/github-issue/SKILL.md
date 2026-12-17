@@ -39,8 +39,9 @@ the images in. Screenshots never go into the repository; they show no real perso
   exists already.
 - **Labels** (AGENTS.md, "Open tasks"): the part (`portal`, `backend`, `prototype`), the feature (`dashboard`, `user`,
   `tool`, `rfid-tag`, `rfid-reader`) or `global`, the kind (`bug`, `enhancement`, `question`), the priority
-  (`prio: high`, `prio: medium`, `prio: low`), and **`screenshots`** when the issue needs images from the prototype –
-  and a design, if there is none yet (section 2).
+  (`prio: high`, `prio: medium`, `prio: low`), `technical` for a task without a change of behaviour (dependencies,
+  tests, code quality), and **`screenshots`** when the issue needs images from the prototype – and a design, if there
+  is none yet (section 2).
 - **Show title, body and labels** to the maintainer; create only after their OK:
 
   ```bash
@@ -197,7 +198,8 @@ Benutzer-Liste öffnen, alle GET-Anfragen mit 500 beantworten (Skill portal-veri
 ## Checklist
 
 - [ ] Template kept, German, title without numbers; the template's top comment left out
-- [ ] Labels: part, feature or `global`, kind, priority; `screenshots` when images from the prototype are needed
+- [ ] Labels: part, feature or `global`, kind, priority; `technical` without a change of behaviour; `screenshots` when
+      images from the prototype are needed
 - [ ] Design section in one of the four forms; artboards and Tweaks checked in `docs/prototype/`; no "Artboard `…`" in
       a comment
 - [ ] Title, body and labels shown; created only after the OK

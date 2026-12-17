@@ -4,7 +4,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import de.schaffbar.core_pos.integration.fixture.SchaffbarFixture;
@@ -16,9 +16,9 @@ class IntegrationTestConfiguration {
 
     @Bean
     @ServiceConnection
-    PostgreSQLContainer<?> postgres() {
+    PostgreSQLContainer postgres() {
         // the migrations grant rights to schadmin, the database owner on the server
-        return new PostgreSQLContainer<>(DockerImageName.parse("postgres:16.3")) //
+        return new PostgreSQLContainer(DockerImageName.parse("postgres:16.3")) //
                 .withUsername("schadmin");
     }
 

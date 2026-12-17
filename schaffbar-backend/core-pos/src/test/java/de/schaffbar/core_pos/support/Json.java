@@ -2,28 +2,28 @@ package de.schaffbar.core_pos.support;
 
 import java.nio.charset.StandardCharsets;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.jayway.jsonpath.JsonPath;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.json.JsonMapper;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Json {
 
-    // as Boot configures it (JacksonAutoConfiguration, application.yml sets no spring.jackson.*): the builder's
-    // defaults – Java time module, unknown fields ignored – and dates as ISO strings, not timestamps
-    private static final ObjectMapper MAPPER = Jackson2ObjectMapperBuilder.json() //
-            .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, SerializationFeature.WRITE_DURATIONS_AS_TIMESTAMPS) //
+    // as Boot configures it (JacksonAutoConfiguration, application.yml sets no spring.jackson.*): the Jackson 3
+    // defaults – Java time built in, dates as ISO strings, unknown fields ignored – and the mixin that writes the
+    // properties of a ProblemDetail (code, resource) at the top level
+    private static final JsonMapper MAPPER = JsonMapper.builder() //
+            .addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class) //
             .build();
 
     // for a standalone MockMvc, so a controller test sees the JSON of the running backend
-    public static MappingJackson2HttpMessageConverter messageConverter() {
-        return new MappingJackson2HttpMessageConverter(MAPPER);
+    public static JacksonJsonHttpMessageConverter messageConverter() {
+        return new JacksonJsonHttpMessageConverter(MAPPER);
     }
 
     // a field of a JSON response as text, for values a test builds its expectation from
@@ -34,12 +34,7 @@ public final class Json {
     }
 
     public static String write(Object body) {
-        try {
-            return MAPPER.writeValueAsString(body);
-        }
-        catch (JsonProcessingException e) {
-            throw new IllegalStateException(e);
-        }
+        return MAPPER.writeValueAsString(body);
     }
 
 }

@@ -1,9 +1,9 @@
 # schaffbar-backend
 
 The backend of the SchaffBar workshop (`core-pos/`): customers, RFID readers, tags and their assignment, tools with
-switch box and WLAN relay, certifications, workshop sessions with usages and billing. Spring Boot 3.5, Java 25, JPA on
-PostgreSQL with Flyway, MapStruct, Lombok, Bean Validation. Project overview, glossary (UI ↔ code) and git rules:
-`../AGENTS.md`.
+switch box and WLAN relay, certifications, workshop sessions with usages and billing. Spring Boot 4.2 (Spring
+Framework 7, Jackson 3, Hibernate 7), Java 25, JPA on PostgreSQL with Flyway, MapStruct, Lombok, Bean Validation.
+Project overview, glossary (UI ↔ code) and git rules: `../AGENTS.md`.
 
 ## Commands
 
