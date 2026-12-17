@@ -137,10 +137,6 @@ public class SchaffbarEvent {
     // ------------------------------------------------------------------------
     // serialization
 
-    public String serialize() {
-        return JSON.writeValueAsString(this);
-    }
-
     public <T extends EventPayload> T deserializeAndValidatePayload(Class<T> payloadType) {
         try {
             T payload = JSON.treeToValue(this.payload, payloadType);

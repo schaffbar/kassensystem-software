@@ -226,7 +226,9 @@ invents one.
 - **`EventPayload`** — the interface of all payload records, with `validate()` (Bean Validation)
 - **`OutboxEventStore`** — saves the events of a command (`Propagation.MANDATORY`: outside the command's transaction
   it fails, so an event is never saved without its change)
-- **`OutboxEvent`** — JPA entity of the `schaffbar.outbox_event` table, the whole event as JSON in `payload`
+- **`OutboxEvent`** — JPA entity of the `schaffbar.outbox_event` table, the event's payload in the `JSONB` column
+  `payload` (the `JsonNode` of the `SchaffbarEvent`, dates as ISO strings), the rest of the envelope in columns of its
+  own (`id`, `event_type`, `version`, `aggregate_type`, `aggregate_id`, `created_at`, `owner`)
 - **`AggregateType`** — enum identifying the source aggregate
 
 ### Event Flow

@@ -3,7 +3,6 @@ package de.schaffbar.core_pos.shared.event.outbox;
 import java.time.Instant;
 import java.util.UUID;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -16,6 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import tools.jackson.databind.JsonNode;
 
 import de.schaffbar.core_pos.shared.event.AggregateType;
 import de.schaffbar.core_pos.shared.event.EventType;
@@ -52,8 +54,8 @@ public class OutboxEvent {
     private Instant createdAt;
 
     @NotNull
-    @Column(columnDefinition = "TEXT") // TODO: maybe JSONB if supported by the database
-    private String payload;
+    @JdbcTypeCode(SqlTypes.JSON)
+    private JsonNode payload;
 
     private String owner;
 
@@ -72,7 +74,7 @@ public class OutboxEvent {
         outboxEvent.setAggregateType(event.getAggregateType());
         outboxEvent.setAggregateId(event.getAggregateId());
         outboxEvent.setCreatedAt(event.getTimestamp());
-        outboxEvent.setPayload(event.serialize());
+        outboxEvent.setPayload(event.getPayload());
         outboxEvent.setOwner(event.getOwner());
         outboxEvent.setProcessed(false);
 
