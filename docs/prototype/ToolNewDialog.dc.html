@@ -96,7 +96,7 @@ class Component extends DCLogic {
       reqErr: s.touched && !s.req,
       nameInvalid: dup || empty ? 'true' : 'false',
       nameBorder: dup || empty ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
-      areas: [['HOLZ', 'Holz'], ['METALL', 'Metall'], ['KREATIV', 'Kreativ'], ['FABLAB', 'FabLab']].map(([id, label]) => ({
+      areas: [['WOOD', 'Holz'], ['METAL', 'Metall'], ['CREATIVE', 'Kreativ'], ['FABLAB', 'FabLab']].map(([id, label]) => ({
         label, checked: s.area === id, ...card(s.area === id), pick: () => this.setState({ area: id })
       })),
       reqs: [

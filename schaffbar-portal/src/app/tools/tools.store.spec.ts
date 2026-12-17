@@ -102,7 +102,7 @@ describe('ToolsStore', () => {
 
     store.createTool({
       name: 'Drechselbank',
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     });
     trigger();
@@ -110,7 +110,7 @@ describe('ToolsStore', () => {
     expect(create.request.body).toEqual({
       name: 'Drechselbank',
       description: null,
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     });
     expect(store.createTool.isPending()).toBe(true);

@@ -12,7 +12,7 @@ import { SegmentedControlComponent, SegmentViewModel } from './segmented-control
 class HostComponent {
   readonly segments: SegmentViewModel[] = [
     { id: 'cards', label: 'Karten', icon: 'grid_view' },
-    { id: 'HOLZ', label: 'Holz', count: 5 },
+    { id: 'WOOD', label: 'Holz', count: 5 },
   ];
   readonly selected = signal('cards');
 }
@@ -47,7 +47,7 @@ describe('SegmentedControlComponent', () => {
     segments()[1].click();
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.selected()).toBe('HOLZ');
+    expect(fixture.componentInstance.selected()).toBe('WOOD');
     expect(segments().map((segment) => segment.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
   });
 });

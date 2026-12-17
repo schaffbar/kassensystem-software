@@ -44,7 +44,7 @@ The UI speaks German, the code English – and not always word for word.
 | Werkstatt | workshop | |
 | Sitzung, offene Sitzung | `WorkshopSession` (`OPEN` → `PAID`) | starts with the first check-in, ends when it is billed ("Sitzung beenden & abrechnen") |
 | Werkstattbesuch, eingecheckt / ausgecheckt | `WorkshopUsage` (`entryTime`, `exitTime`) | one stay from the gate at the entrance to the gate at the exit; a session can have several |
-| Werkzeug | `Tool` | belongs to an area (Bereich): `HOLZ`, `METALL`, `KREATIV`, `FABLAB` |
+| Werkzeug | `Tool` | belongs to an area (Bereich): `WOOD`, `METAL`, `CREATIVE`, `FABLAB` |
 | Werkzeugnutzung, läuft | `ToolUsage` | switched on and off at the tool's switch box |
 | Einheiten | units | what is billed: each started 6 minutes are one unit (`BillableDuration`), for the stay and for each tool |
 | Einweisung | `ToolCertification` (`ACTIVE`, `PAUSED`, `REVOKED`) | permission of a person to use a tool; pausieren, reaktivieren, entziehen |

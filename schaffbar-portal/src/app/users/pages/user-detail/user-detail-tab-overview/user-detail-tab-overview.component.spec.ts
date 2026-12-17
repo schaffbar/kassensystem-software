@@ -48,7 +48,7 @@ describe('UserDetailTabOverviewComponent', () => {
   const tool: Tool = {
     id: 'tool-1',
     name: 'Drechselbank',
-    area: ToolArea.Holz,
+    area: ToolArea.Wood,
     certificationRequirement: CertificationRequirement.Red,
   };
   const certification: ToolCertification = {
@@ -159,7 +159,7 @@ describe('UserDetailTabOverviewComponent', () => {
         customerId: 'user-1',
         toolId: 'tool-1',
         toolName: 'Drechselbank',
-        area: ToolArea.Holz,
+        area: ToolArea.Wood,
         certificationRequirement: CertificationRequirement.Red,
         certifierName: 'Paula Richter',
         status: ToolCertificationStatus.Active,

@@ -114,9 +114,9 @@
       "RED": "Certification required"
     },
     "toolAreas": {
-      "HOLZ": "Wood",
-      "METALL": "Metal",
-      "KREATIV": "Creative",
+      "WOOD": "Wood",
+      "METAL": "Metal",
+      "CREATIVE": "Creative",
       "FABLAB": "FabLab"
     },
     "pageHeader": {

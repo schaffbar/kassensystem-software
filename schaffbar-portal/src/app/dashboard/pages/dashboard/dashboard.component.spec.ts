@@ -22,14 +22,14 @@ describe('DashboardComponent', () => {
   const bandsaw: Tool = {
     id: 'tool-1',
     name: 'Bandsäge',
-    area: ToolArea.Holz,
+    area: ToolArea.Wood,
     rfidReaderId: 'reader-1',
     wlanRelaisType: WlanRelaisType.Shelly1,
   };
   const lathe: Tool = {
     id: 'tool-2',
     name: 'Drechselbank',
-    area: ToolArea.Holz,
+    area: ToolArea.Wood,
     rfidReaderId: null,
     wlanRelaisType: null,
   };
@@ -154,14 +154,14 @@ describe('DashboardComponent', () => {
     const card = child(ToolStatusCardComponent);
 
     expect(card.toolStatuses()).toEqual([
-      { toolId: 'tool-1', name: 'Bandsäge', area: ToolArea.Holz, usedBy: 'Max Mustermann' },
-      { toolId: 'tool-2', name: 'Drechselbank', area: ToolArea.Holz, usedBy: null },
+      { toolId: 'tool-1', name: 'Bandsäge', area: ToolArea.Wood, usedBy: 'Max Mustermann' },
+      { toolId: 'tool-2', name: 'Drechselbank', area: ToolArea.Wood, usedBy: null },
     ]);
     expect(card.areaSegments().map((segment) => [segment.id, segment.count])).toEqual([
       ['ALL', 2],
-      [ToolArea.Holz, 2],
-      [ToolArea.Metall, 0],
-      [ToolArea.Kreativ, 0],
+      [ToolArea.Wood, 2],
+      [ToolArea.Metal, 0],
+      [ToolArea.Creative, 0],
       [ToolArea.FabLab, 0],
     ]);
   });

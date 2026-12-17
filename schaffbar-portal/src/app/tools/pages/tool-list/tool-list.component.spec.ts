@@ -24,7 +24,7 @@ describe('ToolListComponent', () => {
       id,
       name,
       description: null,
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Yellow,
       rfidReaderId: null,
       wlanRelaisType: null,
@@ -126,7 +126,7 @@ describe('ToolListComponent', () => {
 
   describe('cards', () => {
     it('should group the tools by area, sorted by name', () => {
-      expect(texts('.section-title')).toEqual(['shared.toolAreas.HOLZ · 2', 'shared.toolAreas.FABLAB · 1']);
+      expect(texts('.section-title')).toEqual(['shared.toolAreas.WOOD · 2', 'shared.toolAreas.FABLAB · 1']);
       expect(texts('.card-name')).toEqual(['Drechselbank', 'Kreissäge', 'Lasercutter']);
     });
 
@@ -230,9 +230,9 @@ describe('ToolListComponent', () => {
 
       expect(texts('.area-filter button')).toEqual([
         'tools.pages.toolList.areaFilter.all 3',
-        'shared.toolAreas.HOLZ 2',
-        'shared.toolAreas.METALL 0',
-        'shared.toolAreas.KREATIV 0',
+        'shared.toolAreas.WOOD 2',
+        'shared.toolAreas.METAL 0',
+        'shared.toolAreas.CREATIVE 0',
         'shared.toolAreas.FABLAB 1',
       ]);
     });
@@ -287,7 +287,7 @@ describe('ToolListComponent', () => {
   describe('create', () => {
     const command: CreateToolCommand = {
       name: 'Hobelbank',
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     };
 

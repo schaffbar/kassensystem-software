@@ -299,7 +299,7 @@ button,input{font:inherit;color:inherit}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;attention&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;one&quot;,&quot;several&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;workshop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;openSessions&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ALL&quot;,&quot;HOLZ&quot;,&quot;METALL&quot;,&quot;KREATIV&quot;,&quot;FABLAB&quot;],&quot;default&quot;:&quot;ALL&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;section&quot;:&quot;Theme&quot;},&quot;attention&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;one&quot;,&quot;several&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;workshop&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;one&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;openSessions&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;several&quot;,&quot;empty&quot;],&quot;default&quot;:&quot;several&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;load&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;loaded&quot;,&quot;loading&quot;,&quot;reloading&quot;,&quot;error&quot;],&quot;default&quot;:&quot;loaded&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ALL&quot;,&quot;WOOD&quot;,&quot;METAL&quot;,&quot;CREATIVE&quot;,&quot;FABLAB&quot;],&quot;default&quot;:&quot;ALL&quot;,&quot;section&quot;:&quot;Zustand&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1080}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -321,32 +321,32 @@ class Component extends DCLogic {
     const area = this.state.area && this.state.areaFor === areaProp ? this.state.area : areaProp;
     const areaDefs = [
       { id: 'ALL', label: 'Alle' },
-      { id: 'HOLZ', label: 'Holz' },
-      { id: 'METALL', label: 'Metall' },
-      { id: 'KREATIV', label: 'Kreativ' },
+      { id: 'WOOD', label: 'Holz' },
+      { id: 'METAL', label: 'Metall' },
+      { id: 'CREATIVE', label: 'Kreativ' },
       { id: 'FABLAB', label: 'FabLab' }
     ];
-    const areaLabel = { HOLZ: 'Holz', METALL: 'Metall', KREATIV: 'Kreativ', FABLAB: 'FabLab' };
+    const areaLabel = { WOOD: 'Holz', METAL: 'Metall', CREATIVE: 'Kreativ', FABLAB: 'FabLab' };
     // all 18 tools as in the state `several`; in use first, then by name – the card shows the first eight
     const toolDefs = [
       { name: 'Lasercutter', area: 'FABLAB', status: 'use', who: 'Lena Hoffmann · 57 min' },
-      { name: 'Drechselbank', area: 'HOLZ', status: 'use', who: 'Anna Becker · 48 min' },
-      { name: 'Schweißgerät MIG/MAG', area: 'METALL', status: 'use', who: 'Jonas Weber · 1 h 02 min' },
-      { name: 'Ständerbohrmaschine', area: 'METALL', status: 'free' },
+      { name: 'Drechselbank', area: 'WOOD', status: 'use', who: 'Anna Becker · 48 min' },
+      { name: 'Schweißgerät MIG/MAG', area: 'METAL', status: 'use', who: 'Jonas Weber · 1 h 02 min' },
+      { name: 'Ständerbohrmaschine', area: 'METAL', status: 'free' },
       { name: '3D-Drucker', area: 'FABLAB', status: 'free' },
-      { name: 'Abricht- und Dickenhobel', area: 'HOLZ', status: 'free' },
-      { name: 'Bandsäge', area: 'HOLZ', status: 'free' },
+      { name: 'Abricht- und Dickenhobel', area: 'WOOD', status: 'free' },
+      { name: 'Bandsäge', area: 'WOOD', status: 'free' },
       { name: 'CNC-Fräse', area: 'FABLAB', status: 'free' },
-      { name: 'Dekupiersäge', area: 'HOLZ', status: 'free' },
-      { name: 'Drehbank', area: 'METALL', status: 'free' },
-      { name: 'Formatkreissäge', area: 'HOLZ', status: 'free' },
+      { name: 'Dekupiersäge', area: 'WOOD', status: 'free' },
+      { name: 'Drehbank', area: 'METAL', status: 'free' },
+      { name: 'Formatkreissäge', area: 'WOOD', status: 'free' },
       { name: 'Lötstation', area: 'FABLAB', status: 'free' },
-      { name: 'Metallbandsäge', area: 'METALL', status: 'free' },
-      { name: 'Nähmaschine', area: 'KREATIV', status: 'free' },
-      { name: 'Schleifmaschine', area: 'HOLZ', status: 'free' },
-      { name: 'Schneideplotter', area: 'KREATIV', status: 'free' },
-      { name: 'Siebdruck-Belichter', area: 'KREATIV', status: 'free' },
-      { name: 'Winkelschleifer-Station', area: 'METALL', status: 'free' }
+      { name: 'Metallbandsäge', area: 'METAL', status: 'free' },
+      { name: 'Nähmaschine', area: 'CREATIVE', status: 'free' },
+      { name: 'Schleifmaschine', area: 'WOOD', status: 'free' },
+      { name: 'Schneideplotter', area: 'CREATIVE', status: 'free' },
+      { name: 'Siebdruck-Belichter', area: 'CREATIVE', status: 'free' },
+      { name: 'Winkelschleifer-Station', area: 'METAL', status: 'free' }
     ];
     // `one` and `empty`: nobody uses a tool; `empty`: every tool free
     const toTool = (t) => {

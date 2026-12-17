@@ -25,7 +25,7 @@ describe('ToolDetailComponent', () => {
     id: 'tool-1',
     name: 'Bandsäge',
     description: null,
-    area: ToolArea.Holz,
+    area: ToolArea.Wood,
     certificationRequirement: CertificationRequirement.Red,
     rfidReaderId: null,
     wlanRelaisType: null,
@@ -120,7 +120,7 @@ describe('ToolDetailComponent', () => {
   it('should show the name with area, requirement and the person using it, and link back to the list', () => {
     expect(texts('h1')).toEqual(['Bandsäge']);
     expect(texts('.meta .label')).toEqual([
-      'shared.toolAreas.HOLZ',
+      'shared.toolAreas.WOOD',
       'shared.certificationRequirements.RED',
       'tools.pages.toolList.inUseBy',
     ]);
@@ -159,7 +159,7 @@ describe('ToolDetailComponent', () => {
     const command: UpdateToolCommand = {
       toolId: 'tool-1',
       name: 'Bandsäge',
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Yellow,
     };
     openDialog.mockReturnValue({ afterClosed: () => of(command) });

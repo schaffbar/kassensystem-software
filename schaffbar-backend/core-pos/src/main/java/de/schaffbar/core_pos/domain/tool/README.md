@@ -11,7 +11,7 @@
 | `id` | `UUID` | PK |
 | `name` | `String` | `@NotBlank`, unique |
 | `description` | `String` | optional |
-| `area` | `ToolArea` | `@NotNull` enum (`HOLZ`, `METALL`, `KREATIV`, `FABLAB`) |
+| `area` | `ToolArea` | `@NotNull` enum (`WOOD`, `METAL`, `CREATIVE`, `FABLAB`) |
 | `certificationRequirement` | `CertificationRequirement` | `@NotNull` enum (`YELLOW`, `RED`) |
 | `rfidReaderId` | `UUID` | optional, FK-like reference |
 | `wlanRelaisType` | `WlanRelaisType` | optional enum (`SHELLY_1`, `SHELLY_2`, `SHELLY_PRO`) – gives protocol, path and on/off commands |

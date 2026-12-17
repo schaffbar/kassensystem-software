@@ -59,7 +59,7 @@ TestBed.configureTestingModule({
 - **Text content** of an element: normalize whitespace – `textContent.replace(/\s+/g, ' ').trim()`. A Material icon is
   text too: a status badge reads `'play_circle dashboard.toolStatus.statuses.inUse'`, a menu item
   `'deleteusers.menu.delete'` (no space). Adjacent elements without whitespace between them join
-  (`'Bandsägeshared.toolAreas.HOLZ'`) – expect what the DOM gives, don't add spaces to the template for a test.
+  (`'Bandsägeshared.toolAreas.WOOD'`) – expect what the DOM gives, don't add spaces to the template for a test.
 - Typed mocks: `WritableSignal<T>` for store signals (not `ReturnType<typeof signal<T>>`), `Mock` for functions.
 
 ## Test data

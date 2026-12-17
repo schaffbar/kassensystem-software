@@ -7,7 +7,7 @@ export function toolFixture(overrides: Partial<ToolApiModel> = {}): ToolApiModel
     id: 'tool-1',
     name: 'Bandsäge',
     description: null,
-    area: ToolArea.Holz,
+    area: ToolArea.Wood,
     certificationRequirement: CertificationRequirement.Yellow,
     rfidReaderId: null,
     wlanRelaisType: null,

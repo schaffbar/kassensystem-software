@@ -12,7 +12,7 @@ describe('toTool', () => {
         toolFixture({
           id: 'tool-1',
           name: 'Bandsäge',
-          area: ToolArea.Holz,
+          area: ToolArea.Wood,
           certificationRequirement: CertificationRequirement.Red,
           ipAddress: '10.0.0.1',
         }),
@@ -20,7 +20,7 @@ describe('toTool', () => {
     ).toEqual({
       id: 'tool-1',
       name: 'Bandsäge',
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     });
   });

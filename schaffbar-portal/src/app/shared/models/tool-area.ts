@@ -1,6 +1,6 @@
 export enum ToolArea {
-  Holz = 'HOLZ',
-  Metall = 'METALL',
-  Kreativ = 'KREATIV',
+  Wood = 'WOOD',
+  Metal = 'METAL',
+  Creative = 'CREATIVE',
   FabLab = 'FABLAB',
 }

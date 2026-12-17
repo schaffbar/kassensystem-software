@@ -278,27 +278,27 @@ class Component extends DCLogic {
     const qRaw = this.state.qFor === list ? this.state.q : list === 'noResults' ? 'xyz' : '';
     const q = qRaw.trim().toLowerCase();
     const areaDefs = [
-      { id: 'HOLZ', label: 'Holz' },
-      { id: 'METALL', label: 'Metall' },
-      { id: 'KREATIV', label: 'Kreativ' },
+      { id: 'WOOD', label: 'Holz' },
+      { id: 'METAL', label: 'Metall' },
+      { id: 'CREATIVE', label: 'Kreativ' },
       { id: 'FABLAB', label: 'FabLab' }
     ];
-    const areaLabel = { HOLZ: 'Holz', METALL: 'Metall', KREATIV: 'Kreativ', FABLAB: 'FabLab' };
+    const areaLabel = { WOOD: 'Holz', METAL: 'Metall', CREATIVE: 'Kreativ', FABLAB: 'FabLab' };
     const filled = [
-      { name: 'Abricht- und Dickenhobel', area: 'HOLZ', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 22 },
-      { name: 'Bandsäge', area: 'HOLZ', req: 'YELLOW', status: 'free', box: true, relay: 'Shelly 1', certs: 40 },
-      { name: 'Dekupiersäge', area: 'HOLZ', req: 'YELLOW', status: 'free', certs: 12 },
-      { name: 'Drechselbank', area: 'HOLZ', req: 'RED', status: 'use', user: 'Anna Becker', since: '14:40', box: true, relay: 'Shelly Pro', certs: 18 },
-      { name: 'Formatkreissäge', area: 'HOLZ', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 31 },
-      { name: 'Schleifmaschine', area: 'HOLZ', req: 'YELLOW', status: 'free', certs: 27 },
-      { name: 'Drehbank', area: 'METALL', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 7 },
-      { name: 'Metallbandsäge', area: 'METALL', req: 'YELLOW', status: 'free', certs: 14 },
-      { name: 'Schweißgerät MIG/MAG', area: 'METALL', req: 'RED', status: 'use', user: 'Jonas Weber', since: '14:26', box: true, relay: 'Shelly Pro', certs: 9 },
-      { name: 'Ständerbohrmaschine', area: 'METALL', req: 'YELLOW', status: 'free', box: true, relay: 'Shelly 1', certs: 35 },
-      { name: 'Winkelschleifer-Station', area: 'METALL', req: 'YELLOW', status: 'free', certs: 11 },
-      { name: 'Nähmaschine', area: 'KREATIV', req: 'YELLOW', status: 'free', certs: 19 },
-      { name: 'Schneideplotter', area: 'KREATIV', req: 'YELLOW', status: 'free', certs: 16 },
-      { name: 'Siebdruck-Belichter', area: 'KREATIV', req: 'YELLOW', status: 'free', certs: 6 },
+      { name: 'Abricht- und Dickenhobel', area: 'WOOD', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 22 },
+      { name: 'Bandsäge', area: 'WOOD', req: 'YELLOW', status: 'free', box: true, relay: 'Shelly 1', certs: 40 },
+      { name: 'Dekupiersäge', area: 'WOOD', req: 'YELLOW', status: 'free', certs: 12 },
+      { name: 'Drechselbank', area: 'WOOD', req: 'RED', status: 'use', user: 'Anna Becker', since: '14:40', box: true, relay: 'Shelly Pro', certs: 18 },
+      { name: 'Formatkreissäge', area: 'WOOD', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 31 },
+      { name: 'Schleifmaschine', area: 'WOOD', req: 'YELLOW', status: 'free', certs: 27 },
+      { name: 'Drehbank', area: 'METAL', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 7 },
+      { name: 'Metallbandsäge', area: 'METAL', req: 'YELLOW', status: 'free', certs: 14 },
+      { name: 'Schweißgerät MIG/MAG', area: 'METAL', req: 'RED', status: 'use', user: 'Jonas Weber', since: '14:26', box: true, relay: 'Shelly Pro', certs: 9 },
+      { name: 'Ständerbohrmaschine', area: 'METAL', req: 'YELLOW', status: 'free', box: true, relay: 'Shelly 1', certs: 35 },
+      { name: 'Winkelschleifer-Station', area: 'METAL', req: 'YELLOW', status: 'free', certs: 11 },
+      { name: 'Nähmaschine', area: 'CREATIVE', req: 'YELLOW', status: 'free', certs: 19 },
+      { name: 'Schneideplotter', area: 'CREATIVE', req: 'YELLOW', status: 'free', certs: 16 },
+      { name: 'Siebdruck-Belichter', area: 'CREATIVE', req: 'YELLOW', status: 'free', certs: 6 },
       { name: '3D-Drucker', area: 'FABLAB', req: 'YELLOW', status: 'free', certs: 29 },
       { name: 'CNC-Fräse', area: 'FABLAB', req: 'RED', status: 'free', box: true, relay: 'Shelly Pro', certs: 8 },
       { name: 'Lasercutter', area: 'FABLAB', req: 'RED', status: 'use', user: 'Lena Hoffmann', since: '14:31', box: true, relay: 'Shelly Pro', certs: 24 },
@@ -410,7 +410,7 @@ class Component extends DCLogic {
       openNew: () => this.openDialog('new', null),
       dlgAny: !!this.state.dialog,
       dlg: { new: this.state.dialog === 'new', delete: this.state.dialog === 'delete' },
-      target: this.state.target || { name: '', area: 'HOLZ', req: 'YELLOW', certs: 0, hasBox: false, user: '' },
+      target: this.state.target || { name: '', area: 'WOOD', req: 'YELLOW', certs: 0, hasBox: false, user: '' },
       closeDialog: () => this.setState({ dialog: null })
     };
   }

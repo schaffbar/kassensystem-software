@@ -22,7 +22,7 @@ describe('ToolDetailTabConfigurationComponent', () => {
       id,
       name: `Tool ${id}`,
       description: null,
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Yellow,
       rfidReaderId,
       wlanRelaisType: null,

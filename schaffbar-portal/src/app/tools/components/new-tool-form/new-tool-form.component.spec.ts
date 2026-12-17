@@ -127,7 +127,7 @@ describe('NewToolFormComponent', () => {
 
   it('should close the dialog with the create command', async () => {
     await setName('Drechselbank');
-    await choose('area', /shared\.toolAreas\.HOLZ/);
+    await choose('area', /shared\.toolAreas\.WOOD/);
     await choose('requirement', /shared\.certificationRequirements\.RED/);
 
     await clickSave();
@@ -135,7 +135,7 @@ describe('NewToolFormComponent', () => {
     expect(dialogRef.close).toHaveBeenCalledWith({
       name: 'Drechselbank',
       description: undefined,
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     });
   });

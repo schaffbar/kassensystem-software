@@ -30,7 +30,7 @@ describe('ToolDetailTabInfoComponent', () => {
     id: 'tool-1',
     name: 'Bandsäge',
     description: 'Schnitthöhe 30 cm',
-    area: ToolArea.Holz,
+    area: ToolArea.Wood,
     certificationRequirement: CertificationRequirement.Yellow,
     rfidReaderId: 'reader-1',
     wlanRelaisType: WlanRelaisType.Shelly1,
@@ -124,7 +124,7 @@ describe('ToolDetailTabInfoComponent', () => {
     const command: UpdateToolCommand = {
       toolId: 'tool-1',
       name: 'Bandsäge',
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     };
     openDialog.mockReturnValue({ afterClosed: () => of(command) });

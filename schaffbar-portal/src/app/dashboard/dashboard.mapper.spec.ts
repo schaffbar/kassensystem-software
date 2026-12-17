@@ -46,7 +46,7 @@ describe('dashboard.mapper', () => {
       ).toEqual({
         id: 'tool-1',
         name: 'Bandsäge',
-        area: ToolArea.Holz,
+        area: ToolArea.Wood,
         rfidReaderId: 'reader-1',
         wlanRelaisType: null,
       });

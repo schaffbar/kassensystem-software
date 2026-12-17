@@ -127,7 +127,7 @@ public class CommandBuilder {
         return CreateToolCommand.builder() //
                 .name(RandomValues.toolName()) //
                 .description("Für Längs- und Querschnitte") //
-                .area(ToolArea.HOLZ) //
+                .area(ToolArea.WOOD) //
                 .certificationRequirement(CertificationRequirement.RED);
     }
 
@@ -140,7 +140,7 @@ public class CommandBuilder {
                 .id(id) //
                 .name(RandomValues.toolName()) //
                 .description("Mit Absaugung") //
-                .area(ToolArea.METALL) //
+                .area(ToolArea.METAL) //
                 .certificationRequirement(CertificationRequirement.YELLOW);
     }
 

@@ -20,7 +20,7 @@ describe('tool.mapper', () => {
         id: 'tool-1',
         name: 'Bandsäge',
         description: null,
-        area: ToolArea.Holz,
+        area: ToolArea.Wood,
         certificationRequirement: CertificationRequirement.Red,
         rfidReaderId: 'reader-1',
         wlanRelaisType: WlanRelaisType.ShellyPro,
@@ -54,13 +54,13 @@ describe('tool.mapper', () => {
       expect(
         toCreateToolRequest({
           name: 'Bandsäge',
-          area: ToolArea.Holz,
+          area: ToolArea.Wood,
           certificationRequirement: CertificationRequirement.Red,
         }),
       ).toEqual({
         name: 'Bandsäge',
         description: null,
-        area: ToolArea.Holz,
+        area: ToolArea.Wood,
         certificationRequirement: CertificationRequirement.Red,
       });
     });
@@ -73,13 +73,13 @@ describe('tool.mapper', () => {
           toolId: 'tool-1',
           name: 'Bandsäge',
           description: 'groß',
-          area: ToolArea.Holz,
+          area: ToolArea.Wood,
           certificationRequirement: CertificationRequirement.Yellow,
         }),
       ).toEqual({
         name: 'Bandsäge',
         description: 'groß',
-        area: ToolArea.Holz,
+        area: ToolArea.Wood,
         certificationRequirement: CertificationRequirement.Yellow,
       });
     });

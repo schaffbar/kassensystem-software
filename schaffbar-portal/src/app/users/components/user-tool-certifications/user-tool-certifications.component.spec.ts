@@ -26,7 +26,7 @@ describe('UserToolCertificationsComponent', () => {
       customerId: 'user-1',
       toolId: `tool-${toolName}`,
       toolName,
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
       certifierName: 'Paula Richter',
       status,
@@ -89,8 +89,8 @@ describe('UserToolCertificationsComponent', () => {
 
       expect(texts('.tool-name')).toEqual(['Bandsäge', 'Lasercutter']);
       expect(texts('.certification-detail')).toEqual([
-        'shared.toolAreas.HOLZ · users.pages.userDetails.certifications.certifiedOnBy',
-        'shared.toolAreas.HOLZ · users.pages.userDetails.certifications.certifiedOn',
+        'shared.toolAreas.WOOD · users.pages.userDetails.certifications.certifiedOnBy',
+        'shared.toolAreas.WOOD · users.pages.userDetails.certifications.certifiedOn',
       ]);
       expect(fixture.nativeElement.querySelector('table')).toBeNull();
     });
@@ -124,7 +124,7 @@ describe('UserToolCertificationsComponent', () => {
 
       const cells = texts('tr.mat-mdc-row td');
       expect(cells.slice(0, 5)).toEqual([
-        'Bandsägeshared.toolAreas.HOLZ',
+        'Bandsägeshared.toolAreas.WOOD',
         'shield shared.certificationRequirements.RED',
         expect.any(String),
         'Paula Richter',

@@ -26,8 +26,8 @@ describe('ToolStatusCardComponent', () => {
     fixture = TestBed.createComponent(ToolStatusCardComponent);
     fixture.componentRef.setInput('areaSegments', [
       { id: ALL_AREAS, label: 'Alle' },
-      { id: ToolArea.Holz, label: 'Holz' },
-      { id: ToolArea.Metall, label: 'Metall' },
+      { id: ToolArea.Wood, label: 'Holz' },
+      { id: ToolArea.Metal, label: 'Metall' },
     ]);
   });
 
@@ -42,15 +42,15 @@ describe('ToolStatusCardComponent', () => {
 
   it('should show the tools in use first, then by name, with their status', async () => {
     await render([
-      tool('Hobel', ToolArea.Holz),
-      tool('Bandsäge', ToolArea.Holz),
-      tool('Drehbank', ToolArea.Metall, 'Anna Becker'),
+      tool('Hobel', ToolArea.Wood),
+      tool('Bandsäge', ToolArea.Wood),
+      tool('Drehbank', ToolArea.Metal, 'Anna Becker'),
     ]);
 
     expect(names()).toEqual(['Drehbank', 'Bandsäge', 'Hobel']);
     const first: HTMLElement = fixture.nativeElement.querySelector('li');
     expect(first.querySelector('.meta')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
-      'shared.toolAreas.METALL · Anna Becker',
+      'shared.toolAreas.METAL · Anna Becker',
     );
     expect(first.querySelector('schbar-status-badge')!.textContent!.trim()).toBe(
       'play_circle dashboard.toolStatus.statuses.inUse',
@@ -59,7 +59,7 @@ describe('ToolStatusCardComponent', () => {
   });
 
   it('should filter by area', async () => {
-    await render([tool('Hobel', ToolArea.Holz), tool('Drehbank', ToolArea.Metall)]);
+    await render([tool('Hobel', ToolArea.Wood), tool('Drehbank', ToolArea.Metal)]);
 
     [...fixture.nativeElement.querySelectorAll('schbar-segmented-control button')]
       .find((button: HTMLElement) => button.textContent!.includes('Metall'))
@@ -70,7 +70,7 @@ describe('ToolStatusCardComponent', () => {
   });
 
   it('should show at most eight tools and link to all of them', async () => {
-    await render(Array.from({ length: 10 }, (_, index) => tool(`Werkzeug ${index}`, ToolArea.Holz)));
+    await render(Array.from({ length: 10 }, (_, index) => tool(`Werkzeug ${index}`, ToolArea.Wood)));
 
     expect(names()).toHaveLength(8);
     expect(fixture.nativeElement.querySelector('.all-tools').getAttribute('href')).toBe('/tools');

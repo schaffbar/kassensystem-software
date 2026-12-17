@@ -155,7 +155,7 @@ public class ViewBuilder {
         return ToolView.builder() //
                 .id(id) //
                 .name(RandomValues.toolName()) //
-                .area(ToolArea.HOLZ) //
+                .area(ToolArea.WOOD) //
                 .certificationRequirement(CertificationRequirement.YELLOW) //
                 .instructors(Set.of());
     }

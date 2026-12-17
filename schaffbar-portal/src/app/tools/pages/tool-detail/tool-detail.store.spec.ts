@@ -317,7 +317,7 @@ describe('ToolDetailStore', () => {
     store.updateTool({
       toolId: 'tool-1',
       name: 'Bandsäge groß',
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     });
     trigger();
@@ -326,7 +326,7 @@ describe('ToolDetailStore', () => {
     expect(update.request.body).toEqual({
       name: 'Bandsäge groß',
       description: null,
-      area: ToolArea.Holz,
+      area: ToolArea.Wood,
       certificationRequirement: CertificationRequirement.Red,
     });
     update.flush(null);

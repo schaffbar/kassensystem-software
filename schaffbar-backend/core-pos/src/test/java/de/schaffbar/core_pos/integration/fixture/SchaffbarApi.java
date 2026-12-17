@@ -174,7 +174,7 @@ public final class SchaffbarApi {
         return this.mvc.post().uri("/api/v1/tools") //
                 .contentType(MediaType.APPLICATION_JSON) //
                 .content("""
-                        { "name": "%s", "area": "HOLZ", "certificationRequirement": "%s" }
+                        { "name": "%s", "area": "WOOD", "certificationRequirement": "%s" }
                         """.formatted(name, certificationRequirement.name())) //
                 .exchange();
     }
@@ -183,7 +183,7 @@ public final class SchaffbarApi {
         return this.mvc.put().uri("/api/v1/tools/{toolId}", toolId.getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
                 .content("""
-                        { "name": "%s", "area": "HOLZ", "certificationRequirement": "YELLOW" }
+                        { "name": "%s", "area": "WOOD", "certificationRequirement": "YELLOW" }
                         """.formatted(name)) //
                 .exchange();
     }

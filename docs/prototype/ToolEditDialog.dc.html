@@ -71,7 +71,7 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"area":{"editor":"enum","options":["HOLZ","METALL","KREATIV","FABLAB"],"default":"FABLAB"},"req":{"editor":"enum","options":["YELLOW","RED"],"default":"RED","section":"Zustand"},"certs":{"editor":"int","default":24},"changed":{"editor":"boolean","default":true,"section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":720,"height":980}}'>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"area":{"editor":"enum","options":["WOOD","METAL","CREATIVE","FABLAB"],"default":"FABLAB"},"req":{"editor":"enum","options":["YELLOW","RED"],"default":"RED","section":"Zustand"},"certs":{"editor":"int","default":24},"changed":{"editor":"boolean","default":true,"section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":720,"height":980}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -118,7 +118,7 @@ class Component extends DCLogic {
       empty,
       nameInvalid: dup || empty ? 'true' : 'false',
       nameBorder: dup || empty ? '2px solid var(--danger, #C23A12)' : '1px solid var(--border, #DFE4EB)',
-      areas: [['HOLZ', 'Holz'], ['METALL', 'Metall'], ['KREATIV', 'Kreativ'], ['FABLAB', 'FabLab']].map(([id, label]) => ({
+      areas: [['WOOD', 'Holz'], ['METAL', 'Metall'], ['CREATIVE', 'Kreativ'], ['FABLAB', 'FabLab']].map(([id, label]) => ({
         label, checked: s.area === id, ...card(s.area === id), pick: () => edit({ area: id })
       })),
       reqs: [

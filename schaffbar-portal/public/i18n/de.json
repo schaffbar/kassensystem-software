@@ -114,9 +114,9 @@
       "RED": "Einweisung Pflicht"
     },
     "toolAreas": {
-      "HOLZ": "Holz",
-      "METALL": "Metall",
-      "KREATIV": "Kreativ",
+      "WOOD": "Holz",
+      "METAL": "Metall",
+      "CREATIVE": "Kreativ",
       "FABLAB": "FabLab"
     },
     "pageHeader": {
