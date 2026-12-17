@@ -1,20 +1,14 @@
 package de.schaffbar.core_pos.shared.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.hamcrest.Matchers.containsString;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,95 +20,95 @@ import de.schaffbar.core_pos.support.Json;
 
 class ApiExceptionHandlerTest {
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
-        this.mockMvc = MockMvcBuilders //
+        this.mvc = MockMvcTester.create(MockMvcBuilders //
                 .standaloneSetup(new ExceptionThrowingTestController(), new OutsideDomainController()) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     @Test
-    void resourceNotFound_is404WithCodeAndResource() throws Exception {
+    void resourceNotFound_is404WithCodeAndResource() {
         // given
         RfidReaderId rfidReaderId = RfidReaderId.random();
 
         // when
-        ResultActions result = notFound(rfidReaderId);
+        MvcTestResult result = notFound(rfidReaderId);
 
         // then
-        result.andExpect(status().isNotFound()) //
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON)) //
-                // the literal on purpose: the portal translates exactly this code (shared.errors.RESOURCE_NOT_FOUND)
-                .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND")) //
-                .andExpect(jsonPath("$.resource").value("RFID_READER")) //
-                .andExpect(jsonPath("$.detail").value(containsString(rfidReaderId.getValue().toString())));
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        // the literal on purpose: the portal translates exactly this code (shared.errors.RESOURCE_NOT_FOUND)
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("RESOURCE_NOT_FOUND");
+        assertThat(result).bodyJson().extractingPath("$.resource").isEqualTo("RFID_READER");
+        assertThat(result).bodyJson().extractingPath("$.detail").asString().contains(rfidReaderId.getValue().toString());
     }
 
     @Test
-    void businessRuleViolation_is409WithCodeOfTheException() throws Exception {
+    void businessRuleViolation_is409WithCodeOfTheException() {
         // when
-        ResultActions result = ruleViolation();
+        MvcTestResult result = ruleViolation();
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON)) //
-                .andExpect(jsonPath("$.code").value(TestRuleViolationException.CODE)) //
-                .andExpect(jsonPath("$.detail").value("Test rule violated"));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(TestRuleViolationException.CODE);
+        assertThat(result).bodyJson().extractingPath("$.detail").isEqualTo("Test rule violated");
     }
 
     @Test
-    void constraintViolation_is400WithoutCode() throws Exception {
+    void constraintViolation_is400WithoutCode() {
         // when
-        ResultActions result = constraintViolation();
+        MvcTestResult result = constraintViolation();
 
         // then
-        result.andExpect(status().isBadRequest()) //
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON)) //
-                .andExpect(jsonPath("$.code").doesNotExist());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(result).bodyJson().doesNotHavePath("$.code");
     }
 
     @Test
-    void illegalArgument_is400() throws Exception {
+    void illegalArgument_is400() {
         // when
-        ResultActions result = illegalArgument();
+        MvcTestResult result = illegalArgument();
 
         // then
-        result.andExpect(status().isBadRequest()) //
-                .andExpect(jsonPath("$.detail").value("Invalid MAC address"));
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().extractingPath("$.detail").isEqualTo("Invalid MAC address");
     }
 
     @Test
-    void invalidRequestBody_is400ProblemDetail() throws Exception {
+    void invalidRequestBody_is400ProblemDetail() {
         // when
-        ResultActions result = body("{\"name\":\"\"}");
+        MvcTestResult result = body("{\"name\":\"\"}");
 
         // then
-        result.andExpect(status().isBadRequest()) //
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
     }
 
     @Test
-    void unexpectedException_is500WithoutDetailsOfTheException() throws Exception {
+    void unexpectedException_is500WithoutDetailsOfTheException() {
         // when
-        ResultActions result = unexpected();
+        MvcTestResult result = unexpected();
 
         // then
-        result.andExpect(status().isInternalServerError()) //
-                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON)) //
-                .andExpect(jsonPath("$.detail").value("Unexpected error"));
+        assertThat(result).hasStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(result).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(result).bodyJson().extractingPath("$.detail").isEqualTo("Unexpected error");
     }
 
     @Test
     void controllerOutsideDomain_isNotAdvised() {
         // when
-        Throwable thrown = catchThrowable(this::outside);
+        MvcTestResult result = outside();
 
         // then
-        assertThat(thrown) //
+        assertThat(result).failure() //
                 .isInstanceOf(ServletException.class) //
                 .hasCauseInstanceOf(TestRuleViolationException.class);
     }
@@ -122,34 +116,35 @@ class ApiExceptionHandlerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions notFound(RfidReaderId rfidReaderId) throws Exception {
-        return this.mockMvc.perform(get("/test/not-found/" + rfidReaderId.getValue()));
+    private MvcTestResult notFound(RfidReaderId rfidReaderId) {
+        return this.mvc.get().uri("/test/not-found/{rfidReaderId}", rfidReaderId.getValue()).exchange();
     }
 
-    private ResultActions ruleViolation() throws Exception {
-        return this.mockMvc.perform(get("/test/rule-violation"));
+    private MvcTestResult ruleViolation() {
+        return this.mvc.get().uri("/test/rule-violation").exchange();
     }
 
-    private ResultActions constraintViolation() throws Exception {
-        return this.mockMvc.perform(get("/test/constraint-violation"));
+    private MvcTestResult constraintViolation() {
+        return this.mvc.get().uri("/test/constraint-violation").exchange();
     }
 
-    private ResultActions illegalArgument() throws Exception {
-        return this.mockMvc.perform(get("/test/illegal-argument"));
+    private MvcTestResult illegalArgument() {
+        return this.mvc.get().uri("/test/illegal-argument").exchange();
     }
 
-    private ResultActions body(String body) throws Exception {
-        return this.mockMvc.perform(post("/test/body") //
+    private MvcTestResult body(String body) {
+        return this.mvc.post().uri("/test/body") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(body));
+                .content(body) //
+                .exchange();
     }
 
-    private ResultActions unexpected() throws Exception {
-        return this.mockMvc.perform(get("/test/unexpected"));
+    private MvcTestResult unexpected() {
+        return this.mvc.get().uri("/test/unexpected").exchange();
     }
 
-    private ResultActions outside() throws Exception {
-        return this.mockMvc.perform(get("/outside"));
+    private MvcTestResult outside() {
+        return this.mvc.get().uri("/outside").exchange();
     }
 
     // ------------------------------------------------------------------------

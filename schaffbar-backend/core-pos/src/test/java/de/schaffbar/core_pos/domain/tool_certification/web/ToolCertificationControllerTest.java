@@ -1,6 +1,7 @@
 package de.schaffbar.core_pos.domain.tool_certification.web;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.toolCertificationView;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Named.named;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
@@ -9,12 +10,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,9 +25,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.format.support.DefaultFormattingConversionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationStatus;
@@ -80,7 +76,7 @@ class ToolCertificationControllerTest {
     @Mock
     private ToolCertificationDelete toolCertificationDelete;
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
@@ -92,84 +88,84 @@ class ToolCertificationControllerTest {
         ToolCertificationController controller = new ToolCertificationController(this.toolCertificationReadFacade, this.toolCertificationCreate,
                 this.toolCertificationPause, this.toolCertificationReactivate, this.toolCertificationRevoke, this.toolCertificationDelete);
 
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+        this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     // ------------------------------------------------------------------------
     // getToolCertifications
 
     @Test
-    void getToolCertifications_ofACustomer_returnsTheirCertifications() throws Exception {
+    void getToolCertifications_ofACustomer_returnsTheirCertifications() {
         // given
         ToolCertificationView certification = givenCertificationsOfTheCustomer();
 
         // when
-        ResultActions result = getToolCertifications(certification.customerId());
+        MvcTestResult result = getToolCertifications(certification.customerId());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(certification.id().getValue().toString())) //
-                .andExpect(jsonPath("$[0].customerId").value(certification.customerId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].toolId").value(certification.toolId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].status").value(certification.status().name())) //
-                .andExpect(jsonPath("$[0].certifiedAt").value(certification.certifiedAt().toString())) //
-                .andExpect(jsonPath("$[0].certifiedBy").value(certification.certifiedBy().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(certification.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].customerId").isEqualTo(certification.customerId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].toolId").isEqualTo(certification.toolId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].status").isEqualTo(certification.status().name());
+        assertThat(result).bodyJson().extractingPath("$[0].certifiedAt").isEqualTo(certification.certifiedAt().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].certifiedBy").isEqualTo(certification.certifiedBy().getValue().toString());
     }
 
     @Test
-    void getToolCertifications_ofATool_returnsItsCertifications() throws Exception {
+    void getToolCertifications_ofATool_returnsItsCertifications() {
         // given
         ToolCertificationView certification = givenCertificationsOfTheTool();
 
         // when
-        ResultActions result = getToolCertifications(certification.toolId());
+        MvcTestResult result = getToolCertifications(certification.toolId());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(certification.id().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(certification.id().getValue().toString());
     }
 
     @Test
-    void getToolCertifications_ofACustomerWithoutCertifications_returnsAnEmptyList() throws Exception {
+    void getToolCertifications_ofACustomerWithoutCertifications_returnsAnEmptyList() {
         // given
         CustomerId customerId = givenNoCertificationsOf(CustomerId.random());
 
         // when
-        ResultActions result = getToolCertifications(customerId);
+        MvcTestResult result = getToolCertifications(customerId);
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(0);
     }
 
     @Test
-    void getToolCertifications_withBothFilters_filtersByTheCustomer() throws Exception {
+    void getToolCertifications_withBothFilters_filtersByTheCustomer() {
         // given
         ToolCertificationView certification = givenCertificationsOfTheCustomer();
 
         // when
-        ResultActions result = getToolCertifications(certification.customerId(), ToolId.random());
+        MvcTestResult result = getToolCertifications(certification.customerId(), ToolId.random());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(certification.id().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(certification.id().getValue().toString());
     }
 
     @Test
-    void getToolCertifications_withoutFilter_is400() throws Exception {
+    void getToolCertifications_withoutFilter_is400() {
         // when
-        ResultActions result = getToolCertifications();
+        MvcTestResult result = getToolCertifications();
 
         // then
-        result.andExpect(status().isBadRequest()) //
-                .andExpect(jsonPath("$.status").value(400));
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().extractingPath("$.status").isEqualTo(400);
         expectNothingRead();
     }
 
@@ -177,30 +173,30 @@ class ToolCertificationControllerTest {
     // getToolCertification
 
     @Test
-    void getToolCertification_returnsTheCertification() throws Exception {
+    void getToolCertification_returnsTheCertification() {
         // given
         ToolCertificationView certification = givenCertification();
 
         // when
-        ResultActions result = getToolCertification(certification.id());
+        MvcTestResult result = getToolCertification(certification.id());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.id").value(certification.id().getValue().toString())) //
-                .andExpect(jsonPath("$.customerId").value(certification.customerId().getValue().toString())) //
-                .andExpect(jsonPath("$.toolId").value(certification.toolId().getValue().toString())) //
-                .andExpect(jsonPath("$.status").value(certification.status().name())) //
-                .andExpect(jsonPath("$.certifiedAt").value(certification.certifiedAt().toString())) //
-                .andExpect(jsonPath("$.certifiedBy").value(certification.certifiedBy().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.id").isEqualTo(certification.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.customerId").isEqualTo(certification.customerId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.toolId").isEqualTo(certification.toolId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.status").isEqualTo(certification.status().name());
+        assertThat(result).bodyJson().extractingPath("$.certifiedAt").isEqualTo(certification.certifiedAt().toString());
+        assertThat(result).bodyJson().extractingPath("$.certifiedBy").isEqualTo(certification.certifiedBy().getValue().toString());
     }
 
     @Test
-    void getToolCertification_unknownId_is404() throws Exception {
+    void getToolCertification_unknownId_is404() {
         // given
         ToolCertificationId unknown = givenUnknownCertification();
 
         // when
-        ResultActions result = getToolCertification(unknown);
+        MvcTestResult result = getToolCertification(unknown);
 
         // then
         expectNotFound(result, Resource.TOOL_CERTIFICATION);
@@ -210,45 +206,45 @@ class ToolCertificationControllerTest {
     // createToolCertifications
 
     @Test
-    void createToolCertifications_passesTheIdsAndIs204() throws Exception {
+    void createToolCertifications_passesTheIdsAndIs204() {
         // given
         List<CustomerId> customerIds = List.of(CustomerId.random(), CustomerId.random());
         ToolId toolId = ToolId.random();
         CustomerId certifiedBy = CustomerId.random();
 
         // when
-        ResultActions result = createToolCertifications(customerIds, toolId, certifiedBy);
+        MvcTestResult result = createToolCertifications(customerIds, toolId, certifiedBy);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectCreated(customerIds, toolId, certifiedBy);
     }
 
     @Test
-    void createToolCertifications_withoutCustomers_is400() throws Exception {
+    void createToolCertifications_withoutCustomers_is400() {
         // when
-        ResultActions result = createToolCertifications(List.of(), ToolId.random(), CustomerId.random());
+        MvcTestResult result = createToolCertifications(List.of(), ToolId.random(), CustomerId.random());
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingCreated();
     }
 
     @Test
-    void createToolCertifications_withoutInstructor_is400() throws Exception {
+    void createToolCertifications_withoutInstructor_is400() {
         // when
-        ResultActions result = createToolCertifications("""
+        MvcTestResult result = createToolCertifications("""
                 { "customerIds": ["%s"], "toolId": "%s" }
                 """.formatted(CustomerId.random().getValue(), ToolId.random().getValue()));
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingCreated();
     }
 
     @ParameterizedTest
     @MethodSource("rejectionsOfTheBatch")
-    void createToolCertifications_rejectedByARule_is409WithTheCode(RuntimeException rejection, String code) throws Exception {
+    void createToolCertifications_rejectedByARule_is409WithTheCode(RuntimeException rejection, String code) {
         // given
         List<CustomerId> customerIds = List.of(CustomerId.random());
         ToolId toolId = ToolId.random();
@@ -256,15 +252,15 @@ class ToolCertificationControllerTest {
         givenCreateRejectedWith(customerIds, toolId, certifiedBy, rejection);
 
         // when
-        ResultActions result = createToolCertifications(customerIds, toolId, certifiedBy);
+        MvcTestResult result = createToolCertifications(customerIds, toolId, certifiedBy);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(code));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(code);
     }
 
     @Test
-    void createToolCertifications_ofAnUnknownCustomer_is404() throws Exception {
+    void createToolCertifications_ofAnUnknownCustomer_is404() {
         // given
         CustomerId unknown = CustomerId.random();
         ToolId toolId = ToolId.random();
@@ -272,7 +268,7 @@ class ToolCertificationControllerTest {
         givenCreateRejectedWith(List.of(unknown), toolId, certifiedBy, ResourceNotFoundException.customer(unknown));
 
         // when
-        ResultActions result = createToolCertifications(List.of(unknown), toolId, certifiedBy);
+        MvcTestResult result = createToolCertifications(List.of(unknown), toolId, certifiedBy);
 
         // then
         expectNotFound(result, Resource.CUSTOMER);
@@ -282,42 +278,42 @@ class ToolCertificationControllerTest {
     // pauseToolCertification
 
     @Test
-    void pauseToolCertification_passesTheIdsAndIs204() throws Exception {
+    void pauseToolCertification_passesTheIdsAndIs204() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = pauseToolCertification(customerId, toolId);
+        MvcTestResult result = pauseToolCertification(customerId, toolId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectPaused(customerId, toolId);
     }
 
     @Test
-    void pauseToolCertification_unknownCertification_is404() throws Exception {
+    void pauseToolCertification_unknownCertification_is404() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
         givenPauseRejectedWith(customerId, toolId, ResourceNotFoundException.toolCertification(customerId, toolId));
 
         // when
-        ResultActions result = pauseToolCertification(customerId, toolId);
+        MvcTestResult result = pauseToolCertification(customerId, toolId);
 
         // then
         expectNotFound(result, Resource.TOOL_CERTIFICATION);
     }
 
     @Test
-    void pauseToolCertification_withAnInvalidTransition_is409WithTheCode() throws Exception {
+    void pauseToolCertification_withAnInvalidTransition_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
         givenPauseRejectedWith(customerId, toolId, invalidTransition(ToolCertificationStatus.PAUSED));
 
         // when
-        ResultActions result = pauseToolCertification(customerId, toolId);
+        MvcTestResult result = pauseToolCertification(customerId, toolId);
 
         // then
         expectInvalidTransition(result);
@@ -327,42 +323,42 @@ class ToolCertificationControllerTest {
     // reactivateToolCertification
 
     @Test
-    void reactivateToolCertification_passesTheIdsAndIs204() throws Exception {
+    void reactivateToolCertification_passesTheIdsAndIs204() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = reactivateToolCertification(customerId, toolId);
+        MvcTestResult result = reactivateToolCertification(customerId, toolId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectReactivated(customerId, toolId);
     }
 
     @Test
-    void reactivateToolCertification_unknownCertification_is404() throws Exception {
+    void reactivateToolCertification_unknownCertification_is404() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
         givenReactivateRejectedWith(customerId, toolId, ResourceNotFoundException.toolCertification(customerId, toolId));
 
         // when
-        ResultActions result = reactivateToolCertification(customerId, toolId);
+        MvcTestResult result = reactivateToolCertification(customerId, toolId);
 
         // then
         expectNotFound(result, Resource.TOOL_CERTIFICATION);
     }
 
     @Test
-    void reactivateToolCertification_withAnInvalidTransition_is409WithTheCode() throws Exception {
+    void reactivateToolCertification_withAnInvalidTransition_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
         givenReactivateRejectedWith(customerId, toolId, invalidTransition(ToolCertificationStatus.ACTIVE));
 
         // when
-        ResultActions result = reactivateToolCertification(customerId, toolId);
+        MvcTestResult result = reactivateToolCertification(customerId, toolId);
 
         // then
         expectInvalidTransition(result);
@@ -372,42 +368,42 @@ class ToolCertificationControllerTest {
     // revokeToolCertification
 
     @Test
-    void revokeToolCertification_passesTheIdsAndIs204() throws Exception {
+    void revokeToolCertification_passesTheIdsAndIs204() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = revokeToolCertification(customerId, toolId);
+        MvcTestResult result = revokeToolCertification(customerId, toolId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectRevoked(customerId, toolId);
     }
 
     @Test
-    void revokeToolCertification_unknownCertification_is404() throws Exception {
+    void revokeToolCertification_unknownCertification_is404() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
         givenRevokeRejectedWith(customerId, toolId, ResourceNotFoundException.toolCertification(customerId, toolId));
 
         // when
-        ResultActions result = revokeToolCertification(customerId, toolId);
+        MvcTestResult result = revokeToolCertification(customerId, toolId);
 
         // then
         expectNotFound(result, Resource.TOOL_CERTIFICATION);
     }
 
     @Test
-    void revokeToolCertification_withAnInvalidTransition_is409WithTheCode() throws Exception {
+    void revokeToolCertification_withAnInvalidTransition_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
         givenRevokeRejectedWith(customerId, toolId, invalidTransition(ToolCertificationStatus.REVOKED));
 
         // when
-        ResultActions result = revokeToolCertification(customerId, toolId);
+        MvcTestResult result = revokeToolCertification(customerId, toolId);
 
         // then
         expectInvalidTransition(result);
@@ -417,28 +413,28 @@ class ToolCertificationControllerTest {
     // deleteToolCertification
 
     @Test
-    void deleteToolCertification_passesTheIdsAndIs204() throws Exception {
+    void deleteToolCertification_passesTheIdsAndIs204() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = deleteToolCertification(customerId, toolId);
+        MvcTestResult result = deleteToolCertification(customerId, toolId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectDeleted(customerId, toolId);
     }
 
     @Test
-    void deleteToolCertification_unknownCertification_is404() throws Exception {
+    void deleteToolCertification_unknownCertification_is404() {
         // given
         CustomerId customerId = CustomerId.random();
         ToolId toolId = ToolId.random();
         givenDeleteRejectedWith(customerId, toolId, ResourceNotFoundException.toolCertification(customerId, toolId));
 
         // when
-        ResultActions result = deleteToolCertification(customerId, toolId);
+        MvcTestResult result = deleteToolCertification(customerId, toolId);
 
         // then
         expectNotFound(result, Resource.TOOL_CERTIFICATION);
@@ -519,29 +515,30 @@ class ToolCertificationControllerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions getToolCertification(ToolCertificationId toolCertificationId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tool-certifications/" + toolCertificationId.getValue()));
+    private MvcTestResult getToolCertification(ToolCertificationId toolCertificationId) {
+        return this.mvc.get().uri("/api/v1/tool-certifications/{toolCertificationId}", toolCertificationId.getValue()).exchange();
     }
 
-    private ResultActions getToolCertifications() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tool-certifications"));
+    private MvcTestResult getToolCertifications() {
+        return this.mvc.get().uri("/api/v1/tool-certifications").exchange();
     }
 
-    private ResultActions getToolCertifications(CustomerId customerId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tool-certifications").param("customerId", customerId.getValue().toString()));
+    private MvcTestResult getToolCertifications(CustomerId customerId) {
+        return this.mvc.get().uri("/api/v1/tool-certifications").param("customerId", customerId.getValue().toString()).exchange();
     }
 
-    private ResultActions getToolCertifications(ToolId toolId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tool-certifications").param("toolId", toolId.getValue().toString()));
+    private MvcTestResult getToolCertifications(ToolId toolId) {
+        return this.mvc.get().uri("/api/v1/tool-certifications").param("toolId", toolId.getValue().toString()).exchange();
     }
 
-    private ResultActions getToolCertifications(CustomerId customerId, ToolId toolId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tool-certifications") //
+    private MvcTestResult getToolCertifications(CustomerId customerId, ToolId toolId) {
+        return this.mvc.get().uri("/api/v1/tool-certifications") //
                 .param("customerId", customerId.getValue().toString()) //
-                .param("toolId", toolId.getValue().toString()));
+                .param("toolId", toolId.getValue().toString()) //
+                .exchange();
     }
 
-    private ResultActions createToolCertifications(List<CustomerId> customerIds, ToolId toolId, CustomerId certifiedBy) throws Exception {
+    private MvcTestResult createToolCertifications(List<CustomerId> customerIds, ToolId toolId, CustomerId certifiedBy) {
         String customers = customerIds.stream() //
                 .map(customerId -> "\"" + customerId.getValue() + "\"") //
                 .collect(Collectors.joining(","));
@@ -550,40 +547,45 @@ class ToolCertificationControllerTest {
                 """.formatted(customers, toolId.getValue(), certifiedBy.getValue()));
     }
 
-    private ResultActions createToolCertifications(String body) throws Exception {
-        return this.mockMvc.perform(post("/api/v1/tool-certifications/batch") //
+    private MvcTestResult createToolCertifications(String body) {
+        return this.mvc.post().uri("/api/v1/tool-certifications/batch") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(body));
+                .content(body) //
+                .exchange();
     }
 
-    private ResultActions pauseToolCertification(CustomerId customerId, ToolId toolId) throws Exception {
-        return this.mockMvc.perform(put(certificationUrl(customerId, toolId) + "/pause"));
+    private MvcTestResult pauseToolCertification(CustomerId customerId, ToolId toolId) {
+        return this.mvc.put().uri("/api/v1/tool-certifications/customers/{customerId}/tools/{toolId}/pause", customerId.getValue(),
+                toolId.getValue()).exchange();
     }
 
-    private ResultActions reactivateToolCertification(CustomerId customerId, ToolId toolId) throws Exception {
-        return this.mockMvc.perform(put(certificationUrl(customerId, toolId) + "/reactivate"));
+    private MvcTestResult reactivateToolCertification(CustomerId customerId, ToolId toolId) {
+        return this.mvc.put().uri("/api/v1/tool-certifications/customers/{customerId}/tools/{toolId}/reactivate", customerId.getValue(),
+                toolId.getValue()).exchange();
     }
 
-    private ResultActions revokeToolCertification(CustomerId customerId, ToolId toolId) throws Exception {
-        return this.mockMvc.perform(put(certificationUrl(customerId, toolId) + "/revoke"));
+    private MvcTestResult revokeToolCertification(CustomerId customerId, ToolId toolId) {
+        return this.mvc.put().uri("/api/v1/tool-certifications/customers/{customerId}/tools/{toolId}/revoke", customerId.getValue(),
+                toolId.getValue()).exchange();
     }
 
-    private ResultActions deleteToolCertification(CustomerId customerId, ToolId toolId) throws Exception {
-        return this.mockMvc.perform(delete(certificationUrl(customerId, toolId)));
+    private MvcTestResult deleteToolCertification(CustomerId customerId, ToolId toolId) {
+        return this.mvc.delete().uri("/api/v1/tool-certifications/customers/{customerId}/tools/{toolId}", customerId.getValue(),
+                toolId.getValue()).exchange();
     }
 
     // ------------------------------------------------------------------------
     // then
 
-    private void expectNotFound(ResultActions result, Resource resource) throws Exception {
-        result.andExpect(status().isNotFound()) //
-                .andExpect(jsonPath("$.code").value(ResourceNotFoundException.CODE)) //
-                .andExpect(jsonPath("$.resource").value(resource.name()));
+    private void expectNotFound(MvcTestResult result, Resource resource) {
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ResourceNotFoundException.CODE);
+        assertThat(result).bodyJson().extractingPath("$.resource").isEqualTo(resource.name());
     }
 
-    private void expectInvalidTransition(ResultActions result) throws Exception {
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(InvalidCertificationStateTransitionException.CODE));
+    private void expectInvalidTransition(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(InvalidCertificationStateTransitionException.CODE);
     }
 
     private void expectNothingRead() {
@@ -616,10 +618,6 @@ class ToolCertificationControllerTest {
 
     // ------------------------------------------------------------------------
     // helper
-
-    private String certificationUrl(CustomerId customerId, ToolId toolId) {
-        return "/api/v1/tool-certifications/customers/" + customerId.getValue() + "/tools/" + toolId.getValue();
-    }
 
     private InvalidCertificationStateTransitionException invalidTransition(ToolCertificationStatus targetStatus) {
         return new InvalidCertificationStateTransitionException(ToolCertificationId.random(), ToolCertificationStatus.REVOKED.name(), targetStatus.name());

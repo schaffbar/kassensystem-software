@@ -2,16 +2,12 @@ package de.schaffbar.core_pos.domain.rfid_tag_assignment.web;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.rfidTagAssignmentHistoryView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.rfidTagAssignmentView;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,9 +18,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.format.support.DefaultFormattingConversionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.builder.RandomValues;
@@ -68,7 +65,7 @@ class RfidTagAssignmentControllerTest {
     @Mock
     private RfidTagAssignmentCancel rfidTagAssignmentCancel;
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
@@ -79,200 +76,200 @@ class RfidTagAssignmentControllerTest {
         RfidTagAssignmentController controller = new RfidTagAssignmentController(this.rfidTagAssignmentReadFacade, this.rfidTagAssignmentRequest,
                 this.rfidTagAssignmentAssignRfidTag, this.rfidTagAssignmentUnassignRfidTag, this.rfidTagAssignmentCancel);
 
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+        this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     // ------------------------------------------------------------------------
     // getRfidTagAssignments
 
     @Test
-    void getRfidTagAssignments_withoutFilter_returnsAll() throws Exception {
+    void getRfidTagAssignments_withoutFilter_returnsAll() {
         // given
         RfidTagAssignmentView assignment = rfidTagAssignmentView().build();
         givenAssignments(assignment);
 
         // when
-        ResultActions result = getRfidTagAssignments();
+        MvcTestResult result = getRfidTagAssignments();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(assignment.id().getValue().toString())) //
-                .andExpect(jsonPath("$[0].customerId").value(assignment.customerId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].assignmentType").value(assignment.assignmentType().name())) //
-                .andExpect(jsonPath("$[0].status").value(assignment.status().name())) //
-                .andExpect(jsonPath("$[0].rfidTagId").value(assignment.rfidTagId().getValue())) //
-                .andExpect(jsonPath("$[0].assignmentDate").value(assignment.assignmentDate().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(assignment.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].customerId").isEqualTo(assignment.customerId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].assignmentType").isEqualTo(assignment.assignmentType().name());
+        assertThat(result).bodyJson().extractingPath("$[0].status").isEqualTo(assignment.status().name());
+        assertThat(result).bodyJson().extractingPath("$[0].rfidTagId").isEqualTo(assignment.rfidTagId().getValue());
+        assertThat(result).bodyJson().extractingPath("$[0].assignmentDate").isEqualTo(assignment.assignmentDate().toString());
     }
 
     @Test
-    void getRfidTagAssignments_withCustomerId_returnsTheAssignmentOfTheCustomer() throws Exception {
+    void getRfidTagAssignments_withCustomerId_returnsTheAssignmentOfTheCustomer() {
         // given
         RfidTagAssignmentView assignment = givenAssignmentOfCustomer();
 
         // when
-        ResultActions result = getRfidTagAssignments(assignment.customerId());
+        MvcTestResult result = getRfidTagAssignments(assignment.customerId());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(assignment.id().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(assignment.id().getValue().toString());
     }
 
     @Test
-    void getRfidTagAssignments_withCustomerIdWithoutAssignment_returnsAnEmptyList() throws Exception {
+    void getRfidTagAssignments_withCustomerIdWithoutAssignment_returnsAnEmptyList() {
         // given
         CustomerId customerId = givenCustomerWithoutAssignment();
 
         // when
-        ResultActions result = getRfidTagAssignments(customerId);
+        MvcTestResult result = getRfidTagAssignments(customerId);
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(0);
     }
 
     @Test
-    void getRfidTagAssignments_withUnknownCustomerId_is404() throws Exception {
+    void getRfidTagAssignments_withUnknownCustomerId_is404() {
         // given
         CustomerId unknown = givenUnknownCustomer();
 
         // when
-        ResultActions result = getRfidTagAssignments(unknown);
+        MvcTestResult result = getRfidTagAssignments(unknown);
 
         // then
         expectNotFound(result, Resource.CUSTOMER);
     }
 
     @Test
-    void getRfidTagAssignments_withRfidTagId_returnsTheAssignmentOfTheTag() throws Exception {
+    void getRfidTagAssignments_withRfidTagId_returnsTheAssignmentOfTheTag() {
         // given
         RfidTagAssignmentView assignment = givenAssignmentOfTag();
 
         // when
-        ResultActions result = getRfidTagAssignments(assignment.rfidTagId());
+        MvcTestResult result = getRfidTagAssignments(assignment.rfidTagId());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(assignment.id().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(assignment.id().getValue().toString());
     }
 
     @Test
-    void getRfidTagAssignments_withUnassignedRfidTagId_returnsAnEmptyList() throws Exception {
+    void getRfidTagAssignments_withUnassignedRfidTagId_returnsAnEmptyList() {
         // given
         RfidTagId rfidTagId = givenUnassignedTag();
 
         // when
-        ResultActions result = getRfidTagAssignments(rfidTagId);
+        MvcTestResult result = getRfidTagAssignments(rfidTagId);
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(0);
     }
 
     @Test
-    void getRfidTagAssignments_withBothFilters_filtersByTheTag() throws Exception {
+    void getRfidTagAssignments_withBothFilters_filtersByTheTag() {
         // given
         RfidTagAssignmentView assignment = givenAssignmentOfTag();
 
         // when
-        ResultActions result = getRfidTagAssignments(CustomerId.random(), assignment.rfidTagId());
+        MvcTestResult result = getRfidTagAssignments(CustomerId.random(), assignment.rfidTagId());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(assignment.id().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(assignment.id().getValue().toString());
     }
 
     // ------------------------------------------------------------------------
     // getRfidTagAssignmentHistory
 
     @Test
-    void getRfidTagAssignmentHistory_returnsAllEntries() throws Exception {
+    void getRfidTagAssignmentHistory_returnsAllEntries() {
         // given
         RfidTagAssignmentHistoryView historyEntry = rfidTagAssignmentHistoryView().build();
         givenHistory(historyEntry);
 
         // when
-        ResultActions result = getRfidTagAssignmentHistory();
+        MvcTestResult result = getRfidTagAssignmentHistory();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].customerId").value(historyEntry.customerId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].rfidTagId").value(historyEntry.rfidTagId().getValue())) //
-                .andExpect(jsonPath("$[0].assignmentType").value(historyEntry.assignmentType().name())) //
-                .andExpect(jsonPath("$[0].assignmentDate").value(historyEntry.assignmentDate().toString())) //
-                .andExpect(jsonPath("$[0].unassignmentDate").value(historyEntry.unassignmentDate().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].customerId").isEqualTo(historyEntry.customerId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].rfidTagId").isEqualTo(historyEntry.rfidTagId().getValue());
+        assertThat(result).bodyJson().extractingPath("$[0].assignmentType").isEqualTo(historyEntry.assignmentType().name());
+        assertThat(result).bodyJson().extractingPath("$[0].assignmentDate").isEqualTo(historyEntry.assignmentDate().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].unassignmentDate").isEqualTo(historyEntry.unassignmentDate().toString());
     }
 
     // ------------------------------------------------------------------------
     // requestRfidTagAssignment
 
     @Test
-    void requestRfidTagAssignment_is204() throws Exception {
+    void requestRfidTagAssignment_is204() {
         // given
         CustomerId customerId = CustomerId.random();
 
         // when
-        ResultActions result = requestRfidTagAssignment(customerId, RfidTagAssignmentType.TEMPORARY);
+        MvcTestResult result = requestRfidTagAssignment(customerId, RfidTagAssignmentType.TEMPORARY);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectRequested(customerId, RfidTagAssignmentType.TEMPORARY);
     }
 
     @Test
-    void requestRfidTagAssignment_withoutCustomerId_is400() throws Exception {
+    void requestRfidTagAssignment_withoutCustomerId_is400() {
         // when
-        ResultActions result = requestRfidTagAssignment("{\"assignmentType\":\"FIXED\"}");
+        MvcTestResult result = requestRfidTagAssignment("{\"assignmentType\":\"FIXED\"}");
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingRequested();
     }
 
     @Test
-    void requestRfidTagAssignment_ofACustomerWithAssignment_is409WithTheCode() throws Exception {
+    void requestRfidTagAssignment_ofACustomerWithAssignment_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenRequestRejectedWith(customerId, new CustomerHasRfidTagAssignmentException(customerId));
 
         // when
-        ResultActions result = requestRfidTagAssignment(customerId, RfidTagAssignmentType.FIXED);
+        MvcTestResult result = requestRfidTagAssignment(customerId, RfidTagAssignmentType.FIXED);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(CustomerHasRfidTagAssignmentException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(CustomerHasRfidTagAssignmentException.CODE);
     }
 
     @Test
-    void requestRfidTagAssignment_whileAnotherRequestWaits_is409WithTheCode() throws Exception {
+    void requestRfidTagAssignment_whileAnotherRequestWaits_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenRequestRejectedWith(customerId, new RfidTagAssignmentAlreadyWaitingException(customerId, CustomerId.random()));
 
         // when
-        ResultActions result = requestRfidTagAssignment(customerId, RfidTagAssignmentType.FIXED);
+        MvcTestResult result = requestRfidTagAssignment(customerId, RfidTagAssignmentType.FIXED);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(RfidTagAssignmentAlreadyWaitingException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RfidTagAssignmentAlreadyWaitingException.CODE);
     }
 
     @Test
-    void requestRfidTagAssignment_ofAnUnknownCustomer_is404() throws Exception {
+    void requestRfidTagAssignment_ofAnUnknownCustomer_is404() {
         // given
         CustomerId unknown = CustomerId.random();
         givenRequestRejectedWith(unknown, ResourceNotFoundException.customer(unknown));
 
         // when
-        ResultActions result = requestRfidTagAssignment(unknown, RfidTagAssignmentType.FIXED);
+        MvcTestResult result = requestRfidTagAssignment(unknown, RfidTagAssignmentType.FIXED);
 
         // then
         expectNotFound(result, Resource.CUSTOMER);
@@ -282,54 +279,54 @@ class RfidTagAssignmentControllerTest {
     // assignRfidTag
 
     @Test
-    void assignRfidTag_is204() throws Exception {
+    void assignRfidTag_is204() {
         // given
         RfidTagId rfidTagId = RandomValues.rfidTagId();
 
         // when
-        ResultActions result = assignRfidTag(rfidTagId);
+        MvcTestResult result = assignRfidTag(rfidTagId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectAssigned(rfidTagId);
     }
 
     @Test
-    void assignRfidTag_ofAnAssignedTag_is409WithTheCode() throws Exception {
+    void assignRfidTag_ofAnAssignedTag_is409WithTheCode() {
         // given
         RfidTagId rfidTagId = RandomValues.rfidTagId();
         givenAssignRejectedWith(rfidTagId, new RfidTagAlreadyAssignedException(rfidTagId, CustomerId.random()));
 
         // when
-        ResultActions result = assignRfidTag(rfidTagId);
+        MvcTestResult result = assignRfidTag(rfidTagId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(RfidTagAlreadyAssignedException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RfidTagAlreadyAssignedException.CODE);
     }
 
     @Test
-    void assignRfidTag_withoutWaitingRequest_is409WithTheCode() throws Exception {
+    void assignRfidTag_withoutWaitingRequest_is409WithTheCode() {
         // given
         RfidTagId rfidTagId = RandomValues.rfidTagId();
         givenAssignRejectedWith(rfidTagId, NoRfidTagAssignmentWaitingException.forRfidTag(rfidTagId));
 
         // when
-        ResultActions result = assignRfidTag(rfidTagId);
+        MvcTestResult result = assignRfidTag(rfidTagId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(NoRfidTagAssignmentWaitingException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(NoRfidTagAssignmentWaitingException.CODE);
     }
 
     @Test
-    void assignRfidTag_ofAnUnknownTag_is404() throws Exception {
+    void assignRfidTag_ofAnUnknownTag_is404() {
         // given
         RfidTagId unknown = RandomValues.rfidTagId();
         givenAssignRejectedWith(unknown, ResourceNotFoundException.rfidTag(unknown));
 
         // when
-        ResultActions result = assignRfidTag(unknown);
+        MvcTestResult result = assignRfidTag(unknown);
 
         // then
         expectNotFound(result, Resource.RFID_TAG);
@@ -339,52 +336,52 @@ class RfidTagAssignmentControllerTest {
     // unassignRfidTag
 
     @Test
-    void unassignRfidTag_is204() throws Exception {
+    void unassignRfidTag_is204() {
         // given
         CustomerId customerId = CustomerId.random();
 
         // when
-        ResultActions result = unassignRfidTag(customerId);
+        MvcTestResult result = unassignRfidTag(customerId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectUnassigned(customerId);
     }
 
     @Test
-    void unassignRfidTag_withoutAssignedTag_is409WithTheCode() throws Exception {
+    void unassignRfidTag_withoutAssignedTag_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenUnassignRejectedWith(customerId, new NoRfidTagAssignedException(customerId));
 
         // when
-        ResultActions result = unassignRfidTag(customerId);
+        MvcTestResult result = unassignRfidTag(customerId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(NoRfidTagAssignedException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(NoRfidTagAssignedException.CODE);
     }
 
     @Test
-    void unassignRfidTag_ofAnUnknownCustomer_is404() throws Exception {
+    void unassignRfidTag_ofAnUnknownCustomer_is404() {
         // given
         CustomerId unknown = CustomerId.random();
         givenUnassignRejectedWith(unknown, ResourceNotFoundException.customer(unknown));
 
         // when
-        ResultActions result = unassignRfidTag(unknown);
+        MvcTestResult result = unassignRfidTag(unknown);
 
         // then
         expectNotFound(result, Resource.CUSTOMER);
     }
 
     @Test
-    void unassignRfidTag_withInvalidCustomerId_is400() throws Exception {
+    void unassignRfidTag_withInvalidCustomerId_is400() {
         // when
-        ResultActions result = unassignRfidTag("not-a-uuid");
+        MvcTestResult result = unassignRfidTag("not-a-uuid");
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingUnassigned();
     }
 
@@ -392,52 +389,52 @@ class RfidTagAssignmentControllerTest {
     // cancelRfidTagAssignment
 
     @Test
-    void cancelRfidTagAssignment_is204() throws Exception {
+    void cancelRfidTagAssignment_is204() {
         // given
         CustomerId customerId = CustomerId.random();
 
         // when
-        ResultActions result = cancelRfidTagAssignment(customerId);
+        MvcTestResult result = cancelRfidTagAssignment(customerId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectCancelled(customerId);
     }
 
     @Test
-    void cancelRfidTagAssignment_withoutWaitingRequest_is409WithTheCode() throws Exception {
+    void cancelRfidTagAssignment_withoutWaitingRequest_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenCancelRejectedWith(customerId, NoRfidTagAssignmentWaitingException.forCustomer(customerId));
 
         // when
-        ResultActions result = cancelRfidTagAssignment(customerId);
+        MvcTestResult result = cancelRfidTagAssignment(customerId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(NoRfidTagAssignmentWaitingException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(NoRfidTagAssignmentWaitingException.CODE);
     }
 
     @Test
-    void cancelRfidTagAssignment_ofAnUnknownCustomer_is404() throws Exception {
+    void cancelRfidTagAssignment_ofAnUnknownCustomer_is404() {
         // given
         CustomerId unknown = CustomerId.random();
         givenCancelRejectedWith(unknown, ResourceNotFoundException.customer(unknown));
 
         // when
-        ResultActions result = cancelRfidTagAssignment(unknown);
+        MvcTestResult result = cancelRfidTagAssignment(unknown);
 
         // then
         expectNotFound(result, Resource.CUSTOMER);
     }
 
     @Test
-    void cancelRfidTagAssignment_withInvalidCustomerId_is400() throws Exception {
+    void cancelRfidTagAssignment_withInvalidCustomerId_is400() {
         // when
-        ResultActions result = cancelRfidTagAssignment("not-a-uuid");
+        MvcTestResult result = cancelRfidTagAssignment("not-a-uuid");
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingCancelled();
     }
 
@@ -506,67 +503,70 @@ class RfidTagAssignmentControllerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions getRfidTagAssignments() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/rfid-tag-assignments"));
+    private MvcTestResult getRfidTagAssignments() {
+        return this.mvc.get().uri("/api/v1/rfid-tag-assignments").exchange();
     }
 
-    private ResultActions getRfidTagAssignments(CustomerId customerId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/rfid-tag-assignments").param("customerId", customerId.getValue().toString()));
+    private MvcTestResult getRfidTagAssignments(CustomerId customerId) {
+        return this.mvc.get().uri("/api/v1/rfid-tag-assignments").param("customerId", customerId.getValue().toString()).exchange();
     }
 
-    private ResultActions getRfidTagAssignments(RfidTagId rfidTagId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/rfid-tag-assignments").param("rfidTagId", rfidTagId.getValue()));
+    private MvcTestResult getRfidTagAssignments(RfidTagId rfidTagId) {
+        return this.mvc.get().uri("/api/v1/rfid-tag-assignments").param("rfidTagId", rfidTagId.getValue()).exchange();
     }
 
-    private ResultActions getRfidTagAssignments(CustomerId customerId, RfidTagId rfidTagId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/rfid-tag-assignments") //
+    private MvcTestResult getRfidTagAssignments(CustomerId customerId, RfidTagId rfidTagId) {
+        return this.mvc.get().uri("/api/v1/rfid-tag-assignments") //
                 .param("customerId", customerId.getValue().toString()) //
-                .param("rfidTagId", rfidTagId.getValue()));
+                .param("rfidTagId", rfidTagId.getValue()) //
+                .exchange();
     }
 
-    private ResultActions getRfidTagAssignmentHistory() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/rfid-tag-assignments/history"));
+    private MvcTestResult getRfidTagAssignmentHistory() {
+        return this.mvc.get().uri("/api/v1/rfid-tag-assignments/history").exchange();
     }
 
-    private ResultActions requestRfidTagAssignment(CustomerId customerId, RfidTagAssignmentType assignmentType) throws Exception {
+    private MvcTestResult requestRfidTagAssignment(CustomerId customerId, RfidTagAssignmentType assignmentType) {
         return requestRfidTagAssignment("{\"customerId\":\"" + customerId.getValue() + "\",\"assignmentType\":\"" + assignmentType + "\"}");
     }
 
-    private ResultActions requestRfidTagAssignment(String body) throws Exception {
-        return this.mockMvc.perform(post("/api/v1/rfid-tag-assignments") //
+    private MvcTestResult requestRfidTagAssignment(String body) {
+        return this.mvc.post().uri("/api/v1/rfid-tag-assignments") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(body));
+                .content(body) //
+                .exchange();
     }
 
-    private ResultActions assignRfidTag(RfidTagId rfidTagId) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/rfid-tag-assignments/assign") //
+    private MvcTestResult assignRfidTag(RfidTagId rfidTagId) {
+        return this.mvc.put().uri("/api/v1/rfid-tag-assignments/assign") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content("{\"rfidTagId\":\"" + rfidTagId.getValue() + "\"}"));
+                .content("{\"rfidTagId\":\"" + rfidTagId.getValue() + "\"}") //
+                .exchange();
     }
 
-    private ResultActions unassignRfidTag(CustomerId customerId) throws Exception {
+    private MvcTestResult unassignRfidTag(CustomerId customerId) {
         return unassignRfidTag(customerId.getValue().toString());
     }
 
-    private ResultActions unassignRfidTag(String customerId) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/rfid-tag-assignments/" + customerId + "/unassign"));
+    private MvcTestResult unassignRfidTag(String customerId) {
+        return this.mvc.put().uri("/api/v1/rfid-tag-assignments/{customerId}/unassign", customerId).exchange();
     }
 
-    private ResultActions cancelRfidTagAssignment(CustomerId customerId) throws Exception {
+    private MvcTestResult cancelRfidTagAssignment(CustomerId customerId) {
         return cancelRfidTagAssignment(customerId.getValue().toString());
     }
 
-    private ResultActions cancelRfidTagAssignment(String customerId) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/rfid-tag-assignments/" + customerId + "/cancel"));
+    private MvcTestResult cancelRfidTagAssignment(String customerId) {
+        return this.mvc.put().uri("/api/v1/rfid-tag-assignments/{customerId}/cancel", customerId).exchange();
     }
 
     // ------------------------------------------------------------------------
     // then
 
-    private void expectNotFound(ResultActions result, Resource resource) throws Exception {
-        result.andExpect(status().isNotFound()) //
-                .andExpect(jsonPath("$.code").value(ResourceNotFoundException.CODE)) //
-                .andExpect(jsonPath("$.resource").value(resource.name()));
+    private void expectNotFound(MvcTestResult result, Resource resource) {
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ResourceNotFoundException.CODE);
+        assertThat(result).bodyJson().extractingPath("$.resource").isEqualTo(resource.name());
     }
 
     private void expectRequested(CustomerId customerId, RfidTagAssignmentType assignmentType) {

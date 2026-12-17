@@ -29,6 +29,16 @@ class TestArchitectureTest {
             .because("a stub sets up a state and is a given… method named after it – not in the test, not in a shared "
                     + "@BeforeEach, not in another helper (Mockito runs strict)");
 
+    // the classes by name, not as class literals: this class is analysed too
+    @ArchTest
+    static final ArchRule httpIsTestedWithMockMvcTester = noClasses() //
+            .should().dependOnClassesThat().haveFullyQualifiedName("org.springframework.test.web.servlet.ResultActions") //
+            .orShould().dependOnClassesThat().haveFullyQualifiedName("org.springframework.test.web.servlet.result.MockMvcResultMatchers") //
+            .orShould().dependOnClassesThat().haveFullyQualifiedName("org.springframework.test.web.servlet.request.MockMvcRequestBuilders") //
+            .orShould().dependOnClassesThat().resideInAPackage("org.hamcrest..") //
+            .because("HTTP is tested in one style – MockMvcTester with AssertJ like every other test (issue #43): requests return an "
+                    + "MvcTestResult, checked with assertThat(result), not ResultActions with the Hamcrest matchers of MockMvc");
+
     // ------------------------------------------------------------------------
     // helper
 

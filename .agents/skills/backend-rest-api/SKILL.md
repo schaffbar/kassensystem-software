@@ -268,9 +268,9 @@ Backend and portal are deployed together; an agent does not deploy – it says t
 
 The details are in skill `backend-testing` ("Controller", "Integration tests"); what an endpoint needs:
 
-- **A controller test for every endpoint** (`domain/<aggregate>/web/<Aggregate>ControllerTest`, standalone MockMvc
-  with the converters, `Json.messageConverter()` and `ApiExceptionHandler`): the success with status and every JSON
-  field the portal reads (dates compared with their value), a filter with and without a match, `404` with
+- **A controller test for every endpoint** (`domain/<aggregate>/web/<Aggregate>ControllerTest`, standalone
+  `MockMvcTester` with the converters, `Json.messageConverter()` and `ApiExceptionHandler`): the success with status and
+  every JSON field the portal reads (dates compared with their value), a filter with and without a match, `404` with
   `ResourceNotFoundException.CODE` and `resource`, `400` for an invalid value object and per constraint of the body
   (`<endpoint>_with<WhatIsWrong>_is400`), and the code of each rejection the use case can throw.
 - **The device endpoints** are tested in `integration/device/` – one class per reader type, the whole answer compared

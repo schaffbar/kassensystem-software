@@ -2,14 +2,10 @@ package de.schaffbar.core_pos.domain.workshop_session.web;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.openWorkshopSessionView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.openWorkshopSessionWithUsagesView;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Optional;
 
@@ -19,8 +15,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.format.support.DefaultFormattingConversionService;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView;
@@ -50,7 +47,7 @@ class WorkshopSessionControllerTest {
     @Mock
     private WorkshopSessionClose workshopSessionClose;
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
@@ -59,18 +56,18 @@ class WorkshopSessionControllerTest {
 
         WorkshopSessionController controller = new WorkshopSessionController(this.workshopSessionReadFacade, this.workshopSessionClose);
 
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+        this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     // ------------------------------------------------------------------------
     // getOpenWorkshopSession
 
     @Test
-    void getOpenWorkshopSession_returnsTheSessionWithItsUsagesAndTotals() throws Exception {
+    void getOpenWorkshopSession_returnsTheSessionWithItsUsagesAndTotals() {
         // given
         OpenWorkshopSessionView open = givenOpenSession();
         WorkshopSessionView session = open.session();
@@ -79,52 +76,56 @@ class WorkshopSessionControllerTest {
         ToolUsageView toolUsage = summary.usages().getFirst();
 
         // when
-        ResultActions result = getOpenWorkshopSession(session.customerId());
+        MvcTestResult result = getOpenWorkshopSession(session.customerId());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.id").value(session.id().getValue().toString())) //
-                .andExpect(jsonPath("$.customerId").value(session.customerId().getValue().toString())) //
-                .andExpect(jsonPath("$.startTime").value(session.startTime().toString())) //
-                .andExpect(jsonPath("$.closeTime").doesNotExist()) //
-                .andExpect(jsonPath("$.status").value(session.status().name())) //
-                .andExpect(jsonPath("$.totalWorkshopDurationInMinutes").value(open.workshopTotal().minutes())) //
-                .andExpect(jsonPath("$.totalWorkshopUnits").value(open.workshopTotal().units())) //
-                .andExpect(jsonPath("$.workshopUsages.length()").value(1)) //
-                .andExpect(jsonPath("$.workshopUsages[0].id").value(workshopUsage.id().getValue().toString())) //
-                .andExpect(jsonPath("$.workshopUsages[0].entryTime").value(workshopUsage.entryTime().toString())) //
-                .andExpect(jsonPath("$.workshopUsages[0].exitTime").doesNotExist()) //
-                .andExpect(jsonPath("$.toolUsageSummaries.length()").value(1)) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].toolId").value(summary.toolId().getValue().toString())) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].toolName").value(summary.toolName())) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].running").value(summary.running())) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].totalDurationInMinutes").value(summary.total().minutes())) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].totalUnits").value(summary.total().units())) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].usages[0].id").value(toolUsage.id().getValue().toString())) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].usages[0].startTime").value(toolUsage.startTime().toString())) //
-                .andExpect(jsonPath("$.toolUsageSummaries[0].usages[0].endTime").value(toolUsage.endTime().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.id").isEqualTo(session.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.customerId").isEqualTo(session.customerId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.startTime").isEqualTo(session.startTime().toString());
+        assertThat(result).bodyJson().extractingPath("$.closeTime").isNull();
+        assertThat(result).bodyJson().extractingPath("$.status").isEqualTo(session.status().name());
+        assertThat(result).bodyJson().extractingPath("$.totalWorkshopDurationInMinutes") //
+                .asNumber().extracting(Number::longValue).isEqualTo(open.workshopTotal().minutes());
+        assertThat(result).bodyJson().extractingPath("$.totalWorkshopUnits") //
+                .asNumber().extracting(Number::longValue).isEqualTo(open.workshopTotal().units());
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].id").isEqualTo(workshopUsage.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].entryTime").isEqualTo(workshopUsage.entryTime().toString());
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].exitTime").isNull();
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].toolId").isEqualTo(summary.toolId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].toolName").isEqualTo(summary.toolName());
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].running").isEqualTo(summary.running());
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].totalDurationInMinutes") //
+                .asNumber().extracting(Number::longValue).isEqualTo(summary.total().minutes());
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].totalUnits") //
+                .asNumber().extracting(Number::longValue).isEqualTo(summary.total().units());
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].id").isEqualTo(toolUsage.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].startTime").isEqualTo(toolUsage.startTime().toString());
+        assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].endTime").isEqualTo(toolUsage.endTime().toString());
     }
 
     @Test
-    void getOpenWorkshopSession_withoutOpenSession_is200WithAnEmptyBody() throws Exception {
+    void getOpenWorkshopSession_withoutOpenSession_is200WithAnEmptyBody() {
         // given
         CustomerId customerId = givenNoOpenSession();
 
         // when
-        ResultActions result = getOpenWorkshopSession(customerId);
+        MvcTestResult result = getOpenWorkshopSession(customerId);
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(content().string(""));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).hasBodyTextEqualTo("");
     }
 
     @Test
-    void getOpenWorkshopSession_unknownCustomer_is404() throws Exception {
+    void getOpenWorkshopSession_unknownCustomer_is404() {
         // given
         CustomerId unknown = givenUnknownCustomer();
 
         // when
-        ResultActions result = getOpenWorkshopSession(unknown);
+        MvcTestResult result = getOpenWorkshopSession(unknown);
 
         // then
         expectNotFound(result);
@@ -134,69 +135,69 @@ class WorkshopSessionControllerTest {
     // closeWorkshopSession
 
     @Test
-    void closeWorkshopSession_passesTheCustomerAndIs204() throws Exception {
+    void closeWorkshopSession_passesTheCustomerAndIs204() {
         // given
         CustomerId customerId = CustomerId.random();
 
         // when
-        ResultActions result = closeWorkshopSession(customerId);
+        MvcTestResult result = closeWorkshopSession(customerId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectClosed(customerId);
     }
 
     // WS-5 – the one the API can get: checking out first stops the tools, so a running tool comes only with a running visit
     @Test
-    void closeWorkshopSession_whileThePersonIsInTheWorkshop_is409WithTheCode() throws Exception {
+    void closeWorkshopSession_whileThePersonIsInTheWorkshop_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenCloseRejectedWith(customerId, new RunningWorkshopUsageExistsForSessionException(WorkshopSessionId.random()));
 
         // when
-        ResultActions result = closeWorkshopSession(customerId);
+        MvcTestResult result = closeWorkshopSession(customerId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(RunningWorkshopUsageExistsForSessionException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RunningWorkshopUsageExistsForSessionException.CODE);
     }
 
     @Test
-    void closeWorkshopSession_withARunningToolUsage_is409WithTheCode() throws Exception {
+    void closeWorkshopSession_withARunningToolUsage_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenCloseRejectedWith(customerId, new RunningToolUsageExistsForSessionException(WorkshopSessionId.random()));
 
         // when
-        ResultActions result = closeWorkshopSession(customerId);
+        MvcTestResult result = closeWorkshopSession(customerId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(RunningToolUsageExistsForSessionException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RunningToolUsageExistsForSessionException.CODE);
     }
 
     @Test
-    void closeWorkshopSession_withoutOpenSession_is409WithTheCode() throws Exception {
+    void closeWorkshopSession_withoutOpenSession_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenCloseRejectedWith(customerId, new NoOpenWorkshopSessionException(customerId));
 
         // when
-        ResultActions result = closeWorkshopSession(customerId);
+        MvcTestResult result = closeWorkshopSession(customerId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(NoOpenWorkshopSessionException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(NoOpenWorkshopSessionException.CODE);
     }
 
     @Test
-    void closeWorkshopSession_unknownCustomer_is404() throws Exception {
+    void closeWorkshopSession_unknownCustomer_is404() {
         // given
         CustomerId unknown = CustomerId.random();
         givenCloseRejectedWith(unknown, ResourceNotFoundException.customer(unknown));
 
         // when
-        ResultActions result = closeWorkshopSession(unknown);
+        MvcTestResult result = closeWorkshopSession(unknown);
 
         // then
         expectNotFound(result);
@@ -234,21 +235,21 @@ class WorkshopSessionControllerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions getOpenWorkshopSession(CustomerId customerId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/workshop-sessions/{customerId}/open", customerId.getValue()));
+    private MvcTestResult getOpenWorkshopSession(CustomerId customerId) {
+        return this.mvc.get().uri("/api/v1/workshop-sessions/{customerId}/open", customerId.getValue()).exchange();
     }
 
-    private ResultActions closeWorkshopSession(CustomerId customerId) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/workshop-sessions/{customerId}/close", customerId.getValue()));
+    private MvcTestResult closeWorkshopSession(CustomerId customerId) {
+        return this.mvc.put().uri("/api/v1/workshop-sessions/{customerId}/close", customerId.getValue()).exchange();
     }
 
     // ------------------------------------------------------------------------
     // then
 
-    private void expectNotFound(ResultActions result) throws Exception {
-        result.andExpect(status().isNotFound()) //
-                .andExpect(jsonPath("$.code").value(ResourceNotFoundException.CODE)) //
-                .andExpect(jsonPath("$.resource").value(Resource.CUSTOMER.name()));
+    private void expectNotFound(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ResourceNotFoundException.CODE);
+        assertThat(result).bodyJson().extractingPath("$.resource").isEqualTo(Resource.CUSTOMER.name());
     }
 
     private void expectClosed(CustomerId customerId) {

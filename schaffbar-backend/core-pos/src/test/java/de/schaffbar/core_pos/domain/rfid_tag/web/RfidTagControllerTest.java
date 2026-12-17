@@ -1,17 +1,12 @@
 package de.schaffbar.core_pos.domain.rfid_tag.web;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.rfidTagView;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,9 +17,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.format.support.DefaultFormattingConversionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.builder.RandomValues;
@@ -54,7 +50,7 @@ class RfidTagControllerTest {
     @Mock
     private RfidTagDelete rfidTagDelete;
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
@@ -63,56 +59,56 @@ class RfidTagControllerTest {
 
         RfidTagController controller = new RfidTagController(this.rfidTagReadFacade, this.rfidTagCreate, this.rfidTagDelete);
 
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+        this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     // ------------------------------------------------------------------------
     // getRfidTags
 
     @Test
-    void getRfidTags_returnsAll() throws Exception {
+    void getRfidTags_returnsAll() {
         // given
         RfidTagView rfidTag = rfidTagView().build();
         givenTags(rfidTag);
 
         // when
-        ResultActions result = getRfidTags();
+        MvcTestResult result = getRfidTags();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(rfidTag.id().getValue())) //
-                .andExpect(jsonPath("$[0].active").value(rfidTag.active()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(rfidTag.id().getValue());
+        assertThat(result).bodyJson().extractingPath("$[0].active").isEqualTo(rfidTag.active());
     }
 
     // ------------------------------------------------------------------------
     // getRfidTag
 
     @Test
-    void getRfidTag_returnsTheTag() throws Exception {
+    void getRfidTag_returnsTheTag() {
         // given
         RfidTagView rfidTag = givenTag();
 
         // when
-        ResultActions result = getRfidTag(rfidTag.id());
+        MvcTestResult result = getRfidTag(rfidTag.id());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.id").value(rfidTag.id().getValue())) //
-                .andExpect(jsonPath("$.active").value(rfidTag.active()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.id").isEqualTo(rfidTag.id().getValue());
+        assertThat(result).bodyJson().extractingPath("$.active").isEqualTo(rfidTag.active());
     }
 
     @Test
-    void getRfidTag_unknownId_is404() throws Exception {
+    void getRfidTag_unknownId_is404() {
         // given
         RfidTagId unknown = givenUnknownTag();
 
         // when
-        ResultActions result = getRfidTag(unknown);
+        MvcTestResult result = getRfidTag(unknown);
 
         // then
         expectRfidTagNotFound(result);
@@ -122,80 +118,80 @@ class RfidTagControllerTest {
     // createRfidTag
 
     @Test
-    void createRfidTag_returns201WithTheLocation() throws Exception {
+    void createRfidTag_returns201WithTheLocation() {
         // given
         RfidTagId rfidTagId = givenCreatedTag();
 
         // when
-        ResultActions result = createRfidTag(rfidTagId);
+        MvcTestResult result = createRfidTag(rfidTagId);
 
         // then
-        result.andExpect(status().isCreated()) //
-                .andExpect(header().string("Location", "/api/v1/rfid-tags/" + rfidTagId.getValue()));
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        assertThat(result).hasHeader("Location", "/api/v1/rfid-tags/" + rfidTagId.getValue());
     }
 
     @Test
-    void createRfidTag_withoutId_is400() throws Exception {
+    void createRfidTag_withoutId_is400() {
         // when
-        ResultActions result = createRfidTag("{}");
+        MvcTestResult result = createRfidTag("{}");
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingCreated();
     }
 
     @Test
-    void createRfidTag_registeredTag_is409WithTheCode() throws Exception {
+    void createRfidTag_registeredTag_is409WithTheCode() {
         // given
         RfidTagId rfidTagId = RandomValues.rfidTagId();
         givenCreateRejectedWith(rfidTagId, new RfidTagAlreadyRegisteredException(rfidTagId));
 
         // when
-        ResultActions result = createRfidTag(rfidTagId);
+        MvcTestResult result = createRfidTag(rfidTagId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(RfidTagAlreadyRegisteredException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RfidTagAlreadyRegisteredException.CODE);
     }
 
     // ------------------------------------------------------------------------
     // deleteRfidTag
 
     @Test
-    void deleteRfidTag_is204() throws Exception {
+    void deleteRfidTag_is204() {
         // given
         RfidTagId rfidTagId = RandomValues.rfidTagId();
 
         // when
-        ResultActions result = deleteRfidTag(rfidTagId);
+        MvcTestResult result = deleteRfidTag(rfidTagId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectDeleted(rfidTagId);
     }
 
     @Test
-    void deleteRfidTag_assignedTag_is409WithTheCode() throws Exception {
+    void deleteRfidTag_assignedTag_is409WithTheCode() {
         // given
         RfidTagId rfidTagId = RandomValues.rfidTagId();
         givenDeleteRejectedWith(rfidTagId, new RfidTagAssignedToCustomerException(rfidTagId, CustomerId.random()));
 
         // when
-        ResultActions result = deleteRfidTag(rfidTagId);
+        MvcTestResult result = deleteRfidTag(rfidTagId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(RfidTagAssignedToCustomerException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RfidTagAssignedToCustomerException.CODE);
     }
 
     @Test
-    void deleteRfidTag_unknownId_is404() throws Exception {
+    void deleteRfidTag_unknownId_is404() {
         // given
         RfidTagId unknown = RandomValues.rfidTagId();
         givenDeleteRejectedWith(unknown, ResourceNotFoundException.rfidTag(unknown));
 
         // when
-        ResultActions result = deleteRfidTag(unknown);
+        MvcTestResult result = deleteRfidTag(unknown);
 
         // then
         expectRfidTagNotFound(result);
@@ -240,35 +236,36 @@ class RfidTagControllerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions getRfidTags() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/rfid-tags"));
+    private MvcTestResult getRfidTags() {
+        return this.mvc.get().uri("/api/v1/rfid-tags").exchange();
     }
 
-    private ResultActions getRfidTag(RfidTagId rfidTagId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/rfid-tags/" + rfidTagId.getValue()));
+    private MvcTestResult getRfidTag(RfidTagId rfidTagId) {
+        return this.mvc.get().uri("/api/v1/rfid-tags/{rfidTagId}", rfidTagId.getValue()).exchange();
     }
 
-    private ResultActions createRfidTag(RfidTagId rfidTagId) throws Exception {
+    private MvcTestResult createRfidTag(RfidTagId rfidTagId) {
         return createRfidTag("{\"rfidTagId\":\"" + rfidTagId.getValue() + "\"}");
     }
 
-    private ResultActions createRfidTag(String body) throws Exception {
-        return this.mockMvc.perform(post("/api/v1/rfid-tags") //
+    private MvcTestResult createRfidTag(String body) {
+        return this.mvc.post().uri("/api/v1/rfid-tags") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(body));
+                .content(body) //
+                .exchange();
     }
 
-    private ResultActions deleteRfidTag(RfidTagId rfidTagId) throws Exception {
-        return this.mockMvc.perform(delete("/api/v1/rfid-tags/" + rfidTagId.getValue()));
+    private MvcTestResult deleteRfidTag(RfidTagId rfidTagId) {
+        return this.mvc.delete().uri("/api/v1/rfid-tags/{rfidTagId}", rfidTagId.getValue()).exchange();
     }
 
     // ------------------------------------------------------------------------
     // then
 
-    private void expectRfidTagNotFound(ResultActions result) throws Exception {
-        result.andExpect(status().isNotFound()) //
-                .andExpect(jsonPath("$.code").value(ResourceNotFoundException.CODE)) //
-                .andExpect(jsonPath("$.resource").value(Resource.RFID_TAG.name()));
+    private void expectRfidTagNotFound(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ResourceNotFoundException.CODE);
+        assertThat(result).bodyJson().extractingPath("$.resource").isEqualTo(Resource.RFID_TAG.name());
     }
 
     private void expectNothingCreated() {

@@ -4,6 +4,7 @@ import static de.schaffbar.core_pos.builder.CommandBuilder.createToolCommand;
 import static de.schaffbar.core_pos.builder.CommandBuilder.setWlanRelaisCommand;
 import static de.schaffbar.core_pos.builder.CommandBuilder.updateToolCommand;
 import static de.schaffbar.core_pos.builder.ViewBuilder.toolView;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Named.named;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
@@ -11,13 +12,6 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,9 +27,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.format.support.DefaultFormattingConversionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.builder.RandomValues;
@@ -104,7 +99,7 @@ class ToolControllerTest {
     @Mock
     private ToolDelete toolDelete;
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
@@ -116,18 +111,18 @@ class ToolControllerTest {
                 this.toolClearRfidReader, this.toolSetWlanRelais, this.toolClearWlanRelais, this.toolAddInstructors, this.toolRemoveInstructors,
                 this.toolDelete);
 
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+        this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     // ------------------------------------------------------------------------
     // getTools
 
     @Test
-    void getTools_withoutFilter_returnsAll() throws Exception {
+    void getTools_withoutFilter_returnsAll() {
         // given
         CustomerId instructorId = CustomerId.random();
         ToolView tool = toolView() //
@@ -139,78 +134,78 @@ class ToolControllerTest {
         givenTools(tool);
 
         // when
-        ResultActions result = getTools();
+        MvcTestResult result = getTools();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(tool.id().getValue().toString())) //
-                .andExpect(jsonPath("$[0].name").value(tool.name())) //
-                .andExpect(jsonPath("$[0].description").value(tool.description())) //
-                .andExpect(jsonPath("$[0].area").value(tool.area().name())) //
-                .andExpect(jsonPath("$[0].certificationRequirement").value(tool.certificationRequirement().name())) //
-                .andExpect(jsonPath("$[0].rfidReaderId").value(tool.rfidReaderId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].wlanRelaisType").value(tool.wlanRelaisType().name())) //
-                .andExpect(jsonPath("$[0].ipAddress").value(tool.ipAddress().getValue())) //
-                .andExpect(jsonPath("$[0].instructors[0]").value(instructorId.getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(tool.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].name").isEqualTo(tool.name());
+        assertThat(result).bodyJson().extractingPath("$[0].description").isEqualTo(tool.description());
+        assertThat(result).bodyJson().extractingPath("$[0].area").isEqualTo(tool.area().name());
+        assertThat(result).bodyJson().extractingPath("$[0].certificationRequirement").isEqualTo(tool.certificationRequirement().name());
+        assertThat(result).bodyJson().extractingPath("$[0].rfidReaderId").isEqualTo(tool.rfidReaderId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].wlanRelaisType").isEqualTo(tool.wlanRelaisType().name());
+        assertThat(result).bodyJson().extractingPath("$[0].ipAddress").isEqualTo(tool.ipAddress().getValue());
+        assertThat(result).bodyJson().extractingPath("$[0].instructors[0]").isEqualTo(instructorId.getValue().toString());
     }
 
     @Test
-    void getTools_withRfidReaderId_returnsAListWithTheToolOfTheSwitchBox() throws Exception {
+    void getTools_withRfidReaderId_returnsAListWithTheToolOfTheSwitchBox() {
         // given
         ToolView tool = givenToolWithSwitchBox();
 
         // when
-        ResultActions result = getTools(tool.rfidReaderId());
+        MvcTestResult result = getTools(tool.rfidReaderId());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(tool.id().getValue().toString())) //
-                .andExpect(jsonPath("$[0].rfidReaderId").value(tool.rfidReaderId().getValue().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(tool.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].rfidReaderId").isEqualTo(tool.rfidReaderId().getValue().toString());
     }
 
     @Test
-    void getTools_withRfidReaderIdOfNoTool_returnsAnEmptyList() throws Exception {
+    void getTools_withRfidReaderIdOfNoTool_returnsAnEmptyList() {
         // given
         RfidReaderId rfidReaderId = givenRfidReaderWithoutTool();
 
         // when
-        ResultActions result = getTools(rfidReaderId);
+        MvcTestResult result = getTools(rfidReaderId);
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(0);
     }
 
     // ------------------------------------------------------------------------
     // getTool
 
     @Test
-    void getTool_returnsTheTool() throws Exception {
+    void getTool_returnsTheTool() {
         // given
         ToolView tool = givenTool();
 
         // when
-        ResultActions result = getTool(tool.id());
+        MvcTestResult result = getTool(tool.id());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.id").value(tool.id().getValue().toString())) //
-                .andExpect(jsonPath("$.name").value(tool.name())) //
-                .andExpect(jsonPath("$.description").value(tool.description())) //
-                .andExpect(jsonPath("$.area").value(tool.area().name())) //
-                .andExpect(jsonPath("$.certificationRequirement").value(tool.certificationRequirement().name())) //
-                .andExpect(jsonPath("$.instructors.length()").value(tool.instructors().size()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.id").isEqualTo(tool.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.name").isEqualTo(tool.name());
+        assertThat(result).bodyJson().extractingPath("$.description").isEqualTo(tool.description());
+        assertThat(result).bodyJson().extractingPath("$.area").isEqualTo(tool.area().name());
+        assertThat(result).bodyJson().extractingPath("$.certificationRequirement").isEqualTo(tool.certificationRequirement().name());
+        assertThat(result).bodyJson().extractingPath("$.instructors").asArray().hasSize(tool.instructors().size());
     }
 
     @Test
-    void getTool_unknownId_is404() throws Exception {
+    void getTool_unknownId_is404() {
         // given
         ToolId unknown = givenUnknownTool();
 
         // when
-        ResultActions result = getTool(unknown);
+        MvcTestResult result = getTool(unknown);
 
         // then
         expectToolNotFound(result);
@@ -220,41 +215,41 @@ class ToolControllerTest {
     // createTool
 
     @Test
-    void createTool_returns201WithTheLocation() throws Exception {
+    void createTool_returns201WithTheLocation() {
         // given
         CreateToolCommand command = createToolCommand().build();
         ToolId toolId = givenCreatedTool(command);
 
         // when
-        ResultActions result = createTool(command);
+        MvcTestResult result = createTool(command);
 
         // then
-        result.andExpect(status().isCreated()) //
-                .andExpect(header().string("Location", "/api/v1/tools/" + toolId.getValue()));
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        assertThat(result).hasHeader("Location", "/api/v1/tools/" + toolId.getValue());
     }
 
     @Test
-    void createTool_withTheNameOfAnotherTool_is409WithTheCode() throws Exception {
+    void createTool_withTheNameOfAnotherTool_is409WithTheCode() {
         // given
         CreateToolCommand command = createToolCommand().build();
         givenNameUsedForCreate(command);
 
         // when
-        ResultActions result = createTool(command);
+        MvcTestResult result = createTool(command);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(ToolNameAlreadyUsedException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ToolNameAlreadyUsedException.CODE);
     }
 
     @ParameterizedTest
     @MethodSource("invalidCreateToolCommands")
-    void createTool_withAnInvalidValue_is400(CreateToolCommand command) throws Exception {
+    void createTool_withAnInvalidValue_is400(CreateToolCommand command) {
         // when
-        ResultActions result = createTool(command);
+        MvcTestResult result = createTool(command);
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingCreated();
     }
 
@@ -262,51 +257,51 @@ class ToolControllerTest {
     // updateTool
 
     @Test
-    void updateTool_passesTheCommandAndIs204() throws Exception {
+    void updateTool_passesTheCommandAndIs204() {
         // given
         UpdateToolCommand command = updateToolCommand().description("x".repeat(255)).build();
 
         // when
-        ResultActions result = updateTool(command);
+        MvcTestResult result = updateTool(command);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectUpdated(command);
     }
 
     @Test
-    void updateTool_withTheNameOfAnotherTool_is409WithTheCode() throws Exception {
+    void updateTool_withTheNameOfAnotherTool_is409WithTheCode() {
         // given
         UpdateToolCommand command = updateToolCommand().build();
         givenNameUsedForUpdate(command);
 
         // when
-        ResultActions result = updateTool(command);
+        MvcTestResult result = updateTool(command);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(ToolNameAlreadyUsedException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ToolNameAlreadyUsedException.CODE);
     }
 
     @ParameterizedTest
     @MethodSource("invalidUpdateToolCommands")
-    void updateTool_withAnInvalidValue_is400(UpdateToolCommand command) throws Exception {
+    void updateTool_withAnInvalidValue_is400(UpdateToolCommand command) {
         // when
-        ResultActions result = updateTool(command);
+        MvcTestResult result = updateTool(command);
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingUpdated();
     }
 
     @Test
-    void updateTool_unknownId_is404() throws Exception {
+    void updateTool_unknownId_is404() {
         // given
         UpdateToolCommand command = updateToolCommand().build();
         givenUpdateRejectedWith(command, ResourceNotFoundException.tool(command.id()));
 
         // when
-        ResultActions result = updateTool(command);
+        MvcTestResult result = updateTool(command);
 
         // then
         expectToolNotFound(result);
@@ -316,58 +311,58 @@ class ToolControllerTest {
     // assignRfidReader
 
     @Test
-    void assignRfidReader_is204() throws Exception {
+    void assignRfidReader_is204() {
         // given
         ToolId toolId = ToolId.random();
         RfidReaderId rfidReaderId = RfidReaderId.random();
 
         // when
-        ResultActions result = assignRfidReader(toolId, rfidReaderId);
+        MvcTestResult result = assignRfidReader(toolId, rfidReaderId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectRfidReaderAssigned(toolId, rfidReaderId);
     }
 
     @Test
-    void assignRfidReader_ofAReaderThatIsNoSwitchBox_is409WithTheCode() throws Exception {
+    void assignRfidReader_ofAReaderThatIsNoSwitchBox_is409WithTheCode() {
         // given
         ToolId toolId = ToolId.random();
         RfidReaderId rfidReaderId = RfidReaderId.random();
         givenRejectedAssignment(toolId, rfidReaderId, new InvalidRfidReaderTypeForToolException(rfidReaderId));
 
         // when
-        ResultActions result = assignRfidReader(toolId, rfidReaderId);
+        MvcTestResult result = assignRfidReader(toolId, rfidReaderId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(InvalidRfidReaderTypeForToolException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(InvalidRfidReaderTypeForToolException.CODE);
     }
 
     @Test
-    void assignRfidReader_ofTheSwitchBoxOfAnotherTool_is409WithTheCode() throws Exception {
+    void assignRfidReader_ofTheSwitchBoxOfAnotherTool_is409WithTheCode() {
         // given
         ToolId toolId = ToolId.random();
         RfidReaderId rfidReaderId = RfidReaderId.random();
         givenRejectedAssignment(toolId, rfidReaderId, new RfidReaderAlreadyAssignedToToolException(rfidReaderId, ToolId.random()));
 
         // when
-        ResultActions result = assignRfidReader(toolId, rfidReaderId);
+        MvcTestResult result = assignRfidReader(toolId, rfidReaderId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(RfidReaderAlreadyAssignedToToolException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RfidReaderAlreadyAssignedToToolException.CODE);
     }
 
     @Test
-    void assignRfidReader_unknownTool_is404() throws Exception {
+    void assignRfidReader_unknownTool_is404() {
         // given
         ToolId unknown = ToolId.random();
         RfidReaderId rfidReaderId = RfidReaderId.random();
         givenRejectedAssignment(unknown, rfidReaderId, ResourceNotFoundException.tool(unknown));
 
         // when
-        ResultActions result = assignRfidReader(unknown, rfidReaderId);
+        MvcTestResult result = assignRfidReader(unknown, rfidReaderId);
 
         // then
         expectToolNotFound(result);
@@ -377,40 +372,40 @@ class ToolControllerTest {
     // clearRfidReader
 
     @Test
-    void clearRfidReader_is204() throws Exception {
+    void clearRfidReader_is204() {
         // given
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = clearRfidReader(toolId);
+        MvcTestResult result = clearRfidReader(toolId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectRfidReaderCleared(toolId);
     }
 
     @Test
-    void clearRfidReader_ofAToolInUse_is409WithTheCode() throws Exception {
+    void clearRfidReader_ofAToolInUse_is409WithTheCode() {
         // given
         ToolId toolId = ToolId.random();
         givenClearRfidReaderRejectedWith(toolId, ToolInUseException.clearRfidReader(toolId));
 
         // when
-        ResultActions result = clearRfidReader(toolId);
+        MvcTestResult result = clearRfidReader(toolId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(ToolInUseException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ToolInUseException.CODE);
     }
 
     @Test
-    void clearRfidReader_unknownTool_is404() throws Exception {
+    void clearRfidReader_unknownTool_is404() {
         // given
         ToolId unknown = ToolId.random();
         givenClearRfidReaderRejectedWith(unknown, ResourceNotFoundException.tool(unknown));
 
         // when
-        ResultActions result = clearRfidReader(unknown);
+        MvcTestResult result = clearRfidReader(unknown);
 
         // then
         expectToolNotFound(result);
@@ -420,67 +415,67 @@ class ToolControllerTest {
     // setWlanRelais
 
     @Test
-    void setWlanRelais_passesTheCommandAndIs204() throws Exception {
+    void setWlanRelais_passesTheCommandAndIs204() {
         // given
         SetWlanRelaisCommand command = setWlanRelaisCommand().build();
 
         // when
-        ResultActions result = setWlanRelais(command);
+        MvcTestResult result = setWlanRelais(command);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectWlanRelaisSet(command);
     }
 
     @Test
-    void setWlanRelais_withTheIpAddressOfAnotherTool_is409WithTheCode() throws Exception {
+    void setWlanRelais_withTheIpAddressOfAnotherTool_is409WithTheCode() {
         // given
         SetWlanRelaisCommand command = setWlanRelaisCommand().build();
         givenIpAddressUsed(command);
 
         // when
-        ResultActions result = setWlanRelais(command);
+        MvcTestResult result = setWlanRelais(command);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(IpAddressAlreadyUsedException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(IpAddressAlreadyUsedException.CODE);
     }
 
     @Test
-    void setWlanRelais_withAnInvalidIpAddress_is400() throws Exception {
+    void setWlanRelais_withAnInvalidIpAddress_is400() {
         // given
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = setWlanRelais(toolId, "{\"wlanRelaisType\":\"SHELLY_1\",\"ipAddress\":\"192.168.1.256\"}");
+        MvcTestResult result = setWlanRelais(toolId, "{\"wlanRelaisType\":\"SHELLY_1\",\"ipAddress\":\"192.168.1.256\"}");
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNoWlanRelaisSet();
     }
 
     // T-5
     @Test
-    void setWlanRelais_withoutIpAddress_is400() throws Exception {
+    void setWlanRelais_withoutIpAddress_is400() {
         // given
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = setWlanRelais(toolId, "{\"wlanRelaisType\":\"SHELLY_1\"}");
+        MvcTestResult result = setWlanRelais(toolId, "{\"wlanRelaisType\":\"SHELLY_1\"}");
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNoWlanRelaisSet();
     }
 
     @Test
-    void setWlanRelais_unknownTool_is404() throws Exception {
+    void setWlanRelais_unknownTool_is404() {
         // given
         SetWlanRelaisCommand command = setWlanRelaisCommand().build();
         givenSetWlanRelaisRejectedWith(command, ResourceNotFoundException.tool(command.id()));
 
         // when
-        ResultActions result = setWlanRelais(command);
+        MvcTestResult result = setWlanRelais(command);
 
         // then
         expectToolNotFound(result);
@@ -490,26 +485,26 @@ class ToolControllerTest {
     // clearWlanRelais
 
     @Test
-    void clearWlanRelais_is204() throws Exception {
+    void clearWlanRelais_is204() {
         // given
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = clearWlanRelais(toolId);
+        MvcTestResult result = clearWlanRelais(toolId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectWlanRelaisCleared(toolId);
     }
 
     @Test
-    void clearWlanRelais_unknownTool_is404() throws Exception {
+    void clearWlanRelais_unknownTool_is404() {
         // given
         ToolId unknown = ToolId.random();
         givenClearWlanRelaisRejectedWith(unknown, ResourceNotFoundException.tool(unknown));
 
         // when
-        ResultActions result = clearWlanRelais(unknown);
+        MvcTestResult result = clearWlanRelais(unknown);
 
         // then
         expectToolNotFound(result);
@@ -519,55 +514,55 @@ class ToolControllerTest {
     // addInstructors
 
     @Test
-    void addInstructors_passesTheIdsAndIs204() throws Exception {
+    void addInstructors_passesTheIdsAndIs204() {
         // given
         ToolId toolId = ToolId.random();
         CustomerId instructorId = CustomerId.random();
 
         // when
-        ResultActions result = addInstructors(toolId, instructorId);
+        MvcTestResult result = addInstructors(toolId, instructorId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectInstructorsAdded(toolId, List.of(instructorId));
     }
 
     @Test
-    void addInstructors_withAnInstructorOfTheTool_is409WithTheCode() throws Exception {
+    void addInstructors_withAnInstructorOfTheTool_is409WithTheCode() {
         // given
         ToolId toolId = ToolId.random();
         CustomerId instructorId = givenInstructorOf(toolId);
 
         // when
-        ResultActions result = addInstructors(toolId, instructorId);
+        MvcTestResult result = addInstructors(toolId, instructorId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(CustomerAlreadyInstructorException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(CustomerAlreadyInstructorException.CODE);
     }
 
     @Test
-    void addInstructors_withoutIds_is400() throws Exception {
+    void addInstructors_withoutIds_is400() {
         // given
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = addInstructors(toolId, "{\"instructorIds\":[]}");
+        MvcTestResult result = addInstructors(toolId, "{\"instructorIds\":[]}");
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNoInstructorsAdded();
     }
 
     @Test
-    void addInstructors_unknownTool_is404() throws Exception {
+    void addInstructors_unknownTool_is404() {
         // given
         ToolId unknown = ToolId.random();
         CustomerId instructorId = CustomerId.random();
         givenAddInstructorsRejectedWith(unknown, instructorId, ResourceNotFoundException.tool(unknown));
 
         // when
-        ResultActions result = addInstructors(unknown, instructorId);
+        MvcTestResult result = addInstructors(unknown, instructorId);
 
         // then
         expectToolNotFound(result);
@@ -577,42 +572,42 @@ class ToolControllerTest {
     // removeInstructors
 
     @Test
-    void removeInstructors_passesTheIdsAndIs204() throws Exception {
+    void removeInstructors_passesTheIdsAndIs204() {
         // given
         ToolId toolId = ToolId.random();
         CustomerId instructorId = CustomerId.random();
 
         // when
-        ResultActions result = removeInstructors(toolId, instructorId);
+        MvcTestResult result = removeInstructors(toolId, instructorId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectInstructorsRemoved(toolId, List.of(instructorId));
     }
 
     @Test
-    void removeInstructors_withSomebodyWhoIsNoInstructor_is409WithTheCode() throws Exception {
+    void removeInstructors_withSomebodyWhoIsNoInstructor_is409WithTheCode() {
         // given
         ToolId toolId = ToolId.random();
         CustomerId customerId = givenNoInstructorOf(toolId);
 
         // when
-        ResultActions result = removeInstructors(toolId, customerId);
+        MvcTestResult result = removeInstructors(toolId, customerId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(CustomerNotInstructorException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(CustomerNotInstructorException.CODE);
     }
 
     @Test
-    void removeInstructors_unknownTool_is404() throws Exception {
+    void removeInstructors_unknownTool_is404() {
         // given
         ToolId unknown = ToolId.random();
         CustomerId instructorId = CustomerId.random();
         givenRemoveInstructorsRejectedWith(unknown, instructorId, ResourceNotFoundException.tool(unknown));
 
         // when
-        ResultActions result = removeInstructors(unknown, instructorId);
+        MvcTestResult result = removeInstructors(unknown, instructorId);
 
         // then
         expectToolNotFound(result);
@@ -622,40 +617,40 @@ class ToolControllerTest {
     // deleteTool
 
     @Test
-    void deleteTool_is204() throws Exception {
+    void deleteTool_is204() {
         // given
         ToolId toolId = ToolId.random();
 
         // when
-        ResultActions result = deleteTool(toolId);
+        MvcTestResult result = deleteTool(toolId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectDeleted(toolId);
     }
 
     @Test
-    void deleteTool_ofAToolInUse_is409WithTheCode() throws Exception {
+    void deleteTool_ofAToolInUse_is409WithTheCode() {
         // given
         ToolId toolId = ToolId.random();
         givenDeleteRejectedWith(toolId, ToolInUseException.delete(toolId));
 
         // when
-        ResultActions result = deleteTool(toolId);
+        MvcTestResult result = deleteTool(toolId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(ToolInUseException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ToolInUseException.CODE);
     }
 
     @Test
-    void deleteTool_unknownId_is404() throws Exception {
+    void deleteTool_unknownId_is404() {
         // given
         ToolId unknown = ToolId.random();
         givenDeleteRejectedWith(unknown, ResourceNotFoundException.tool(unknown));
 
         // when
-        ResultActions result = deleteTool(unknown);
+        MvcTestResult result = deleteTool(unknown);
 
         // then
         expectToolNotFound(result);
@@ -781,80 +776,85 @@ class ToolControllerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions getTools() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tools"));
+    private MvcTestResult getTools() {
+        return this.mvc.get().uri("/api/v1/tools").exchange();
     }
 
-    private ResultActions getTools(RfidReaderId rfidReaderId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tools").param("rfidReaderId", rfidReaderId.getValue().toString()));
+    private MvcTestResult getTools(RfidReaderId rfidReaderId) {
+        return this.mvc.get().uri("/api/v1/tools").param("rfidReaderId", rfidReaderId.getValue().toString()).exchange();
     }
 
-    private ResultActions getTool(ToolId toolId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/tools/" + toolId.getValue()));
+    private MvcTestResult getTool(ToolId toolId) {
+        return this.mvc.get().uri("/api/v1/tools/{toolId}", toolId.getValue()).exchange();
     }
 
     // the commands have the fields of the request bodies; an id in the body is ignored, the path decides
-    private ResultActions createTool(CreateToolCommand command) throws Exception {
-        return this.mockMvc.perform(post("/api/v1/tools") //
+    private MvcTestResult createTool(CreateToolCommand command) {
+        return this.mvc.post().uri("/api/v1/tools") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(Json.write(command)));
+                .content(Json.write(command)) //
+                .exchange();
     }
 
-    private ResultActions updateTool(UpdateToolCommand command) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/tools/" + command.id().getValue()) //
+    private MvcTestResult updateTool(UpdateToolCommand command) {
+        return this.mvc.put().uri("/api/v1/tools/{toolId}", command.id().getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(Json.write(command)));
+                .content(Json.write(command)) //
+                .exchange();
     }
 
-    private ResultActions assignRfidReader(ToolId toolId, RfidReaderId rfidReaderId) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/tools/" + toolId.getValue() + "/rfid-reader/" + rfidReaderId.getValue()));
+    private MvcTestResult assignRfidReader(ToolId toolId, RfidReaderId rfidReaderId) {
+        return this.mvc.put().uri("/api/v1/tools/{toolId}/rfid-reader/{rfidReaderId}", toolId.getValue(), rfidReaderId.getValue()).exchange();
     }
 
-    private ResultActions clearRfidReader(ToolId toolId) throws Exception {
-        return this.mockMvc.perform(delete("/api/v1/tools/" + toolId.getValue() + "/rfid-reader"));
+    private MvcTestResult clearRfidReader(ToolId toolId) {
+        return this.mvc.delete().uri("/api/v1/tools/{toolId}/rfid-reader", toolId.getValue()).exchange();
     }
 
-    private ResultActions setWlanRelais(SetWlanRelaisCommand command) throws Exception {
+    private MvcTestResult setWlanRelais(SetWlanRelaisCommand command) {
         return setWlanRelais(command.id(), Json.write(command));
     }
 
-    private ResultActions setWlanRelais(ToolId toolId, String body) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/tools/" + toolId.getValue() + "/wlan-relais") //
+    private MvcTestResult setWlanRelais(ToolId toolId, String body) {
+        return this.mvc.put().uri("/api/v1/tools/{toolId}/wlan-relais", toolId.getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(body));
+                .content(body) //
+                .exchange();
     }
 
-    private ResultActions clearWlanRelais(ToolId toolId) throws Exception {
-        return this.mockMvc.perform(delete("/api/v1/tools/" + toolId.getValue() + "/wlan-relais"));
+    private MvcTestResult clearWlanRelais(ToolId toolId) {
+        return this.mvc.delete().uri("/api/v1/tools/{toolId}/wlan-relais", toolId.getValue()).exchange();
     }
 
-    private ResultActions addInstructors(ToolId toolId, CustomerId instructorId) throws Exception {
+    private MvcTestResult addInstructors(ToolId toolId, CustomerId instructorId) {
         return addInstructors(toolId, instructorsBody(instructorId));
     }
 
-    private ResultActions addInstructors(ToolId toolId, String body) throws Exception {
-        return this.mockMvc.perform(post("/api/v1/tools/" + toolId.getValue() + "/instructors") //
+    private MvcTestResult addInstructors(ToolId toolId, String body) {
+        return this.mvc.post().uri("/api/v1/tools/{toolId}/instructors", toolId.getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(body));
+                .content(body) //
+                .exchange();
     }
 
-    private ResultActions removeInstructors(ToolId toolId, CustomerId instructorId) throws Exception {
-        return this.mockMvc.perform(delete("/api/v1/tools/" + toolId.getValue() + "/instructors") //
+    private MvcTestResult removeInstructors(ToolId toolId, CustomerId instructorId) {
+        return this.mvc.delete().uri("/api/v1/tools/{toolId}/instructors", toolId.getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(instructorsBody(instructorId)));
+                .content(instructorsBody(instructorId)) //
+                .exchange();
     }
 
-    private ResultActions deleteTool(ToolId toolId) throws Exception {
-        return this.mockMvc.perform(delete("/api/v1/tools/" + toolId.getValue()));
+    private MvcTestResult deleteTool(ToolId toolId) {
+        return this.mvc.delete().uri("/api/v1/tools/{toolId}", toolId.getValue()).exchange();
     }
 
     // ------------------------------------------------------------------------
     // then
 
-    private void expectToolNotFound(ResultActions result) throws Exception {
-        result.andExpect(status().isNotFound()) //
-                .andExpect(jsonPath("$.code").value(ResourceNotFoundException.CODE)) //
-                .andExpect(jsonPath("$.resource").value(Resource.TOOL.name()));
+    private void expectToolNotFound(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ResourceNotFoundException.CODE);
+        assertThat(result).bodyJson().extractingPath("$.resource").isEqualTo(Resource.TOOL.name());
     }
 
     private void expectNothingCreated() {

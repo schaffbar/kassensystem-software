@@ -2,10 +2,8 @@ package de.schaffbar.core_pos.web.dashboard;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.activeToolUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.activeWorkshopUserView;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 
@@ -14,8 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.read_facade.DashboardReadFacade;
@@ -30,85 +29,85 @@ class DashboardControllerTest {
     @Mock
     private DashboardReadFacade dashboardReadFacade;
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
         DashboardController controller = new DashboardController(this.dashboardReadFacade);
 
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+        this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     // ------------------------------------------------------------------------
     // getActiveWorkshopUsers
 
     @Test
-    void getActiveWorkshopUsers_returnsThePeopleInTheWorkshop() throws Exception {
+    void getActiveWorkshopUsers_returnsThePeopleInTheWorkshop() {
         // given
         ActiveWorkshopUserView user = activeWorkshopUserView().build();
         givenActiveWorkshopUsers(user);
 
         // when
-        ResultActions result = getActiveWorkshopUsers();
+        MvcTestResult result = getActiveWorkshopUsers();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].customerId").value(user.customerId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].firstName").value(user.firstName())) //
-                .andExpect(jsonPath("$[0].lastName").value(user.lastName())) //
-                .andExpect(jsonPath("$[0].entryTime").value(user.entryTime().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].customerId").isEqualTo(user.customerId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].firstName").isEqualTo(user.firstName());
+        assertThat(result).bodyJson().extractingPath("$[0].lastName").isEqualTo(user.lastName());
+        assertThat(result).bodyJson().extractingPath("$[0].entryTime").isEqualTo(user.entryTime().toString());
     }
 
     @Test
-    void getActiveWorkshopUsers_withNobodyInTheWorkshop_isAnEmptyList() throws Exception {
+    void getActiveWorkshopUsers_withNobodyInTheWorkshop_isAnEmptyList() {
         // given
         givenNobodyInTheWorkshop();
 
         // when
-        ResultActions result = getActiveWorkshopUsers();
+        MvcTestResult result = getActiveWorkshopUsers();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(0);
     }
 
     // ------------------------------------------------------------------------
     // getActiveToolUsages
 
     @Test
-    void getActiveToolUsages_returnsTheRunningToolsWithThePersonUsingThem() throws Exception {
+    void getActiveToolUsages_returnsTheRunningToolsWithThePersonUsingThem() {
         // given
         ActiveToolUsageView toolUsage = activeToolUsageView().build();
         givenActiveToolUsages(toolUsage);
 
         // when
-        ResultActions result = getActiveToolUsages();
+        MvcTestResult result = getActiveToolUsages();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].toolId").value(toolUsage.toolId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].toolName").value(toolUsage.toolName())) //
-                .andExpect(jsonPath("$[0].customerId").value(toolUsage.customerId().getValue().toString())) //
-                .andExpect(jsonPath("$[0].firstName").value(toolUsage.firstName())) //
-                .andExpect(jsonPath("$[0].lastName").value(toolUsage.lastName()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].toolId").isEqualTo(toolUsage.toolId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].toolName").isEqualTo(toolUsage.toolName());
+        assertThat(result).bodyJson().extractingPath("$[0].customerId").isEqualTo(toolUsage.customerId().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].firstName").isEqualTo(toolUsage.firstName());
+        assertThat(result).bodyJson().extractingPath("$[0].lastName").isEqualTo(toolUsage.lastName());
     }
 
     @Test
-    void getActiveToolUsages_withNoToolRunning_isAnEmptyList() throws Exception {
+    void getActiveToolUsages_withNoToolRunning_isAnEmptyList() {
         // given
         givenNoToolRunning();
 
         // when
-        ResultActions result = getActiveToolUsages();
+        MvcTestResult result = getActiveToolUsages();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(0));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(0);
     }
 
     // ------------------------------------------------------------------------
@@ -133,12 +132,12 @@ class DashboardControllerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions getActiveWorkshopUsers() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/dashboard/active-users"));
+    private MvcTestResult getActiveWorkshopUsers() {
+        return this.mvc.get().uri("/api/v1/dashboard/active-users").exchange();
     }
 
-    private ResultActions getActiveToolUsages() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/dashboard/active-tools"));
+    private MvcTestResult getActiveToolUsages() {
+        return this.mvc.get().uri("/api/v1/dashboard/active-tools").exchange();
     }
 
 }

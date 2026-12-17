@@ -17,7 +17,7 @@ row, so a rule whose check reads the database also gets an acceptance test.
 | Use case | the paths through one action: allowed, each rejection, order of side effects | Mockito for the services | `use_case/RfidReaderDeleteTest` |
 | Read facade | a view combined from several aggregates (fields, order), each precondition of a query | Mockito for the services | `read_facade/DashboardReadFacadeTest` |
 | Job | the use case is called with the value the job computes ("now minus the timeout") | Mockito for the use case | `job/RfidTagAssignmentCancelExpiredJobTest` |
-| Controller | HTTP: paths, status, JSON, value object conversion, problem codes | standalone MockMvc, mocked use cases and read facade | `domain/rfid_reader/web/RfidReaderControllerTest` |
+| Controller | HTTP: paths, status, JSON, value object conversion, problem codes | standalone `MockMvcTester`, mocked use cases and read facade | `domain/rfid_reader/web/RfidReaderControllerTest` |
 | Integration – acceptance | a rule or a flow as the portal sees it, through all layers and the database | `@IntegrationTest` (Spring context, Testcontainers) | `integration/RfidReaderAcceptanceTest` |
 | Integration – technical | what only the database shows: repository queries, migrations, transaction and outbox | `@IntegrationTest` | `domain/workshop_usage/WorkshopUsageRepositoryIntegrationTest` |
 | Architecture | the structure rules of the skills | ArchUnit | `architecture/*ArchitectureTest` |
@@ -108,13 +108,14 @@ void createRfidReader_rejectsAUsedMacAddress() {
 ```
 
 - **An exception is caught under `// when`** with `catchThrowable(…)` and checked under `// then` – not
-  `assertThatThrownBy`, which mixes both. A controller test keeps the `ResultActions` of its request and calls
-  `andExpect` under `// then`.
+  `assertThatThrownBy`, which mixes both. A controller test keeps the `MvcTestResult` of its request and asserts it
+  with `assertThat(result)` under `// then`; an exception no handler resolves is read from the result with
+  `assertThat(result).failure()`, not with `catchThrowable` (`exchange()` does not throw).
 - **A controller test sends every request through a method of its `// when` section**, named after the controller
   method (`updateCustomer(command)`, `getRfidReaders(macAddress)`, no `when…` prefix) and returning the
-  `ResultActions` – no test calls `mockMvc.perform` itself, so path, content type and body exist once per endpoint. A
-  body the test needs to break (`"{}"`, an invalid MAC address) gets an overload taking the `String body`, which the
-  typed one calls.
+  `MvcTestResult` – no test calls `this.mvc.get()` / `post()` / … itself, so path, content type and body exist once per
+  endpoint. A body the test needs to break (`"{}"`, an invalid MAC address) gets an overload taking the `String body`,
+  which the typed one calls.
 - **A stub that sets up a state is a `given…` method** named after the state: `givenReader()`, `givenUnknownReader()`
   (returns the id), `givenReaderWith(macAddress)`, `givenNoToolWith(rfidReaderId)`, `givenSaveReturnsTheReader()`. It
   takes what it needs as parameters and returns what the test needs next. No `when(…)` in the test itself – also no
@@ -140,7 +141,7 @@ void createRfidReader_rejectsAUsedMacAddress() {
 
 - **Every test creates its own data** – ids, values, commands, views are local variables of the test (or created in
   its `given…` methods), never fields of the class. Everything a test uses is visible in it; fields are only the mocks,
-  captors, the class under test and infrastructure like `MockMvc`.
+  captors, the class under test and infrastructure like `MockMvcTester`.
 - **Commands come from `builder/CommandBuilder`** – never `XyzCommand.builder()` and never `new XyzCommand(…)` in a
   test, also not for an expected value. Each method returns the Lombok builder with valid defaults; a command with an
   id has two – `updateRfidReaderCommand()` (random id) and `updateRfidReaderCommand(rfidReaderId)` – a create command
@@ -342,20 +343,29 @@ void cancelExpiredRfidTagAssignment_cancelsWhatWasRequestedBeforeNowMinusTheTime
 
 ## Controller
 
-Standalone MockMvc – no Spring context: the controller is built by hand with mocked use cases and read facade, the
-converters of its value objects, the JSON converter with Boot's Jackson configuration and the `ApiExceptionHandler`:
+Standalone `MockMvcTester` – no Spring context: the controller is built by hand with mocked use cases and read facade,
+the converters of its value objects, the JSON converter with Boot's Jackson configuration and the
+`ApiExceptionHandler`, in a standalone MockMvc that `MockMvcTester.create(…)` wraps (field `private MockMvcTester mvc`,
+as in `SchaffbarApi`):
 
 ```java
 DefaultFormattingConversionService conversionService = new DefaultFormattingConversionService();
 conversionService.addConverter(new StringToRfidReaderIdConverter());
 conversionService.addConverter(new StringToMacAddressConverter());
 
-this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
         .setConversionService(conversionService) //
         .setMessageConverters(Json.messageConverter()) //
         .setControllerAdvice(new ApiExceptionHandler()) //
-        .build();
+        .build());
 ```
+
+All HTTP tests use `MockMvcTester` with AssertJ – one style for the controller and the integration tests, AssertJ like
+every other test (decided 17.12.2026, issue #43). A request is built as in `SchaffbarApi` – path variables in the URI
+template, `this.mvc.get().uri("/api/v1/rfid-readers/{rfidReaderId}", rfidReaderId.getValue()).exchange()` – and its
+result checked one assertion per statement as in `ThenFixture`. `ResultActions`, `MockMvcRequestBuilders`,
+`MockMvcResultMatchers` and Hamcrest are not used in tests (ArchUnit
+`TestArchitectureTest.httpIsTestedWithMockMvcTester`).
 
 `Json.messageConverter()` (`support/Json`) uses the same `JsonMapper` as `Json.write`: the Jackson 3 defaults (skill
 `backend-rest-api`, "JSON") and the `ProblemDetailJacksonMixin`, which writes `code` and `resource` of a
@@ -364,40 +374,58 @@ adds the mixin with a customizer of its own, so a standalone MockMvc only gets i
 `application.yaml` is added to `Json` in the same change.
 
 Every endpoint has at least its success test. Per endpoint: the status (`200`, `201` with `Location`, `204`), the
-JSON fields the portal reads (`jsonPath`; the portal's zod schema in
+JSON fields the portal reads (`bodyJson().extractingPath(…)`; the portal's zod schema in
 `schaffbar-portal/src/app/shared/api/<resource>/*.api-model.ts` lists them), a filter with and without a match, `404`
 with `ResourceNotFoundException.CODE` and its `resource`, `400` for an invalid value object and for each format rule
 of the request body, and the problem code of each rejection the use case can throw.
 
-- **Dates and times** are compared with the value they come from – `jsonPath("$.createdAt").value(view.createdAt()
-  .toString())`, `jsonPath("$.dateOfBirth").value(view.dateOfBirth().toString())`: with `Json.messageConverter()` the
-  controller writes ISO strings (`"1990-01-31"`, `"2026-11-22T09:15:00Z"`) like the running backend, so the controller
-  test proves the format the portal parses. Never only `exists()`.
+- **The assertions** – `assertThat(result).hasStatus(HttpStatus.CREATED)`, `.hasHeader("Location", …)`,
+  `.hasContentType(MediaType.APPLICATION_PROBLEM_JSON)`, `.hasBodyTextEqualTo("")`; a field
+  `assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(…)`, a list `extractingPath("$").asArray()
+  .hasSize(n)`, a part of a text `extractingPath("$.detail").asString().contains(…)`.
+- **Dates and times** are compared with the value they come from – `extractingPath("$.createdAt").isEqualTo(view
+  .createdAt().toString())`, `extractingPath("$.dateOfBirth").isEqualTo(view.dateOfBirth().toString())`: with
+  `Json.messageConverter()` the controller writes ISO strings (`"1990-01-31"`, `"2026-11-22T09:15:00Z"`) like the
+  running backend, so the controller test proves the format the portal parses. Never only that the field exists.
+- **`null` versus a missing key:** the API models write a `null` field (`"closeTime": null`, no `@JsonInclude`) – check
+  it with `extractingPath("$.closeTime").isNull()`. `bodyJson().doesNotHavePath("$.code")` only where the key is not in
+  the JSON at all (a `ProblemDetail` without code): it fails on a key with the value `null`, and `extractingPath(…)`
+  fails on a missing key.
+- **Numbers** are not converted to the type of the expected value: JsonPath reads a small number as `Integer`, so an
+  `int` or a `boolean` compares directly (`extractingPath("$.status").isEqualTo(400)`), a `long`
+  (`BillingTotal.minutes()`, `units()`) as a number of the same type:
+  `extractingPath("$.totalUnits").asNumber().extracting(Number::longValue).isEqualTo(total.units())`. Not
+  `convertTo(Long.class)`: it needs message converters on the tester, which `MockMvcTester.create(…)` does not have.
 - The same rules hold for `shared/web/ApiExceptionHandlerTest`: its test controller stands in for the real ones, and
   every request goes through a method of its `// when` section.
 
 ```java
 @Test
-void changeRfidReaderType_ofASwitchBoxWithTool_is409WithTheCode() throws Exception {
+void changeRfidReaderType_ofASwitchBoxWithTool_is409WithTheCode() {
     // given
-    ChangeRfidReaderTypeCommand command = changeRfidReaderTypeCommand().type(RfidReaderType.GATE_KEEPER_IN).build();
-    givenSwitchBoxWithToolForTypeChange(command);
+    ChangeRfidReaderTypeCommand command = changeRfidReaderTypeCommand().build();
+    givenChangeTypeRejectedWith(command, RfidReaderHasToolAssignedException.changeType(command.id()));
 
     // when
-    ResultActions result = changeRfidReaderType(command);
+    MvcTestResult result = changeRfidReaderType(command);
 
     // then
-    result.andExpect(status().isConflict()) //
-            .andExpect(jsonPath("$.code").value(RfidReaderHasToolAssignedException.CODE));
+    assertThat(result).hasStatus(HttpStatus.CONFLICT);
+    assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(RfidReaderHasToolAssignedException.CODE);
 }
 
 // ------------------------------------------------------------------------
 // when
 
-private ResultActions changeRfidReaderType(ChangeRfidReaderTypeCommand command) throws Exception {
-    return this.mockMvc.perform(patch("/api/v1/rfid-readers/" + command.id().getValue() + "/type") //
+private MvcTestResult changeRfidReaderType(ChangeRfidReaderTypeCommand command) {
+    return changeRfidReaderType(command.id(), Json.write(command));
+}
+
+private MvcTestResult changeRfidReaderType(RfidReaderId rfidReaderId, String body) {
+    return this.mvc.patch().uri("/api/v1/rfid-readers/{rfidReaderId}/type", rfidReaderId.getValue()) //
             .contentType(MediaType.APPLICATION_JSON) //
-            .content(Json.write(command)));
+            .content(body) //
+            .exchange();
 }
 ```
 
@@ -524,7 +552,10 @@ service's check is not enough.
 `architecture/*ArchitectureTest` (ArchUnit, `ImportOption.DoNotIncludeTests`): one class per topic
 (`DomainArchitectureTest`, `DependencyArchitectureTest`, `QueryCommandArchitectureTest`, `ValueObjectArchitectureTest`,
 …), shared predicates and conditions in `ArchitectureSupport`. `TestArchitectureTest` checks the test code itself
-(`ImportOption.OnlyIncludeTests`): a Mockito stub only in a `given…` method.
+(`ImportOption.OnlyIncludeTests`): a Mockito stub only in a `given…` method (`testsStubInGivenMethods`); HTTP tested
+with `MockMvcTester` – no test class depends on `ResultActions`, `MockMvcResultMatchers`, `MockMvcRequestBuilders` or
+`org.hamcrest..` (`httpIsTestedWithMockMvcTester`). The rule names these classes as strings: it analyses its own class
+too, so a class literal would be a violation.
 
 - A rule is a `static final ArchRule` field with `@ArchTest`, named as the rule in words
   (`valuesFromDevicesAreNeverInvented`), with `.because(…)` where the reason is not obvious.
@@ -562,8 +593,8 @@ The whole run takes about 25 seconds, the container start about 10 of them.
       every event the service builds itself (created, deleted).
 - [ ] A job: a job test (the use case called with "now minus the timeout"); the rule it triggers in the service test
       and, through the use case the job calls, in the acceptance test.
-- [ ] Controller tests for every endpoint: at least the success (status, JSON fields), the problem codes, `400` per
-      format rule; every request through a method of the `// when` section.
+- [ ] Controller tests for every endpoint with `MockMvcTester`: at least the success (status, JSON fields), the problem
+      codes, `400` per format rule; every request through a method of the `// when` section.
 - [ ] Integration data random (`Scenario`), no cleanup, no assertion on all rows, nothing on the test class except
       `@IntegrationTest`.
 - [ ] A new ArchUnit rule failed once on purpose; its skill updated.

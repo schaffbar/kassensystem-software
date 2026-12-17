@@ -5,6 +5,7 @@ import static de.schaffbar.core_pos.builder.CommandBuilder.changeCustomerContact
 import static de.schaffbar.core_pos.builder.CommandBuilder.createCustomerCommand;
 import static de.schaffbar.core_pos.builder.CommandBuilder.updateCustomerCommand;
 import static de.schaffbar.core_pos.builder.ViewBuilder.customerView;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Named.named;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,13 +13,6 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,9 +27,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.format.support.DefaultFormattingConversionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.domain.customer.CustomerCommands.ChangeCustomerAddressCommand;
@@ -79,7 +74,7 @@ class CustomerControllerTest {
     @Mock
     private CustomerDelete customerDelete;
 
-    private MockMvc mockMvc;
+    private MockMvcTester mvc;
 
     @BeforeEach
     void setUp() {
@@ -89,79 +84,79 @@ class CustomerControllerTest {
         CustomerController controller = new CustomerController(this.customerReadFacade, this.customerCreate, this.customerUpdate, this.customerChangeContact,
                 this.customerChangeAddress, this.customerDelete);
 
-        this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
+        this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
                 .setMessageConverters(Json.messageConverter()) //
                 .setControllerAdvice(new ApiExceptionHandler()) //
-                .build();
+                .build());
     }
 
     // ------------------------------------------------------------------------
     // getCustomers
 
     @Test
-    void getCustomers_returnsAll() throws Exception {
+    void getCustomers_returnsAll() {
         // given
         CustomerView customer = customerView().phone("030 123456").build();
         givenCustomers(customer);
 
         // when
-        ResultActions result = getCustomers();
+        MvcTestResult result = getCustomers();
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.length()").value(1)) //
-                .andExpect(jsonPath("$[0].id").value(customer.id().getValue().toString())) //
-                .andExpect(jsonPath("$[0].firstName").value(customer.firstName())) //
-                .andExpect(jsonPath("$[0].lastName").value(customer.lastName())) //
-                .andExpect(jsonPath("$[0].dateOfBirth").value(customer.dateOfBirth().toString())) //
-                .andExpect(jsonPath("$[0].ageGroup").value(customer.ageGroup().name())) //
-                .andExpect(jsonPath("$[0].clubMember").value(customer.clubMember())) //
-                .andExpect(jsonPath("$[0].email").value(customer.email())) //
-                .andExpect(jsonPath("$[0].phone").value(customer.phone())) //
-                .andExpect(jsonPath("$[0].address.addressLine1").value(customer.address().addressLine1())) //
-                .andExpect(jsonPath("$[0].address.postalCode").value(customer.address().postalCode())) //
-                .andExpect(jsonPath("$[0].address.city").value(customer.address().city())) //
-                .andExpect(jsonPath("$[0].address.country").value(customer.address().country())) //
-                .andExpect(jsonPath("$[0].createdAt").value(customer.createdAt().toString())) //
-                .andExpect(jsonPath("$[0].updatedAt").value(customer.updatedAt().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$").asArray().hasSize(1);
+        assertThat(result).bodyJson().extractingPath("$[0].id").isEqualTo(customer.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].firstName").isEqualTo(customer.firstName());
+        assertThat(result).bodyJson().extractingPath("$[0].lastName").isEqualTo(customer.lastName());
+        assertThat(result).bodyJson().extractingPath("$[0].dateOfBirth").isEqualTo(customer.dateOfBirth().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].ageGroup").isEqualTo(customer.ageGroup().name());
+        assertThat(result).bodyJson().extractingPath("$[0].clubMember").isEqualTo(customer.clubMember());
+        assertThat(result).bodyJson().extractingPath("$[0].email").isEqualTo(customer.email());
+        assertThat(result).bodyJson().extractingPath("$[0].phone").isEqualTo(customer.phone());
+        assertThat(result).bodyJson().extractingPath("$[0].address.addressLine1").isEqualTo(customer.address().addressLine1());
+        assertThat(result).bodyJson().extractingPath("$[0].address.postalCode").isEqualTo(customer.address().postalCode());
+        assertThat(result).bodyJson().extractingPath("$[0].address.city").isEqualTo(customer.address().city());
+        assertThat(result).bodyJson().extractingPath("$[0].address.country").isEqualTo(customer.address().country());
+        assertThat(result).bodyJson().extractingPath("$[0].createdAt").isEqualTo(customer.createdAt().toString());
+        assertThat(result).bodyJson().extractingPath("$[0].updatedAt").isEqualTo(customer.updatedAt().toString());
     }
 
     // ------------------------------------------------------------------------
     // getCustomer
 
     @Test
-    void getCustomer_returnsTheCustomer() throws Exception {
+    void getCustomer_returnsTheCustomer() {
         // given
         CustomerView customer = givenCustomer();
 
         // when
-        ResultActions result = getCustomer(customer.id());
+        MvcTestResult result = getCustomer(customer.id());
 
         // then
-        result.andExpect(status().isOk()) //
-                .andExpect(jsonPath("$.id").value(customer.id().getValue().toString())) //
-                .andExpect(jsonPath("$.firstName").value(customer.firstName())) //
-                .andExpect(jsonPath("$.lastName").value(customer.lastName())) //
-                .andExpect(jsonPath("$.dateOfBirth").value(customer.dateOfBirth().toString())) //
-                .andExpect(jsonPath("$.ageGroup").value(customer.ageGroup().name())) //
-                .andExpect(jsonPath("$.clubMember").value(customer.clubMember())) //
-                .andExpect(jsonPath("$.email").value(customer.email())) //
-                .andExpect(jsonPath("$.address.addressLine1").value(customer.address().addressLine1())) //
-                .andExpect(jsonPath("$.address.postalCode").value(customer.address().postalCode())) //
-                .andExpect(jsonPath("$.address.city").value(customer.address().city())) //
-                .andExpect(jsonPath("$.address.country").value(customer.address().country())) //
-                .andExpect(jsonPath("$.createdAt").value(customer.createdAt().toString())) //
-                .andExpect(jsonPath("$.updatedAt").value(customer.updatedAt().toString()));
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.id").isEqualTo(customer.id().getValue().toString());
+        assertThat(result).bodyJson().extractingPath("$.firstName").isEqualTo(customer.firstName());
+        assertThat(result).bodyJson().extractingPath("$.lastName").isEqualTo(customer.lastName());
+        assertThat(result).bodyJson().extractingPath("$.dateOfBirth").isEqualTo(customer.dateOfBirth().toString());
+        assertThat(result).bodyJson().extractingPath("$.ageGroup").isEqualTo(customer.ageGroup().name());
+        assertThat(result).bodyJson().extractingPath("$.clubMember").isEqualTo(customer.clubMember());
+        assertThat(result).bodyJson().extractingPath("$.email").isEqualTo(customer.email());
+        assertThat(result).bodyJson().extractingPath("$.address.addressLine1").isEqualTo(customer.address().addressLine1());
+        assertThat(result).bodyJson().extractingPath("$.address.postalCode").isEqualTo(customer.address().postalCode());
+        assertThat(result).bodyJson().extractingPath("$.address.city").isEqualTo(customer.address().city());
+        assertThat(result).bodyJson().extractingPath("$.address.country").isEqualTo(customer.address().country());
+        assertThat(result).bodyJson().extractingPath("$.createdAt").isEqualTo(customer.createdAt().toString());
+        assertThat(result).bodyJson().extractingPath("$.updatedAt").isEqualTo(customer.updatedAt().toString());
     }
 
     @Test
-    void getCustomer_unknownId_is404() throws Exception {
+    void getCustomer_unknownId_is404() {
         // given
         CustomerId unknown = givenUnknownCustomer();
 
         // when
-        ResultActions result = getCustomer(unknown);
+        MvcTestResult result = getCustomer(unknown);
 
         // then
         expectCustomerNotFound(result);
@@ -171,27 +166,27 @@ class CustomerControllerTest {
     // createCustomer
 
     @Test
-    void createCustomer_returns201WithTheLocation() throws Exception {
+    void createCustomer_returns201WithTheLocation() {
         // given
         CreateCustomerCommand command = createCustomerCommand().build();
         CustomerId customerId = givenCreatedCustomer(command);
 
         // when
-        ResultActions result = createCustomer(command);
+        MvcTestResult result = createCustomer(command);
 
         // then
-        result.andExpect(status().isCreated()) //
-                .andExpect(header().string("Location", "/api/v1/customers/" + customerId.getValue()));
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        assertThat(result).hasHeader("Location", "/api/v1/customers/" + customerId.getValue());
     }
 
     @ParameterizedTest
     @MethodSource("invalidCreateCustomerCommands")
-    void createCustomer_withAnInvalidValue_is400(CreateCustomerCommand command) throws Exception {
+    void createCustomer_withAnInvalidValue_is400(CreateCustomerCommand command) {
         // when
-        ResultActions result = createCustomer(command);
+        MvcTestResult result = createCustomer(command);
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingCreated();
     }
 
@@ -199,37 +194,37 @@ class CustomerControllerTest {
     // updateCustomer
 
     @Test
-    void updateCustomer_passesTheCommandAndIs204() throws Exception {
+    void updateCustomer_passesTheCommandAndIs204() {
         // given
         UpdateCustomerCommand command = updateCustomerCommand().build();
 
         // when
-        ResultActions result = updateCustomer(command);
+        MvcTestResult result = updateCustomer(command);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectUpdated(command);
     }
 
     @ParameterizedTest
     @MethodSource("invalidUpdateCustomerCommands")
-    void updateCustomer_withAnInvalidValue_is400(UpdateCustomerCommand command) throws Exception {
+    void updateCustomer_withAnInvalidValue_is400(UpdateCustomerCommand command) {
         // when
-        ResultActions result = updateCustomer(command);
+        MvcTestResult result = updateCustomer(command);
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectNothingUpdated();
     }
 
     @Test
-    void updateCustomer_unknownId_is404() throws Exception {
+    void updateCustomer_unknownId_is404() {
         // given
         UpdateCustomerCommand command = updateCustomerCommand().build();
         givenUpdateRejectedWith(command, ResourceNotFoundException.customer(command.id()));
 
         // when
-        ResultActions result = updateCustomer(command);
+        MvcTestResult result = updateCustomer(command);
 
         // then
         expectCustomerNotFound(result);
@@ -239,37 +234,37 @@ class CustomerControllerTest {
     // changeCustomerContact
 
     @Test
-    void changeCustomerContact_passesTheCommandAndIs204() throws Exception {
+    void changeCustomerContact_passesTheCommandAndIs204() {
         // given
         ChangeCustomerContactCommand command = changeCustomerContactCommand().build();
 
         // when
-        ResultActions result = changeCustomerContact(command);
+        MvcTestResult result = changeCustomerContact(command);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectContactChanged(command);
     }
 
     @ParameterizedTest
     @MethodSource("invalidChangeCustomerContactCommands")
-    void changeCustomerContact_withAnInvalidValue_is400(ChangeCustomerContactCommand command) throws Exception {
+    void changeCustomerContact_withAnInvalidValue_is400(ChangeCustomerContactCommand command) {
         // when
-        ResultActions result = changeCustomerContact(command);
+        MvcTestResult result = changeCustomerContact(command);
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectContactNotChanged();
     }
 
     @Test
-    void changeCustomerContact_unknownId_is404() throws Exception {
+    void changeCustomerContact_unknownId_is404() {
         // given
         ChangeCustomerContactCommand command = changeCustomerContactCommand().build();
         givenChangeContactRejectedWith(command, ResourceNotFoundException.customer(command.id()));
 
         // when
-        ResultActions result = changeCustomerContact(command);
+        MvcTestResult result = changeCustomerContact(command);
 
         // then
         expectCustomerNotFound(result);
@@ -279,37 +274,37 @@ class CustomerControllerTest {
     // changeCustomerAddress
 
     @Test
-    void changeCustomerAddress_passesTheCommandAndIs204() throws Exception {
+    void changeCustomerAddress_passesTheCommandAndIs204() {
         // given
         ChangeCustomerAddressCommand command = changeCustomerAddressCommand().build();
 
         // when
-        ResultActions result = changeCustomerAddress(command);
+        MvcTestResult result = changeCustomerAddress(command);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectAddressChanged(command);
     }
 
     @ParameterizedTest
     @MethodSource("invalidChangeCustomerAddressCommands")
-    void changeCustomerAddress_withAnInvalidValue_is400(ChangeCustomerAddressCommand command) throws Exception {
+    void changeCustomerAddress_withAnInvalidValue_is400(ChangeCustomerAddressCommand command) {
         // when
-        ResultActions result = changeCustomerAddress(command);
+        MvcTestResult result = changeCustomerAddress(command);
 
         // then
-        result.andExpect(status().isBadRequest());
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         expectAddressNotChanged();
     }
 
     @Test
-    void changeCustomerAddress_unknownId_is404() throws Exception {
+    void changeCustomerAddress_unknownId_is404() {
         // given
         ChangeCustomerAddressCommand command = changeCustomerAddressCommand().build();
         givenChangeAddressRejectedWith(command, ResourceNotFoundException.customer(command.id()));
 
         // when
-        ResultActions result = changeCustomerAddress(command);
+        MvcTestResult result = changeCustomerAddress(command);
 
         // then
         expectCustomerNotFound(result);
@@ -319,40 +314,40 @@ class CustomerControllerTest {
     // deleteCustomer
 
     @Test
-    void deleteCustomer_is204() throws Exception {
+    void deleteCustomer_is204() {
         // given
         CustomerId customerId = CustomerId.random();
 
         // when
-        ResultActions result = deleteCustomer(customerId);
+        MvcTestResult result = deleteCustomer(customerId);
 
         // then
-        result.andExpect(status().isNoContent());
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
         expectDeleted(customerId);
     }
 
     @Test
-    void deleteCustomer_withOpenSession_is409WithTheCode() throws Exception {
+    void deleteCustomer_withOpenSession_is409WithTheCode() {
         // given
         CustomerId customerId = CustomerId.random();
         givenDeleteRejectedWith(customerId, new CustomerHasOpenWorkshopSessionException(customerId));
 
         // when
-        ResultActions result = deleteCustomer(customerId);
+        MvcTestResult result = deleteCustomer(customerId);
 
         // then
-        result.andExpect(status().isConflict()) //
-                .andExpect(jsonPath("$.code").value(CustomerHasOpenWorkshopSessionException.CODE));
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(CustomerHasOpenWorkshopSessionException.CODE);
     }
 
     @Test
-    void deleteCustomer_unknownId_is404() throws Exception {
+    void deleteCustomer_unknownId_is404() {
         // given
         CustomerId unknown = CustomerId.random();
         givenDeleteRejectedWith(unknown, ResourceNotFoundException.customer(unknown));
 
         // when
-        ResultActions result = deleteCustomer(unknown);
+        MvcTestResult result = deleteCustomer(unknown);
 
         // then
         expectCustomerNotFound(result);
@@ -443,50 +438,54 @@ class CustomerControllerTest {
     // ------------------------------------------------------------------------
     // when
 
-    private ResultActions getCustomers() throws Exception {
-        return this.mockMvc.perform(get("/api/v1/customers"));
+    private MvcTestResult getCustomers() {
+        return this.mvc.get().uri("/api/v1/customers").exchange();
     }
 
-    private ResultActions getCustomer(CustomerId customerId) throws Exception {
-        return this.mockMvc.perform(get("/api/v1/customers/" + customerId.getValue()));
+    private MvcTestResult getCustomer(CustomerId customerId) {
+        return this.mvc.get().uri("/api/v1/customers/{customerId}", customerId.getValue()).exchange();
     }
 
     // the commands have the fields of the request bodies; an id in the body is ignored, the path decides
-    private ResultActions createCustomer(CreateCustomerCommand command) throws Exception {
-        return this.mockMvc.perform(post("/api/v1/customers") //
+    private MvcTestResult createCustomer(CreateCustomerCommand command) {
+        return this.mvc.post().uri("/api/v1/customers") //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(Json.write(command)));
+                .content(Json.write(command)) //
+                .exchange();
     }
 
-    private ResultActions updateCustomer(UpdateCustomerCommand command) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/customers/" + command.id().getValue()) //
+    private MvcTestResult updateCustomer(UpdateCustomerCommand command) {
+        return this.mvc.put().uri("/api/v1/customers/{customerId}", command.id().getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(Json.write(command)));
+                .content(Json.write(command)) //
+                .exchange();
     }
 
-    private ResultActions changeCustomerContact(ChangeCustomerContactCommand command) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/customers/" + command.id().getValue() + "/contact") //
+    private MvcTestResult changeCustomerContact(ChangeCustomerContactCommand command) {
+        return this.mvc.put().uri("/api/v1/customers/{customerId}/contact", command.id().getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(Json.write(command)));
+                .content(Json.write(command)) //
+                .exchange();
     }
 
-    private ResultActions changeCustomerAddress(ChangeCustomerAddressCommand command) throws Exception {
-        return this.mockMvc.perform(put("/api/v1/customers/" + command.id().getValue() + "/address") //
+    private MvcTestResult changeCustomerAddress(ChangeCustomerAddressCommand command) {
+        return this.mvc.put().uri("/api/v1/customers/{customerId}/address", command.id().getValue()) //
                 .contentType(MediaType.APPLICATION_JSON) //
-                .content(Json.write(command)));
+                .content(Json.write(command)) //
+                .exchange();
     }
 
-    private ResultActions deleteCustomer(CustomerId customerId) throws Exception {
-        return this.mockMvc.perform(delete("/api/v1/customers/" + customerId.getValue()));
+    private MvcTestResult deleteCustomer(CustomerId customerId) {
+        return this.mvc.delete().uri("/api/v1/customers/{customerId}", customerId.getValue()).exchange();
     }
 
     // ------------------------------------------------------------------------
     // then
 
-    private void expectCustomerNotFound(ResultActions result) throws Exception {
-        result.andExpect(status().isNotFound()) //
-                .andExpect(jsonPath("$.code").value(ResourceNotFoundException.CODE)) //
-                .andExpect(jsonPath("$.resource").value(Resource.CUSTOMER.name()));
+    private void expectCustomerNotFound(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(ResourceNotFoundException.CODE);
+        assertThat(result).bodyJson().extractingPath("$.resource").isEqualTo(Resource.CUSTOMER.name());
     }
 
     private void expectNothingCreated() {
