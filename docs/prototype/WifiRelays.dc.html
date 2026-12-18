@@ -208,17 +208,17 @@ class Component extends DCLogic {
     const listState = retry === 'loading' ? 'loading' : retry === 'done' ? 'filled' : listProp;
     // a search typed in the canvas holds until the Tweak "list" changes
     const qText = this.state.qFor === listState ? this.state.q : (listState === 'noResults' ? 'xyz' : '');
-    const typeLabel = { SHELLY_1: 'Shelly 1', SHELLY_2: 'Shelly 2', SHELLY_PRO: 'Shelly Pro' };
+    const typeLabel = { SHELLY_1: 'Shelly 1', SHELLY_2: 'Shelly 2', SHELLY_1_GEN3: 'Shelly 1 Gen3' };
     // the same tools and switch boxes as in the readers; one relay is free (T-3/T-4: one tool, one IP)
     const all = [
-      { tool: 'Abricht- und Dickenhobel', type: 'SHELLY_PRO', ip: '192.168.10.32', socket: 'relay-hobel' },
+      { tool: 'Abricht- und Dickenhobel', type: 'SHELLY_1_GEN3', ip: '192.168.10.32', socket: 'relay-hobel' },
       { tool: 'Bandsäge', type: 'SHELLY_1', ip: '192.168.10.33', socket: 'relay-bandsaege' },
       { tool: 'CNC-Fräse', type: 'SHELLY_2', ip: '192.168.10.44', socket: 'relay-cnc' },
       { tool: 'Drechselbank', type: 'SHELLY_1', ip: '192.168.10.35', socket: 'relay-drechsel' },
       { tool: 'Drehbank', type: 'SHELLY_2', ip: '192.168.10.52', socket: 'relay-drehbank' },
-      { tool: 'Formatkreissäge', type: 'SHELLY_PRO', ip: '192.168.10.31', socket: 'relay-fks' },
-      { tool: 'Lasercutter', type: 'SHELLY_PRO', ip: '192.168.10.42', socket: 'relay-laser' },
-      { tool: 'Schweißgerät MIG/MAG', type: 'SHELLY_PRO', ip: '192.168.10.51', socket: 'relay-schweiss' },
+      { tool: 'Formatkreissäge', type: 'SHELLY_1_GEN3', ip: '192.168.10.31', socket: 'relay-fks' },
+      { tool: 'Lasercutter', type: 'SHELLY_1_GEN3', ip: '192.168.10.42', socket: 'relay-laser' },
+      { tool: 'Schweißgerät MIG/MAG', type: 'SHELLY_1_GEN3', ip: '192.168.10.51', socket: 'relay-schweiss' },
       { tool: 'Ständerbohrmaschine', type: 'SHELLY_1', ip: '192.168.10.37', socket: '' },
       { tool: '', type: 'SHELLY_1', ip: '192.168.10.60', socket: 'relay-07' }
     ];

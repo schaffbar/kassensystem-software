@@ -2,7 +2,7 @@ package de.schaffbar.core_pos.integration.device;
 
 import static de.schaffbar.core_pos.domain.rfid_reader.RfidReaderType.SWITCH_BOX;
 import static de.schaffbar.core_pos.domain.tool.WlanRelaisType.SHELLY_1;
-import static de.schaffbar.core_pos.domain.tool.WlanRelaisType.SHELLY_PRO;
+import static de.schaffbar.core_pos.domain.tool.WlanRelaisType.SHELLY_1_GEN3;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,12 +56,12 @@ class SwitchBoxAcceptanceTest {
     }
 
     @Test
-    void init_toolWithShellyPro_getsTheRelayCommands() {
+    void init_toolWithShelly1Gen3_getsTheRelayCommands() {
         Scenario scenario = Scenario.randomValues().build();
 
         // given
         RfidReaderId switchBox = this.fixture.given().switchBox(scenario.macAddress());
-        this.fixture.given().toolWithSwitchBoxAndWlanRelais(scenario.toolName(), switchBox, scenario.ipAddress(), SHELLY_PRO);
+        this.fixture.given().toolWithSwitchBoxAndWlanRelais(scenario.toolName(), switchBox, scenario.ipAddress(), SHELLY_1_GEN3);
 
         // when
         MvcTestResult result = this.fixture.api().initDevice(scenario.macAddress());

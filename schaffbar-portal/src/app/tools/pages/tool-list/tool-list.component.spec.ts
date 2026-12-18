@@ -39,7 +39,7 @@ describe('ToolListComponent', () => {
     createTool('tool-1', 'Kreissäge'),
     createTool('tool-2', 'Drechselbank', {
       rfidReaderId: 'reader-1',
-      wlanRelaisType: WlanRelaisType.ShellyPro,
+      wlanRelaisType: WlanRelaisType.Shelly1Gen3,
       certificationRequirement: CertificationRequirement.Red,
       usedBy: 'Anna Becker',
     }),

@@ -456,6 +456,20 @@ class ToolControllerTest {
         expectNoWlanRelaisSet();
     }
 
+    @Test
+    void setWlanRelais_withAnUnknownType_is400WithoutCode() {
+        // given
+        ToolId toolId = ToolId.random();
+
+        // when – SHELLY_PRO was replaced by SHELLY_1_GEN3 (issue #30)
+        MvcTestResult result = setWlanRelais(toolId, "{\"wlanRelaisType\":\"SHELLY_PRO\",\"ipAddress\":\"192.168.1.10\"}");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().doesNotHavePath("$.code");
+        expectNoWlanRelaisSet();
+    }
+
     // T-5
     @Test
     void setWlanRelais_withoutIpAddress_is400() {

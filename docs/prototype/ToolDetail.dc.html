@@ -303,7 +303,7 @@ dd{margin:0 0 12px;font-weight:500}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; color: var(--text-3)"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.86a10 10 0 0 1 14 0"></path><path d="M8.5 16.43a5 5 0 0 1 7 0"></path></svg>
           <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
             <span style="font-size: 13px; color: var(--text-3)">WLAN-Relais</span>
-            <a href="WifiRelayDetail.dc.html" style="font-weight: 600; color: var(--text)"><span>Shelly Pro · </span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500">192.168.10.42</span></a>
+            <a href="WifiRelayDetail.dc.html" style="font-weight: 600; color: var(--text)"><span>Shelly 1 Gen3 · </span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500">192.168.10.42</span></a>
             <span style="font-size: 13px; color: {{relayStateColor}}; font-weight: 600">{{relayState}}</span>
           </div>
         </div>
@@ -398,7 +398,7 @@ dd{margin:0 0 12px;font-weight:500}
         <h2 id="relcfg" style="margin: 0; font-size: 16px; font-weight: 700">WLAN-Relais</h2>
         <sc-if value="{{hasRelay}}" hint-placeholder-val="{{true}}">
         <label class="field">Zugeordnetes WLAN-Relais
-          <select><option>Shelly Pro · 192.168.10.42 · relay-laser</option><option>Shelly 1 · 192.168.10.60 · relay-07</option></select>
+          <select><option>Shelly 1 Gen3 · 192.168.10.42 · relay-laser</option><option>Shelly 1 · 192.168.10.60 · relay-07</option></select>
         </label>
         </sc-if>
         <sc-if value="{{noRelay}}" hint-placeholder-val="{{false}}">
@@ -438,8 +438,8 @@ dd{margin:0 0 12px;font-weight:500}
     <sc-if value="{{dlg.instrRemove}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="InstructorRemoveDialog" person-name="{{t.person}}" tool-name="Lasercutter" given="{{t.given}}" last="{{t.last}}" on-close="{{closeDialog}}" hint-size="100%,340px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.cert}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 540px"><dc-import name="CertActionDialog" action="{{t.certAction}}" user-name="{{t.certUser}}" tool="Lasercutter" date="{{t.certDate}}" by="{{t.certBy}}" on-close="{{closeDialog}}" hint-size="100%,520px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.unlink}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ReaderUnlinkDialog" tool-name="Lasercutter" reader-name="Schaltbox Lasercutter" in-use="{{inUse}}" in-use-by="Lena Hoffmann" mac="3C:71:BF:2A:90:14" since="14:31" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.relay}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RelayRemoveDialog" action="unlink" tool-name="Lasercutter" relay-type="Shelly Pro" ip="192.168.10.42" on-close="{{closeDialog}}" hint-size="100%,440px"></dc-import></div></sc-if>
-    <sc-if value="{{dlg.manualStart}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="ToolManualStartDialog" tool-name="Lasercutter" relay-type="Shelly Pro" ip="192.168.10.42" requirement="{{requirement}}" on-close="{{closeDialog}}" hint-size="100%,720px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.relay}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="RelayRemoveDialog" action="unlink" tool-name="Lasercutter" relay-type="Shelly 1 Gen3" ip="192.168.10.42" on-close="{{closeDialog}}" hint-size="100%,440px"></dc-import></div></sc-if>
+    <sc-if value="{{dlg.manualStart}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 640px"><dc-import name="ToolManualStartDialog" tool-name="Lasercutter" relay-type="Shelly 1 Gen3" ip="192.168.10.42" requirement="{{requirement}}" on-close="{{closeDialog}}" hint-size="100%,720px"></dc-import></div></sc-if>
     <sc-if value="{{dlg.manualStop}}" hint-placeholder-val="{{false}}"><div style="width: 100%; max-width: 520px"><dc-import name="ToolManualStopDialog" tool-name="Lasercutter" person="Lena Hoffmann" since="14:31" started-via="{{startedVia}}" on-close="{{closeDialog}}" hint-size="100%,420px"></dc-import></div></sc-if>
   </div>
 </sc-if>

@@ -10,7 +10,7 @@ public enum WlanRelaisType {
 
     SHELLY_1("http", "/relay/0?", "turn=on", "turn=off"), //
     SHELLY_2("http", "/relay/0?", "turn=on", "turn=off"), //
-    SHELLY_PRO("http", "/rpc/Switch.Set?", "id=0&on=true", "id=0&on=false");
+    SHELLY_1_GEN3("http", "/rpc/Switch.Set?", "id=0&on=true", "id=0&on=false");
 
     // the switch box calls <protocol>://<ipAddress><path><onCommand or offCommand>
     private final String protocol;

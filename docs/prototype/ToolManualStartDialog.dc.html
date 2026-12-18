@@ -85,7 +85,7 @@ body{margin:0}
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"relayType":{"editor":"text","default":"Shelly Pro"},"ip":{"editor":"text","default":"192.168.10.42"},"requirement":{"editor":"enum","options":["RED","YELLOW"],"default":"RED","section":"Zustand"},"state":{"editor":"enum","options":["choose","switching","relayError","nobody"],"default":"choose","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":640,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Lasercutter"},"relayType":{"editor":"text","default":"Shelly 1 Gen3"},"ip":{"editor":"text","default":"192.168.10.42"},"requirement":{"editor":"enum","options":["RED","YELLOW"],"default":"RED","section":"Zustand"},"state":{"editor":"enum","options":["choose","switching","relayError","nobody"],"default":"choose","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":640,"height":800}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -139,7 +139,7 @@ class Component extends DCLogic {
     const nobody = state === 'nobody';
     return {
       toolName,
-      relayType: this.props.relayType ?? 'Shelly Pro',
+      relayType: this.props.relayType ?? 'Shelly 1 Gen3',
       ip: this.props.ip ?? '192.168.10.42',
       q: this.state.q,
       setQ: (e) => this.setState({ q: e.target.value }),

@@ -3,6 +3,7 @@
 Answers the HTTP API of the device with one switch (id 0) and keeps its state in memory:
 - Gen2+ RPC over GET  /rpc/<Method>?<params>   (Switch.Set, Switch.Toggle, Switch.GetStatus,
                                                 Shelly.GetDeviceInfo, Shelly.GetStatus)
+                                                the RPC API (WlanRelaisType.SHELLY_1_GEN3)
 - Gen2+ RPC over POST /rpc/<Method> with the params as JSON, and POST /rpc with a JSON-RPC frame
 - GET /shelly                                   device info
 - GET /relay/0?turn=on|off|toggle               the Gen1 API (WlanRelaisType.SHELLY_1)

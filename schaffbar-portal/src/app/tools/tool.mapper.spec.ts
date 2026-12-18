@@ -23,7 +23,7 @@ describe('tool.mapper', () => {
         area: ToolArea.Wood,
         certificationRequirement: CertificationRequirement.Red,
         rfidReaderId: 'reader-1',
-        wlanRelaisType: WlanRelaisType.ShellyPro,
+        wlanRelaisType: WlanRelaisType.Shelly1Gen3,
         ipAddress: '192.168.0.10',
         instructors: ['user-1'],
       };

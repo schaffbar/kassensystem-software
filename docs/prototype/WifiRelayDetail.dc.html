@@ -301,13 +301,13 @@ class Component extends DCLogic {
     const load = retry === 'loading' ? 'loading' : retry === 'done' ? 'loaded' : loadProp;
     const loaded = load === 'loaded' || load === 'reloading';
     const assigned = this.props.assigned ?? true;
-    const typeLabel = { SHELLY_1: 'Shelly 1', SHELLY_2: 'Shelly 2', SHELLY_PRO: 'Shelly Pro' };
+    const typeLabel = { SHELLY_1: 'Shelly 1', SHELLY_2: 'Shelly 2', SHELLY_1_GEN3: 'Shelly 1 Gen3' };
     // the relay of the Lasercutter, or the free one of the list
     const r = assigned
-      ? { type: 'SHELLY_PRO', ip: '192.168.10.42', socket: 'relay-laser', tool: 'Lasercutter', place: 'am Lasercutter' }
+      ? { type: 'SHELLY_1_GEN3', ip: '192.168.10.42', socket: 'relay-laser', tool: 'Lasercutter', place: 'am Lasercutter' }
       : { type: 'SHELLY_1', ip: '192.168.10.60', socket: 'relay-07', tool: '', place: 'am Einbauort' };
-    // the commands follow from the type (T-6): Gen 2 (Pro) speaks RPC, Gen 1 the relay path
-    const rpc = r.type === 'SHELLY_PRO';
+    // the commands follow from the type (T-6): the Shelly 1 Gen3 speaks RPC, Gen 1 (Shelly 1, 2) the relay path
+    const rpc = r.type === 'SHELLY_1_GEN3';
     const commands = rpc
       ? 'Ein:      http://' + r.ip + '/rpc/Switch.Set?id=0&on=true\nAus:      http://' + r.ip + '/rpc/Switch.Set?id=0&on=false\nZustand:  http://' + r.ip + '/rpc/Switch.GetStatus?id=0'
       : 'Ein:      http://' + r.ip + '/relay/0?turn=on\nAus:      http://' + r.ip + '/relay/0?turn=off\nZustand:  http://' + r.ip + '/relay/0';

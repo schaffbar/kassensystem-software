@@ -66,7 +66,7 @@ class Component extends DCLogic {
     const toolName = this.props.toolName ?? 'Lasercutter';
     // a page that deletes passes the free relay; the canvas shows it with its own address
     const ip = this.props.ip ?? (unlink ? '192.168.10.42' : '192.168.10.60');
-    const relayType = this.props.relayType ?? (unlink ? 'Shelly Pro' : 'Shelly 1');
+    const relayType = this.props.relayType ?? (unlink ? 'Shelly 1 Gen3' : 'Shelly 1');
     const stateProp = this.props.state ?? 'confirm';
     // a click plays "switching", then closes – until a Tweak changes
     const key = action + '|' + stateProp;

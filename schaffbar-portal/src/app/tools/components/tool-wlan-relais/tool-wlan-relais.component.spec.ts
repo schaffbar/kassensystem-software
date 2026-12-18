@@ -10,7 +10,7 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { ConfirmActionDialogService } from '../../../shared/dialogs/confirm-action-dialog/confirm-action-dialog.service';
 import { WlanRelaisType } from '../../../shared/models/wlan-relais-type';
@@ -22,6 +22,8 @@ describe('ToolWlanRelaisComponent', () => {
   let updated: Mock;
   let cleared: Mock;
   let openConfirmActionDialog: Mock;
+
+  afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
 
   function createTool(relais?: { wlanRelaisType: WlanRelaisType; ipAddress: string }): ToolWlanRelaisViewModel {
     return { id: 'tool-1', name: 'Tool 1', wlanRelaisType: null, ipAddress: null, ...relais };
@@ -87,6 +89,33 @@ describe('ToolWlanRelaisComponent', () => {
       expect(buttonTexts()).toEqual([]);
     });
 
+    it('should offer the types in their order without preselecting one', async () => {
+      const select = await loader.getHarness(MatSelectHarness);
+      expect(await select.isEmpty()).toBe(true);
+      expect(await select.getValueText()).toBe('tools.pages.toolDetails.hardwareConfiguration.noRelais');
+
+      await select.open();
+      const options = await select.getOptions();
+
+      expect(await Promise.all(options.map((option) => option.getText()))).toEqual([
+        'tools.wlanRelaisTypes.SHELLY_1',
+        'tools.wlanRelaisTypes.SHELLY_2',
+        'tools.wlanRelaisTypes.SHELLY_1_GEN3',
+      ]);
+    });
+
+    it('should derive the RPC commands of a Shelly 1 Gen3', async () => {
+      await selectType('tools.wlanRelaisTypes.SHELLY_1_GEN3');
+      await (await ipInput())!.setValue('192.168.10.42');
+
+      expect(commands()).toEqual([
+        'tools.pages.toolDetails.hardwareConfiguration.on:',
+        'http://192.168.10.42/rpc/Switch.Set?id=0&on=true',
+        'tools.pages.toolDetails.hardwareConfiguration.off:',
+        'http://192.168.10.42/rpc/Switch.Set?id=0&on=false',
+      ]);
+    });
+
     it('should show the IP address and derive the commands after selecting a type', async () => {
       await selectType('tools.wlanRelaisTypes.SHELLY_1');
       await (await ipInput())!.setValue('192.168.0.10');
@@ -119,13 +148,13 @@ describe('ToolWlanRelaisComponent', () => {
     });
 
     it('should emit the command for a valid configuration', async () => {
-      await selectType('tools.wlanRelaisTypes.SHELLY_PRO');
+      await selectType('tools.wlanRelaisTypes.SHELLY_1_GEN3');
       await (await ipInput())!.setValue('10.0.0.5');
       await click('shared.actions.save');
 
       expect(updated).toHaveBeenCalledExactlyOnceWith({
         toolId: 'tool-1',
-        wlanRelaisType: WlanRelaisType.ShellyPro,
+        wlanRelaisType: WlanRelaisType.Shelly1Gen3,
         ipAddress: '10.0.0.5',
       });
     });

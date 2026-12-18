@@ -572,7 +572,7 @@
     "wlanRelaisTypes": {
       "SHELLY_1": "Shelly 1",
       "SHELLY_2": "Shelly 2",
-      "SHELLY_PRO": "Shelly Pro"
+      "SHELLY_1_GEN3": "Shelly 1 Gen3"
     },
     "tabGroups": {
       "toolDetails": {

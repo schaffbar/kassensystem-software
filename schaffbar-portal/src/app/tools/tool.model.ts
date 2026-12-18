@@ -61,7 +61,7 @@ const WLAN_RELAIS_TEMPLATES: Record<WlanRelaisType, WlanRelaisCommands> = {
     onCommand: 'turn=on',
     offCommand: 'turn=off',
   },
-  [WlanRelaisType.ShellyPro]: {
+  [WlanRelaisType.Shelly1Gen3]: {
     httpStartCommand: 'http://{{ipAddress}}/rpc/Switch.Set?',
     onCommand: 'id=0&on=true',
     offCommand: 'id=0&on=false',

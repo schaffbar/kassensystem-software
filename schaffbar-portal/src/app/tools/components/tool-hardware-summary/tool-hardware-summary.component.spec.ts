@@ -11,7 +11,7 @@ import { ToolHardwareSummaryComponent, ToolHardwareSummaryViewModel } from './to
 describe('ToolHardwareSummaryComponent', () => {
   const hardware: ToolHardwareSummaryViewModel = {
     rfidReader: { id: 'reader-1', name: 'Schaltbox Lasercutter', macAddress: 'AA:BB' },
-    wlanRelaisType: WlanRelaisType.ShellyPro,
+    wlanRelaisType: WlanRelaisType.Shelly1Gen3,
     ipAddress: '192.168.10.42',
   };
 
@@ -35,7 +35,7 @@ describe('ToolHardwareSummaryComponent', () => {
   it('should link the switch box and show the relais with its IP address', () => {
     expect(text('.rfid-reader .part-value')).toBe('Schaltbox Lasercutter');
     expect(fixture.nativeElement.querySelector('.rfid-reader a').getAttribute('href')).toBe('/rfid-readers/reader-1');
-    expect(text('.wlan-relais .part-value')).toBe('tools.wlanRelaisTypes.SHELLY_PRO · 192.168.10.42');
+    expect(text('.wlan-relais .part-value')).toBe('tools.wlanRelaisTypes.SHELLY_1_GEN3 · 192.168.10.42');
     expect(fixture.nativeElement.querySelectorAll('.missing')).toHaveLength(0);
   });
 

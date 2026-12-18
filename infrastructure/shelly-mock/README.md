@@ -34,7 +34,7 @@ environment `local`).
 
 | Request                                                    | Answer                                                               |
 | ---------------------------------------------------------- | -------------------------------------------------------------------- |
-| `GET /rpc/Switch.Set?id=0&on=true`                         | `{"was_on": false}`                                                  |
+| `GET /rpc/Switch.Set?id=0&on=true`                         | the RPC API (`WlanRelaisType.SHELLY_1_GEN3`): `{"was_on": false}`    |
 | `GET /rpc/Switch.Toggle?id=0`                              | `{"was_on": true}`                                                   |
 | `GET /rpc/Switch.GetStatus?id=0`                           | `{"id": 0, "source": "HTTP_in", "output": true, "temperature": {…}}` |
 | `GET /rpc/Shelly.GetDeviceInfo`, `GET /shelly`             | device info (`model` `S3SW-001X16EU`, `gen` 3, firmware `2.2.0`)     |

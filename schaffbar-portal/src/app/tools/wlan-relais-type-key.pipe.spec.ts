@@ -7,7 +7,7 @@ describe('WlanRelaisTypeKeyPipe', () => {
   const pipe = new WlanRelaisTypeKeyPipe();
 
   it('should return the translation key of the type', () => {
-    expect(pipe.transform(WlanRelaisType.ShellyPro)).toBe('tools.wlanRelaisTypes.SHELLY_PRO');
+    expect(pipe.transform(WlanRelaisType.Shelly1Gen3)).toBe('tools.wlanRelaisTypes.SHELLY_1_GEN3');
   });
 
   it('should return null for a tool without relais, so orDash shows a dash', () => {

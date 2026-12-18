@@ -11,7 +11,7 @@ class WlanRelaisTypeTest {
     @ParameterizedTest
     @CsvSource({ "SHELLY_1, http://192.168.1.10/relay/0?turn=on, http://192.168.1.10/relay/0?turn=off",
             "SHELLY_2, http://192.168.1.10/relay/0?turn=on, http://192.168.1.10/relay/0?turn=off",
-            "SHELLY_PRO, http://192.168.1.10/rpc/Switch.Set?id=0&on=true, http://192.168.1.10/rpc/Switch.Set?id=0&on=false" })
+            "SHELLY_1_GEN3, http://192.168.1.10/rpc/Switch.Set?id=0&on=true, http://192.168.1.10/rpc/Switch.Set?id=0&on=false" })
     void values_areTheHttpApiOfTheRelay(WlanRelaisType type, String expectedOnUrl, String expectedOffUrl) {
         // when – put together like the switch box does it
         String onUrl = type.getProtocol() + "://192.168.1.10" + type.getPath() + type.getOnCommand();

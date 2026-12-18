@@ -151,7 +151,7 @@ public class CommandBuilder {
     public static SetWlanRelaisCommandBuilder setWlanRelaisCommand(ToolId id) {
         return SetWlanRelaisCommand.builder() //
                 .id(id) //
-                .wlanRelaisType(WlanRelaisType.SHELLY_PRO) //
+                .wlanRelaisType(WlanRelaisType.SHELLY_1_GEN3) //
                 .ipAddress(RandomValues.ipAddress());
     }
 

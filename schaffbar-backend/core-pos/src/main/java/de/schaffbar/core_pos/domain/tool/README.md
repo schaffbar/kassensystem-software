@@ -14,7 +14,7 @@
 | `area` | `ToolArea` | `@NotNull` enum (`WOOD`, `METAL`, `CREATIVE`, `FABLAB`) |
 | `certificationRequirement` | `CertificationRequirement` | `@NotNull` enum (`YELLOW`, `RED`) |
 | `rfidReaderId` | `UUID` | optional, FK-like reference |
-| `wlanRelaisType` | `WlanRelaisType` | optional enum (`SHELLY_1`, `SHELLY_2`, `SHELLY_PRO`) – gives protocol, path and on/off commands |
+| `wlanRelaisType` | `WlanRelaisType` | optional enum (`SHELLY_1`, `SHELLY_2`, `SHELLY_1_GEN3`) – gives protocol, path and on/off commands |
 | `ipAddress` | `String` | required when `wlanRelaisType` is set |
 | `instructorIds` | `Set<UUID>` | the instructors (`@ElementCollection`, table `tool_instructor`), read as `getInstructors()` |
 | `createdAt` | `Instant` | `@NotNull` |
@@ -49,6 +49,9 @@
 - **T-6** – The protocol, the path and the on/off commands of a WLAN relais follow from its `WlanRelaisType` – not
   stored per tool, not user-settable
   - Enforced in: `WlanRelaisType`; `/device/init` sends them to the switch box (T-23)
+  - Why: the workshop runs Shelly 1 Gen3 relays and has no Shelly Pro, so `SHELLY_1_GEN3` replaced `SHELLY_PRO` – the
+    same RPC commands, the stored values migrated (V15); `SHELLY_1` and `SHELLY_2` (Gen1 API) stay although the
+    workshop has none (decided 2026-12-15, issue #30)
 - **T-7** – Clearing WLAN-Relais resets type and IP address to null
   - Enforced in: `Tool.clearWlanRelais()`
 - **T-8** – If assigning an RFID reader that is already assigned to the same tool → no-op (idempotent)
