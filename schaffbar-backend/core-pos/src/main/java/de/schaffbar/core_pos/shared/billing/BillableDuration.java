@@ -1,6 +1,6 @@
 package de.schaffbar.core_pos.shared.billing;
 
-import static java.util.Objects.isNull;
+import static java.util.Objects.requireNonNull;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -22,13 +22,10 @@ public class BillableDuration {
     BillingUnit billingUnit;
 
     private BillableDuration(Duration duration, BillingUnit billingUnit) {
-        if (isNull(duration)) {
-            throw new IllegalArgumentException("Billable duration must not be null");
-        }
-        if (isNull(billingUnit)) {
-            throw new IllegalArgumentException("Billing unit must not be null");
-        }
-        // the times come from the stored usage, not from a request: an end before the start is broken data
+        // the times come from the stored usage and the unit from the aggregate, not from a request:
+        // a missing value is a bug, an end before the start is broken data
+        requireNonNull(duration, "Billable duration must not be null");
+        requireNonNull(billingUnit, "Billing unit must not be null");
         if (duration.isNegative()) {
             throw new IllegalStateException("Billable duration must not be negative: " + duration);
         }

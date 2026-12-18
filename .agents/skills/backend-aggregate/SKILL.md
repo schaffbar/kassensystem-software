@@ -142,6 +142,14 @@ private void throwToolAlreadyInUseByAnotherCustomerException(ToolUsage existing)
       …
   ```
 
+- **A `null` that is not allowed** is checked by where the value comes from. Input (a request, a command, the
+  constructor of a value object) is checked by Bean Validation or `ValueObjectAssert`, which throws
+  `IllegalArgumentException` → `400`. A value from our own code or from stored data can only be `null` through a bug:
+  `requireNonNull(value, "… must not be null")` (static import of `java.util.Objects`), which throws a
+  `NullPointerException` → `500` with the stack trace in the log (`BillableDuration`). Why: `ApiExceptionHandler`
+  answers an `IllegalArgumentException` as the caller's mistake, and a bug must not look like one (decided 18.12.2026).
+  A `null` that is allowed (an optional field, a filter) is a branch with `isNull` / `nonNull`, not a check.
+
 ## Aggregate root
 
 ```java

@@ -136,7 +136,7 @@ class BillableDurationTest {
         Throwable thrown = catchThrowable(() -> BillableDuration.of(null, BillingUnit.SIX_MINUTES));
 
         // then
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+        assertThat(thrown).isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -145,7 +145,7 @@ class BillableDurationTest {
         Throwable thrown = catchThrowable(() -> BillableDuration.of(Duration.ofMinutes(1), null));
 
         // then
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+        assertThat(thrown).isInstanceOf(NullPointerException.class);
     }
 
 }
