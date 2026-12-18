@@ -77,7 +77,7 @@ describe('CloseSessionDialogContainerComponent', () => {
         startTime: new Date('2026-10-31T10:00:00Z'),
         endTime: new Date('2026-10-31T11:00:00Z'),
         minutes: 60,
-        units: 10,
+        units: 1,
       },
       tools: [
         {

@@ -67,7 +67,7 @@ core_pos/
     event/              `SchaffbarEvent`, `EventType`, `outbox/` (`OutboxEventStore`), `payload/`
     exception/          rule exceptions, `ResourceNotFoundException`
     id/                 value objects (`CustomerId`, `MacAddress`, `IpAddress`, …)
-    billing/            `BillableDuration`, `BillingTotal`
+    billing/            `BillableDuration`, `BillingTotal`, `BillingUnit`
     time/               `WorkshopTime` – the zone of the workshop (`Europe/Berlin`), `today()`
     validation/         own Bean Validation constraints (`@DateOfBirth`, `@PostalCode`, `@ToolDescription`)
     util/               `StringTo<ValueObject>Converter` for path variables and request parameters

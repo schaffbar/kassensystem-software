@@ -105,6 +105,23 @@ class WorkshopUsageServiceTest {
         assertThat(finished.getBillableDuration().getMinutes()).isLessThanOrEqualTo(1);
     }
 
+    @Test
+    void getBillingTotalUntil_countsEveryUsageInStartedHours() {
+        // given – the running visit is 1 h 10 min long (issue #32)
+        WorkshopSessionId workshopSessionId = WorkshopSessionId.random();
+        List<WorkshopUsage> usages = givenAFinishedAndARunningUsageOfTheSession(workshopSessionId);
+        WorkshopUsage finished = usages.getFirst();
+        WorkshopUsage running = usages.getLast();
+        Instant now = running.getEntryTime().plus(Duration.ofHours(1).plusMinutes(10));
+
+        // when
+        BillingTotal total = this.workshopUsageService.getBillingTotalUntil(workshopSessionId, now);
+
+        // then – the finished visit lasted at most a second: 0 or 1 unit of its own
+        assertThat(total.minutes()).isEqualTo(finished.getBillableDuration().getMinutes() + 70);
+        assertThat(total.units()).isEqualTo(finished.getBillableDuration().getUnits() + 2);
+    }
+
     // ------------------------------------------------------------------------
     // startWorkshopUsage
 

@@ -48,6 +48,7 @@ import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSumma
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView.ToolUsageSummaryViewBuilder;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
 import de.schaffbar.core_pos.shared.billing.BillingTotal;
+import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.RfidTagAssignmentId;
@@ -210,7 +211,7 @@ public class ViewBuilder {
                 .workshopSessionId(WorkshopSessionId.random()) //
                 .entryTime(entryTime) //
                 .exitTime(exitTime) //
-                .billableDuration(BillableDuration.between(entryTime, exitTime));
+                .billableDuration(BillableDuration.between(entryTime, exitTime, BillingUnit.HOUR));
     }
 
     // ------------------------------------------------------------------------
@@ -236,7 +237,7 @@ public class ViewBuilder {
                 .workshopSessionId(WorkshopSessionId.random()) //
                 .startTime(startTime) //
                 .endTime(endTime) //
-                .billableDuration(BillableDuration.between(startTime, endTime));
+                .billableDuration(BillableDuration.between(startTime, endTime, BillingUnit.SIX_MINUTES));
     }
 
     // ------------------------------------------------------------------------
@@ -247,7 +248,7 @@ public class ViewBuilder {
         return OpenWorkshopSessionView.builder() //
                 .session(session) //
                 .workshopUsages(List.of(runningWorkshopUsageView().workshopSessionId(session.id()).build())) //
-                .workshopTotal(new BillingTotal(61, 11)) //
+                .workshopTotal(new BillingTotal(61, 2)) //
                 .toolUsageSummaries(List.of(toolUsageSummaryView(ToolId.random()).build()));
     }
 

@@ -17,14 +17,14 @@ describe('toWorkshopSession', () => {
       closeTime: null,
       status: WorkshopSessionStatus.Open,
       totalWorkshopDurationInMinutes: 60,
-      totalWorkshopUnits: 10,
+      totalWorkshopUnits: 1,
       workshopUsages: [
         {
           id: 'usage-1',
           entryTime: new Date('2026-10-31T10:00:00Z'),
           exitTime: new Date('2026-10-31T11:00:00Z'),
           durationInMinutes: 60,
-          unitsUsed: 10,
+          unitsUsed: 1,
         },
       ],
       toolUsageSummaries: [

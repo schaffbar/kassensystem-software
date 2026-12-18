@@ -44,11 +44,17 @@ describe('UserDetailStore', () => {
   const session = workshopSessionFixture({
     workshopUsages: [
       workshopUsageFixture({ id: 'u-1', exitTime: '2026-10-31T10:30:00Z', durationInMinutes: 30, unitsUsed: 1 }),
-      workshopUsageFixture({ id: 'u-2', exitTime: '2026-10-31T11:45:00Z', durationInMinutes: 45, unitsUsed: 2 }),
+      workshopUsageFixture({
+        id: 'u-2',
+        entryTime: '2026-10-31T11:00:00Z',
+        exitTime: '2026-10-31T11:45:00Z',
+        durationInMinutes: 45,
+        unitsUsed: 1,
+      }),
     ],
     // the totals come from the backend (incl. running usages) and are not summed up again
     totalWorkshopDurationInMinutes: 80,
-    totalWorkshopUnits: 4,
+    totalWorkshopUnits: 3,
     toolUsageSummaries: [],
   });
   const certifications: ToolCertificationApiModel[] = [

@@ -13,12 +13,13 @@ import { UserDetailTabSessionComponent } from './user-detail-tab-session.compone
 
 describe('UserDetailTabSessionComponent', () => {
   const at = (hours: number, minutes: number) => new Date(2026, 10, 9, hours, minutes);
-  const toolUsage = (id: string, start: Date, end: Date | null): ToolUsage => ({
+  // an ended usage with its minutes and units (TU-13: each started 6 minutes), a running one with null
+  const toolUsage = (id: string, start: Date, end: { at: Date; minutes: number; units: number } | null): ToolUsage => ({
     id,
     startTime: start,
-    endTime: end,
-    durationInMinutes: end ? 5 : null,
-    unitsUsed: end ? 1 : null,
+    endTime: end?.at ?? null,
+    durationInMinutes: end?.minutes ?? null,
+    unitsUsed: end?.units ?? null,
   });
   // two stays: 17:49–19:04 and since 19:49; the tools in mixed order, as the backend sends them per tool
   const session: WorkshopSession = {
@@ -39,10 +40,10 @@ describe('UserDetailTabSessionComponent', () => {
         toolName: 'Kreissäge',
         running: true,
         totalDurationInMinutes: 29,
-        totalUnits: 3,
+        totalUnits: 6,
         usages: [
-          toolUsage('k-1', at(17, 50), at(17, 54)),
-          toolUsage('k-2', at(18, 30), at(18, 55)),
+          toolUsage('k-1', at(17, 50), { at: at(17, 54), minutes: 4, units: 1 }),
+          toolUsage('k-2', at(18, 30), { at: at(18, 55), minutes: 25, units: 5 }),
           toolUsage('k-3', at(19, 50), null),
         ],
       },
@@ -51,8 +52,8 @@ describe('UserDetailTabSessionComponent', () => {
         toolName: 'Bandsäge',
         running: false,
         totalDurationInMinutes: 14,
-        totalUnits: 1,
-        usages: [toolUsage('b-1', at(18, 20), at(18, 34))],
+        totalUnits: 3,
+        usages: [toolUsage('b-1', at(18, 20), { at: at(18, 34), minutes: 14, units: 3 })],
       },
     ],
   };
@@ -96,7 +97,12 @@ describe('UserDetailTabSessionComponent', () => {
   it('should add a tool usage outside of every stay to the last stay before it', async () => {
     openSession.set({
       ...session,
-      toolUsageSummaries: [{ ...session.toolUsageSummaries[1], usages: [toolUsage('b-2', at(19, 20), at(19, 25))] }],
+      toolUsageSummaries: [
+        {
+          ...session.toolUsageSummaries[1],
+          usages: [toolUsage('b-2', at(19, 20), { at: at(19, 25), minutes: 5, units: 1 })],
+        },
+      ],
     });
     await fixture.whenStable();
 
@@ -108,10 +114,10 @@ describe('UserDetailTabSessionComponent', () => {
       expect.objectContaining({
         workshopMinutes: 100,
         workshopUnits: 3,
-        toolUnits: 4,
+        toolUnits: 9,
         tools: [
-          { toolId: 'tool-2', toolName: 'Bandsäge', usages: 1, minutes: 14, units: 1 },
-          { toolId: 'tool-1', toolName: 'Kreissäge', usages: 3, minutes: 29, units: 3 },
+          { toolId: 'tool-2', toolName: 'Bandsäge', usages: 1, minutes: 14, units: 3 },
+          { toolId: 'tool-1', toolName: 'Kreissäge', usages: 3, minutes: 29, units: 6 },
         ],
       }),
     );

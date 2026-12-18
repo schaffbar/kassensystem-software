@@ -36,6 +36,10 @@ deleted.
   (`10.11.26, 17:50 – 23:08`); when one lies on another day, every row shows the end with its date too
   (`10.11.26, 18:03 – 11.11.26, 23:56`). The end of a running usage ("jetzt") does not count. Not `timeWithDay`:
   there an end of today had no date, and a visit over several days looked like one of a few hours.
+- **Units of the workshop and of the tools** (2026-12-16, issue #32) – the portal shows the units the backend sends:
+  a unit of a workshop visit is each started hour (WU-7), of a tool usage each started 6 minutes (TU-13). The label
+  stays "Einheiten" for both – in the tab "Offene Sitzung" (column "Einheiten" of stay and tool rows,
+  "Werkstatt-Einheiten", "Werkzeug-Einheiten") and in "Sitzung beenden & abrechnen".
 
 ## RFID tag of a person
 

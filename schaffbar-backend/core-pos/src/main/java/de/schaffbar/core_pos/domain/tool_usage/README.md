@@ -57,6 +57,13 @@
 - **TU-12** – Only the person using a tool can stop its usage
   - Enforced in: `ToolUsageService.stopToolUsage()` — `ToolNotInUseByCustomerException` (409); the switch box never gets
     there (TU-11)
+- **TU-13** – Billing: each tool usage on its own, minutes rounded up, one unit per started 6 minutes; a running usage
+  counts until now
+  - Enforced in: `BillableDuration` (rounding), `ToolUsage.getBillableDuration()` / `getBillableDurationUntil()`
+    (6 minutes), `BillingTotal.of()` (each usage on its own) in `ToolUsageService.getBillingTotal()` /
+    `getBillingTotalUntil()` / `getBillingTotalsByToolUntil()`
+  - Why: the billing rules are split by aggregate – each rule lives in the README of the usage it bills (decided
+    2026-12-18, issue #32)
 
 TU-3, TU-8 and TU-12 cannot be reached through the API or a device – the switch box only toggles (TU-11), and a
 running workshop usage always belongs to an open session (WS-5) – so the service and use case tests prove them.

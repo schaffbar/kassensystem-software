@@ -70,7 +70,7 @@ class WorkshopSessionReadFacadeTest {
     void getOpenWorkshopSession_combinesTheUsagesAndTheirTotals() {
         // given
         WorkshopUsageView workshopUsage = runningWorkshopUsageView().build();
-        BillingTotal workshopTotal = new BillingTotal(61, 11);
+        BillingTotal workshopTotal = new BillingTotal(61, 2);
         WorkshopSessionView session = givenOpenSession(List.of(workshopUsage), workshopTotal, List.of(), Map.of());
 
         // when

@@ -185,7 +185,7 @@ public class CommandBuilder {
     public static CloseWorkshopSessionCommandBuilder closeWorkshopSessionCommand(WorkshopSessionId id) {
         return CloseWorkshopSessionCommand.builder() //
                 .id(id) //
-                .workshopTotal(new BillingTotal(31, 6)) //
+                .workshopTotal(new BillingTotal(31, 1)) //
                 .toolTotal(new BillingTotal(7, 2));
     }
 

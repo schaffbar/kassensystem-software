@@ -19,6 +19,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
+import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
@@ -31,6 +32,9 @@ import de.schaffbar.core_pos.shared.id.WorkshopUsageId;
 @Entity
 @Table(name = "WORKSHOP_USAGE", schema = "SCHAFFBAR")
 class WorkshopUsage {
+
+    // the workshop bills per started hour (WU-7)
+    private static final BillingUnit BILLING_UNIT = BillingUnit.HOUR;
 
     @Id
     private UUID id;
@@ -78,11 +82,11 @@ class WorkshopUsage {
     }
 
     public BillableDuration getBillableDuration() {
-        return isNull(this.exitTime) ? null : BillableDuration.between(this.entryTime, this.exitTime);
+        return isNull(this.exitTime) ? null : BillableDuration.between(this.entryTime, this.exitTime, BILLING_UNIT);
     }
 
     public BillableDuration getBillableDurationUntil(Instant now) {
-        return BillableDuration.between(this.entryTime, nonNull(this.exitTime) ? this.exitTime : now);
+        return BillableDuration.between(this.entryTime, nonNull(this.exitTime) ? this.exitTime : now, BILLING_UNIT);
     }
 
     // ------------------------------------------------------------------------

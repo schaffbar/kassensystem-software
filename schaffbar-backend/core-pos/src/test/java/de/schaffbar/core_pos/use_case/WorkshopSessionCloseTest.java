@@ -54,7 +54,7 @@ class WorkshopSessionCloseTest {
     void closesTheSessionWithTheFinalTotals() {
         // given
         WorkshopSessionView open = givenOpenSessionWithoutRunningUsages();
-        BillingTotal workshopTotal = new BillingTotal(60, 10);
+        BillingTotal workshopTotal = new BillingTotal(60, 1);
         BillingTotal toolTotal = new BillingTotal(31, 6);
         givenBillingTotals(open, workshopTotal, toolTotal);
 

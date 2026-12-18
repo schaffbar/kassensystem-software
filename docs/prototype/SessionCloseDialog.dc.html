@@ -75,12 +75,12 @@ class Component extends DCLogic {
     const running = st === 'running';
     const rows = this.props.overMidnight
       ? [
-          { item: 'Werkstatt', time: '10.12.26, 22:05 – 11.12.26, 00:40', minutes: 155, units: 26 },
+          { item: 'Werkstatt', time: '10.12.26, 22:05 – 11.12.26, 00:40', minutes: 155, units: 3 },
           { item: 'Bandsäge', time: '10.12.26, 23:50 – 11.12.26, 00:09', minutes: 19, units: 4 },
           { item: 'Drechselbank', time: running ? '11.12.26, 00:15 – jetzt' : '11.12.26, 00:15 – 11.12.26, 00:40', minutes: 25, units: 5 }
         ]
       : [
-          { item: 'Werkstatt', time: '11.12.26, 09:30 – 15:28', minutes: 188, units: 32 },
+          { item: 'Werkstatt', time: '11.12.26, 09:30 – 15:28', minutes: 188, units: 4 },
           { item: 'Bandsäge', time: '11.12.26, 09:45 – 14:31', minutes: 44, units: 9 },
           { item: 'Drechselbank', time: running ? '11.12.26, 14:40 – jetzt' : '11.12.26, 14:40 – 15:28', minutes: 48, units: 8 }
         ];

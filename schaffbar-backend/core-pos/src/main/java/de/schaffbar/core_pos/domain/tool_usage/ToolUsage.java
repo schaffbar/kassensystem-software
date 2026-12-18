@@ -20,6 +20,7 @@ import lombok.ToString;
 
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageCommand;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
+import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolId;
@@ -33,6 +34,9 @@ import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
 @Entity
 @Table(name = "TOOL_USAGE", schema = "SCHAFFBAR")
 class ToolUsage {
+
+    // a tool bills per started 6 minutes (TU-13)
+    private static final BillingUnit BILLING_UNIT = BillingUnit.SIX_MINUTES;
 
     @Id
     private UUID id;
@@ -88,11 +92,11 @@ class ToolUsage {
     }
 
     public BillableDuration getBillableDuration() {
-        return isNull(this.endTime) ? null : BillableDuration.between(this.startTime, this.endTime);
+        return isNull(this.endTime) ? null : BillableDuration.between(this.startTime, this.endTime, BILLING_UNIT);
     }
 
     public BillableDuration getBillableDurationUntil(Instant now) {
-        return BillableDuration.between(this.startTime, nonNull(this.endTime) ? this.endTime : now);
+        return BillableDuration.between(this.startTime, nonNull(this.endTime) ? this.endTime : now, BILLING_UNIT);
     }
 
     // ------------------------------------------------------------------------

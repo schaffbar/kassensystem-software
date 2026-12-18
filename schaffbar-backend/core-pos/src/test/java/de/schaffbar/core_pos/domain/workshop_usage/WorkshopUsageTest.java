@@ -10,6 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
+import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
 import de.schaffbar.core_pos.shared.event.payload.WorkshopUsageEventPayload.WorkshopUsageLeftPayload;
@@ -91,7 +92,7 @@ class WorkshopUsageTest {
     }
 
     @Test
-    void getBillableDuration_ofAStoppedUsage_isFromEntryToExit() {
+    void getBillableDuration_ofAStoppedUsage_isFromEntryToExitInStartedHours() {
         // given
         WorkshopUsage usage = givenStoppedUsage();
 
@@ -99,7 +100,7 @@ class WorkshopUsageTest {
         BillableDuration duration = usage.getBillableDuration();
 
         // then
-        assertThat(duration).isEqualTo(BillableDuration.between(usage.getEntryTime(), usage.getExitTime()));
+        assertThat(duration).isEqualTo(BillableDuration.between(usage.getEntryTime(), usage.getExitTime(), BillingUnit.HOUR));
     }
 
     // ------------------------------------------------------------------------
@@ -117,7 +118,22 @@ class WorkshopUsageTest {
 
         // then
         assertThat(duration.getMinutes()).isEqualTo(14);
-        assertThat(duration.getUnits()).isEqualTo(3);
+        assertThat(duration.getUnits()).isEqualTo(1);
+    }
+
+    @Test
+    void getBillableDurationUntil_countsOneUnitPerStartedHour() {
+        // given – 1 h 10 min (issue #32)
+        WorkshopUsage usage = givenRunningUsage();
+        Instant now = usage.getEntryTime() //
+                .plus(Duration.ofHours(1).plusMinutes(10));
+
+        // when
+        BillableDuration duration = usage.getBillableDurationUntil(now);
+
+        // then
+        assertThat(duration.getMinutes()).isEqualTo(70);
+        assertThat(duration.getUnits()).isEqualTo(2);
     }
 
     @Test

@@ -7,7 +7,7 @@ export function workshopUsageFixture(overrides: Partial<WorkshopUsageApiModel> =
     entryTime: '2026-10-31T10:00:00Z',
     exitTime: '2026-10-31T11:00:00Z',
     durationInMinutes: 60,
-    unitsUsed: 10,
+    unitsUsed: 1,
     ...overrides,
   };
 }
@@ -40,7 +40,7 @@ export function workshopSessionFixture(overrides: Partial<WorkshopSessionApiMode
     closeTime: null,
     status: WorkshopSessionStatus.Open,
     totalWorkshopDurationInMinutes: 60,
-    totalWorkshopUnits: 10,
+    totalWorkshopUnits: 1,
     workshopUsages: [workshopUsageFixture()],
     toolUsageSummaries: [toolUsageSummaryFixture()],
     ...overrides,

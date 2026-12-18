@@ -34,6 +34,7 @@ import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSe
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView;
 import de.schaffbar.core_pos.read_facade.WorkshopSessionReadFacade;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
+import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.exception.NoOpenWorkshopSessionException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
@@ -249,13 +250,13 @@ class WorkshopSessionControllerTest {
                 .workshopSessionId(session.id()) //
                 .entryTime(start) //
                 .exitTime(start) //
-                .billableDuration(BillableDuration.between(start, start)) //
+                .billableDuration(BillableDuration.between(start, start, BillingUnit.HOUR)) //
                 .build();
         ToolUsageView toolUsage = finishedToolUsageView(toolId) //
                 .workshopSessionId(session.id()) //
                 .startTime(start) //
                 .endTime(start) //
-                .billableDuration(BillableDuration.between(start, start)) //
+                .billableDuration(BillableDuration.between(start, start, BillingUnit.SIX_MINUTES)) //
                 .build();
         OpenWorkshopSessionView open = openWorkshopSessionWithUsagesView(session) //
                 .workshopUsages(List.of(visit)) //

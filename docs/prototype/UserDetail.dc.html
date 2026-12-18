@@ -438,7 +438,7 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle
       <section aria-labelledby="sum" style="flex: 1 1 300px; min-width: 0; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px">
         <h2 id="sum" style="margin: 0; font-size: 16px; font-weight: 700">Zusammenfassung</h2>
         <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkstattzeit</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">188 min</span></div>
-        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkstatt-Einheiten</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">32</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkstatt-Einheiten</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">4</span></div>
         <div style="display: flex; justify-content: space-between"><span style="color: var(--text-2)">Werkzeug-Einheiten</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">17</span></div>
         <h3 style="margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--text-3)">Pro Werkzeug</h3>
         <div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: var(--text-2)">Bandsäge</span><span style="font-variant-numeric: tabular-nums">2× · 44 min · 9 Einh.</span></div>
@@ -569,8 +569,8 @@ class Component extends DCLogic {
       running: !r.end,
       end: r.end || '',
       duration: r.end ? r.minutes + ' min' : '–',
-      // each started 6 minutes are one unit
-      units: r.end ? String(Math.ceil(r.minutes / 6)) : '–',
+      // a unit of a stay is each started hour (WU-7), of a tool each started 6 minutes (TU-13)
+      units: r.end ? String(Math.ceil(r.minutes / (r.stay ? 60 : 6))) : '–',
       bg: r.stay ? 'var(--surface-2)' : 'transparent',
       weight: r.stay ? '700' : '500',
       indent: r.stay ? '20px' : '36px'

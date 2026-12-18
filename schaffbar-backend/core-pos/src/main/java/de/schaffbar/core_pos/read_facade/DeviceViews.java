@@ -13,7 +13,7 @@ public interface DeviceViews {
     @Builder
     @Validated
     record WorkshopStayView( //
-            @PositiveOrZero long finishedUnits, // the units of the finished stays of the session
+            @PositiveOrZero long finishedUnits, // the units of the finished stays of the session – started hours (WU-7)
             @NotNull Instant entryTime, //
             Instant exitTime // null while the stay runs
     ) {}

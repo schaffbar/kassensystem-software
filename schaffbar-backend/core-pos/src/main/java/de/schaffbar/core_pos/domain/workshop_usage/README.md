@@ -36,8 +36,14 @@
     session
 - **WU-5** – Running tool usages are stopped when leaving the workshop
   - Enforced in: `WorkshopUsageStop` use case — calls `ToolUsageService.stopToolUsages()`
-- **WU-7** – Billing: minutes rounded up, one unit per started 6 minutes; a running usage counts until now
-  - Enforced in: `BillableDuration`, `WorkshopUsage.getBillableDurationUntil()`
+- **WU-7** – Billing: each workshop usage on its own, minutes rounded up, one unit per started hour; a running usage
+  counts until now
+  - Enforced in: `BillableDuration` (rounding), `WorkshopUsage.getBillableDuration()` /
+    `getBillableDurationUntil()` (one hour), `BillingTotal.of()` (each usage on its own) in
+    `WorkshopUsageService.getBillingTotal()` / `getBillingTotalUntil()`
+  - Why: the workshop bills its use per started hour; every visit is rounded on its own like the tools (TU-13) – two
+    visits of 20 min are 2 units (decided 2026-12-16, issue #32). The gate keeper's `UNITS` count hours too, the same
+    number as at the counter (decided 2026-12-18).
 - **WU-8** – Check-in and check-out happen with the RFID tag at the gate keepers (`GATE_KEEPER_IN` / `_OUT`)
   - Enforced in: `DeviceController` – `/device/card` finds the person via `DeviceReadFacade.getCustomer(rfidTagId)` and
     calls `WorkshopUsageStart` / `WorkshopUsageStop`; a refusal is `STATE: END` with the message of the code in `ERROR`

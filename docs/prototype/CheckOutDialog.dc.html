@@ -90,11 +90,12 @@ class Component extends DCLogic {
     const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {
       userName: this.props.userName ?? 'Anna Becker',
-      // always now: the time cannot be changed; each started 6 minutes is one unit
+      // always now: the time cannot be changed; a unit of the stay is each started hour (WU-7), of a tool each started
+      // 6 minutes (TU-13)
       now: '15:28',
       since: '14:05',
       duration: '1 h 23 min',
-      units: '14',
+      units: '2',
       toolsRunning: running,
       tools: running ? [{ name: 'Drechselbank', since: '14:40', units: '8' }] : [],
       alreadyOut,

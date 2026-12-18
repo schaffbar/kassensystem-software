@@ -29,7 +29,7 @@ class BillableDurationTest {
     })
     void getMinutes_roundsUpToFullMinutes(long seconds, long expectedMinutes) {
         // given
-        BillableDuration billableDuration = BillableDuration.of(Duration.ofSeconds(seconds));
+        BillableDuration billableDuration = BillableDuration.of(Duration.ofSeconds(seconds), BillingUnit.SIX_MINUTES);
 
         // when
         long minutes = billableDuration.getMinutes();
@@ -41,7 +41,7 @@ class BillableDurationTest {
     @Test
     void getMinutes_fractionOfASecond_isIgnored() {
         // given
-        BillableDuration billableDuration = BillableDuration.of(Duration.ofSeconds(60, 999_999_999));
+        BillableDuration billableDuration = BillableDuration.of(Duration.ofSeconds(60, 999_999_999), BillingUnit.SIX_MINUTES);
 
         // when
         long minutes = billableDuration.getMinutes();
@@ -64,9 +64,31 @@ class BillableDurationTest {
             "721,  3", //
             "3600, 10", // 1 h
     })
-    void getUnits_countsOneUnitPerStartedSixMinutes(long seconds, long expectedUnits) {
+    void getUnits_sixMinutes_countsOneUnitPerStartedSixMinutes(long seconds, long expectedUnits) {
         // given
-        BillableDuration billableDuration = BillableDuration.of(Duration.ofSeconds(seconds));
+        BillableDuration billableDuration = BillableDuration.of(Duration.ofSeconds(seconds), BillingUnit.SIX_MINUTES);
+
+        // when
+        long units = billableDuration.getUnits();
+
+        // then
+        assertThat(units).isEqualTo(expectedUnits);
+    }
+
+    @ParameterizedTest(name = "{0} s -> {1} units")
+    @CsvSource({ //
+            "0,    0", //
+            "1,    1", // 1 started minute -> 1 started hour
+            "1200, 1", // 20 min
+            "3600, 1", // exactly 1 h
+            "3601, 2", // 1 h 1 s -> 61 min -> 2 units
+            "4200, 2", // 1 h 10 min (issue #32)
+            "7200, 2", // exactly 2 h
+            "7201, 3", //
+    })
+    void getUnits_hour_countsOneUnitPerStartedHour(long seconds, long expectedUnits) {
+        // given
+        BillableDuration billableDuration = BillableDuration.of(Duration.ofSeconds(seconds), BillingUnit.HOUR);
 
         // when
         long units = billableDuration.getUnits();
@@ -85,7 +107,7 @@ class BillableDurationTest {
         Instant end = Instant.parse("2026-10-30T10:01:00.100Z");
 
         // when
-        BillableDuration billableDuration = BillableDuration.between(start, end);
+        BillableDuration billableDuration = BillableDuration.between(start, end, BillingUnit.SIX_MINUTES);
 
         // then
         assertThat(billableDuration.getDuration()).isEqualTo(Duration.ofSeconds(60));
@@ -99,7 +121,7 @@ class BillableDurationTest {
         Instant end = Instant.parse("2026-10-30T10:00:00Z");
 
         // when
-        Throwable thrown = catchThrowable(() -> BillableDuration.between(start, end));
+        Throwable thrown = catchThrowable(() -> BillableDuration.between(start, end, BillingUnit.SIX_MINUTES));
 
         // then
         assertThat(thrown).isInstanceOf(IllegalStateException.class);
@@ -111,7 +133,16 @@ class BillableDurationTest {
     @Test
     void of_null_isRejected() {
         // when
-        Throwable thrown = catchThrowable(() -> BillableDuration.of(null));
+        Throwable thrown = catchThrowable(() -> BillableDuration.of(null, BillingUnit.SIX_MINUTES));
+
+        // then
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void of_withoutBillingUnit_isRejected() {
+        // when – there is no default unit, the aggregate chooses it (WU-7, TU-13)
+        Throwable thrown = catchThrowable(() -> BillableDuration.of(Duration.ofMinutes(1), null));
 
         // then
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class);

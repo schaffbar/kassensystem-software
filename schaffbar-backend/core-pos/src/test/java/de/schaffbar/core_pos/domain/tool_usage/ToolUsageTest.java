@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageCommand;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
+import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
 import de.schaffbar.core_pos.shared.event.payload.ToolUsageEventPayload.ToolUsageStoppedPayload;
@@ -92,7 +93,7 @@ class ToolUsageTest {
     }
 
     @Test
-    void getBillableDuration_ofAStoppedUsage_isFromStartToEnd() {
+    void getBillableDuration_ofAStoppedUsage_isFromStartToEndInStartedSixMinutes() {
         // given
         ToolUsage usage = givenStoppedUsage();
 
@@ -100,7 +101,7 @@ class ToolUsageTest {
         BillableDuration duration = usage.getBillableDuration();
 
         // then
-        assertThat(duration).isEqualTo(BillableDuration.between(usage.getStartTime(), usage.getEndTime()));
+        assertThat(duration).isEqualTo(BillableDuration.between(usage.getStartTime(), usage.getEndTime(), BillingUnit.SIX_MINUTES));
     }
 
     // ------------------------------------------------------------------------

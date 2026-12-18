@@ -21,9 +21,9 @@ describe('CloseSessionDialogModalComponent', () => {
   // checked in 14:05–16:30, band saw 14:12–14:31, a deleted tool 15:00–15:07 – all on 9.11.
   const viewModel: CloseSessionDialogViewModel = {
     startTime: at(14, 5),
-    workshop: { startTime: at(14, 5), endTime: at(16, 30), minutes: 145, units: 13 },
+    workshop: { startTime: at(14, 5), endTime: at(16, 30), minutes: 145, units: 3 },
     tools: [
-      { toolId: 'tool-1', name: 'Bandsäge', startTime: at(14, 12), endTime: at(14, 31), minutes: 19, units: 6 },
+      { toolId: 'tool-1', name: 'Bandsäge', startTime: at(14, 12), endTime: at(14, 31), minutes: 19, units: 4 },
       { toolId: 'tool-2', name: null, startTime: at(15, 0), endTime: at(15, 7), minutes: 7, units: 2 },
     ],
     spansSeveralDays: false,
@@ -100,10 +100,10 @@ describe('CloseSessionDialogModalComponent', () => {
     await render({ viewModel });
 
     expect(cells('tr.workshop-total')).toEqual([
-      ['shared.dialogs.closeSession.workshop', '09.11.26, 14:05 – 16:30', 'shared.dialogs.closeSession.minutes', '13'],
+      ['shared.dialogs.closeSession.workshop', '09.11.26, 14:05 – 16:30', 'shared.dialogs.closeSession.minutes', '3'],
     ]);
     expect(cells('tr.tool-total')).toEqual([
-      ['Bandsäge', '09.11.26, 14:12 – 14:31', 'shared.dialogs.closeSession.minutes', '6'],
+      ['Bandsäge', '09.11.26, 14:12 – 14:31', 'shared.dialogs.closeSession.minutes', '4'],
       ['–', '09.11.26, 15:00 – 15:07', 'shared.dialogs.closeSession.minutes', '2'],
     ]);
     expect(query('.message')).not.toBeNull();

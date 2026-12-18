@@ -72,14 +72,14 @@ describe('UserDetailComponent', () => {
         toolName: 'Bandsäge',
         running: false,
         totalDurationInMinutes: 26,
-        totalUnits: 1,
+        totalUnits: 5,
         usages: [
           {
             id: 't-1',
             startTime: new Date(2026, 10, 9, 14, 5),
             endTime: new Date(2026, 10, 9, 14, 31),
             durationInMinutes: 26,
-            unitsUsed: 1,
+            unitsUsed: 5,
           },
         ],
       },
