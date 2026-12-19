@@ -134,6 +134,7 @@ describe('ToolDetailTabCertificationsComponent', () => {
       userIds: ['user-2'],
       toolId: 'tool-1',
       certifiedBy: 'user-1',
+      certifiedOn: new Date(2026, 11, 11),
     };
     openDialog.mockReturnValue({ afterClosed: () => of(command) });
 

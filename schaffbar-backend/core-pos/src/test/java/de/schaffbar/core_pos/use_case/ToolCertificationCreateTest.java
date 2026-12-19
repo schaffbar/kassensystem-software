@@ -1,6 +1,7 @@
 package de.schaffbar.core_pos.use_case;
 
 import static de.schaffbar.core_pos.builder.CommandBuilder.createToolCertificationCommand;
+import static de.schaffbar.core_pos.builder.CommandBuilder.createToolCertificationsCommand;
 import static de.schaffbar.core_pos.builder.ViewBuilder.customerView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.toolView;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import de.schaffbar.core_pos.domain.customer.CustomerService;
 import de.schaffbar.core_pos.domain.tool.ToolService;
 import de.schaffbar.core_pos.domain.tool.ToolViews.ToolView;
+import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationsCommand;
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationService;
 import de.schaffbar.core_pos.shared.exception.CustomerIsInstructorException;
 import de.schaffbar.core_pos.shared.exception.CustomerNotInstructorException;
@@ -30,6 +32,7 @@ import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 
 @ExtendWith(MockitoExtension.class)
 class ToolCertificationCreateTest {
@@ -46,28 +49,36 @@ class ToolCertificationCreateTest {
     @InjectMocks
     private ToolCertificationCreate toolCertificationCreate;
 
+    // one date for the whole batch (TC-6)
     @Test
-    void certifiesEveryCustomer() {
+    void certifiesEveryCustomerOnTheGivenDay() {
         // given
         CustomerId instructorId = CustomerId.random();
         ToolView tool = givenToolWithInstructors(instructorId);
         CustomerId customerId = givenCustomer();
         CustomerId otherCustomerId = givenCustomer();
+        CreateToolCertificationsCommand command = createToolCertificationsCommand() //
+                .customerIds(List.of(customerId, otherCustomerId)) //
+                .toolId(tool.id()) //
+                .certifiedBy(instructorId) //
+                .certifiedOn(WorkshopTime.today().minusDays(7)) //
+                .build();
 
         // when
-        this.toolCertificationCreate.process(List.of(customerId, otherCustomerId), tool.id(), instructorId);
+        this.toolCertificationCreate.process(command);
 
         // then
-        expectCertifiedInOrder(tool.id(), instructorId, customerId, otherCustomerId);
+        expectCertifiedInOrder(command);
     }
 
     @Test
     void rejectsAnUnknownTool() {
         // given
         ToolId unknown = givenUnknownTool();
+        CreateToolCertificationsCommand command = createToolCertificationsCommand().toolId(unknown).build();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(List.of(CustomerId.random()), unknown, CustomerId.random()));
+        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(command));
 
         // then
         assertThat(thrown) //
@@ -81,9 +92,14 @@ class ToolCertificationCreateTest {
         // given
         ToolView tool = givenToolWithInstructors(CustomerId.random());
         CustomerId customerId = givenCustomer();
+        CreateToolCertificationsCommand command = createToolCertificationsCommand() //
+                .customerIds(List.of(customerId)) //
+                .toolId(tool.id()) //
+                .certifiedBy(CustomerId.random()) //
+                .build();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(List.of(customerId), tool.id(), CustomerId.random()));
+        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(command));
 
         // then
         assertThat(thrown) //
@@ -99,9 +115,14 @@ class ToolCertificationCreateTest {
         ToolView tool = givenToolWithInstructors(instructorId);
         CustomerId customerId = givenCustomer();
         CustomerId unknown = givenUnknownCustomer();
+        CreateToolCertificationsCommand command = createToolCertificationsCommand() //
+                .customerIds(List.of(customerId, unknown)) //
+                .toolId(tool.id()) //
+                .certifiedBy(instructorId) //
+                .build();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(List.of(customerId, unknown), tool.id(), instructorId));
+        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(command));
 
         // then
         assertThat(thrown) //
@@ -117,9 +138,14 @@ class ToolCertificationCreateTest {
         // given
         ToolView tool = givenToolWithInstructors(CustomerId.random());
         CustomerId unknown = givenUnknownCustomer();
+        CreateToolCertificationsCommand command = createToolCertificationsCommand() //
+                .customerIds(List.of(unknown)) //
+                .toolId(tool.id()) //
+                .certifiedBy(CustomerId.random()) //
+                .build();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(List.of(unknown), tool.id(), CustomerId.random()));
+        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(command));
 
         // then
         assertThat(thrown) //
@@ -135,9 +161,14 @@ class ToolCertificationCreateTest {
         CustomerId otherInstructorId = givenCustomer();
         ToolView tool = givenToolWithInstructors(instructorId, otherInstructorId);
         CustomerId customerId = givenCustomer();
+        CreateToolCertificationsCommand command = createToolCertificationsCommand() //
+                .customerIds(List.of(customerId, otherInstructorId)) //
+                .toolId(tool.id()) //
+                .certifiedBy(instructorId) //
+                .build();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(List.of(customerId, otherInstructorId), tool.id(), instructorId));
+        Throwable thrown = catchThrowable(() -> this.toolCertificationCreate.process(command));
 
         // then
         assertThat(thrown) //
@@ -180,13 +211,15 @@ class ToolCertificationCreateTest {
     // ------------------------------------------------------------------------
     // then
 
-    private void expectCertifiedInOrder(ToolId toolId, CustomerId certifiedBy, CustomerId... customerIds) {
+    // one command per customer, in the order of the batch, each with the tool, the instructor and the day of the batch
+    private void expectCertifiedInOrder(CreateToolCertificationsCommand command) {
         InOrder order = inOrder(this.toolCertificationService);
-        for (CustomerId customerId : customerIds) {
+        for (CustomerId customerId : command.customerIds()) {
             order.verify(this.toolCertificationService).createToolCertification(createToolCertificationCommand() //
                     .customerId(customerId) //
-                    .toolId(toolId) //
-                    .certifiedBy(certifiedBy) //
+                    .toolId(command.toolId()) //
+                    .certifiedBy(command.certifiedBy()) //
+                    .certifiedOn(command.certifiedOn()) //
                     .build());
         }
     }

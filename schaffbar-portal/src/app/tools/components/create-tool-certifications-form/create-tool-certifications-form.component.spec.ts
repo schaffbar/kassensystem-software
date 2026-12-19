@@ -4,12 +4,15 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MatCheckboxHarness } from '@angular/material/checkbox/testing';
+import { MatDatepickerInputHarness } from '@angular/material/datepicker/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldHarness } from '@angular/material/form-field/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 
 import { provideTranslateService } from '@ngx-translate/core';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
+import { provideDateAdapter } from '../../../shared/date/provide-date-adapter';
 import {
   CreateToolCertificationsDialogData,
   CreateToolCertificationsFormComponent,
@@ -32,6 +35,11 @@ describe('CreateToolCertificationsFormComponent', () => {
   let loader: HarnessLoader;
   let dialogRef: { close: Mock };
 
+  // today is 19.12.2026
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 19, 14, 5) }));
+
+  afterEach(() => vi.useRealTimers());
+
   async function setUp(dialogData: CreateToolCertificationsDialogData): Promise<void> {
     dialogRef = { close: vi.fn() };
     await TestBed.configureTestingModule({
@@ -39,6 +47,7 @@ describe('CreateToolCertificationsFormComponent', () => {
       providers: [
         provideZonelessChangeDetection(),
         provideTranslateService(),
+        provideDateAdapter(),
         { provide: MAT_DIALOG_DATA, useValue: dialogData },
         { provide: MatDialogRef, useValue: dialogRef },
       ],
@@ -67,6 +76,28 @@ describe('CreateToolCertificationsFormComponent', () => {
     const certifier = await loader.getHarness(MatSelectHarness);
     await certifier.open();
     await certifier.clickOptions({ text: name });
+    await fixture.whenStable();
+  }
+
+  function certifiedOn(): Promise<MatDatepickerInputHarness> {
+    return loader.getHarness(MatDatepickerInputHarness.with({ selector: '#certifiedOn' }));
+  }
+
+  async function typeCertifiedOn(value: string): Promise<void> {
+    await (await certifiedOn()).setValue(value);
+    await fixture.whenStable();
+  }
+
+  async function certifiedOnErrors(): Promise<string[]> {
+    for (const field of await loader.getAllHarnesses(MatFormFieldHarness)) {
+      const control = await field.getControl();
+      if (control && (await (await control.host()).getAttribute('id')) === 'certifiedOn') return field.getTextErrors();
+    }
+    throw new Error('no field #certifiedOn');
+  }
+
+  async function save(): Promise<void> {
+    saveButton().click();
     await fixture.whenStable();
   }
 
@@ -113,13 +144,63 @@ describe('CreateToolCertificationsFormComponent', () => {
       expect(saveButton().disabled).toBe(false);
       expect(saveButton().textContent?.trim()).toBe('tools.dialogs.createCertifications.confirmOne');
 
-      saveButton().click();
+      await save();
 
       expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith({
         userIds: ['user-3'],
         toolId: 'tool-1',
         certifiedBy: 'user-1',
+        certifiedOn: new Date(2026, 11, 19),
       });
+    });
+
+    it('should start with today and say so', async () => {
+      expect(await (await certifiedOn()).getValue()).toBe('19.12.2026');
+      expect(texts('mat-hint')).toContain('tools.dialogs.createCertifications.certifiedOnHint');
+    });
+
+    it('should offer the days from 01.01.2025 up to today in the datepicker', async () => {
+      expect(await (await certifiedOn()).getMin()).toBe('2025-01-01');
+      expect(await (await certifiedOn()).getMax()).toBe('2026-12-19');
+    });
+
+    it('should save the chosen day', async () => {
+      await select('Sophie');
+      await chooseCertifier('Lena Hoffmann');
+      await typeCertifiedOn('11.12.2026');
+
+      await save();
+
+      expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ certifiedOn: new Date(2026, 11, 11) }),
+      );
+    });
+
+    it.each([
+      ['a day in the future', '20.12.2026', 'tools.dialogs.createCertifications.errors.certifiedOnInFuture'],
+      ['a two-digit year', '12.10.26', 'tools.dialogs.createCertifications.errors.certifiedOnTooEarly'],
+      ['a day before 01.01.2025', '31.12.2024', 'tools.dialogs.createCertifications.errors.certifiedOnTooEarly'],
+      ['an emptied field', '', 'shared.errors.required'],
+    ])('should not save %s', async (_, value, error) => {
+      await select('Sophie');
+      await chooseCertifier('Lena Hoffmann');
+      await typeCertifiedOn(value);
+
+      await save();
+
+      expect(await certifiedOnErrors()).toEqual([error]);
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('should only filter when Enter is pressed in the search', async () => {
+      await select('Sophie');
+      await chooseCertifier('Lena Hoffmann');
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="search"]');
+      const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+
+      input.dispatchEvent(enter);
+
+      expect(enter.defaultPrevented).toBe(true);
     });
   });
 
@@ -127,7 +208,7 @@ describe('CreateToolCertificationsFormComponent', () => {
     await setUp({ ...data, certifiers: [lena] });
     await select('Sophie');
 
-    saveButton().click();
+    await save();
 
     expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ certifiedBy: 'user-1' }));
   });
@@ -137,5 +218,6 @@ describe('CreateToolCertificationsFormComponent', () => {
 
     expect(texts('.no-certifiers')).toEqual(['info tools.dialogs.createCertifications.noCertifiers']);
     expect(fixture.nativeElement.querySelector('mat-select')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#certifiedOn')).toBeNull();
   });
 });

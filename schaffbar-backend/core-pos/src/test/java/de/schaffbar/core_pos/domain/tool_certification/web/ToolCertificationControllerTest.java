@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.domain.tool_certification.web;
 
+import static de.schaffbar.core_pos.builder.CommandBuilder.createToolCertificationsCommand;
 import static de.schaffbar.core_pos.builder.ViewBuilder.toolCertificationView;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Named.named;
@@ -13,7 +14,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import jakarta.validation.Validation;
@@ -32,6 +32,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationsCommand;
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationStatus;
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationViews.ToolCertificationView;
 import de.schaffbar.core_pos.read_facade.ToolCertificationReadFacade;
@@ -45,6 +46,7 @@ import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolCertificationId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 import de.schaffbar.core_pos.shared.util.StringToCustomerIdConverter;
 import de.schaffbar.core_pos.shared.util.StringToToolCertificationIdConverter;
 import de.schaffbar.core_pos.shared.util.StringToToolIdConverter;
@@ -208,24 +210,28 @@ class ToolCertificationControllerTest {
     // createToolCertifications
 
     @Test
-    void createToolCertifications_passesTheIdsAndIs204() {
+    void createToolCertifications_passesTheIdsAndTheDayAndIs204() {
         // given
-        List<CustomerId> customerIds = List.of(CustomerId.random(), CustomerId.random());
-        ToolId toolId = ToolId.random();
-        CustomerId certifiedBy = CustomerId.random();
+        CreateToolCertificationsCommand command = createToolCertificationsCommand() //
+                .customerIds(List.of(CustomerId.random(), CustomerId.random())) //
+                .certifiedOn(WorkshopTime.today().minusDays(7)) //
+                .build();
 
         // when
-        MvcTestResult result = createToolCertifications(customerIds, toolId, certifiedBy);
+        MvcTestResult result = createToolCertifications(command);
 
         // then
         assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
-        expectCreated(customerIds, toolId, certifiedBy);
+        expectCreated(command);
     }
 
     @Test
     void createToolCertifications_withoutCustomers_is400() {
+        // given
+        CreateToolCertificationsCommand command = createToolCertificationsCommand().customerIds(List.of()).build();
+
         // when
-        MvcTestResult result = createToolCertifications(List.of(), ToolId.random(), CustomerId.random());
+        MvcTestResult result = createToolCertifications(command);
 
         // then
         assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
@@ -234,10 +240,24 @@ class ToolCertificationControllerTest {
 
     @Test
     void createToolCertifications_withoutInstructor_is400() {
+        // given
+        CreateToolCertificationsCommand command = createToolCertificationsCommand().certifiedBy(null).build();
+
+        // when
+        MvcTestResult result = createToolCertifications(command);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        expectNothingCreated();
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidCertificationDays")
+    void createToolCertifications_withAnInvalidDay_is400(String certifiedOn) {
         // when
         MvcTestResult result = createToolCertifications("""
-                { "customerIds": ["%s"], "toolId": "%s" }
-                """.formatted(CustomerId.random().getValue(), ToolId.random().getValue()));
+                { "customerIds": ["%s"], "toolId": "%s", "certifiedBy": "%s"%s }
+                """.formatted(CustomerId.random().getValue(), ToolId.random().getValue(), CustomerId.random().getValue(), certifiedOn));
 
         // then
         assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
@@ -248,13 +268,11 @@ class ToolCertificationControllerTest {
     @MethodSource("rejectionsOfTheBatch")
     void createToolCertifications_rejectedByARule_is409WithTheCode(RuntimeException rejection, String code) {
         // given
-        List<CustomerId> customerIds = List.of(CustomerId.random());
-        ToolId toolId = ToolId.random();
-        CustomerId certifiedBy = CustomerId.random();
-        givenCreateRejectedWith(customerIds, toolId, certifiedBy, rejection);
+        CreateToolCertificationsCommand command = createToolCertificationsCommand().build();
+        givenCreateRejectedWith(command, rejection);
 
         // when
-        MvcTestResult result = createToolCertifications(customerIds, toolId, certifiedBy);
+        MvcTestResult result = createToolCertifications(command);
 
         // then
         assertThat(result).hasStatus(HttpStatus.CONFLICT);
@@ -265,12 +283,11 @@ class ToolCertificationControllerTest {
     void createToolCertifications_ofAnUnknownCustomer_is404() {
         // given
         CustomerId unknown = CustomerId.random();
-        ToolId toolId = ToolId.random();
-        CustomerId certifiedBy = CustomerId.random();
-        givenCreateRejectedWith(List.of(unknown), toolId, certifiedBy, ResourceNotFoundException.customer(unknown));
+        CreateToolCertificationsCommand command = createToolCertificationsCommand().customerIds(List.of(unknown)).build();
+        givenCreateRejectedWith(command, ResourceNotFoundException.customer(unknown));
 
         // when
-        MvcTestResult result = createToolCertifications(List.of(unknown), toolId, certifiedBy);
+        MvcTestResult result = createToolCertifications(command);
 
         // then
         expectNotFound(result, Resource.CUSTOMER);
@@ -479,8 +496,8 @@ class ToolCertificationControllerTest {
         return customerId;
     }
 
-    private void givenCreateRejectedWith(List<CustomerId> customerIds, ToolId toolId, CustomerId certifiedBy, RuntimeException rejection) {
-        doThrow(rejection).when(this.toolCertificationCreate).process(customerIds, toolId, certifiedBy);
+    private void givenCreateRejectedWith(CreateToolCertificationsCommand command, RuntimeException rejection) {
+        doThrow(rejection).when(this.toolCertificationCreate).process(command);
     }
 
     private void givenPauseRejectedWith(CustomerId customerId, ToolId toolId, RuntimeException rejection) {
@@ -514,6 +531,17 @@ class ToolCertificationControllerTest {
                         CertificationPermanentlyRevokedException.CODE));
     }
 
+    // TC-6 – the day is required, from 01.01.2025 up to today; the field as it follows certifiedBy in the body
+    static Stream<Arguments> invalidCertificationDays() {
+        return Stream.of( //
+                arguments(named("no day", "")), //
+                arguments(named("null", ", \"certifiedOn\": null")), //
+                arguments(named("tomorrow", ", \"certifiedOn\": \"%s\"".formatted(WorkshopTime.today().plusDays(1)))), //
+                arguments(named("before 01.01.2025", ", \"certifiedOn\": \"2024-12-31\"")), //
+                arguments(named("a two-digit year", ", \"certifiedOn\": \"0026-10-12\"")), //
+                arguments(named("not an ISO date", ", \"certifiedOn\": \"11.12.2026\"")));
+    }
+
     // ------------------------------------------------------------------------
     // when
 
@@ -540,13 +568,8 @@ class ToolCertificationControllerTest {
                 .exchange();
     }
 
-    private MvcTestResult createToolCertifications(List<CustomerId> customerIds, ToolId toolId, CustomerId certifiedBy) {
-        String customers = customerIds.stream() //
-                .map(customerId -> "\"" + customerId.getValue() + "\"") //
-                .collect(Collectors.joining(","));
-        return createToolCertifications("""
-                { "customerIds": [%s], "toolId": "%s", "certifiedBy": "%s" }
-                """.formatted(customers, toolId.getValue(), certifiedBy.getValue()));
+    private MvcTestResult createToolCertifications(CreateToolCertificationsCommand command) {
+        return createToolCertifications(Json.write(command));
     }
 
     private MvcTestResult createToolCertifications(String body) {
@@ -594,12 +617,12 @@ class ToolCertificationControllerTest {
         verifyNoInteractions(this.toolCertificationReadFacade);
     }
 
-    private void expectCreated(List<CustomerId> customerIds, ToolId toolId, CustomerId certifiedBy) {
-        verify(this.toolCertificationCreate).process(customerIds, toolId, certifiedBy);
+    private void expectCreated(CreateToolCertificationsCommand command) {
+        verify(this.toolCertificationCreate).process(command);
     }
 
     private void expectNothingCreated() {
-        verify(this.toolCertificationCreate, never()).process(any(), any(), any());
+        verify(this.toolCertificationCreate, never()).process(any());
     }
 
     private void expectPaused(CustomerId customerId, ToolId toolId) {

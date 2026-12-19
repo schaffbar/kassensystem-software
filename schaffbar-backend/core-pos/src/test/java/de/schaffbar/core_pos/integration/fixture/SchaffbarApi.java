@@ -21,6 +21,7 @@ import de.schaffbar.core_pos.shared.id.MacAddress;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.RfidTagId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 import de.schaffbar.core_pos.support.Json;
 
 public final class SchaffbarApi {
@@ -246,12 +247,13 @@ public final class SchaffbarApi {
         return certifyCustomers(List.of(customerId), toolId, certifiedBy);
     }
 
+    // certified today – no acceptance test is about the day (TC-6 is a format rule, proven in the controller test)
     public MvcTestResult certifyCustomers(List<CustomerId> customerIds, ToolId toolId, CustomerId certifiedBy) {
         return this.mvc.post().uri("/api/v1/tool-certifications/batch") //
                 .contentType(MediaType.APPLICATION_JSON) //
                 .content("""
-                        { "customerIds": [%s], "toolId": "%s", "certifiedBy": "%s" }
-                        """.formatted(quoted(customerIds), toolId.getValue(), certifiedBy.getValue())) //
+                        { "customerIds": [%s], "toolId": "%s", "certifiedBy": "%s", "certifiedOn": "%s" }
+                        """.formatted(quoted(customerIds), toolId.getValue(), certifiedBy.getValue(), WorkshopTime.today())) //
                 .exchange();
     }
 

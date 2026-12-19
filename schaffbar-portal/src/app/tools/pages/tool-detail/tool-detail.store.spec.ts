@@ -403,11 +403,21 @@ describe('ToolDetailStore', () => {
   it('should only reload the certifications after certifying several users', async () => {
     await loadTool();
 
-    store.batchCreateToolCertifications({ userIds: ['user-1', 'user-2'], toolId: 'tool-1', certifiedBy: 'user-3' });
+    store.batchCreateToolCertifications({
+      userIds: ['user-1', 'user-2'],
+      toolId: 'tool-1',
+      certifiedBy: 'user-3',
+      certifiedOn: new Date(2026, 11, 11),
+    });
     trigger();
     const batch = httpMock.expectOne(`${certificationsUrl}/batch`);
     expect(batch.request.method).toBe('POST');
-    expect(batch.request.body).toEqual({ customerIds: ['user-1', 'user-2'], toolId: 'tool-1', certifiedBy: 'user-3' });
+    expect(batch.request.body).toEqual({
+      customerIds: ['user-1', 'user-2'],
+      toolId: 'tool-1',
+      certifiedBy: 'user-3',
+      certifiedOn: '2026-12-11',
+    });
     batch.flush({});
     trigger();
 

@@ -552,6 +552,8 @@
         "title": "Enter Certifications",
         "certifiedBy": "Certified by",
         "certifiedByHint": "Only instructors of this tool",
+        "certifiedOn": "Date of certification",
+        "certifiedOnHint": "Default: today",
         "noCertifiers": "No instructors yet – add an instructor in the \"Details\" tab first.",
         "persons": "People ({{count}} selected)",
         "search": "Search people",
@@ -561,7 +563,11 @@
         "noPersons": "Nobody found",
         "confirm": "Enter Certifications",
         "confirmOne": "Enter 1 Certification",
-        "confirmCount": "Enter {{count}} Certifications"
+        "confirmCount": "Enter {{count}} Certifications",
+        "errors": {
+          "certifiedOnInFuture": "{{field}} cannot be in the future",
+          "certifiedOnTooEarly": "{{field}} cannot be before 1 January 2025"
+        }
       },
       "clearWlanRelais": {
         "title": "Remove Wi-Fi relay?",

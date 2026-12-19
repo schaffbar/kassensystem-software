@@ -10,6 +10,10 @@ import {
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+// a datepicker reports a typed day outside its [min] / [max] itself, without a text, before the validators of the
+// form – the validator that checks the same range says why
+const DATEPICKER_RANGE_ERRORS = ['matDatepickerMin', 'matDatepickerMax'];
+
 interface ErrorMessage {
   key: string;
   value?: number;
@@ -29,7 +33,8 @@ export class FieldErrorComponent {
   protected readonly message = computed(() => {
     const fieldTree = this.field();
     const fieldState = fieldTree(); // calling a field tree returns its state (errors, touched, …)
-    const error = fieldState.errors()[0];
+    const errors = fieldState.errors();
+    const error = errors.find((candidate) => !DATEPICKER_RANGE_ERRORS.includes(candidate.kind)) ?? errors[0];
     return error ? toErrorMessage(error) : undefined;
   });
 }

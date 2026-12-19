@@ -1,6 +1,7 @@
 package de.schaffbar.core_pos.builder;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -29,6 +30,8 @@ import de.schaffbar.core_pos.domain.tool.ToolCommands.UpdateToolCommand.UpdateTo
 import de.schaffbar.core_pos.domain.tool.WlanRelaisType;
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationCommand;
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationCommand.CreateToolCertificationCommandBuilder;
+import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationsCommand;
+import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationsCommand.CreateToolCertificationsCommandBuilder;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageCommand;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageCommand.StartToolUsageCommandBuilder;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionCommands.CloseWorkshopSessionCommand;
@@ -38,6 +41,7 @@ import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.ToolId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CommandBuilder {
@@ -162,7 +166,16 @@ public class CommandBuilder {
         return CreateToolCertificationCommand.builder() //
                 .customerId(CustomerId.random()) //
                 .toolId(ToolId.random()) //
-                .certifiedBy(CustomerId.random());
+                .certifiedBy(CustomerId.random()) //
+                .certifiedOn(WorkshopTime.today());
+    }
+
+    public static CreateToolCertificationsCommandBuilder createToolCertificationsCommand() {
+        return CreateToolCertificationsCommand.builder() //
+                .customerIds(List.of(CustomerId.random())) //
+                .toolId(ToolId.random()) //
+                .certifiedBy(CustomerId.random()) //
+                .certifiedOn(WorkshopTime.today());
     }
 
     // ------------------------------------------------------------------------

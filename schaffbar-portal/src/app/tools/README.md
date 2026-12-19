@@ -26,3 +26,8 @@ deleted.
 - **Every person can become an instructor** (2026-11-09) – the filter "Nur Personen mit aktiver Einweisung" in the
   dialog "Einweiser hinzufügen" is only a help.
 - **"Einweiser hinzufügen"** (2026-11-08) – lists only people who are no instructor yet.
+- **Date of the certification** (2026-12-19) – "Einweisungen eintragen" has the field "Datum der Einweisung" next to
+  "Eingewiesen von": one day for all people of the batch, starts with today ("Standard: heute"), required, any day from
+  01.01.2025 up to today (TC-6; the workshop has certifications only since 2025 – an earlier day, also a typed
+  two-digit year "12.10.26" = the year 26, is a typo). Without instructors the field is not shown either – nothing can
+  be saved.

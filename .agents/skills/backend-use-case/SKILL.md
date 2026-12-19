@@ -119,6 +119,10 @@ public class RfidReaderChangeType {
 - **Input** is a command of the aggregate or value objects, every parameter validated: `@NotNull @Valid CustomerId`,
   `@NotNull @Valid ChangeRfidReaderTypeCommand`, a list `@NotEmpty List<@NotNull @Valid CustomerId>`, an enum
   `@NotNull` – never a raw `UUID` or `String`.
+- **At most two values** – a third makes them a command of the aggregate (in its `*Commands`), and `process` takes
+  only that command: `process(@NotNull @Valid CreateToolCertificationsCommand command)`, a batch command too when the
+  entity's command is for one entry. Why: a long parameter list of value objects of the same type (`CustomerId`
+  twice) is easy to mix up, and a command names each value (decided 19.12.2026, issue #22).
 - **It returns `void` or the id of what it created** (`ToolCreate` → `ToolId`) – never a view. Who needs the state
   after the change reads it from the read facade afterwards: the device controller checks in, then reads the stay
   (`DeviceReadFacade.getWorkshopStay`); it toggles a tool, then asks `isToolInUse`.
@@ -324,7 +328,7 @@ are in this skill and checked when writing and in the review.
 - [ ] A change → a use case `<Aggregate><EntityCommand>`, the prefix the aggregate whose state changes; a query → a
       method of the controller's read facade.
 - [ ] Use case: `@Service @Validated @RequiredArgsConstructor`, services as `private final @NonNull` fields, one
-      `process(…)` with `@Command`, validated value objects or a command in, `void` or the new id out.
+      `process(…)` with `@Command`, validated value objects (at most two) or a command in, `void` or the new id out.
 - [ ] `process`: existence first (a list: all entries), an aggregate found by its state throws the rule's exception,
       then one `ensure…` per rule with its id, then the service call(s); a batch is all or nothing.
 - [ ] Job: in `job/`, `<UseCase>Job`, `@Component @RequiredArgsConstructor`, only use cases and its properties

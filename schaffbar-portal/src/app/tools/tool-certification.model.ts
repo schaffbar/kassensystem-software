@@ -32,6 +32,8 @@ export interface BatchCreateToolCertificationsCommand {
   userIds: string[];
   toolId: string;
   certifiedBy: string;
+  // the day of the certification for the whole batch – today or an earlier day (TC-6)
+  certifiedOn: Date;
 }
 
 export interface DeleteToolCertificationCommand {

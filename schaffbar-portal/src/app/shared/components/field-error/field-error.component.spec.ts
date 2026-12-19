@@ -70,6 +70,15 @@ describe('FieldErrorComponent', () => {
     expect(await render('Max', schema)).toBe('Name existiert bereits');
   });
 
+  it("should show a validator's error before the range error of a datepicker", async () => {
+    const schema: SchemaFn<TestModel> = (path) => {
+      validate(path.name, () => ({ kind: 'matDatepickerMax' }));
+      validate(path.name, () => ({ kind: 'nameExists', message: 'custom.nameExists' }));
+    };
+
+    expect(await render('Max', schema)).toBe('Name existiert bereits');
+  });
+
   it('should only show the first error', async () => {
     const schema: SchemaFn<TestModel> = (path) => {
       required(path.name);

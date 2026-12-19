@@ -20,4 +20,6 @@ export interface BatchCertifyRequest {
   customerIds: string[];
   toolId: string;
   certifiedBy: string;
+  // yyyy-MM-dd
+  certifiedOn: string;
 }

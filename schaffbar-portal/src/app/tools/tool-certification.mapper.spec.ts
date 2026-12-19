@@ -27,10 +27,31 @@ describe('tool-certification.mapper', () => {
   });
 
   describe('toBatchCertifyRequest', () => {
-    it('should send customers, tool and instructor', () => {
+    it('should send customers, tool, instructor and the day of the certification', () => {
       expect(
-        toBatchCertifyRequest({ userIds: ['user-1', 'user-2'], toolId: 'tool-1', certifiedBy: 'instructor-1' }),
-      ).toEqual({ customerIds: ['user-1', 'user-2'], toolId: 'tool-1', certifiedBy: 'instructor-1' });
+        toBatchCertifyRequest({
+          userIds: ['user-1', 'user-2'],
+          toolId: 'tool-1',
+          certifiedBy: 'instructor-1',
+          certifiedOn: new Date(2026, 11, 11),
+        }),
+      ).toEqual({
+        customerIds: ['user-1', 'user-2'],
+        toolId: 'tool-1',
+        certifiedBy: 'instructor-1',
+        certifiedOn: '2026-12-11',
+      });
+    });
+
+    it('should send the local day, also late in the evening', () => {
+      const request = toBatchCertifyRequest({
+        userIds: ['user-1'],
+        toolId: 'tool-1',
+        certifiedBy: 'instructor-1',
+        certifiedOn: new Date(2026, 11, 11, 23, 30),
+      });
+
+      expect(request.certifiedOn).toBe('2026-12-11');
     });
   });
 });

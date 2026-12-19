@@ -24,7 +24,8 @@
 
 | Command | Fields | Use case |
 | --- | --- | --- |
-| `CreateToolCertificationCommand` | customerId, toolId, certifiedBy | `ToolCertificationCreate` |
+| `CreateToolCertificationsCommand` | customerIds, toolId, certifiedBy, certifiedOn | `ToolCertificationCreate` |
+| `CreateToolCertificationCommand` | customerId, toolId, certifiedBy, certifiedOn | `ToolCertificationCreate` – one per customer of the batch |
 | _(pause, no command)_ | customerId, toolId | `ToolCertificationPause` |
 | _(reactivate, no command)_ | customerId, toolId | `ToolCertificationReactivate` |
 | _(revoke, no command)_ | customerId, toolId | `ToolCertificationRevoke` |
@@ -45,8 +46,17 @@
     (`404`), then TC-8, TC-5, TC-1, TC-2 (`409`)
 - **TC-5** – Instructors of a tool are not certified for it – they need no certification
   - Enforced in: `ToolCertificationCreate` — `CustomerIsInstructorException` (409)
-- **TC-6** – The date of the certification can be set when certifying (default today)
-  - Not enforced yet: issue #22 – `certifiedAt` is always the current time; `ToolCertificationCreate` takes no date
+- **TC-6** – The date of the certification is given when certifying (the portal starts with today) – any day from
+  01.01.2025 up to today; today is the current time, an earlier day 12:00 workshop time
+  - Enforced in: `@NotNull @CertificationDate` on the request body and the command (`400`); `ToolCertification.of()`
+    (the time)
+  - Why: an earlier day is stored at 12:00 `Europe/Berlin` – the instruction has no time, and noon is the same day in
+    every zone near Berlin and never in the gap of a DST change (issue #22, 18.12.2026)
+  - Why: the lower limit 01.01.2025 is a business limit – the workshop has had certifications only since 2025, an
+    earlier day is a typo (also a typed two-digit year: „12.10.26“ = the year 0026); it replaces "no lower limit" of
+    issue #22 and the plausibility limit 01.01.2000 (18.12.2026 → 19.12.2026)
+  - Why: `certifiedOn` is required in the API – a request without it answers `400`; it replaces "without a date the
+    current time" of issue #22 (18.12.2026 → 19.12.2026): the portal always sends the chosen day
 - **TC-7** – A reason when pausing (optional) and revoking (required)
   - Not enforced yet: issue #23 – no field yet
 - **TC-8** – Only an instructor of the tool certifies customers for it

@@ -1,6 +1,8 @@
 package de.schaffbar.core_pos.domain.tool_certification;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,6 +25,7 @@ import de.schaffbar.core_pos.shared.exception.InvalidCertificationStateTransitio
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolCertificationId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 
 @Getter
 @Setter(AccessLevel.PRIVATE)
@@ -31,6 +34,9 @@ import de.schaffbar.core_pos.shared.id.ToolId;
 @Entity
 @Table(name = "TOOL_CERTIFICATION", schema = "SCHAFFBAR")
 class ToolCertification {
+
+    // an earlier day is stored at noon: the same day in every zone near Berlin, and never in the gap of a DST change
+    private static final LocalTime TIME_OF_AN_EARLIER_DAY = LocalTime.NOON;
 
     @Id
     private UUID id;
@@ -63,7 +69,7 @@ class ToolCertification {
         certification.setCustomerId(command.customerId().getValue());
         certification.setToolId(command.toolId().getValue());
         certification.setStatus(ToolCertificationStatus.ACTIVE);
-        certification.setCertifiedAt(Instant.now());
+        certification.setCertifiedAt(certifiedAt(command.certifiedOn()));
         certification.setCertifiedBy(command.certifiedBy().getValue());
 
         return certification;
@@ -119,6 +125,18 @@ class ToolCertification {
         this.setStatus(ToolCertificationStatus.REVOKED);
 
         return List.of(ToolCertificationEventFactory.toolCertificationRevoked(this));
+    }
+
+    // ------------------------------------------------------------------------
+    // helper
+
+    // TC-6 – today is the current time, an earlier day noon of the workshop
+    private static Instant certifiedAt(LocalDate certifiedOn) {
+        if (!certifiedOn.isBefore(WorkshopTime.today())) {
+            return Instant.now();
+        }
+
+        return certifiedOn.atTime(TIME_OF_AN_EARLIER_DAY).atZone(WorkshopTime.ZONE).toInstant();
     }
 
 }

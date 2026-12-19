@@ -186,6 +186,9 @@ protected saveUser(): void {
   `src/app/shared/date/`). Typing (`31.1.1990`) and picking both work – **no `readonly`** on the input.
 - Limits as `[min]` / `[max]` for the picker **and** a validator for typed dates (`validateDateOfBirth`, the range from
   `dateOfBirthRange()` – a function, so it moves with the year).
+- With `[min]` / `[max]` the datepicker adds its own errors `matDatepickerMin` / `matDatepickerMax` (no text) before the
+  form's; `schbar-field-error` shows the validator's error first, so a range error of its own gets a message
+  (`validateCertificationDate`: „… darf nicht in der Zukunft liegen“).
 - Between `Date` and the ISO string of the API the feature's mapper converts with `date-fns` (skill `portal-feature`,
   "Mapper").
 

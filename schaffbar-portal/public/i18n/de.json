@@ -552,6 +552,8 @@
         "title": "Einweisungen eintragen",
         "certifiedBy": "Eingewiesen von",
         "certifiedByHint": "Nur eingetragene Einweiser dieses Werkzeugs",
+        "certifiedOn": "Datum der Einweisung",
+        "certifiedOnHint": "Standard: heute",
         "noCertifiers": "Noch keine Einweiser – zuerst im Tab „Details“ einen Einweiser hinzufügen.",
         "persons": "Personen ({{count}} ausgewählt)",
         "search": "Personen suchen",
@@ -561,7 +563,11 @@
         "noPersons": "Niemand gefunden",
         "confirm": "Einweisungen eintragen",
         "confirmOne": "1 Einweisung eintragen",
-        "confirmCount": "{{count}} Einweisungen eintragen"
+        "confirmCount": "{{count}} Einweisungen eintragen",
+        "errors": {
+          "certifiedOnInFuture": "{{field}} darf nicht in der Zukunft liegen",
+          "certifiedOnTooEarly": "{{field}} darf nicht vor dem 01.01.2025 liegen"
+        }
       },
       "clearWlanRelais": {
         "title": "WLAN-Relais entfernen?",

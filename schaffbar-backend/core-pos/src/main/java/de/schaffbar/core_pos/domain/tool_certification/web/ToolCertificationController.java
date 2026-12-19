@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationsCommand;
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationViews.ToolCertificationView;
 import de.schaffbar.core_pos.domain.tool_certification.web.ToolCertificationApiModel.BatchCertifyRequestBody;
 import de.schaffbar.core_pos.domain.tool_certification.web.ToolCertificationApiModel.ToolCertificationApiDto;
@@ -91,7 +92,8 @@ public class ToolCertificationController {
 
     @PostMapping(value = "/batch", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> createToolCertifications(@RequestBody @NotNull @Valid BatchCertifyRequestBody requestBody) {
-        this.toolCertificationCreate.process(requestBody.customerIds(), requestBody.toolId(), requestBody.certifiedBy());
+        CreateToolCertificationsCommand command = ToolCertificationApiModel.MAPPER.toCreateToolCertificationsCommand(requestBody);
+        this.toolCertificationCreate.process(command);
 
         return ResponseEntity.noContent().build();
     }

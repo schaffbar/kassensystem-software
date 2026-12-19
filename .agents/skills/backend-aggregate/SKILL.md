@@ -582,8 +582,8 @@ new entry.
   ```markdown
   - **T-17** – A tool cannot be deleted while it is in use – the usage of the person at the tool would never end
     - Enforced in: `ToolDelete` use case (`ToolInUseException`, `409`)
-  - **TC-6** – The date of the certification can be set when certifying (default today)
-    - Not enforced yet: issue #22 – `certifiedAt` is always the current time; `ToolCertificationCreate` takes no date
+  - **TC-7** – A reason when pausing (optional) and revoking (required)
+    - Not enforced yet: issue #23 – no field yet
   ```
 
 - **A decision behind a rule** that the rule does not say – an accepted risk, a path chosen over another, a value

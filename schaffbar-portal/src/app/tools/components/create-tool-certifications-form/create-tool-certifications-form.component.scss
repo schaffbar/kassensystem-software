@@ -1,7 +1,19 @@
+// the <form> wraps mat-dialog-content and mat-dialog-actions; without display: contents it would break the dialog
+form {
+  display: contents;
+}
+
 mat-dialog-content {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+// "Eingewiesen von" and the date side by side, one below the other on the phone
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
 }
 
 .no-certifiers {
