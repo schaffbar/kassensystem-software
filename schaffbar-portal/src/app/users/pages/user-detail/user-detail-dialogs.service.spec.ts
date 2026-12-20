@@ -8,12 +8,12 @@ import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { CloseSessionDialogService } from '../../../shared/dialogs/close-session-dialog/close-session-dialog.service';
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { AgeGroup } from '../../../shared/models/age-group';
 import { RfidTagAssignmentStatus } from '../../../shared/models/rfid-tag-assignment-status';
 import { RfidTagAssignmentType } from '../../../shared/models/rfid-tag-assignment-type';
 import { AssignRfidTagDialogComponent } from '../../components/assign-rfid-tag-dialog/assign-rfid-tag-dialog.component';
+import { DeleteUserDialogService } from '../../components/delete-user-dialog/delete-user-dialog.service';
 import { UpdateUserFormComponent } from '../../components/update-user-form/update-user-form.component';
 import { RfidTagAssignment } from '../../rfid-tag-assignment.model';
 import { UpdateUserCommand, User } from '../../user.model';
@@ -38,7 +38,7 @@ describe('UserDetailDialogsService', () => {
   let service: UserDetailDialogsService;
   let storeMock: {
     user: WritableSignal<User | null>;
-    rfidTagAssignment: WritableSignal<null>;
+    rfidTagAssignment: WritableSignal<RfidTagAssignment | null>;
     updateUser: Mock;
     assignRfidTag: Mock & { isPending: WritableSignal<boolean> };
     cancelRfidTagAssignment: Mock & { isPending: WritableSignal<boolean> };
@@ -48,12 +48,12 @@ describe('UserDetailDialogsService', () => {
   };
   let openDialog: Mock;
   let openCloseSession: Mock;
-  let openConfirmDelete: Mock;
+  let openDeleteUser: Mock;
 
   beforeEach(() => {
     storeMock = {
       user: signal<User | null>(user),
-      rfidTagAssignment: signal(null),
+      rfidTagAssignment: signal<RfidTagAssignment | null>(null),
       updateUser: vi.fn(),
       assignRfidTag: Object.assign(vi.fn(), { isPending: signal(false) }),
       cancelRfidTagAssignment: Object.assign(vi.fn(), { isPending: signal(false) }),
@@ -63,7 +63,7 @@ describe('UserDetailDialogsService', () => {
     };
     openDialog = vi.fn();
     openCloseSession = vi.fn();
-    openConfirmDelete = vi.fn();
+    openDeleteUser = vi.fn();
 
     TestBed.configureTestingModule({
       providers: [
@@ -72,7 +72,7 @@ describe('UserDetailDialogsService', () => {
         { provide: UserDetailStore, useValue: storeMock },
         { provide: MatDialog, useValue: { open: openDialog } },
         { provide: CloseSessionDialogService, useValue: { open: openCloseSession } },
-        { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDelete } },
+        { provide: DeleteUserDialogService, useValue: { open: openDeleteUser } },
       ],
     });
     service = TestBed.inject(UserDetailDialogsService);
@@ -118,18 +118,52 @@ describe('UserDetailDialogsService', () => {
   });
 
   it('should delete the user after confirmation', () => {
-    openConfirmDelete.mockReturnValue(of(true));
+    openDeleteUser.mockReturnValue(of(true));
 
     service.deleteUser();
 
-    expect(openConfirmDelete).toHaveBeenCalledWith(
-      expect.objectContaining({ entity: 'Max Mustermann', confirmLabel: 'users.dialogs.deleteUser.confirm' }),
-    );
+    expect(openDeleteUser).toHaveBeenCalledExactlyOnceWith({
+      userName: 'Max Mustermann',
+      hasRfidTag: false,
+      hasOpenSession: false,
+    });
     expect(storeMock.deleteUser).toHaveBeenCalledExactlyOnceWith({ userId: 'user-1' });
   });
 
+  it('should name the assigned tag', () => {
+    storeMock.rfidTagAssignment.set({
+      id: 'assignment-1',
+      customerId: 'user-1',
+      rfidTagId: '04A31F9C',
+      assignmentType: RfidTagAssignmentType.Fixed,
+      status: RfidTagAssignmentStatus.Assigned,
+      assignmentDate: new Date(2026, 0, 1),
+    });
+    openDeleteUser.mockReturnValue(of(false));
+
+    service.deleteUser();
+
+    expect(openDeleteUser).toHaveBeenCalledWith(expect.objectContaining({ hasRfidTag: true }));
+  });
+
+  it('should not name a tag the user only waits for', () => {
+    storeMock.rfidTagAssignment.set({
+      id: 'assignment-1',
+      customerId: 'user-1',
+      rfidTagId: null,
+      assignmentType: RfidTagAssignmentType.Temporary,
+      status: RfidTagAssignmentStatus.WaitingForAssignment,
+      assignmentDate: null,
+    });
+    openDeleteUser.mockReturnValue(of(false));
+
+    service.deleteUser();
+
+    expect(openDeleteUser).toHaveBeenCalledWith(expect.objectContaining({ hasRfidTag: false }));
+  });
+
   it('should not delete the user without confirmation', () => {
-    openConfirmDelete.mockReturnValue(of(false));
+    openDeleteUser.mockReturnValue(of(false));
 
     service.deleteUser();
 
@@ -145,7 +179,7 @@ describe('UserDetailDialogsService', () => {
 
     expect(openDialog).not.toHaveBeenCalled();
     expect(openCloseSession).not.toHaveBeenCalled();
-    expect(openConfirmDelete).not.toHaveBeenCalled();
+    expect(openDeleteUser).not.toHaveBeenCalled();
   });
 });
 
@@ -182,7 +216,7 @@ describe('UserDetailDialogsService – RFID tag dialog', () => {
         UserDetailDialogsService,
         { provide: UserDetailStore, useValue: storeMock },
         { provide: CloseSessionDialogService, useValue: { open: vi.fn() } },
-        { provide: ConfirmDeleteDialogService, useValue: { open: vi.fn() } },
+        { provide: DeleteUserDialogService, useValue: { open: vi.fn() } },
       ],
     });
   });

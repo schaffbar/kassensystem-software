@@ -8,11 +8,11 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { CertificationRequirement } from '../../../shared/models/certification-requirement';
 import { ToolArea } from '../../../shared/models/tool-area';
 import { WlanRelaisType } from '../../../shared/models/wlan-relais-type';
+import { DeleteToolDialogService } from '../../components/delete-tool-dialog/delete-tool-dialog.service';
 import { NewToolFormComponent } from '../../components/new-tool-form/new-tool-form.component';
 import { CreateToolCommand, ToolListItem } from '../../tool.model';
 import { ToolsStore } from '../../tools.store';
@@ -41,7 +41,7 @@ describe('ToolListComponent', () => {
       rfidReaderId: 'reader-1',
       wlanRelaisType: WlanRelaisType.Shelly1Gen3,
       certificationRequirement: CertificationRequirement.Red,
-      usedBy: 'Anna Becker',
+      usedBy: { userId: 'user-anna', name: 'Anna Becker' },
     }),
     createTool('tool-3', 'Lasercutter', { area: ToolArea.FabLab, rfidReaderId: 'reader-2' }),
   ];
@@ -56,7 +56,7 @@ describe('ToolListComponent', () => {
     deleteTool: Mock;
   };
   let openDialog: Mock;
-  let openConfirmDeleteDialog: Mock;
+  let openDeleteToolDialog: Mock;
 
   beforeEach(async () => {
     storeMock = {
@@ -68,7 +68,7 @@ describe('ToolListComponent', () => {
       deleteTool: vi.fn(),
     };
     openDialog = vi.fn();
-    openConfirmDeleteDialog = vi.fn();
+    openDeleteToolDialog = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [ToolListComponent],
@@ -78,7 +78,7 @@ describe('ToolListComponent', () => {
         provideTranslateService(),
         { provide: ToolsStore, useValue: storeMock },
         { provide: MatDialog, useValue: { open: openDialog } },
-        { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDeleteDialog } },
+        { provide: DeleteToolDialogService, useValue: { open: openDeleteToolDialog } },
       ],
     }).compileComponents();
 
@@ -191,35 +191,82 @@ describe('ToolListComponent', () => {
         return [...document.querySelectorAll('.mat-mdc-menu-item')].map((item) => item.textContent!.trim());
       }
 
-      async function clickDelete(confirmed: boolean): Promise<void> {
-        openConfirmDeleteDialog.mockReturnValue(of(confirmed));
-        await openMenu(1);
+      async function clickDelete(row: number, confirmed: boolean): Promise<void> {
+        openDeleteToolDialog.mockReturnValue(of(confirmed));
+        await openMenu(row);
         document.querySelector<HTMLElement>('.danger-menu-item')?.click();
       }
 
-      it('should not offer to delete a tool in use (T-17)', async () => {
-        expect(await openMenu(0)).toEqual(['arrow_forwardshared.actions.details']);
+      it('should offer to delete also a tool in use (T-17) – the dialog explains', async () => {
+        expect(await openMenu(0)).toEqual([
+          'arrow_forwardshared.actions.details',
+          'deletetools.pages.toolList.actions.delete',
+        ]);
       });
 
       it('should delete a free tool after confirmation without opening its detail page', async () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-        await clickDelete(true);
+        await clickDelete(1, true);
 
-        expect(openConfirmDeleteDialog).toHaveBeenCalledExactlyOnceWith({
-          title: 'tools.dialogs.deleteTool.title',
-          entity: 'Kreissäge',
-          message: 'tools.dialogs.deleteTool.message',
-          confirmLabel: 'tools.dialogs.deleteTool.confirm',
+        expect(openDeleteToolDialog).toHaveBeenCalledExactlyOnceWith('tool-1', {
+          toolName: 'Kreissäge',
+          hasRfidReader: false,
+          hasWlanRelais: false,
+          usedBy: null,
         });
         expect(storeMock.deleteTool).toHaveBeenCalledExactlyOnceWith({ toolId: 'tool-1' });
         expect(navigate).not.toHaveBeenCalled();
       });
 
+      it('should name the switch box of a tool', async () => {
+        await clickDelete(2, false);
+
+        expect(openDeleteToolDialog).toHaveBeenCalledExactlyOnceWith('tool-3', {
+          toolName: 'Lasercutter',
+          hasRfidReader: true,
+          hasWlanRelais: false,
+          usedBy: null,
+        });
+      });
+
       it('should not delete the tool when the dialog is cancelled', async () => {
-        await clickDelete(false);
+        await clickDelete(1, false);
 
         expect(storeMock.deleteTool).not.toHaveBeenCalled();
+      });
+
+      describe('of a tool in use', () => {
+        it('should explain who uses it instead of asking', async () => {
+          await clickDelete(0, false);
+
+          expect(openDeleteToolDialog).toHaveBeenCalledExactlyOnceWith('tool-2', {
+            toolName: 'Drechselbank',
+            hasRfidReader: true,
+            hasWlanRelais: true,
+            usedBy: 'Anna Becker',
+          });
+          expect(storeMock.deleteTool).not.toHaveBeenCalled();
+        });
+
+        it('should lead to the session of the person using it', async () => {
+          const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+          await clickDelete(0, true);
+
+          expect(navigate).toHaveBeenCalledExactlyOnceWith(['users', 'user-anna'], {
+            queryParams: { tab: 'open-session' },
+          });
+          expect(storeMock.deleteTool).not.toHaveBeenCalled();
+        });
+
+        it('should stay on the list when the dialog is closed', async () => {
+          const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+          await clickDelete(0, false);
+
+          expect(navigate).not.toHaveBeenCalled();
+        });
       });
     });
   });

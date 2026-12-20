@@ -17,9 +17,15 @@ deleted.
 - **Sorted by last name** (2026-11-09) – the order is fixed.
 - **⋯ menu of the list** (2026-11-10) – "Profil öffnen" and "Benutzer löschen …"; the other actions are on the detail
   page.
-- **"Löschen" with an open session** (2026-12-09) – the list asks the backend first (C-5) and shows the dialog
-  "Benutzer kann nicht gelöscht werden" with "Zur offenen Sitzung" (tab "Offene Sitzung" of the person) instead of
-  the confirmation; before: a snackbar.
+- **"Löschen" with an open session** (2026-12-09, 2026-12-19) – the list asks the backend first (C-5) and opens the
+  dialog "Benutzer löschen" in its blocked state: "Benutzer kann nicht gelöscht werden", "Schließen" and "Zur offenen
+  Sitzung" (tab "Offene Sitzung" of the person); before: the general confirmation (2026-12-09), a snackbar before
+  that. The detail page keeps hiding "Benutzer löschen …" while a session is open – its danger zone explains it.
+- **Dialog "Benutzer löschen"** (2026-12-19, issue #10) – its own dialog (`components/delete-user-dialog/`), opened by
+  the list and the detail page: the consequences as a list, the checkbox "Mir ist klar, dass das nicht rückgängig
+  gemacht werden kann." (unticked at every open) enables "{{name}} löschen". The lines follow the data: "alle
+  Einweisungen und die Rolle als Einweiser" always (C-9), the line about the RFID tag only when a tag is assigned –
+  a waiting request is cancelled too (C-4), but no tag becomes free.
 - **Dialog "Neuen Benutzer hinzufügen"** (2026-11-09) – the hint on a duplicate comes from the loaded list; the age
   group is computed by the backend only (C-12).
 

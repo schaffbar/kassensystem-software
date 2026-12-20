@@ -44,7 +44,7 @@ describe('tool.mapper', () => {
 
       expect(items).toEqual([
         { ...toTool(saw), usedBy: null },
-        { ...toTool(lathe), usedBy: 'Anna Becker' },
+        { ...toTool(lathe), usedBy: { userId: 'user-1', name: 'Anna Becker' } },
       ]);
     });
   });

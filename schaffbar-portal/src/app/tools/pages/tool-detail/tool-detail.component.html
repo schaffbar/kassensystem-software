@@ -14,7 +14,7 @@
     <schbar-certification-requirement-badge pageHeaderMeta [certificationRequirement]="tool.certificationRequirement" />
     @if (usedBy(); as user) {
       <schbar-status-badge pageHeaderMeta tone="info" icon="play_circle">
-        {{ 'tools.pages.toolList.inUseBy' | translate: { name: user } }}
+        {{ 'tools.pages.toolList.inUseBy' | translate: { name: user.name } }}
       </schbar-status-badge>
     }
 
@@ -45,7 +45,7 @@
     <mat-tab [label]="'tools.tabGroups.toolDetails.detailsTab' | translate">
       <div class="tab-content">
         <schbar-tool-detail-tab-info
-          [usedBy]="usedBy()"
+          [usedBy]="usedBy()?.name ?? null"
           (hardwareConfigurationRequested)="showHardware()"
           (deleteRequested)="deleteTool()" />
       </div>

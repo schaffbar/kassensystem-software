@@ -1,0 +1,56 @@
+@let currentViewModel = viewModel();
+@let rfidReaderName = currentViewModel.name || currentViewModel.macAddress;
+@let assignedToolName = currentViewModel.assignedToolName;
+
+<!-- the title on one line: a line break before the text would indent it next to the title's baseline strut -->
+<h2 mat-dialog-title>{{ titleKey() | translate: { name: rfidReaderName } }}</h2>
+
+<mat-dialog-content>
+  <div class="rfid-reader">
+    <mat-icon aria-hidden="true">sensors</mat-icon>
+    <div class="rfid-reader-text">
+      <!-- without a name the title already shows the MAC address -->
+      <span class="rfid-reader-name">
+        @if (currentViewModel.name) {
+          {{ currentViewModel.name }} ·
+        }
+        {{ currentViewModel.type | rfidReaderTypeKey | translate }}
+      </span>
+      <span class="mac-address mono">{{ currentViewModel.macAddress }}</span>
+    </div>
+  </div>
+
+  @if (assignedToolName) {
+    <p class="assigned-tool" role="status">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <span>
+        {{ 'rfidReaders.dialogs.deleteRfidReader.blocked.assignedTool' | translate }}
+        <strong>{{
+          'rfidReaders.dialogs.deleteRfidReader.blocked.toolName' | translate: { name: assignedToolName }
+        }}</strong>
+        {{ 'rfidReaders.dialogs.deleteRfidReader.blocked.assignedToolEnd' | translate }}
+      </span>
+    </p>
+  } @else {
+    <p>{{ 'rfidReaders.dialogs.deleteRfidReader.message' | translate }}</p>
+    <p>{{ 'rfidReaders.dialogs.deleteRfidReader.reconnect' | translate }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  @if (assignedToolName) {
+    <button matButton="outlined" type="button" cdkFocusInitial (click)="cancelled.emit()">
+      {{ 'shared.actions.close' | translate }}
+    </button>
+    <button class="nav-button" matButton="filled" type="button" (click)="confirmed.emit()">
+      {{ 'rfidReaders.dialogs.deleteRfidReader.blocked.confirm' | translate }}
+    </button>
+  } @else {
+    <button matButton="outlined" type="button" cdkFocusInitial (click)="cancelled.emit()">
+      {{ 'shared.actions.cancel' | translate }}
+    </button>
+    <button class="danger-button" matButton="filled" type="button" (click)="confirmed.emit()">
+      {{ 'rfidReaders.dialogs.deleteRfidReader.confirm' | translate }}
+    </button>
+  }
+</mat-dialog-actions>

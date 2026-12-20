@@ -1,21 +1,24 @@
 ---
 name: portal-dialog
-description: How to write or change a dialog in schaffbar-portal (Angular 22, Angular Material) – a shared dialog in `src/app/shared/dialogs/` built as modal (+ container if it loads data) + service, or a form dialog in a feature. Use when adding a new dialog or confirmation, a dialog that has to load data, opening a dialog from a page, changing dialog options, or reviewing or testing a dialog.
+description: How to write or change a dialog in schaffbar-portal (Angular 22, Angular Material) – a shared dialog in `src/app/shared/dialogs/` built as modal (+ container if it loads data) + service, a dialog of one feature built the same way in `<feature>/components/`, or a form dialog in a feature. Use when adding a new dialog or confirmation, a dialog that has to load data, opening a dialog from a page, changing dialog options, or reviewing or testing a dialog.
 ---
 
 # Dialogs in schaffbar-portal
 
-There are two kinds of dialogs:
+There are three kinds of dialogs:
 
-| Kind              | Where                                       | Example                                         |
-| ----------------- | ------------------------------------------- | ----------------------------------------------- |
-| **shared dialog** | `src/app/shared/dialogs/<name>-dialog/`     | `confirm-delete-dialog`, `close-session-dialog` |
-| **form dialog**   | `src/app/<feature>/components/<name>-form/` | `new-tool-form`, `update-user-form`             |
+| Kind                      | Where                                         | Example                                         |
+| ------------------------- | --------------------------------------------- | ----------------------------------------------- |
+| **shared dialog**         | `src/app/shared/dialogs/<name>-dialog/`       | `confirm-delete-dialog`, `close-session-dialog` |
+| **dialog of one feature** | `src/app/<feature>/components/<name>-dialog/` | `delete-user-dialog`, `delete-tool-dialog`      |
+| **form dialog**           | `src/app/<feature>/components/<name>-form/`   | `new-tool-form`, `update-user-form`             |
 
 A **shared dialog** is the pattern for every dialog that is not a form: a confirmation, a summary, anything that
 can be opened from more than one place. It always consists of a **modal** and a **service**, plus a **container**
-when the dialog has to load data itself. A **form dialog** holds a form with its own state and is opened by one page
-only – it stays one component (see "Form dialogs" at the end).
+when the dialog has to load data itself. A **dialog of one feature** is built exactly like it, but lives in its
+feature: its content, its guard and its next step belong to that feature (see "Dialog of one feature"). A **form
+dialog** holds a form with its own state and is opened by one page only – it stays one component (see "Form dialogs"
+at the end).
 
 Reference implementations:
 
@@ -25,6 +28,10 @@ Reference implementations:
   `destructive` flag
 - [close-session-dialog/](../../../schaffbar-portal/src/app/shared/dialogs/close-session-dialog/) – loads data:
   container + modal + service
+- [delete-user-dialog/](../../../schaffbar-portal/src/app/users/components/delete-user-dialog/) – dialog of one
+  feature: modal + service, a checkbox as guard, a blocked state with the next step
+- [delete-tool-dialog/](../../../schaffbar-portal/src/app/tools/components/delete-tool-dialog/) – dialog of one
+  feature that loads data: container + modal + service, typing the name as guard
 
 ## Shared dialog: the parts
 
@@ -118,9 +125,43 @@ Rules:
   (`shared.errors.loadFailed`) on a load error, a hint instead of the data when the action is not possible
   (no data, a running usage, …) – and disables confirm in all these cases with a `computed` (`canClose`).
 
+## Dialog of one feature
+
+A dialog that only one feature opens – from its list and its detail page – and that is more than a yes/no question
+lives in `<feature>/components/<name>-dialog/`, with the same parts, names and rules as a shared dialog (modal,
+service with one `open`, container only if it loads data, `bindings`, `DIALOG_WIDTH`, `disableClose: true`). The
+differences:
+
+- It may use what its feature has: its translation keys (`<feature>.dialogs.<action>.*`, AGENTS.md "Translations"),
+  its pipes (`rfidReaderTypeKey`) – but still no store and no command, and no feature model in its view model (skill
+  `portal-component`, "ViewModel"). It returns `true` / `false` (or a result type); the caller builds the command or
+  navigates.
+- Its container imports `shared/api` like the container of a shared dialog (ESLint allows every
+  `*-dialog-container.component.ts`, and keeps the bans of a dumb component for it: no store, `Router`,
+  `MatDialog`, snackbar).
+- **Exception to "Container: gets only ids":** next to the id, its container may get the caller's view model of what
+  the caller decides – `delete-tool-dialog-container` gets `toolId` and `viewModel` (name, the switch box and relay
+  lines, `usedBy` for the blocked state) and loads only what must be current (the certifications). Why: the blocked
+  state comes from the page's data (the running tools of the list, T-17) and the hardware lines from
+  the tool the page shows; loading them again would duplicate the page's data without making the action safer – the
+  backend's `409` stays the explanation for a stale page.
+- Once a second feature needs it, it moves to `shared/dialogs/` and its texts to `shared.dialogs.<name>.*`.
+
+Why: the delete dialogs of a person, a tool and a reader each have their own consequences, guard, data and next step
+into their feature – a shared view model would carry three variants of each part.
+
+The deletes of a person, a tool and an RFID reader use such a dialog (`delete-user-dialog`, `delete-tool-dialog`,
+`delete-rfid-reader-dialog`): the title a question with the name, the consequences as a list, for far-reaching ones a
+guard (a checkbox, typing the name) that enables the red button, `role: 'alertdialog'`, and a **blocked state** when
+a rule forbids deleting – an icon in `warn` / `info`, the reason, "Schließen" and the next step as a filled navy
+button (global class `nav-button`, skill `portal-design`); `true` then means "go to the next step", the caller knows
+which state it opened.
+The round icon above the title is `schbar-dialog-icon` (skill `portal-design`).
+
 ## Confirmations
 
-A yes/no question before an action uses one of the two confirmation dialogs – no new dialog per action. **Every
+A yes/no question before an action uses one of the two confirmation dialogs – no new dialog per action; only the
+deletes of a person, a tool and a reader have their own dialog ("Dialog of one feature" above). **Every
 button with `danger-button` asks first** (unassign a tag, remove instructors, clear a reader, …) – no red button acts
 directly:
 
@@ -138,10 +179,11 @@ dialog too. Inside the modal a conditional focus is bound as an attribute:
 `[attr.cdkFocusInitial]="destructive ? '' : null"`.
 
 **An action that is not possible** – the page learns it only at the click (a one-off check, skill `portal-feature`)
-– is explained with `ConfirmActionDialogService` too, not with a snackbar: title "… kann nicht gelöscht werden",
-the reason as message, `destructive: false`, `cancelLabel: 'shared.actions.close'` and as confirm the next step
-("Zur offenen Sitzung"); on `true` the caller leads there (`user-list.component.ts`, `explainUserHasOpenSession`).
-A snackbar disappears and offers nothing.
+or a list offers it in every state – is explained in a dialog, not with a snackbar: title "… kann nicht gelöscht
+werden", the reason, "Schließen" and as confirm the next step ("Zur offenen Sitzung"); on `true` the caller leads
+there (`user-list.component.ts`, `explainUserHasOpenSession` with the blocked state of `delete-user-dialog`). Without
+a dialog of its own: `ConfirmActionDialogService` with `destructive: false` and
+`cancelLabel: 'shared.actions.close'`. A snackbar disappears and offers nothing.
 
 A confirmation looks different from a form dialog on purpose: centered, without header line and close button – a question, not a form.
 
@@ -204,7 +246,7 @@ Rules:
 - Name `<Name>DialogContainerComponent`, selector `schbar-<name>-dialog-container`. Template = the modal, nothing
   else; no `styleUrl`.
 - Gets **only ids**, as `input.required()` – never whole entities (they could be outdated, which is why the dialog
-  loads in the first place).
+  loads in the first place). Exception: the container of a dialog of one feature ("Dialog of one feature").
 - Loads with the `httpResource` of the API service (see skill `portal-api`) and passes the input signal itself
   as the getter: `openWorkshopSessionResource(this.customerId)`. The container holds the resource directly, **no store** –
   it is a single resource that lives exactly as long as the dialog. It loads on every open, so the data is current.
@@ -389,18 +431,22 @@ Once a form dialog is needed in a second place, it moves to `shared/dialogs/` an
 
 ## Checklist
 
-- [ ] Kind decided: shared dialog (modal + service, + container if it loads data), confirmation (existing
-      `confirm-delete-dialog` / `confirm-action-dialog`) or form dialog
-- [ ] Folder `shared/dialogs/<name>-dialog/`, names `<name>-dialog-modal|container`, `<Name>DialogService.open`
+- [ ] Kind decided: shared dialog (modal + service, + container if it loads data), dialog of one feature (the same
+      parts in `<feature>/components/`), confirmation (existing `confirm-delete-dialog` / `confirm-action-dialog`)
+      or form dialog
+- [ ] Folder `shared/dialogs/<name>-dialog/` (or `<feature>/components/<name>-dialog/`), names
+      `<name>-dialog-modal|container`, `<Name>DialogService.open`
 - [ ] Modal: inputs (`viewModel`, loading state) and outputs only (`confirmed` / `cancelled`), no command
-- [ ] Container: ids as `input.required()`, API service resource directly, pure `to<Name>ViewModel` from the API
-      model, closes `dialogRef` with `true` / `false`
+- [ ] Container: ids as `input.required()` (a dialog of one feature: plus the caller's view model, see its
+      exception), API service resource directly, pure `to<Name>ViewModel` from the API model, closes `dialogRef`
+      with `true` / `false`
 - [ ] Service: `bindings` instead of `data`, `DIALOG_WIDTH`, `disableClose: true`, typed `open<…>`
 - [ ] Caller builds the command on `true` and executes it via its store, reloads also on cancel if the dialog
       loaded data
 - [ ] Buttons: cancel first, `type="button"`, `danger-button` / `cdkFocusInitial` for destructive actions
 - [ ] Specs for modal, container and service (real `MatDialog`), caller spec with mocked service
-- [ ] Imports only from `shared/` (`shared/api` in the container), nothing from a feature; own texts under
-      `shared.dialogs.<name>.*` (de + en)
+- [ ] Shared dialog: imports only from `shared/` (`shared/api` in the container), nothing from a feature; own texts
+      under `shared.dialogs.<name>.*` (de + en). Dialog of one feature: its feature's texts and pipes, no store, no
+      command
 - [ ] Comments only where the code can't say it
 - [ ] `npx ng build`, `npx ng lint`, `npx ng test --watch=false`, `npx prettier --check "src/**/*.{ts,html,scss}"`

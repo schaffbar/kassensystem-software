@@ -1,0 +1,7 @@
+<schbar-delete-tool-dialog-modal
+  [viewModel]="viewModel()"
+  [certificationsCount]="certificationsCount()"
+  [isLoading]="isLoading()"
+  [hasLoadError]="hasLoadError()"
+  (confirmed)="closeConfirmed()"
+  (cancelled)="closeCancelled()" />

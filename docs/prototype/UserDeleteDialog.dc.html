@@ -27,8 +27,8 @@
         <span>Das Profil wird dauerhaft entfernt. Dazu gehören:</span>
         <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px">
           <li>Kontaktdaten und Adresse</li>
-          <li>alle Einweisungen</li>
-          <li>die Zuweisung des RFID-Tags – der Tag wird wieder „Frei“</li>
+          <li>alle Einweisungen und die Rolle als Einweiser</li>
+          <sc-if value="{{hasTag}}" hint-placeholder-val="{{true}}"><li>die Zuweisung des RFID-Tags – der Tag wird wieder „Frei“</li></sc-if>
         </ul>
         <span>Abgerechnete Sitzungen bleiben für die Buchhaltung erhalten.</span>
         <label style="display: flex; align-items: flex-start; gap: 10px; margin-top: 6px; padding: 12px; border-radius: 10px; background: var(--surface-2, #EEF1F5); color: var(--text, #0B1526); font-weight: 500; cursor: pointer">
@@ -55,7 +55,7 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;userName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Tim Schröder&quot;},&quot;blocked&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;onClose&quot;:{&quot;editor&quot;:null},&quot;$preview&quot;:{&quot;width&quot;:520,&quot;height&quot;:560}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;userName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Tim Schröder&quot;},&quot;blocked&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;hasTag&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true},&quot;onClose&quot;:{&quot;editor&quot;:null},&quot;$preview&quot;:{&quot;width&quot;:520,&quot;height&quot;:560}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -69,6 +69,8 @@ class Component extends DCLogic {
       userName,
       blocked,
       allowed: !blocked,
+      // the tag line only when a tag is assigned
+      hasTag: this.props.hasTag ?? true,
       title: blocked ? 'Benutzer kann nicht gelöscht werden' : userName + ' löschen?',
       cancelLabel: blocked ? 'Schließen' : 'Abbrechen',
       ack: this.state.ack,

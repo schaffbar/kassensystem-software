@@ -23,13 +23,13 @@ import {
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
-import { ConfirmActionDialogService } from '../../../shared/dialogs/confirm-action-dialog/confirm-action-dialog.service';
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { DIALOG_WIDTH, FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { RfidTagAssignmentType } from '../../../shared/models/rfid-tag-assignment-type';
 import { AgeGroupKeyPipe } from '../../../shared/pipes/age-group-key.pipe';
 import { OrDashPipe } from '../../../shared/pipes/or-dash.pipe';
 import { RfidTagIdPipe } from '../../../shared/pipes/rfid-tag-id.pipe';
+import { DeleteUserDialogViewModel } from '../../components/delete-user-dialog/delete-user-dialog-modal.component';
+import { DeleteUserDialogService } from '../../components/delete-user-dialog/delete-user-dialog.service';
 import { NewUserDialogData, NewUserFormComponent } from '../../components/new-user-form/new-user-form.component';
 import { RfidTagAssignmentTypeKeyPipe } from '../../rfid-tag-assignment-type-key.pipe';
 import { CreateUserCommand, DeleteUserCommand, hasTemporaryRfidTag, UserListItem } from '../../user.model';
@@ -73,8 +73,7 @@ export class UserListComponent {
   protected readonly store = inject(UsersStore);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
-  private readonly confirmDeleteDialog = inject(ConfirmDeleteDialogService);
-  private readonly confirmActionDialog = inject(ConfirmActionDialogService);
+  private readonly deleteUserDialog = inject(DeleteUserDialogService);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -182,38 +181,34 @@ export class UserListComponent {
   // helper
 
   private confirmUserDeletion(user: UserListItem): void {
-    this.confirmDeleteDialog
-      .open({
-        title: 'users.dialogs.deleteUser.title',
-        entity: `${user.firstName} ${user.lastName}`,
-        message: 'users.dialogs.deleteUser.message',
-        confirmLabel: 'users.dialogs.deleteUser.confirm',
-      })
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          const command: DeleteUserCommand = { userId: user.id };
-          this.store.deleteUser(command);
-        }
-      });
+    this.deleteUserDialog.open(toDeleteUserDialogViewModel(user, false)).subscribe((confirmed) => {
+      if (confirmed) {
+        const command: DeleteUserCommand = { userId: user.id };
+        this.store.deleteUser(command);
+      }
+    });
   }
 
   // the session is closed and paid on the detail page – the dialog leads there
   private explainUserHasOpenSession(user: UserListItem): void {
-    this.confirmActionDialog
-      .open({
-        title: 'users.dialogs.deleteUserOpenSession.title',
-        entity: `${user.firstName} ${user.lastName}`,
-        message: 'users.dialogs.deleteUserOpenSession.message',
-        confirmLabel: 'users.dialogs.deleteUserOpenSession.confirm',
-        cancelLabel: 'shared.actions.close',
-        destructive: false,
-      })
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          void this.router.navigate([ROUTE.USERS, user.id], { queryParams: { tab: USER_DETAIL_TAB.OPEN_SESSION } });
-        }
-      });
+    this.deleteUserDialog.open(toDeleteUserDialogViewModel(user, true)).subscribe((confirmed) => {
+      if (confirmed) {
+        void this.router.navigate([ROUTE.USERS, user.id], { queryParams: { tab: USER_DETAIL_TAB.OPEN_SESSION } });
+      }
+    });
   }
+}
+
+// ----------------------------------------------------------------------------
+// mappers
+
+function toDeleteUserDialogViewModel(user: UserListItem, hasOpenSession: boolean): DeleteUserDialogViewModel {
+  return {
+    userName: `${user.firstName} ${user.lastName}`,
+    // a waiting request is cancelled too, but there is no tag that becomes free
+    hasRfidTag: !!user.rfidTag?.rfidTagId,
+    hasOpenSession,
+  };
 }
 
 // ----------------------------------------------------------------------------

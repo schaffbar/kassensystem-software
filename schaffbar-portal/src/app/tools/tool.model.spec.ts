@@ -65,11 +65,11 @@ describe('canClearRfidReader', () => {
   });
 
   it('should not allow it while somebody uses the tool', () => {
-    expect(canClearRfidReader({ ...tool, usedBy: 'Anna Becker' })).toBe(false);
+    expect(canClearRfidReader({ ...tool, usedBy: { userId: 'user-anna', name: 'Anna Becker' } })).toBe(false);
   });
 
   it('should delete only a tool that nobody uses', () => {
     expect(canDeleteTool({ ...tool, usedBy: null })).toBe(true);
-    expect(canDeleteTool({ ...tool, usedBy: 'Anna Becker' })).toBe(false);
+    expect(canDeleteTool({ ...tool, usedBy: { userId: 'user-anna', name: 'Anna Becker' } })).toBe(false);
   });
 });

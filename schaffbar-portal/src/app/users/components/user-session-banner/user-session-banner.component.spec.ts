@@ -38,8 +38,8 @@ describe('UserSessionBannerComponent', () => {
 
     expect(query('.title')?.textContent?.trim()).toBe('users.pages.userDetails.session.inWorkshopSince');
     expect(query('.dot')?.classList).toContain('pulse');
-    expect(query<HTMLButtonElement>('.close-button')?.disabled).toBe(true);
-    expect(query('.close-button')?.getAttribute('aria-describedby')).toBe('close-session-hint');
+    expect(query<HTMLButtonElement>('.nav-button')?.disabled).toBe(true);
+    expect(query('.nav-button')?.getAttribute('aria-describedby')).toBe('close-session-hint');
     expect(query('#close-session-hint')?.textContent?.trim()).toBe(
       'users.pages.userDetails.session.closeAfterCheckout',
     );
@@ -66,7 +66,7 @@ describe('UserSessionBannerComponent', () => {
     expect(query('.checked-out')?.textContent?.trim()).toBe('users.pages.userDetails.session.checkedOut');
     expect(query('.dot')?.classList).not.toContain('pulse');
     expect(query('#close-session-hint')).toBeNull();
-    query<HTMLButtonElement>('.close-button')?.click();
+    query<HTMLButtonElement>('.nav-button')?.click();
 
     expect(closeRequested).toHaveBeenCalledTimes(1);
   });

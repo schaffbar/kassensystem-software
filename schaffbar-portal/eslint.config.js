@@ -11,6 +11,34 @@ const noApiImports = {
   message: 'Components use feature models – only stores, mappers and dialog containers import shared/api.',
 };
 
+// what a dumb component must not import (skill `portal-component`) – also the container of a feature's dialog
+const dumbComponentPaths = [
+  {
+    name: '@angular/router',
+    importNames: ['Router'],
+    message: 'Dumb components do not navigate – emit an output, the page navigates.',
+  },
+  {
+    name: '@angular/material/dialog',
+    importNames: ['MatDialog'],
+    message:
+      'Dumb components do not open dialogs – the page does (confirmations: ConfirmDelete/ConfirmActionDialogService).',
+  },
+  {
+    name: '@angular/material/snack-bar',
+    message: 'Dumb components do not show snackbars – the page does.',
+  },
+  {
+    name: '@angular/common/http',
+    message: 'Dumb components do not load data – the store does.',
+  },
+];
+
+const noStoreImports = {
+  group: ['**/*.store'],
+  message: 'Dumb components get their data as inputs (ViewModel) – only pages inject stores.',
+};
+
 module.exports = tseslint.config(
   {
     files: ['**/*.ts'],
@@ -128,7 +156,8 @@ module.exports = tseslint.config(
       'src/app/**/*.pipe.ts',
       'src/app/**/*.pipe.spec.ts',
     ],
-    ignores: ['src/app/shared/dialogs/**/*-dialog-container.component*.ts'],
+    // a shared dialog or a dialog of one feature (skill `portal-dialog`)
+    ignores: ['src/app/**/*-dialog-container.component*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -142,38 +171,29 @@ module.exports = tseslint.config(
     // dumb components talk to the outside only through inputs and outputs (skill `component`);
     // the same rule replaces the one above for these files, so it repeats noApiImports
     files: ['src/app/*/components/**/*.component.ts', 'src/app/shared/components/**/*.component.ts'],
+    // the container of a feature's dialog has a block of its own below
+    ignores: ['src/app/*/components/**/*-dialog-container.component.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          paths: [
-            {
-              name: '@angular/router',
-              importNames: ['Router'],
-              message: 'Dumb components do not navigate – emit an output, the page navigates.',
-            },
-            {
-              name: '@angular/material/dialog',
-              importNames: ['MatDialog'],
-              message:
-                'Dumb components do not open dialogs – the page does (confirmations: ConfirmDelete/ConfirmActionDialogService).',
-            },
-            {
-              name: '@angular/material/snack-bar',
-              message: 'Dumb components do not show snackbars – the page does.',
-            },
-            {
-              name: '@angular/common/http',
-              message: 'Dumb components do not load data – the store does.',
-            },
-          ],
-          patterns: [
-            noApiImports,
-            {
-              group: ['**/*.store'],
-              message: 'Dumb components get their data as inputs (ViewModel) – only pages inject stores.',
-            },
-          ],
+          paths: dumbComponentPaths,
+          patterns: [noApiImports, noStoreImports],
+        },
+      ],
+    },
+  },
+  {
+    // the container of a feature's dialog loads its data through shared/api like the container of a shared dialog
+    // (skill `portal-dialog`, "Dialog of one feature") – otherwise it stays bound like a dumb component: no store, no
+    // router, no MatDialog
+    files: ['src/app/*/components/**/*-dialog-container.component.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: dumbComponentPaths,
+          patterns: [noStoreImports],
         },
       ],
     },

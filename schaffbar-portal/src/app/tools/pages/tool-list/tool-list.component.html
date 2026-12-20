@@ -95,7 +95,9 @@
               </span>
               <!-- explains the state; "Frei" needs no explanation -->
               @if (tool.usedBy) {
-                <span class="card-usage">{{ 'tools.pages.toolList.usedBy' | translate: { name: tool.usedBy } }}</span>
+                <span class="card-usage">{{
+                  'tools.pages.toolList.usedBy' | translate: { name: tool.usedBy.name }
+                }}</span>
               }
               <span class="card-footer">
                 <ng-container *ngTemplateOutlet="hardware; context: { $implicit: tool }" />
@@ -150,13 +152,12 @@
                   <mat-icon>arrow_forward</mat-icon>
                   <span>{{ 'shared.actions.details' | translate }}</span>
                 </button>
-                @if (canDeleteTool(row)) {
-                  <mat-divider />
-                  <button mat-menu-item type="button" class="danger-menu-item" (click)="deleteTool(row)">
-                    <mat-icon>delete</mat-icon>
-                    <span>{{ 'tools.pages.toolList.actions.delete' | translate }}</span>
-                  </button>
-                }
+                <!-- also for a running tool – the dialog explains why it cannot be deleted -->
+                <mat-divider />
+                <button mat-menu-item type="button" class="danger-menu-item" (click)="deleteTool(row)">
+                  <mat-icon>delete</mat-icon>
+                  <span>{{ 'tools.pages.toolList.actions.delete' | translate }}</span>
+                </button>
               </schbar-row-menu>
             </td>
           </ng-container>
@@ -177,7 +178,7 @@
   @if (tool.usedBy) {
     <schbar-status-badge tone="info" icon="play_circle">
       @if (withUser) {
-        {{ 'tools.pages.toolList.inUseBy' | translate: { name: tool.usedBy } }}
+        {{ 'tools.pages.toolList.inUseBy' | translate: { name: tool.usedBy.name } }}
       } @else {
         {{ 'tools.pages.toolList.states.inUse' | translate }}
       }

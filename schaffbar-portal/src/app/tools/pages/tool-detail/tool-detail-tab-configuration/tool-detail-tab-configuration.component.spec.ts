@@ -11,13 +11,13 @@ import { ToolArea } from '../../../../shared/models/tool-area';
 import { ToolRfidReaderAssignmentComponent } from '../../../components/tool-rfid-reader-assignment/tool-rfid-reader-assignment.component';
 import { ToolWlanRelaisComponent } from '../../../components/tool-wlan-relais/tool-wlan-relais.component';
 import { RfidReader } from '../../../rfid-reader.model';
-import { ToolListItem } from '../../../tool.model';
+import { ToolListItem, ToolUser } from '../../../tool.model';
 import { ToolsStore } from '../../../tools.store';
 import { ToolDetailStore } from '../tool-detail.store';
 import { ToolDetailTabConfigurationComponent } from './tool-detail-tab-configuration.component';
 
 describe('ToolDetailTabConfigurationComponent', () => {
-  function createTool(id: string, rfidReaderId: string | null, usedBy: string | null = null): ToolListItem {
+  function createTool(id: string, rfidReaderId: string | null, usedBy: ToolUser | null = null): ToolListItem {
     return {
       id,
       name: `Tool ${id}`,
@@ -82,7 +82,7 @@ describe('ToolDetailTabConfigurationComponent', () => {
   it('should allow to disconnect the switch box only while nobody uses the tool', async () => {
     expect(child(ToolRfidReaderAssignmentComponent).toolRfidReaderAssignment().canClearRfidReader).toBe(true);
 
-    tools.set([createTool('tool-1', 'reader-1', 'Max Mustermann')]);
+    tools.set([createTool('tool-1', 'reader-1', { userId: 'user-max', name: 'Max Mustermann' })]);
     await fixture.whenStable();
 
     expect(child(ToolRfidReaderAssignmentComponent).toolRfidReaderAssignment().canClearRfidReader).toBe(false);

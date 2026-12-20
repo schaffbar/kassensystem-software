@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { MatDialog } from '@angular/material/dialog';
 
@@ -9,9 +9,9 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { RfidReaderType } from '../../../shared/models/rfid-reader-type';
+import { DeleteRfidReaderDialogService } from '../../components/delete-rfid-reader-dialog/delete-rfid-reader-dialog.service';
 import { RfidReaderDetailInfoComponent } from '../../components/rfid-reader-detail-info/rfid-reader-detail-info.component';
 import { RfidReaderDetailTypeComponent } from '../../components/rfid-reader-detail-type/rfid-reader-detail-type.component';
 import { UpdateRfidReaderFormComponent } from '../../components/update-rfid-reader-form/update-rfid-reader-form.component';
@@ -47,7 +47,7 @@ describe('RfidReaderDetailComponent', () => {
     reloadRfidReaders: Mock;
   };
   let openDialog: Mock;
-  let openConfirmDelete: Mock;
+  let openDeleteRfidReader: Mock;
 
   beforeEach(async () => {
     storeMock = {
@@ -65,7 +65,7 @@ describe('RfidReaderDetailComponent', () => {
       reloadRfidReaders: vi.fn(),
     };
     openDialog = vi.fn();
-    openConfirmDelete = vi.fn();
+    openDeleteRfidReader = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [RfidReaderDetailComponent],
@@ -74,7 +74,7 @@ describe('RfidReaderDetailComponent', () => {
         provideRouter([]),
         provideTranslateService(),
         { provide: MatDialog, useValue: { open: openDialog } },
-        { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDelete } },
+        { provide: DeleteRfidReaderDialogService, useValue: { open: openDeleteRfidReader } },
         { provide: RfidReadersStore, useValue: rfidReadersStoreMock },
       ],
     })
@@ -181,21 +181,21 @@ describe('RfidReaderDetailComponent', () => {
 
   describe('delete', () => {
     it('should delete the reader from the danger zone after confirmation', () => {
-      openConfirmDelete.mockReturnValue(of(true));
+      openDeleteRfidReader.mockReturnValue(of(true));
 
       query('schbar-danger-zone button')?.click();
 
-      expect(openConfirmDelete).toHaveBeenCalledExactlyOnceWith({
-        title: 'rfidReaders.dialogs.deleteRfidReader.title',
-        entity: 'Reader 1',
-        message: 'rfidReaders.dialogs.deleteRfidReader.message',
-        confirmLabel: 'rfidReaders.dialogs.deleteRfidReader.confirm',
+      expect(openDeleteRfidReader).toHaveBeenCalledExactlyOnceWith({
+        name: 'Reader 1',
+        type: RfidReaderType.SwitchBox,
+        macAddress: 'AA:BB',
+        assignedToolName: null,
       });
       expect(storeMock.deleteRfidReader).toHaveBeenCalledExactlyOnceWith({ rfidReaderId: 'reader-1' });
     });
 
     it('should delete the reader from the ⋯ menu after confirmation', async () => {
-      openConfirmDelete.mockReturnValue(of(true));
+      openDeleteRfidReader.mockReturnValue(of(true));
 
       query('schbar-row-menu button')?.click();
       await fixture.whenStable();
@@ -205,7 +205,7 @@ describe('RfidReaderDetailComponent', () => {
     });
 
     it('should not delete the reader when the dialog is cancelled', () => {
-      openConfirmDelete.mockReturnValue(of(false));
+      openDeleteRfidReader.mockReturnValue(of(false));
 
       query('schbar-danger-zone button')?.click();
 
@@ -238,6 +238,20 @@ describe('RfidReaderDetailComponent', () => {
         await fixture.whenStable();
 
         expect(document.querySelector('.danger-menu-item')).toBeNull();
+      });
+
+      // not reachable from the page – should the state change while the menu is open
+      it('should explain the assigned tool and lead to it', () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        openDeleteRfidReader.mockReturnValue(of(true));
+
+        fixture.componentInstance['deleteRfidReader']();
+
+        expect(openDeleteRfidReader).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ assignedToolName: 'Bandsäge' }),
+        );
+        expect(navigate).toHaveBeenCalledExactlyOnceWith(['tools', 'tool-1'], { queryParams: { tab: 'hardware' } });
+        expect(storeMock.deleteRfidReader).not.toHaveBeenCalled();
       });
     });
   });

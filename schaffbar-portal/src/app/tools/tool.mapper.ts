@@ -13,6 +13,7 @@ import {
   SetWlanRelaisCommand,
   Tool,
   ToolListItem,
+  ToolUser,
   UpdateToolCommand,
 } from './tool.model';
 
@@ -35,10 +36,12 @@ export function toTool(apiModel: ToolApiModel): Tool {
 
 // a tool is in use while the dashboard lists it as active
 export function toToolListItems(tools: ToolApiModel[], activeTools: ActiveToolUsageApiModel[]): ToolListItem[] {
-  const usersByToolId = new Map(
-    activeTools.map((activeTool) => [activeTool.toolId, `${activeTool.firstName} ${activeTool.lastName}`]),
-  );
+  const usersByToolId = new Map(activeTools.map((activeTool) => [activeTool.toolId, toToolUser(activeTool)]));
   return tools.map((tool) => ({ ...toTool(tool), usedBy: usersByToolId.get(tool.id) ?? null }));
+}
+
+function toToolUser(activeTool: ActiveToolUsageApiModel): ToolUser {
+  return { userId: activeTool.customerId, name: `${activeTool.firstName} ${activeTool.lastName}` };
 }
 
 // ----------------------------------------------------------------------------

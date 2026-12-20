@@ -1,0 +1,54 @@
+@let currentViewModel = viewModel();
+
+@if (currentViewModel.hasOpenSession) {
+  <schbar-dialog-icon class="dialog-icon" tone="warn" icon="lock" />
+  <h2 mat-dialog-title>{{ 'users.dialogs.deleteUser.blocked.title' | translate }}</h2>
+
+  <mat-dialog-content>
+    <p>
+      <strong>{{ currentViewModel.userName }}</strong>
+      {{ 'users.dialogs.deleteUser.blocked.message' | translate }}
+    </p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button matButton="outlined" type="button" cdkFocusInitial (click)="cancelled.emit()">
+      {{ 'shared.actions.close' | translate }}
+    </button>
+    <button class="nav-button" matButton="filled" type="button" (click)="confirmed.emit()">
+      {{ 'users.dialogs.deleteUser.blocked.confirm' | translate }}
+    </button>
+  </mat-dialog-actions>
+} @else {
+  <schbar-dialog-icon class="dialog-icon" tone="danger" icon="delete" />
+  <h2 mat-dialog-title>{{ 'users.dialogs.deleteUser.title' | translate: { name: currentViewModel.userName } }}</h2>
+
+  <mat-dialog-content>
+    <p>{{ 'users.dialogs.deleteUser.message' | translate }}</p>
+    <ul class="consequences">
+      <li>{{ 'users.dialogs.deleteUser.consequences.contact' | translate }}</li>
+      <li>{{ 'users.dialogs.deleteUser.consequences.certifications' | translate }}</li>
+      @if (currentViewModel.hasRfidTag) {
+        <li>{{ 'users.dialogs.deleteUser.consequences.rfidTag' | translate }}</li>
+      }
+    </ul>
+    <p>{{ 'users.dialogs.deleteUser.kept' | translate }}</p>
+    <mat-checkbox class="acknowledge" [checked]="acknowledged()" (change)="acknowledgeDeletion($event.checked)">
+      {{ 'users.dialogs.deleteUser.acknowledge' | translate }}
+    </mat-checkbox>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button matButton="outlined" type="button" cdkFocusInitial (click)="cancelled.emit()">
+      {{ 'shared.actions.cancel' | translate }}
+    </button>
+    <button
+      class="danger-button"
+      matButton="filled"
+      type="button"
+      [disabled]="!acknowledged()"
+      (click)="confirmed.emit()">
+      {{ 'users.dialogs.deleteUser.confirm' | translate: { name: currentViewModel.userName } }}
+    </button>
+  </mat-dialog-actions>
+}

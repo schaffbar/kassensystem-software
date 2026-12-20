@@ -19,7 +19,12 @@ export interface Tool {
 
 export interface ToolListItem extends Tool {
   // the person who switched the tool on at the moment; null while it is free
-  usedBy: string | null;
+  usedBy: ToolUser | null;
+}
+
+export interface ToolUser {
+  userId: string;
+  name: string;
 }
 
 // a running tool is not deleted – the person using it would lose the end of their usage (T-17, only in the portal)

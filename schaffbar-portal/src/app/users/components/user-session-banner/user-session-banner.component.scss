@@ -1,5 +1,3 @@
-@use '@angular/material' as mat;
-
 // one line above the tabs – the status at a glance, not a card
 .banner {
   display: flex;
@@ -60,14 +58,4 @@
 .detail {
   color: var(--text-2);
   font-size: 13px;
-}
-
-// the navy of the sidebar like in the prototype – the main action of the page, but not the neon green of saving
-.close-button {
-  @include mat.button-overrides(
-    (
-      filled-container-color: var(--nav),
-      filled-label-text-color: var(--nav-text-active),
-    )
-  );
 }

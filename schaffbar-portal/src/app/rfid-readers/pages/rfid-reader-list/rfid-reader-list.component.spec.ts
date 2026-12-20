@@ -6,8 +6,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { RfidReaderType } from '../../../shared/models/rfid-reader-type';
+import { DeleteRfidReaderDialogService } from '../../components/delete-rfid-reader-dialog/delete-rfid-reader-dialog.service';
 import { RfidReaderListItem } from '../../rfid-reader.model';
 import { RfidReadersStore } from '../../rfid-readers.store';
 import { RfidReaderListComponent } from './rfid-reader-list.component';
@@ -51,7 +51,7 @@ describe('RfidReaderListComponent', () => {
     reloadRfidReaders: Mock;
     deleteRfidReader: Mock;
   };
-  let openConfirmDeleteDialog: Mock;
+  let openDeleteRfidReaderDialog: Mock;
 
   beforeEach(async () => {
     storeMock = {
@@ -61,7 +61,7 @@ describe('RfidReaderListComponent', () => {
       reloadRfidReaders: vi.fn(),
       deleteRfidReader: vi.fn(),
     };
-    openConfirmDeleteDialog = vi.fn();
+    openDeleteRfidReaderDialog = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [RfidReaderListComponent],
@@ -70,7 +70,7 @@ describe('RfidReaderListComponent', () => {
         provideRouter([]),
         provideTranslateService(),
         { provide: RfidReadersStore, useValue: storeMock },
-        { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDeleteDialog } },
+        { provide: DeleteRfidReaderDialogService, useValue: { open: openDeleteRfidReaderDialog } },
       ],
     }).compileComponents();
 
@@ -248,34 +248,68 @@ describe('RfidReaderListComponent', () => {
 
     it('should delete the reader after confirmation without opening its detail page', async () => {
       const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-      openConfirmDeleteDialog.mockReturnValue(of(true));
+      openDeleteRfidReaderDialog.mockReturnValue(of(true));
 
       await clickRowMenuItem(0, 'delete');
 
-      expect(openConfirmDeleteDialog).toHaveBeenCalledExactlyOnceWith({
-        title: 'rfidReaders.dialogs.deleteRfidReader.title',
-        entity: 'Schaltbox 07',
-        message: 'rfidReaders.dialogs.deleteRfidReader.message',
-        confirmLabel: 'rfidReaders.dialogs.deleteRfidReader.confirm',
+      expect(openDeleteRfidReaderDialog).toHaveBeenCalledExactlyOnceWith({
+        name: 'Schaltbox 07',
+        type: RfidReaderType.SwitchBox,
+        macAddress: '3C:02',
+        assignedToolName: null,
       });
       expect(storeMock.deleteRfidReader).toHaveBeenCalledExactlyOnceWith({ rfidReaderId: 'box-07' });
       expect(navigate).not.toHaveBeenCalled();
     });
 
     it('should not delete the reader when the dialog is cancelled', async () => {
-      openConfirmDeleteDialog.mockReturnValue(of(false));
+      openDeleteRfidReaderDialog.mockReturnValue(of(false));
 
       await clickRowMenuItem(0, 'delete');
 
       expect(storeMock.deleteRfidReader).not.toHaveBeenCalled();
     });
 
-    it('should not offer to delete a switch box with a tool', async () => {
-      fixture.nativeElement.querySelectorAll('tr[mat-row] schbar-row-menu button')[1].click();
-      await fixture.whenStable();
+    describe('with a tool (R-5)', () => {
+      it('should offer to delete it – the dialog explains', async () => {
+        fixture.nativeElement.querySelectorAll('tr[mat-row] schbar-row-menu button')[1].click();
+        await fixture.whenStable();
 
-      expect(document.querySelectorAll('[mat-menu-item]').length).toBe(1);
-      expect(document.querySelector('.danger-menu-item')).toBeNull();
+        expect(document.querySelectorAll('.danger-menu-item').length).toBe(1);
+      });
+
+      it('should explain the assigned tool instead of asking', async () => {
+        openDeleteRfidReaderDialog.mockReturnValue(of(false));
+
+        await clickRowMenuItem(1, 'delete');
+
+        expect(openDeleteRfidReaderDialog).toHaveBeenCalledExactlyOnceWith({
+          name: 'Schaltbox Bandsäge',
+          type: RfidReaderType.SwitchBox,
+          macAddress: '3C:01',
+          assignedToolName: 'Bandsäge',
+        });
+        expect(storeMock.deleteRfidReader).not.toHaveBeenCalled();
+      });
+
+      it('should lead to the hardware tab of the tool', async () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        openDeleteRfidReaderDialog.mockReturnValue(of(true));
+
+        await clickRowMenuItem(1, 'delete');
+
+        expect(navigate).toHaveBeenCalledExactlyOnceWith(['tools', 'tool-1'], { queryParams: { tab: 'hardware' } });
+        expect(storeMock.deleteRfidReader).not.toHaveBeenCalled();
+      });
+
+      it('should stay on the list when the dialog is closed', async () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        openDeleteRfidReaderDialog.mockReturnValue(of(false));
+
+        await clickRowMenuItem(1, 'delete');
+
+        expect(navigate).not.toHaveBeenCalled();
+      });
     });
   });
 });

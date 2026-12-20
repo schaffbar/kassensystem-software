@@ -244,14 +244,21 @@
         "subtitle": "{{name}} · registriert am {{date}}"
       },
       "deleteUser": {
-        "title": "Benutzer löschen",
-        "message": "Das Profil wird dauerhaft gelöscht, mit allen Einweisungen und der Rolle als Einweiser. Ein RFID-Tag wird wieder frei. Abgerechnete Sitzungen bleiben für die Buchhaltung erhalten. Das lässt sich nicht rückgängig machen.",
-        "confirm": "Benutzer löschen"
-      },
-      "deleteUserOpenSession": {
-        "title": "Benutzer kann nicht gelöscht werden",
-        "message": "Die Person hat noch eine offene Sitzung. Löschen geht erst, wenn die Sitzung beendet und abgerechnet ist.",
-        "confirm": "Zur offenen Sitzung"
+        "title": "{{name}} löschen?",
+        "message": "Das Profil wird dauerhaft entfernt. Dazu gehören:",
+        "consequences": {
+          "contact": "Kontaktdaten und Adresse",
+          "certifications": "alle Einweisungen und die Rolle als Einweiser",
+          "rfidTag": "die Zuweisung des RFID-Tags – der Tag wird wieder „Frei“"
+        },
+        "kept": "Abgerechnete Sitzungen bleiben für die Buchhaltung erhalten.",
+        "acknowledge": "Mir ist klar, dass das nicht rückgängig gemacht werden kann.",
+        "confirm": "{{name}} löschen",
+        "blocked": {
+          "title": "Benutzer kann nicht gelöscht werden",
+          "message": "hat noch eine offene Sitzung. Löschen geht erst, wenn die Sitzung beendet und abgerechnet ist.",
+          "confirm": "Zur offenen Sitzung"
+        }
       },
       "certifications": {
         "pauseCertification": {
@@ -491,9 +498,27 @@
         "optional": "(optional)"
       },
       "deleteTool": {
-        "title": "Werkzeug löschen?",
-        "message": "Das Werkzeug wird mit allen Einweisungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
-        "confirm": "Werkzeug löschen"
+        "title": "{{name}} löschen?",
+        "message": "Damit wird dauerhaft entfernt:",
+        "consequences": {
+          "certifications": {
+            "one": "1 Einweisung",
+            "other": "{{count}} Einweisungen"
+          },
+          "instructors": "und alle Einweiser-Zuordnungen",
+          "rfidReader": "die Zuordnung der Schaltbox – sie wird wieder „Nicht zugeordnet“",
+          "wlanRelais": "die WLAN-Relais-Konfiguration"
+        },
+        "kept": "Abgerechnete Nutzungen bleiben in den Sitzungen erhalten.",
+        "typeName": "Zum Bestätigen „{{name}}“ eintippen",
+        "confirm": "Werkzeug endgültig löschen",
+        "blocked": {
+          "title": "{{name}} kann gerade nicht gelöscht werden",
+          "inUse": "ist gerade eingeschaltet und wird von",
+          "inUseEnd": "genutzt.",
+          "message": "Ein laufendes Werkzeug kann nicht gelöscht werden. Löschen geht erst, wenn es wieder ausgeschaltet ist.",
+          "confirm": "Zur Sitzung von {{name}}"
+        }
       },
       "clearRfidReader": {
         "title": "Schaltbox trennen?",
@@ -841,9 +866,17 @@
     "title": "RFID-Lesegeräte",
     "dialogs": {
       "deleteRfidReader": {
-        "title": "RFID-Lesegerät löschen",
-        "message": "Das Lesegerät wird aus dem System entfernt. Verbindet es sich erneut, erscheint es als neues, nicht eingerichtetes Gerät.",
-        "confirm": "RFID-Lesegerät löschen"
+        "title": "{{name}} löschen?",
+        "message": "Name, Typ und Socket-Name werden entfernt. Die bisherigen Lesevorgänge bleiben in den Sitzungen erhalten.",
+        "reconnect": "Verbindet es sich später erneut, erscheint es als neues, nicht eingerichtetes Gerät.",
+        "confirm": "Lesegerät löschen",
+        "blocked": {
+          "title": "{{name}} kann gerade nicht gelöscht werden",
+          "assignedTool": "Dieser Schaltbox ist",
+          "toolName": "„{{name}}“",
+          "assignedToolEnd": "zugeordnet. Bitte zuerst die Zuordnung lösen.",
+          "confirm": "Zum Werkzeug"
+        }
       },
       "updateRfidReader": {
         "title": "Lesegerät bearbeiten",

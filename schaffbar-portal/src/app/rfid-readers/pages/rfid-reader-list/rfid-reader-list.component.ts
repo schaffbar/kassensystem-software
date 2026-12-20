@@ -13,7 +13,7 @@ import { MatTableModule } from '@angular/material/table';
 
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { ROUTE } from '../../../app.routes';
+import { ROUTE, TOOL_DETAIL_TAB } from '../../../app.routes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import {
   FilterChipsComponent,
@@ -22,10 +22,12 @@ import {
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
+import { DeleteRfidReaderDialogViewModel } from '../../components/delete-rfid-reader-dialog/delete-rfid-reader-dialog-modal.component';
+import { DeleteRfidReaderDialogService } from '../../components/delete-rfid-reader-dialog/delete-rfid-reader-dialog.service';
 import { RfidReaderTypeIconPipe } from '../../rfid-reader-type-icon.pipe';
 import { RfidReaderTypeKeyPipe } from '../../rfid-reader-type-key.pipe';
 import {
+  AssignedTool,
   canDeleteRfidReader,
   DeleteRfidReaderCommand,
   isUnassigned,
@@ -71,7 +73,7 @@ export class RfidReaderListComponent {
   protected readonly store = inject(RfidReadersStore);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
-  private readonly confirmDeleteDialog = inject(ConfirmDeleteDialogService);
+  private readonly deleteRfidReaderDialog = inject(DeleteRfidReaderDialogService);
 
   protected readonly searchText = signal('');
   protected readonly filter = signal<string>('all');
@@ -82,7 +84,6 @@ export class RfidReaderListComponent {
 
   protected readonly switchBoxColumns = ['name', 'tool', 'macAddress', 'actions'];
   protected readonly toolsLink = `/${ROUTE.TOOLS}`;
-  protected readonly canDeleteRfidReader = canDeleteRfidReader;
 
   protected readonly rfidReadersCount = computed(() => this.store.rfidReaders().length);
   protected readonly subtitleKey = computed(() =>
@@ -147,23 +148,50 @@ export class RfidReaderListComponent {
     this.router.navigate([ROUTE.RFID_READERS, rfidReader.id]);
   }
 
+  // offered also for a switch box with a tool (R-5): the dialog explains it and leads to the tool
   protected deleteRfidReader(rfidReader: RfidReaderListItem): void {
-    if (!canDeleteRfidReader(rfidReader)) return;
-
-    this.confirmDeleteDialog
-      .open({
-        title: 'rfidReaders.dialogs.deleteRfidReader.title',
-        entity: rfidReader.name || rfidReader.macAddress,
-        message: 'rfidReaders.dialogs.deleteRfidReader.message',
-        confirmLabel: 'rfidReaders.dialogs.deleteRfidReader.confirm',
-      })
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          const command: DeleteRfidReaderCommand = { rfidReaderId: rfidReader.id };
-          this.store.deleteRfidReader(command);
-        }
-      });
+    if (canDeleteRfidReader(rfidReader)) {
+      this.confirmRfidReaderDeletion(rfidReader);
+    } else if (rfidReader.assignedTool) {
+      this.explainAssignedTool(rfidReader, rfidReader.assignedTool);
+    }
   }
+
+  // --------------------------------------------------------------------------
+  // helper
+
+  private confirmRfidReaderDeletion(rfidReader: RfidReaderListItem): void {
+    this.deleteRfidReaderDialog.open(toDeleteRfidReaderDialogViewModel(rfidReader, null)).subscribe((confirmed) => {
+      if (confirmed) {
+        const command: DeleteRfidReaderCommand = { rfidReaderId: rfidReader.id };
+        this.store.deleteRfidReader(command);
+      }
+    });
+  }
+
+  // the switch box is disconnected in the tab "Hardware" of the tool – the dialog leads there
+  private explainAssignedTool(rfidReader: RfidReaderListItem, tool: AssignedTool): void {
+    this.deleteRfidReaderDialog.open(toDeleteRfidReaderDialogViewModel(rfidReader, tool)).subscribe((confirmed) => {
+      if (confirmed) {
+        void this.router.navigate([ROUTE.TOOLS, tool.id], { queryParams: { tab: TOOL_DETAIL_TAB.HARDWARE } });
+      }
+    });
+  }
+}
+
+// ----------------------------------------------------------------------------
+// mappers
+
+function toDeleteRfidReaderDialogViewModel(
+  rfidReader: RfidReaderListItem,
+  assignedTool: AssignedTool | null,
+): DeleteRfidReaderDialogViewModel {
+  return {
+    name: rfidReader.name,
+    type: rfidReader.type,
+    macAddress: rfidReader.macAddress,
+    assignedToolName: assignedTool?.name ?? null,
+  };
 }
 
 // ----------------------------------------------------------------------------

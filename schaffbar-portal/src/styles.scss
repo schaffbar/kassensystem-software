@@ -290,6 +290,17 @@ body {
   );
 }
 
+// a filled button in the navy of the sidebar: a main action that is not saving (the neon green) – "Sitzung beenden &
+// abrechnen" of the session banner, the next step of a blocked delete dialog ("Zur offenen Sitzung")
+.nav-button {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--nav),
+      filled-label-text-color: var(--nav-text-active),
+    )
+  );
+}
+
 // destructive entry of a ⋯ menu (`schbar-row-menu`) – like `danger-button`, it always asks first
 .danger-menu-item {
   @include mat.menu-overrides(

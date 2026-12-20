@@ -30,7 +30,7 @@ class Component extends DCLogic {
     return {
       toolName: this.props.toolName ?? 'Lasercutter',
       showOpen: this.props.showOpen ?? true,
-      // a running tool cannot be deleted (T-17) – the entry is left out, as in the portal
+      // the detail header leaves the entry out for a running tool (T-17); the list always shows it and the delete dialog explains
       showDelete: this.props.showDelete ?? true,
       doDelete: act('delete')
     };

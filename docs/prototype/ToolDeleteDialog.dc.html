@@ -28,7 +28,7 @@
         <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px">
           <li><strong style="color: var(--text, #0B1526)">{{certs}} Einweisungen</strong> und alle Einweiser-Zuordnungen</li>
           <sc-if value="{{hasBox}}" hint-placeholder-val="{{true}}"><li>die Zuordnung der Schaltbox – sie wird wieder „Nicht zugeordnet“</li></sc-if>
-          <sc-if value="{{hasBox}}" hint-placeholder-val="{{true}}"><li>die WLAN-Relais-Konfiguration</li></sc-if>
+          <sc-if value="{{hasRelay}}" hint-placeholder-val="{{true}}"><li>die WLAN-Relais-Konfiguration</li></sc-if>
         </ul>
         <span>Abgerechnete Nutzungen bleiben in den Sitzungen erhalten.</span>
         <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--text-2, #4A5568)"><span>Zum Bestätigen „{{toolName}}“ eintippen</span>
@@ -40,7 +40,7 @@
     <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}">
       <div id="td-desc" style="display: flex; flex-direction: column; gap: 10px; color: var(--text-2, #4A5568)">
         <span><strong style="color: var(--text, #0B1526)">{{toolName}}</strong> ist gerade eingeschaltet und wird von <strong style="color: var(--text, #0B1526)">{{inUseBy}}</strong> genutzt.</span>
-        <span>Ein laufendes Werkzeug kann nicht gelöscht werden. Warte, bis die Nutzung beendet ist, oder beende die Sitzung der Person.</span>
+        <span>Ein laufendes Werkzeug kann nicht gelöscht werden. Löschen geht erst, wenn es wieder ausgeschaltet ist.</span>
       </div>
     </sc-if>
   </div>
@@ -56,7 +56,7 @@
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Formatkreissäge"},"certs":{"editor":"int","default":31},"hasBox":{"editor":"boolean","default":true},"inUseBy":{"editor":"text","default":""},"onClose":{"editor":null},"$preview":{"width":520,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"toolName":{"editor":"text","default":"Formatkreissäge"},"certs":{"editor":"int","default":31},"hasBox":{"editor":"boolean","default":true},"hasRelay":{"editor":"boolean","default":true},"inUseBy":{"editor":"text","default":""},"onClose":{"editor":null},"$preview":{"width":520,"height":640}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -75,6 +75,8 @@ class Component extends DCLogic {
       allowed: !blocked,
       certs: String(this.props.certs ?? 31),
       hasBox: this.props.hasBox ?? true,
+      // switch box and relay each on their own – a tool can have one without the other
+      hasRelay: this.props.hasRelay ?? (this.props.hasBox ?? true),
       title: blocked ? toolName + ' kann gerade nicht gelöscht werden' : toolName + ' löschen?',
       cancelLabel: blocked ? 'Schließen' : 'Abbrechen',
       typed: this.state.typed,

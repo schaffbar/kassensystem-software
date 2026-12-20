@@ -1,0 +1,58 @@
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+p {
+  margin: 0;
+}
+
+// the reader that is deleted, as in the artboard
+.rfid-reader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+
+  mat-icon {
+    flex: none;
+    color: var(--text-2);
+  }
+}
+
+.rfid-reader-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rfid-reader-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.mac-address {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.assigned-tool {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--text);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    font-size: 18px;
+    color: var(--warn);
+  }
+}

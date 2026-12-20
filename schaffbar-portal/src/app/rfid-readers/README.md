@@ -14,9 +14,24 @@ deleted.
 
 - **Readers without a type** (2026-11-08) – a section of their own, "Neue Geräte – Typ festlegen"; the filter "Nicht
   zugeordnet" counts them as well as switch boxes without a tool.
+- **"Lesegerät löschen …" also for a switch box with a tool** (2026-12-19, issue #10) – the ⋯ menu of the list always
+  offers it; with a tool the dialog explains instead of asking (R-5) and offers "Zum Werkzeug" (tab "Hardware" of
+  the tool, where the switch box is disconnected) – not "Zuordnung lösen …" of the artboard `RfidReaders`, the list
+  has no such dialog. Before: the entry was left out.
+
+## Dialog "Lesegerät löschen"
+
+- **Own dialog** (2026-12-19, issue #10) – `components/delete-rfid-reader-dialog/`, opened by list and detail: the
+  reader as a card (name · type, MAC address), no checkbox and no typing.
+- **Reader without a name** (2026-12-19) – the title names the MAC address, the card shows only the type in its first
+  line, so the MAC address is not shown twice.
+- **"Verbindet es sich später erneut …" always** (2026-12-19) – the sentence for an online reader ("Das Gerät ist
+  online …") needs the online status of issue #25.
 
 ## Reader detail
 
+- **"Lesegerät löschen …" hidden while a tool is assigned** (2026-12-19, issue #10) – the header's ⋯ menu leaves it
+  out, the danger zone explains it with "Zum Werkzeug" (as before); the artboard `RfidReaderDetail` showed it always.
 - **Type locked by a tool** (2026-12-09) – a switch box with a tool (R-3) shows "Zum Werkzeug" (tab "Hardware" of the
   tool) instead of "Typ ändern", with the reason below the type – like the danger zone, whose button leads to the
   same tab; before: the portal asked the backend for the tools of the reader only after the new type was chosen and

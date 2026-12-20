@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,14 +10,15 @@ import { MatTabsModule } from '@angular/material/tabs';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ROUTE, TOOL_DETAIL_TAB } from '../../../app.routes';
+import { ROUTE, TOOL_DETAIL_TAB, USER_DETAIL_TAB } from '../../../app.routes';
 import { CertificationRequirementBadgeComponent } from '../../../shared/components/certification-requirement-badge/certification-requirement-badge.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { ToolAreaKeyPipe } from '../../../shared/pipes/tool-area-key.pipe';
-import { canDeleteTool, DeleteToolCommand } from '../../tool.model';
+import { DeleteToolDialogViewModel } from '../../components/delete-tool-dialog/delete-tool-dialog-modal.component';
+import { DeleteToolDialogService } from '../../components/delete-tool-dialog/delete-tool-dialog.service';
+import { canDeleteTool, DeleteToolCommand, Tool, ToolUser } from '../../tool.model';
 import { ToolsStore } from '../../tools.store';
 import { openUpdateToolForm } from './open-update-tool-form';
 import { ToolDetailTabCertificationsComponent } from './tool-detail-tab-certifications/tool-detail-tab-certifications.component';
@@ -51,8 +53,9 @@ const HARDWARE_TAB = 2;
 export class ToolDetailComponent {
   protected readonly detailsStore = inject(ToolDetailStore);
   private readonly toolsStore = inject(ToolsStore);
+  private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
-  private readonly confirmDeleteDialog = inject(ConfirmDeleteDialogService);
+  private readonly deleteToolDialog = inject(DeleteToolDialogService);
 
   // id and tab come from the route parameters
   readonly id = input.required<string>();
@@ -105,22 +108,53 @@ export class ToolDetailComponent {
     });
   }
 
+  // offered only while the tool is free (T-17) – the danger zone explains it otherwise
   protected deleteTool(): void {
     const tool = this.detailsStore.tool();
-    if (!tool || !this.canDeleteTool()) return;
+    if (!tool) return;
 
-    this.confirmDeleteDialog
-      .open({
-        title: 'tools.dialogs.deleteTool.title',
-        entity: tool.name,
-        message: 'tools.dialogs.deleteTool.message',
-        confirmLabel: 'tools.dialogs.deleteTool.confirm',
-      })
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          const command: DeleteToolCommand = { toolId: tool.id };
-          this.detailsStore.deleteTool(command);
-        }
-      });
+    const usedBy = this.usedBy();
+    if (this.canDeleteTool()) {
+      this.confirmToolDeletion(tool);
+    } else if (usedBy) {
+      this.explainToolInUse(tool, usedBy);
+    }
   }
+
+  // --------------------------------------------------------------------------
+  // helper
+
+  private confirmToolDeletion(tool: Tool): void {
+    this.deleteToolDialog.open(tool.id, toDeleteToolDialogViewModel(tool, null)).subscribe((confirmed) => {
+      if (confirmed) {
+        const command: DeleteToolCommand = { toolId: tool.id };
+        this.detailsStore.deleteTool(command);
+      } else {
+        // the dialog loaded the certifications itself and may have counted more than the page shows
+        this.detailsStore.reloadTool();
+      }
+    });
+  }
+
+  private explainToolInUse(tool: Tool, usedBy: ToolUser): void {
+    this.deleteToolDialog.open(tool.id, toDeleteToolDialogViewModel(tool, usedBy)).subscribe((confirmed) => {
+      if (confirmed) {
+        void this.router.navigate([ROUTE.USERS, usedBy.userId], {
+          queryParams: { tab: USER_DETAIL_TAB.OPEN_SESSION },
+        });
+      }
+    });
+  }
+}
+
+// ----------------------------------------------------------------------------
+// mappers
+
+function toDeleteToolDialogViewModel(tool: Tool, usedBy: ToolUser | null): DeleteToolDialogViewModel {
+  return {
+    toolName: tool.name,
+    hasRfidReader: !!tool.rfidReaderId,
+    hasWlanRelais: !!tool.wlanRelaisType,
+    usedBy: usedBy?.name ?? null,
+  };
 }

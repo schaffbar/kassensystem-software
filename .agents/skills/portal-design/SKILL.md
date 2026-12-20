@@ -122,7 +122,8 @@ content area.
 ## Material
 
 - The look of Material components comes from `mat.*-overrides(...)` – globally in `styles.scss`, locally in a
-  component's scss for one special button (`.close-button` in `user-session-banner`: navy filled button). Never
+  component's scss for one special button (`.remove-button` in `tool-instructors`: a quiet text button), globally
+  as a class when several components need the same look (`danger-button`, `nav-button`). Never
   `.mat-mdc-*` selectors or `!important`.
 - Buttons: `matButton="filled"` main action, `matButton="outlined"` secondary, `matButton` (text) for a light action
   in a card header ("Bearbeiten" in a card), `matIconButton` with a translated `aria-label` – the attribute syntax,
@@ -145,6 +146,7 @@ Their texts are passed **translated**.
 | `schbar-segmented-control` | one choice out of a few (area, cards / list) with optional counts; inside a card for a local filter (tool status of the overview) |
 | `schbar-empty-state` | instead of an empty list or table (`icon`, `title`, `message`); also for "no results" of a search |
 | `schbar-danger-zone` | last card of a detail page (see below) |
+| `schbar-dialog-icon` | the round 48 px tile above the title of a delete dialog (`tone`: `danger` deleting, `warn` blocked by a rule, `info` blocked by something running; `icon`) |
 | `schbar-field-error` | the error text of a form field (skill `portal-form`) |
 
 Pipes (`src/app/shared/pipes/`): `orDash` (missing value), `timeWithDay` (time of a session: `17:50` today,
@@ -166,6 +168,7 @@ Times of a session always use `timeWithDay`, not `date: 'shortTime'` – except 
 | `chip`, `chip-count` | look of the filter chips (used by the blocks) |
 | `radio-card`, `radio-card-text`, `radio-card-label`, `radio-card-description` | a choice with an explanation instead of a `mat-select` |
 | `mono`, `mono-field` | IDs, MAC / IP addresses, tag IDs |
+| `nav-button` | a filled button in the navy of the sidebar (`--nav`): a main action that is not saving – "Sitzung beenden & abrechnen" of the session banner, the next step of a blocked delete dialog ("Zur offenen Sitzung", "Zum Werkzeug") |
 | `form-dialog`, `compact-form`, `field-label`, `form-actions`, `full-width`, `readonly-field` | forms (skill `portal-form`) |
 
 ## Status, text or dash
@@ -216,7 +219,9 @@ mat-tab-group        mat-stretch-tabs="false" mat-align-tabs="start", count in t
   nested `@switch` (the badge lands among the actions). Compute the case in the class or use `@if / @else if`.
 - **Danger zone:** every detail page that can delete its entity has one, the ⋯ menu of the header offers the same.
   When a rule forbids deleting (open session, tool in use, reader assigned to a tool) the card explains why – with a
-  link to where it can be resolved – instead of the button, and the menu hides the entry.
+  link to where it can be resolved – instead of the button, and the menu hides the entry. A **list** has no danger zone: its ⋯ menu
+  offers the delete entry in every state, and the delete dialog explains why it is not possible and offers the next
+  step (user, tool and reader list) – so the user learns the reason where the entry is.
 - **Editing:** values are read-only in a card (`detail-list` or a list with icons); "Bearbeiten" opens a form dialog.
 - **Dialogs opened from several places** (header, menu, banner, tabs): a page service (skill `portal-dialog`).
 - **Live data:** a page that stays open (overview, a waiting RFID tag) reloads with `rxMethod` + `interval`, and its

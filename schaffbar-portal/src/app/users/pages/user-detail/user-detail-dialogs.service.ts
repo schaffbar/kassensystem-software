@@ -3,9 +3,10 @@ import { inject, inputBinding, outputBinding, Service } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 
 import { CloseSessionDialogService } from '../../../shared/dialogs/close-session-dialog/close-session-dialog.service';
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { DIALOG_WIDTH, FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
+import { RfidTagAssignmentStatus } from '../../../shared/models/rfid-tag-assignment-status';
 import { AssignRfidTagDialogComponent } from '../../components/assign-rfid-tag-dialog/assign-rfid-tag-dialog.component';
+import { DeleteUserDialogService } from '../../components/delete-user-dialog/delete-user-dialog.service';
 import {
   UpdateUserDialogData,
   UpdateUserFormComponent,
@@ -19,7 +20,7 @@ import { UserDetailStore } from './user-detail.store';
 export class UserDetailDialogsService {
   private readonly dialog = inject(MatDialog);
   private readonly closeSessionDialog = inject(CloseSessionDialogService);
-  private readonly confirmDeleteDialog = inject(ConfirmDeleteDialogService);
+  private readonly deleteUserDialog = inject(DeleteUserDialogService);
   private readonly store = inject(UserDetailStore);
 
   editUser(): void {
@@ -77,16 +78,16 @@ export class UserDetailDialogsService {
     });
   }
 
+  // offered only without an open session (C-5) – the danger zone explains it otherwise
   deleteUser(): void {
     const user = this.store.user();
     if (!user) return;
 
-    this.confirmDeleteDialog
+    this.deleteUserDialog
       .open({
-        title: 'users.dialogs.deleteUser.title',
-        entity: `${user.firstName} ${user.lastName}`,
-        message: 'users.dialogs.deleteUser.message',
-        confirmLabel: 'users.dialogs.deleteUser.confirm',
+        userName: `${user.firstName} ${user.lastName}`,
+        hasRfidTag: this.store.rfidTagAssignment()?.status === RfidTagAssignmentStatus.Assigned,
+        hasOpenSession: false,
       })
       .subscribe((confirmed) => {
         if (confirmed) {

@@ -1,0 +1,78 @@
+@let currentViewModel = viewModel();
+@let toolName = currentViewModel.toolName;
+
+@if (currentViewModel.usedBy; as usedBy) {
+  <schbar-dialog-icon class="dialog-icon" tone="info" icon="power_settings_new" />
+  <!-- the title on one line: a line break before the text would indent it next to the title's baseline strut -->
+  <h2 mat-dialog-title>{{ 'tools.dialogs.deleteTool.blocked.title' | translate: { name: toolName } }}</h2>
+
+  <mat-dialog-content>
+    <p>
+      <strong>{{ toolName }}</strong>
+      {{ 'tools.dialogs.deleteTool.blocked.inUse' | translate }}
+      <strong>{{ usedBy }}</strong>
+      {{ 'tools.dialogs.deleteTool.blocked.inUseEnd' | translate }}
+    </p>
+    <p>{{ 'tools.dialogs.deleteTool.blocked.message' | translate }}</p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button matButton="outlined" type="button" cdkFocusInitial (click)="cancelled.emit()">
+      {{ 'shared.actions.close' | translate }}
+    </button>
+    <button class="nav-button" matButton="filled" type="button" (click)="confirmed.emit()">
+      {{ 'tools.dialogs.deleteTool.blocked.confirm' | translate: { name: usedBy } }}
+    </button>
+  </mat-dialog-actions>
+} @else {
+  <schbar-dialog-icon class="dialog-icon" tone="danger" icon="delete" />
+  <h2 mat-dialog-title>{{ 'tools.dialogs.deleteTool.title' | translate: { name: toolName } }}</h2>
+
+  <mat-dialog-content>
+    @if (isLoading()) {
+      <div class="loading">
+        <mat-spinner diameter="40" />
+      </div>
+    } @else if (hasLoadError()) {
+      <p class="load-error">{{ 'shared.errors.loadFailed' | translate }}</p>
+    } @else {
+      <p>{{ 'tools.dialogs.deleteTool.message' | translate }}</p>
+      <ul class="consequences">
+        <li>
+          <strong>{{ certificationsKey() | translate: { count: certificationsCount() } }}</strong>
+          {{ 'tools.dialogs.deleteTool.consequences.instructors' | translate }}
+        </li>
+        @if (currentViewModel.hasRfidReader) {
+          <li>{{ 'tools.dialogs.deleteTool.consequences.rfidReader' | translate }}</li>
+        }
+        @if (currentViewModel.hasWlanRelais) {
+          <li>{{ 'tools.dialogs.deleteTool.consequences.wlanRelais' | translate }}</li>
+        }
+      </ul>
+      <p>{{ 'tools.dialogs.deleteTool.kept' | translate }}</p>
+      <div class="compact-form type-name">
+        <label class="field-label" for="delete-tool-name">
+          {{ 'tools.dialogs.deleteTool.typeName' | translate: { name: toolName } }}
+        </label>
+        <mat-form-field class="full-width" subscriptSizing="dynamic">
+          <input
+            #nameInput
+            id="delete-tool-name"
+            matInput
+            autocomplete="off"
+            [value]="typedName()"
+            (input)="typeToolName(nameInput.value)" />
+        </mat-form-field>
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button matButton="outlined" type="button" cdkFocusInitial (click)="cancelled.emit()">
+      {{ 'shared.actions.cancel' | translate }}
+    </button>
+    <button class="danger-button" matButton="filled" type="button" [disabled]="!canDelete()" (click)="confirmed.emit()">
+      {{ 'tools.dialogs.deleteTool.confirm' | translate }}
+    </button>
+  </mat-dialog-actions>
+}

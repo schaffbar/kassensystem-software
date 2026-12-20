@@ -46,7 +46,8 @@ src/app/<feature>/
       <entity>-detail-dialogs.service.ts   dialogs opened from several places (skill `portal-dialog`)
       <entity>-detail-tab-<name>/ one smart component per tab
   components/
-    <name>/                       dumb components, form dialogs (<name>-form/)
+    <name>/                       dumb components, form dialogs (<name>-form/), dialogs of the feature
+                                  (<name>-dialog/, skill `portal-dialog`)
 ```
 
 The feature's `README.md` holds only decisions someone could get wrong; one that changes the design goes into its
@@ -65,7 +66,7 @@ emits no feature commands).
 | --- | --- |
 | a feature | itself, `shared/`, `app.routes.ts` – **never another feature** (`import/no-restricted-paths`) |
 | `shared/` | only `shared/` |
-| stores, mappers, dialog containers | `shared/api` |
+| stores, mappers, dialog containers (shared or of a feature) | `shared/api` |
 | pages, components, pipes and their specs | **not** `shared/api` – they see feature models and ViewModels only |
 | everything | `shared/models` (enums) |
 

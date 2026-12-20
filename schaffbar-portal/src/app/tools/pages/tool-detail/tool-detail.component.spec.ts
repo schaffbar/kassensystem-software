@@ -1,7 +1,7 @@
 import { provideZonelessChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { MatDialog } from '@angular/material/dialog';
 
@@ -9,10 +9,10 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { CertificationRequirement } from '../../../shared/models/certification-requirement';
 import { ToolArea } from '../../../shared/models/tool-area';
 import { ToolCertificationStatus } from '../../../shared/models/tool-certification-status';
+import { DeleteToolDialogService } from '../../components/delete-tool-dialog/delete-tool-dialog.service';
 import { UpdateToolFormComponent } from '../../components/update-tool-form/update-tool-form.component';
 import { ToolListItem, UpdateToolCommand } from '../../tool.model';
 import { ToolsStore } from '../../tools.store';
@@ -31,7 +31,7 @@ describe('ToolDetailComponent', () => {
     wlanRelaisType: null,
     ipAddress: null,
     instructors: [],
-    usedBy: 'Anna Becker',
+    usedBy: { userId: 'user-anna', name: 'Anna Becker' },
   };
 
   let fixture: ComponentFixture<ToolDetailComponent>;
@@ -44,13 +44,13 @@ describe('ToolDetailComponent', () => {
   let reloadTools: Mock;
   let toolsInList: WritableSignal<ToolListItem[]>;
   let openDialog: Mock;
-  let openConfirmDelete: Mock;
+  let openDeleteTool: Mock;
 
   beforeEach(async () => {
     reloadTools = vi.fn();
     toolsInList = signal([tool]);
     openDialog = vi.fn();
-    openConfirmDelete = vi.fn();
+    openDeleteTool = vi.fn();
     detailsStoreMock = {
       isLoading: signal(false),
       hasLoadError: signal(false),
@@ -88,7 +88,7 @@ describe('ToolDetailComponent', () => {
         provideTranslateService(),
         { provide: ToolsStore, useValue: { tools: toolsInList, reloadTools } },
         { provide: MatDialog, useValue: { open: openDialog } },
-        { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDelete } },
+        { provide: DeleteToolDialogService, useValue: { open: openDeleteTool } },
       ],
     })
       .overrideComponent(ToolDetailComponent, {
@@ -176,14 +176,31 @@ describe('ToolDetailComponent', () => {
   it('should delete the tool from the ⋯ menu after confirmation', async () => {
     toolsInList.set([{ ...tool, usedBy: null }]);
     await fixture.whenStable();
-    openConfirmDelete.mockReturnValue(of(true));
+    openDeleteTool.mockReturnValue(of(true));
 
     query('schbar-row-menu button')?.click();
     await fixture.whenStable();
     document.querySelector<HTMLElement>('.danger-menu-item')?.click();
 
-    expect(openConfirmDelete).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ entity: 'Bandsäge' }));
+    expect(openDeleteTool).toHaveBeenCalledExactlyOnceWith('tool-1', {
+      toolName: 'Bandsäge',
+      hasRfidReader: false,
+      hasWlanRelais: false,
+      usedBy: null,
+    });
     expect(detailsStoreMock.deleteTool).toHaveBeenCalledExactlyOnceWith({ toolId: 'tool-1' });
+    expect(detailsStoreMock.reloadTool).not.toHaveBeenCalled();
+  });
+
+  it('should reload the tool when deleting is cancelled – the dialog loaded the certifications itself', async () => {
+    toolsInList.set([{ ...tool, usedBy: null }]);
+    await fixture.whenStable();
+    openDeleteTool.mockReturnValue(of(false));
+
+    fixture.debugElement.query(By.directive(ToolDetailTabInfoComponent)).componentInstance.deleteRequested.emit();
+
+    expect(detailsStoreMock.deleteTool).not.toHaveBeenCalled();
+    expect(detailsStoreMock.reloadTool).toHaveBeenCalledOnce();
   });
 
   it('should leave out the ⋯ menu for a tool in use and tell the details tab who uses it', () => {
@@ -193,10 +210,24 @@ describe('ToolDetailComponent', () => {
     );
   });
 
+  it('should explain a tool in use and lead to the session of the person using it', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    openDeleteTool.mockReturnValue(of(true));
+
+    fixture.debugElement.query(By.directive(ToolDetailTabInfoComponent)).componentInstance.deleteRequested.emit();
+
+    expect(openDeleteTool).toHaveBeenCalledExactlyOnceWith(
+      'tool-1',
+      expect.objectContaining({ usedBy: 'Anna Becker' }),
+    );
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['users', 'user-anna'], { queryParams: { tab: 'open-session' } });
+    expect(detailsStoreMock.deleteTool).not.toHaveBeenCalled();
+  });
+
   it('should delete the tool from the danger zone of the details tab after confirmation', async () => {
     toolsInList.set([{ ...tool, usedBy: null }]);
     await fixture.whenStable();
-    openConfirmDelete.mockReturnValue(of(true));
+    openDeleteTool.mockReturnValue(of(true));
 
     fixture.debugElement.query(By.directive(ToolDetailTabInfoComponent)).componentInstance.deleteRequested.emit();
 

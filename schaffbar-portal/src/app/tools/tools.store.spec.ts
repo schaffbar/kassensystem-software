@@ -81,7 +81,7 @@ describe('ToolsStore', () => {
     await load();
 
     expect(store.tools()).toEqual(toToolListItems(tools, activeTools));
-    expect(store.tools()[0].usedBy).toBe('Anna Becker');
+    expect(store.tools()[0].usedBy).toEqual({ userId: 'user-1', name: 'Anna Becker' });
     expect(store.isLoading()).toBe(false);
   });
 

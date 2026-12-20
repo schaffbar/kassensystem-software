@@ -11,11 +11,10 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
-import { ConfirmActionDialogService } from '../../../shared/dialogs/confirm-action-dialog/confirm-action-dialog.service';
-import { ConfirmDeleteDialogService } from '../../../shared/dialogs/confirm-delete-dialog/confirm-delete-dialog.service';
 import { FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { AgeGroup } from '../../../shared/models/age-group';
 import { RfidTagAssignmentType } from '../../../shared/models/rfid-tag-assignment-type';
+import { DeleteUserDialogService } from '../../components/delete-user-dialog/delete-user-dialog.service';
 import { NewUserFormComponent } from '../../components/new-user-form/new-user-form.component';
 import { CreateUserCommand, UserListItem } from '../../user.model';
 import { UsersStore } from '../../users.store';
@@ -78,8 +77,7 @@ describe('UserListComponent', () => {
     deleteUser: Mock;
   };
   let openDialog: Mock;
-  let openConfirmDeleteDialog: Mock;
-  let openConfirmActionDialog: Mock;
+  let openDeleteUserDialog: Mock;
 
   beforeEach(async () => {
     storeMock = {
@@ -92,8 +90,7 @@ describe('UserListComponent', () => {
       deleteUser: vi.fn(),
     };
     openDialog = vi.fn();
-    openConfirmDeleteDialog = vi.fn();
-    openConfirmActionDialog = vi.fn();
+    openDeleteUserDialog = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [UserListComponent],
@@ -103,8 +100,7 @@ describe('UserListComponent', () => {
         provideTranslateService(),
         { provide: UsersStore, useValue: storeMock },
         { provide: MatDialog, useValue: { open: openDialog } },
-        { provide: ConfirmActionDialogService, useValue: { open: openConfirmActionDialog } },
-        { provide: ConfirmDeleteDialogService, useValue: { open: openConfirmDeleteDialog } },
+        { provide: DeleteUserDialogService, useValue: { open: openDeleteUserDialog } },
       ],
     }).compileComponents();
 
@@ -269,33 +265,46 @@ describe('UserListComponent', () => {
   });
 
   describe('delete', () => {
-    async function deleteFirstRow(): Promise<void> {
-      const items = await openRowMenu(0);
+    async function deleteRow(index: number): Promise<void> {
+      const items = await openRowMenu(index);
       items.find((item) => item.classList.contains('danger-menu-item'))!.click();
       await fixture.whenStable();
     }
 
     it('should delete the user after confirmation', async () => {
       storeMock.canDeleteUser.mockReturnValue(of(true));
-      openConfirmDeleteDialog.mockReturnValue(of(true));
+      openDeleteUserDialog.mockReturnValue(of(true));
 
-      await deleteFirstRow();
+      await deleteRow(0);
 
       expect(storeMock.canDeleteUser).toHaveBeenCalledExactlyOnceWith('user-erika');
-      expect(openConfirmDeleteDialog).toHaveBeenCalledExactlyOnceWith({
-        title: 'users.dialogs.deleteUser.title',
-        entity: 'Erika Becker',
-        message: 'users.dialogs.deleteUser.message',
-        confirmLabel: 'users.dialogs.deleteUser.confirm',
+      // Erika waits for a tag – no tag becomes free
+      expect(openDeleteUserDialog).toHaveBeenCalledExactlyOnceWith({
+        userName: 'Erika Becker',
+        hasRfidTag: false,
+        hasOpenSession: false,
       });
       expect(storeMock.deleteUser).toHaveBeenCalledExactlyOnceWith({ userId: 'user-erika' });
     });
 
+    it('should name the tag of a user with an assigned tag', async () => {
+      storeMock.canDeleteUser.mockReturnValue(of(true));
+      openDeleteUserDialog.mockReturnValue(of(false));
+
+      await deleteRow(1);
+
+      expect(openDeleteUserDialog).toHaveBeenCalledExactlyOnceWith({
+        userName: 'Max Mustermann',
+        hasRfidTag: true,
+        hasOpenSession: false,
+      });
+    });
+
     it('should not delete the user when the dialog is cancelled', async () => {
       storeMock.canDeleteUser.mockReturnValue(of(true));
-      openConfirmDeleteDialog.mockReturnValue(of(false));
+      openDeleteUserDialog.mockReturnValue(of(false));
 
-      await deleteFirstRow();
+      await deleteRow(0);
 
       expect(storeMock.deleteUser).not.toHaveBeenCalled();
     });
@@ -303,18 +312,14 @@ describe('UserListComponent', () => {
     describe('with an open session', () => {
       it('should explain instead of asking', async () => {
         storeMock.canDeleteUser.mockReturnValue(of(false));
-        openConfirmActionDialog.mockReturnValue(of(false));
+        openDeleteUserDialog.mockReturnValue(of(false));
 
-        await deleteFirstRow();
+        await deleteRow(0);
 
-        expect(openConfirmDeleteDialog).not.toHaveBeenCalled();
-        expect(openConfirmActionDialog).toHaveBeenCalledExactlyOnceWith({
-          title: 'users.dialogs.deleteUserOpenSession.title',
-          entity: 'Erika Becker',
-          message: 'users.dialogs.deleteUserOpenSession.message',
-          confirmLabel: 'users.dialogs.deleteUserOpenSession.confirm',
-          cancelLabel: 'shared.actions.close',
-          destructive: false,
+        expect(openDeleteUserDialog).toHaveBeenCalledExactlyOnceWith({
+          userName: 'Erika Becker',
+          hasRfidTag: false,
+          hasOpenSession: true,
         });
         expect(storeMock.deleteUser).not.toHaveBeenCalled();
       });
@@ -322,9 +327,9 @@ describe('UserListComponent', () => {
       it('should lead to the open session of the user', async () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         storeMock.canDeleteUser.mockReturnValue(of(false));
-        openConfirmActionDialog.mockReturnValue(of(true));
+        openDeleteUserDialog.mockReturnValue(of(true));
 
-        await deleteFirstRow();
+        await deleteRow(0);
 
         expect(navigate).toHaveBeenCalledExactlyOnceWith(['users', 'user-erika'], {
           queryParams: { tab: 'open-session' },
@@ -335,9 +340,9 @@ describe('UserListComponent', () => {
       it('should stay on the list when the dialog is closed', async () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         storeMock.canDeleteUser.mockReturnValue(of(false));
-        openConfirmActionDialog.mockReturnValue(of(false));
+        openDeleteUserDialog.mockReturnValue(of(false));
 
-        await deleteFirstRow();
+        await deleteRow(0);
 
         expect(navigate).not.toHaveBeenCalled();
       });
