@@ -27,8 +27,8 @@ billed for their time. The core domain revolves around:
 - **Tool management** — workshop tools with their switch box (RFID reader) and WLAN relais (Shelly), instructors
 - **Tool certification management** — per-customer, per-tool certifications (Einweisungen) that gate access to
   machines (ACTIVE/PAUSED/REVOKED lifecycle)
-- **Workshop access tracking** — sessions (what is billed, `OPEN` → `PAID`) and workshop usages (one stay from the
-  gate at the entrance to the gate at the exit)
+- **Workshop access tracking** — sessions (what is billed, `OPEN` → `PAID`) and workshop usages (one stay from
+  check-in to check-out – at the gates or by staff in the portal, WU-8)
 - **Tool usage tracking** — which customer uses which tool, for billing and safety enforcement
 - **Devices** — the RFID readers at the counter, at the gates and at the tools talk to `/device/*`
 - **Workshop dashboard** — who is in the workshop right now and which tools run
@@ -39,9 +39,10 @@ All aggregates live in a single bounded context: **Core-POS**. An aggregate chan
 only its own repository and the outbox. **Every change is a use case** in `use_case/` – one class per action, also for
 a plain create, update or delete, so every controller looks the same. A use case checks what needs a second aggregate
 (it exists, a rule across aggregates) and then calls the service command(s). **Every query goes through the read
-facade** of its controller in `read_facade/`. Controllers never call a service. Besides the controllers, a **job**
-in `job/` starts a change on a schedule (`@Scheduled`, `SchedulingConfiguration`) – it too calls only a use case:
-`RfidTagAssignmentCancelExpiredJob` cancels a request that waits longer than the timeout every minute (TA-13).
+facade** of its controller in `read_facade/` – a controller without queries has none (`WorkshopUsageController`).
+Controllers never call a service. Besides the controllers, a **job** in `job/` starts a change on a schedule
+(`@Scheduled`, `SchedulingConfiguration`) – it too calls only a use case: `RfidTagAssignmentCancelExpiredJob` cancels
+a request that waits longer than the timeout every minute (TA-13).
 
 ### Event-Driven Architecture
 
@@ -167,8 +168,8 @@ the aggregate READMEs.
 | `ToolUsageStart`                   | Customer, Tool, ToolCertification, WorkshopUsage                    | a `RED` tool needs an active certification, `YELLOW` only recommends one (TU-10); the customer is in the workshop, the usage belongs to the session of the running visit (TU-2)                                                                                  |
 | `ToolUsageToggle`                  | – (calls `ToolUsageStart` or `ToolUsageStop`)                       | the one action of the switch box: switches the tool off when the customer uses it, else on (TU-11)                                                                                                                                                               |
 | `WorkshopSessionClose`             | Customer, WorkshopUsage, ToolUsage                                  | the customer's open session (WS-4); no visit and no tool usage runs (WS-5); closes it with the totals of both                                                                                                                                                    |
-| `WorkshopUsageStart`               | Customer; changes WorkshopSession                                   | the first check-in starts the session, every later one joins it (WU-4)                                                                                                                                                                                           |
-| `WorkshopUsageStop`                | Customer, WorkshopSession; changes ToolUsage                        | an open session – "never checked in" apart from "already checked out" (WU-9, WU-2); the running tools are switched off (WU-5, TU-4)                                                                                                                              |
+| `WorkshopUsageStart`               | Customer; changes WorkshopSession                                   | the first check-in starts the session, every later one joins it (WU-4); the visit records where it came in – `GATE` or `PORTAL`, passed by the caller (WU-10)                                                                                                    |
+| `WorkshopUsageStop`                | Customer, WorkshopSession; changes ToolUsage                        | an open session – "never checked in" apart from "already checked out" (WU-9, WU-2); the running tools are switched off (WU-5, TU-4); the visit records where it left (WU-10)                                                                                     |
 
 **Only their own aggregate** – they forward to the service, which checks the aggregate's own rules: `CustomerCreate`,
 `CustomerUpdate`, `CustomerChangeContact`, `CustomerChangeAddress`, `RfidReaderCreate`, `RfidReaderUpdate`,
@@ -180,7 +181,9 @@ the aggregate READMEs.
 
 ## 5. Read Facades
 
-Every controller reads through the one read facade named after it in `read_facade/`; a read facade only reads.
+Every controller reads through the one read facade named after it in `read_facade/`; a read facade only reads. A
+controller that only changes has nothing to read and no read facade (`WorkshopUsageController`, decided 2026-12-20) –
+a facade is never shared between controllers.
 Those that combine several aggregates have views of their own (`DashboardViews`, `DeviceViews`,
 `OpenWorkshopSessionViews`):
 

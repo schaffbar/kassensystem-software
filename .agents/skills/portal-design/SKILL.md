@@ -53,7 +53,8 @@ Reference pages:
 11. **Count unsaved changes**; "Speichern" is enabled only after a change.
 12. **Confirm a saved change** in a short snackbar ("Bandsäge gespeichert", 4 s, no button) – staff at the counter
     otherwise do not know whether the dialog that closed at once has saved; errors come from the error interceptor
-    (skill `portal-feature`, "Store").
+    (skill `portal-feature`, "Store") – except in a dialog that stays open and explains every outcome itself (skill
+    `portal-api`, "Errors from the backend").
 13. **Accessibility:** real `<button>` / `<a>` / `<label>`, dialogs with their role, `aria-expanded` on menus, a visible
     focus ring, touch targets of at least 44 × 44 px (tablet at the counter).
 

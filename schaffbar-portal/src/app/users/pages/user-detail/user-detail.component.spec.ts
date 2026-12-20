@@ -94,6 +94,8 @@ describe('UserDetailComponent', () => {
     rfidTagAssignment: WritableSignal<RfidTagAssignment | null>;
     openSession: WritableSignal<WorkshopSession | null>;
     canCloseWorkshopSession: WritableSignal<boolean>;
+    canCheckIn: WritableSignal<boolean>;
+    canCheckOut: WritableSignal<boolean>;
     canDeleteUser: WritableSignal<boolean>;
     isWaitingForRfidTag: WritableSignal<boolean>;
     toolCertifications: WritableSignal<[]>;
@@ -103,7 +105,14 @@ describe('UserDetailComponent', () => {
     pollRfidTagAssignment: Mock;
     reloadUser: Mock;
   };
-  let dialogsMock: { editUser: Mock; assignRfidTag: Mock; closeWorkshopSession: Mock; deleteUser: Mock };
+  let dialogsMock: {
+    editUser: Mock;
+    assignRfidTag: Mock;
+    checkInUser: Mock;
+    checkOutUser: Mock;
+    closeWorkshopSession: Mock;
+    deleteUser: Mock;
+  };
 
   async function create(tab?: string): Promise<void> {
     fixture = TestBed.createComponent(UserDetailComponent);
@@ -120,6 +129,8 @@ describe('UserDetailComponent', () => {
       rfidTagAssignment: signal(assignment),
       openSession: signal(null),
       canCloseWorkshopSession: signal(false),
+      canCheckIn: signal(false),
+      canCheckOut: signal(false),
       canDeleteUser: signal(true),
       isWaitingForRfidTag: signal(false),
       toolCertifications: signal([]),
@@ -129,7 +140,14 @@ describe('UserDetailComponent', () => {
       pollRfidTagAssignment: vi.fn(),
       reloadUser: vi.fn(),
     };
-    dialogsMock = { editUser: vi.fn(), assignRfidTag: vi.fn(), closeWorkshopSession: vi.fn(), deleteUser: vi.fn() };
+    dialogsMock = {
+      editUser: vi.fn(),
+      assignRfidTag: vi.fn(),
+      checkInUser: vi.fn(),
+      checkOutUser: vi.fn(),
+      closeWorkshopSession: vi.fn(),
+      deleteUser: vi.fn(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [UserDetailComponent],
@@ -213,6 +231,36 @@ describe('UserDetailComponent', () => {
     expect(dialogsMock.assignRfidTag).toHaveBeenCalledTimes(1);
     expect(dialogsMock.closeWorkshopSession).toHaveBeenCalledTimes(1);
     expect(dialogsMock.deleteUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('should offer "Einchecken" before "Bearbeiten" while the user is not checked in', async () => {
+    storeMock.canCheckIn.set(true);
+    await create();
+
+    expect(texts('schbar-page-header .actions > button[matButton]')).toEqual([
+      'login users.actions.checkIn',
+      'edit shared.actions.edit',
+    ]);
+    query<HTMLButtonElement>('schbar-page-header .actions > button')?.click();
+    expect(dialogsMock.checkInUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('should offer "Auschecken" before "Bearbeiten" while the user is checked in', async () => {
+    storeMock.canCheckOut.set(true);
+    await create();
+
+    expect(texts('schbar-page-header .actions > button[matButton]')).toEqual([
+      'logout users.actions.checkOut',
+      'edit shared.actions.edit',
+    ]);
+    query<HTMLButtonElement>('schbar-page-header .actions > button')?.click();
+    expect(dialogsMock.checkOutUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('should offer neither while the session is not known', async () => {
+    await create();
+
+    expect(texts('schbar-page-header .actions > button[matButton]')).toEqual(['edit shared.actions.edit']);
   });
 
   it('should not offer to delete a user with an open session', async () => {

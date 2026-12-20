@@ -11,7 +11,7 @@ export interface UserSessionBannerViewModel {
   // first entry of the session
   startTime: Date;
   inWorkshop: boolean;
-  // last exit at the gate – null while in the workshop
+  // last check-out – null while in the workshop
   checkedOutAt: Date | null;
   canClose: boolean;
 }

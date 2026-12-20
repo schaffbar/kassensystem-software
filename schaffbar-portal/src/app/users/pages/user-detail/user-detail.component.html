@@ -35,6 +35,19 @@
       {{ 'users.pages.userDetails.registeredOn' | translate: { date: user.createdAt | date: 'mediumDate' } }}
     </span>
 
+    <!-- when the gate at the entrance or exit or the tag fails (WU-8) -->
+    @if (detailsStore.canCheckIn()) {
+      <button matButton="outlined" type="button" (click)="checkInUser()">
+        <mat-icon>login</mat-icon>
+        {{ 'users.actions.checkIn' | translate }}
+      </button>
+    }
+    @if (detailsStore.canCheckOut()) {
+      <button matButton="outlined" type="button" (click)="checkOutUser()">
+        <mat-icon>logout</mat-icon>
+        {{ 'users.actions.checkOut' | translate }}
+      </button>
+    }
     <button matButton="outlined" type="button" (click)="editUser()">
       <mat-icon>edit</mat-icon>
       {{ 'shared.actions.edit' | translate }}

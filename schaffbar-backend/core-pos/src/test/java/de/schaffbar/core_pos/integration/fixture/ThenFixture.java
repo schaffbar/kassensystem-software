@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.integration.fixture;
 
+import static java.util.Objects.nonNull;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import de.schaffbar.core_pos.domain.rfid_reader.RfidReaderType;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.IpAddress;
@@ -291,6 +293,20 @@ public final class ThenFixture {
                 .extractingPath("$.workshopUsages[?(@.exitTime == null)]") //
                 .asArray() //
                 .isEmpty();
+    }
+
+    // where the last visit of the open session was checked in and out (WU-10); exitSource null: the visit still runs
+    public void expectLastVisitFrom(CustomerId customerId, WorkshopUsageSource entrySource, WorkshopUsageSource exitSource) {
+        MvcTestResult result = this.api.getOpenWorkshopSession(customerId);
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[-1].entrySource").isEqualTo(entrySource.name());
+        if (nonNull(exitSource)) {
+            assertThat(result).bodyJson().extractingPath("$.workshopUsages[-1].exitSource").isEqualTo(exitSource.name());
+        }
+        else {
+            assertThat(result).bodyJson().extractingPath("$.workshopUsages[-1].exitSource").isNull();
+        }
     }
 
     // ------------------------------------------------------------------------

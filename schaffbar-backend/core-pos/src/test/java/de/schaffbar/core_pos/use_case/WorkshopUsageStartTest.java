@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.use_case;
 
+import static de.schaffbar.core_pos.builder.CommandBuilder.startWorkshopUsageCommand;
 import static de.schaffbar.core_pos.builder.ViewBuilder.customerView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.openWorkshopSessionView;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -15,6 +16,8 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -23,7 +26,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import de.schaffbar.core_pos.domain.customer.CustomerService;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionService;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionViews.WorkshopSessionView;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
 import de.schaffbar.core_pos.shared.id.CustomerId;
@@ -44,29 +49,40 @@ class WorkshopUsageStartTest {
     @InjectMocks
     private WorkshopUsageStart workshopUsageStart;
 
-    @Test
-    void withoutOpenSession_startsASessionAndTheUsageInIt() {
+    // WU-4, WU-10 – the usage gets the source the caller passes
+    @ParameterizedTest
+    @EnumSource(WorkshopUsageSource.class)
+    void withoutOpenSession_startsASessionAndTheUsageInIt(WorkshopUsageSource entrySource) {
         // given
         CustomerId customerId = givenCustomerWithoutOpenSession();
         WorkshopSessionId started = givenSessionStartsFor(customerId);
 
         // when
-        this.workshopUsageStart.process(customerId);
+        this.workshopUsageStart.process(customerId, entrySource);
 
         // then
-        expectSessionStartedBeforeTheUsage(customerId, started);
+        expectSessionStartedBeforeTheUsage(startWorkshopUsageCommand() //
+                .customerId(customerId) //
+                .workshopSessionId(started) //
+                .entrySource(entrySource) //
+                .build());
     }
 
-    @Test
-    void withOpenSession_startsTheUsageInIt() {
+    @ParameterizedTest
+    @EnumSource(WorkshopUsageSource.class)
+    void withOpenSession_startsTheUsageInIt(WorkshopUsageSource entrySource) {
         // given
         WorkshopSessionView open = givenCustomerWithOpenSession();
 
         // when
-        this.workshopUsageStart.process(open.customerId());
+        this.workshopUsageStart.process(open.customerId(), entrySource);
 
         // then
-        expectStartedInTheOpenSession(open);
+        expectStartedInTheOpenSession(startWorkshopUsageCommand() //
+                .customerId(open.customerId()) //
+                .workshopSessionId(open.id()) //
+                .entrySource(entrySource) //
+                .build());
     }
 
     @Test
@@ -75,7 +91,7 @@ class WorkshopUsageStartTest {
         CustomerId unknown = givenUnknownCustomer();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.workshopUsageStart.process(unknown));
+        Throwable thrown = catchThrowable(() -> this.workshopUsageStart.process(unknown, WorkshopUsageSource.PORTAL));
 
         // then
         assertThat(thrown) //
@@ -125,14 +141,14 @@ class WorkshopUsageStartTest {
     // ------------------------------------------------------------------------
     // then
 
-    private void expectSessionStartedBeforeTheUsage(CustomerId customerId, WorkshopSessionId started) {
+    private void expectSessionStartedBeforeTheUsage(StartWorkshopUsageCommand expected) {
         InOrder order = inOrder(this.workshopSessionService, this.workshopUsageService);
-        order.verify(this.workshopSessionService).startWorkshopSession(customerId);
-        order.verify(this.workshopUsageService).startWorkshopUsage(customerId, started);
+        order.verify(this.workshopSessionService).startWorkshopSession(expected.customerId());
+        order.verify(this.workshopUsageService).startWorkshopUsage(expected);
     }
 
-    private void expectStartedInTheOpenSession(WorkshopSessionView open) {
-        verify(this.workshopUsageService).startWorkshopUsage(open.customerId(), open.id());
+    private void expectStartedInTheOpenSession(StartWorkshopUsageCommand expected) {
+        verify(this.workshopUsageService).startWorkshopUsage(expected);
         verify(this.workshopSessionService, never()).startWorkshopSession(any());
     }
 

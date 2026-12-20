@@ -1,11 +1,14 @@
 import * as z from 'zod';
 
 import { WorkshopSessionStatus } from '../../models/workshop-session-status';
+import { WorkshopUsageSource } from '../../models/workshop-usage-source';
 
 export const workshopUsageSchema = z.object({
   id: z.string(),
   entryTime: z.iso.datetime(),
   exitTime: z.iso.datetime().nullable(),
+  entrySource: z.enum(WorkshopUsageSource),
+  exitSource: z.enum(WorkshopUsageSource).nullable(),
   durationInMinutes: z.number().nullable(),
   unitsUsed: z.number().nullable(),
 });

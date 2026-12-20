@@ -244,8 +244,9 @@ export const RfidReaderDetailStore = signalStore(
   `providedIn: 'root'` when other pages read it (`ToolsStore` for `usedBy` on the tool page).
 - **Every backend change is a `mutation<Command>`** (`src/app/shared/state/mutation.ts`): double-click protection, its
   own `isPending`, `onSuccess` reloads exactly the affected resource (or navigates after a delete). Errors are shown
-  by the error interceptor; the callbacks must not throw. Named like the command without `Command`
-  (`UnassignRfidTagCommand` → `unassignRfidTag`).
+  by the error interceptor – except for a request that turns its snackbar off, whose `onError` records the outcome
+  for the open dialog (skill `portal-api`, "Errors from the backend"); the callbacks must not throw. Named like the
+  command without `Command` (`UnassignRfidTagCommand` → `unassignRfidTag`).
 - **A mutation declares its success message** with `successMessage: (command) => ({ key, params })`;
   `mutation()` shows it after `onSuccess` in a snackbar of 4 s without a button (`SUCCESS_SNACKBAR_DURATION_MS`) –
   once per command, never on error – so the same action says the same from every page that calls it. Only a

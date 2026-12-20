@@ -61,9 +61,10 @@ class ReadFacadeArchitectureTest {
     @ArchTest
     static final ArchRule controllersUseTheReadFacadeNamedAfterThem = classes() //
             .that().areAnnotatedWith(RestController.class) //
-            .should(classCondition("use exactly one read facade, named after the controller (XController → XReadFacade)", //
-                    controller -> readFacadesUsedBy(controller).equals(Set.of(readFacadeNameOf(controller))))) //
-            .because("one read facade per controller, named after it (CLAUDE.md, \"Read facades\")");
+            .should(classCondition("use at most one read facade, named after the controller (XController → XReadFacade)", //
+                    controller -> Set.of(Set.of(), Set.of(readFacadeNameOf(controller))).contains(readFacadesUsedBy(controller)))) //
+            .because("one read facade per controller, named after it – a controller that only changes has nothing to read and none " //
+                    + "(skill backend-use-case, \"Read facade\")");
 
     @ArchTest
     static final ArchRule readFacadesServeOnlyTheirController = classes() //

@@ -289,6 +289,18 @@ public final class SchaffbarApi {
     }
 
     // ------------------------------------------------------------------------
+    // workshop usages
+
+    // staff check the person in or out in the portal
+    public MvcTestResult checkIn(CustomerId customerId) {
+        return this.mvc.put().uri("/api/v1/workshop-usages/{customerId}/check-in", customerId.getValue()).exchange();
+    }
+
+    public MvcTestResult checkOut(CustomerId customerId) {
+        return this.mvc.put().uri("/api/v1/workshop-usages/{customerId}/check-out", customerId.getValue()).exchange();
+    }
+
+    // ------------------------------------------------------------------------
     // devices
 
     public MvcTestResult initDevice(MacAddress macAddress) {

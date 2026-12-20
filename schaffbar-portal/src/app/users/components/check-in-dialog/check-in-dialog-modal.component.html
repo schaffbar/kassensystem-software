@@ -1,0 +1,63 @@
+@let currentViewModel = viewModel();
+@let currentState = state();
+
+<h2 mat-dialog-title>{{ 'users.dialogs.checkIn.title' | translate: { name: currentViewModel.userName } }}</h2>
+
+<mat-dialog-content>
+  <p class="message">{{ 'users.dialogs.checkIn.message' | translate }}</p>
+
+  <div class="time-box">
+    <span class="time-icon" aria-hidden="true"><mat-icon>login</mat-icon></span>
+    <span class="time-text">
+      <span class="time">{{ 'users.dialogs.checkIn.checkedInAt' | translate: { time: now() | timeWithDay } }}</span>
+      <span class="session">
+        @if (currentViewModel.openSessionStart; as openSessionStart) {
+          {{ 'users.dialogs.checkIn.joinsSession' | translate: { time: openSessionStart | timeWithDay } }}
+        } @else {
+          {{ 'users.dialogs.checkIn.newSession' | translate }}
+        }
+      </span>
+    </span>
+  </div>
+
+  @if (currentState === 'alreadyIn') {
+    <div class="notice already-in" role="alert">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span class="notice-text">
+        <span class="notice-title">
+          {{ 'users.dialogs.checkIn.alreadyIn.title' | translate: { name: currentViewModel.userName } }}
+        </span>
+        <span>{{ 'users.dialogs.checkIn.alreadyIn.message' | translate }}</span>
+      </span>
+    </div>
+  } @else if (currentState === 'failed') {
+    <div class="notice failed" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span class="notice-text">
+        <span class="notice-title">{{ 'users.dialogs.checkIn.failed.title' | translate }}</span>
+        <span>{{ 'users.dialogs.checkIn.failed.message' | translate }}</span>
+      </span>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  <button #cancelButton matButton="outlined" type="button" (click)="cancelled.emit()">
+    {{ (currentState === 'alreadyIn' ? 'shared.actions.close' : 'shared.actions.cancel') | translate }}
+  </button>
+  @if (currentState !== 'alreadyIn') {
+    <button
+      #confirmButton
+      matButton="filled"
+      type="button"
+      cdkFocusInitial
+      [disabled]="isSaving()"
+      [attr.aria-busy]="isSaving()"
+      (click)="confirmed.emit()">
+      @if (isSaving()) {
+        <mat-spinner class="button-spinner" diameter="16" />
+      }
+      {{ confirmLabel() | translate }}
+    </button>
+  }
+</mat-dialog-actions>

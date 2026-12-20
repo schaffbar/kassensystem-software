@@ -1,0 +1,112 @@
+@use '@angular/material' as mat;
+
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.message {
+  margin: 0;
+  color: var(--text-2);
+}
+
+// the time of the check-in and what it does to the session
+.time-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.time-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.time-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.time {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.session {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+
+  mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    font-size: 20px;
+  }
+}
+
+.notice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-2);
+}
+
+.notice-title {
+  font-weight: 700;
+}
+
+.already-in {
+  background: var(--info-soft);
+  color: var(--info);
+
+  .notice-title {
+    color: var(--info);
+  }
+}
+
+.failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+
+  .notice-title {
+    color: var(--danger);
+  }
+}
+
+// small, in the color of the button text
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: currentColor,
+    )
+  );
+}

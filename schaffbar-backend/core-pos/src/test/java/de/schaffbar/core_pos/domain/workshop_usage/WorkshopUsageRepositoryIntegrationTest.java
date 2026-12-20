@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.domain.workshop_usage;
 
+import static de.schaffbar.core_pos.builder.CommandBuilder.startWorkshopUsageCommand;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
@@ -27,15 +28,15 @@ class WorkshopUsageRepositoryIntegrationTest {
         WorkshopUsage running = givenRunningWorkshopUsage(customerId, workshopSessionId);
 
         // when
-        Throwable thrown = catchThrowable(() -> this.workshopUsageRepository.saveAndFlush(WorkshopUsage.of(customerId, workshopSessionId)));
+        Throwable thrown = catchThrowable(() -> this.workshopUsageRepository.saveAndFlush(runningWorkshopUsage(customerId, workshopSessionId)));
 
         // then
         assertThat(thrown).isInstanceOf(DataIntegrityViolationException.class);
 
         // when – after checking out
-        running.stop();
+        running.stop(WorkshopUsageSource.GATE);
         this.workshopUsageRepository.saveAndFlush(running);
-        WorkshopUsage next = this.workshopUsageRepository.saveAndFlush(WorkshopUsage.of(customerId, workshopSessionId));
+        WorkshopUsage next = this.workshopUsageRepository.saveAndFlush(runningWorkshopUsage(customerId, workshopSessionId));
 
         // then
         assertThat(this.workshopUsageRepository.findById(next.getId().getValue())).isPresent();
@@ -45,7 +46,14 @@ class WorkshopUsageRepositoryIntegrationTest {
     // given
 
     private WorkshopUsage givenRunningWorkshopUsage(CustomerId customerId, WorkshopSessionId workshopSessionId) {
-        return this.workshopUsageRepository.saveAndFlush(WorkshopUsage.of(customerId, workshopSessionId));
+        return this.workshopUsageRepository.saveAndFlush(runningWorkshopUsage(customerId, workshopSessionId));
+    }
+
+    // ------------------------------------------------------------------------
+    // helper
+
+    private WorkshopUsage runningWorkshopUsage(CustomerId customerId, WorkshopSessionId workshopSessionId) {
+        return WorkshopUsage.of(startWorkshopUsageCommand().customerId(customerId).workshopSessionId(workshopSessionId).build());
     }
 
 }

@@ -43,7 +43,7 @@ The UI speaks German, the code English – and not always word for word.
 | Benutzer, Person | `Customer` (backend), `User` (portal) | the same person; the portal calls it `user`, the API `customers` |
 | Werkstatt | workshop | |
 | Sitzung, offene Sitzung | `WorkshopSession` (`OPEN` → `PAID`) | starts with the first check-in, ends when it is billed ("Sitzung beenden & abrechnen") |
-| Werkstattbesuch, eingecheckt / ausgecheckt | `WorkshopUsage` (`entryTime`, `exitTime`) | one stay from the gate at the entrance to the gate at the exit; a session can have several |
+| Werkstattbesuch, eingecheckt / ausgecheckt | `WorkshopUsage` (`entryTime`, `exitTime`) | one stay from check-in to check-out – at the gates or by staff in the portal (`entrySource` / `exitSource`); a session can have several |
 | Werkzeug | `Tool` | belongs to an area (Bereich): `WOOD`, `METAL`, `CREATIVE`, `FABLAB` |
 | Werkzeugnutzung, läuft | `ToolUsage` | switched on and off at the tool's switch box |
 | Einheiten | units | what is billed (`BillableDuration`): one unit per started hour for the stay (WU-7), per started 6 minutes for each tool (TU-13) – each visit and each tool usage rounded on its own |

@@ -212,7 +212,9 @@
     "title": "Users",
     "actions": {
       "addUser": "Add User",
-      "closeSession": "Close & bill session"
+      "closeSession": "Close & bill session",
+      "checkIn": "Check in …",
+      "checkOut": "Check out …"
     },
     "menu": {
       "profile": "Open profile",
@@ -317,6 +319,56 @@
           "message": "now belongs to {{name}} ({{type}}).",
           "close": "Done"
         }
+      },
+      "checkIn": {
+        "title": "Check in {{name}} now?",
+        "message": "For when it does not work at the entrance gate – the gate is out of order or the tag is missing. The time in the workshop runs from now and is billed.",
+        "checkedInAt": "Checked in at {{time}}",
+        "newSession": "Starts a new session",
+        "joinsSession": "Joins the open session (since {{time}})",
+        "alreadyIn": {
+          "title": "{{name}} is already checked in",
+          "message": "Probably just now at the gate. Nothing was changed."
+        },
+        "failed": {
+          "title": "Checking in did not work",
+          "message": "Try again in a moment – if that does not help, check the connection to the server."
+        },
+        "confirm": "Check in",
+        "saving": "Checking in …",
+        "retry": "Try again"
+      },
+      "checkOut": {
+        "title": "Check out {{name}} now?",
+        "message": "For when it does not work at the exit gate – the gate is out of order or the tag is missing. The workshop visit ends now and is billed.",
+        "checkedOutAt": "Checked out at {{time}}",
+        "inWorkshopSince": "In the workshop since {{time}} · {{duration}}",
+        "durationHours": "{{hours}} h {{minutes}} min",
+        "durationMinutes": "{{minutes}} min",
+        "durationDays": {
+          "one": "{{days}} day {{hours}} h",
+          "other": "{{days}} days {{hours}} h"
+        },
+        "runningTools": {
+          "title": {
+            "one": "This usage ends when checking out",
+            "other": "These usages end when checking out"
+          },
+          "since": "since {{time}}",
+          "hint": "Let the person know first, so the machine does not stop in the middle of the work."
+        },
+        "afterwards": "Afterwards the session can be finished with “Close & bill session”.",
+        "alreadyOut": {
+          "title": "{{name}} is already checked out",
+          "message": "Probably just now at the gate. Nothing was changed."
+        },
+        "failed": {
+          "title": "Checking out did not work",
+          "message": "Try again in a moment – if that does not help, check the connection to the server."
+        },
+        "confirm": "Check out",
+        "saving": "Checking out …",
+        "retry": "Try again"
       }
     },
     "tables": {
@@ -358,7 +410,7 @@
           "label": "Current session",
           "inWorkshopSince": "In the workshop since {{time}}",
           "checkedOut": "Checked out at {{time}} – ready to bill",
-          "closeAfterCheckout": "Billing is possible after checking out at the exit.",
+          "closeAfterCheckout": "Billing is possible after checking out.",
           "closeAfterToolStopped": "Billing is possible once no tool is running."
         },
         "contact": {
@@ -477,7 +529,9 @@
       "updateUser": "{{name}} saved",
       "deleteUser": "{{name}} deleted",
       "unassignRfidTag": "Assignment cleared",
-      "closeWorkshopSession": "Session closed & billed"
+      "closeWorkshopSession": "Session closed & billed",
+      "checkInUser": "{{name}} checked in",
+      "checkOutUser": "{{name}} checked out"
     }
   },
   "tools": {

@@ -190,7 +190,8 @@ General:
 ### Errors from the backend
 
 `core/http/error.interceptor.ts` shows every failed request in a snackbar; nothing else in the portal handles HTTP
-errors. A success is confirmed by `mutation()` (`successMessage`, skill `portal-feature`, "Store").
+errors – with one exception below. A success is confirmed by `mutation()` (`successMessage`, skill `portal-feature`,
+"Store").
 
 - A rule the backend rejects comes as a problem detail (RFC 9457) with a stable `code`: `409` for a violated rule
   (`RFID_READER_HAS_TOOL_ASSIGNED`), `404` with `RESOURCE_NOT_FOUND`. The interceptor shows the translation
@@ -201,6 +202,13 @@ errors. A success is confirmed by `mutation()` (`successMessage`, skill `portal-
 - Without a code, or for a code without translation, the message depends on the request: `loadFailed` (GET),
   `saveFailed` (others), `serverUnreachable` (no response).
 - `detail` is English and meant for the log – never shown.
+- **The one way out of the snackbar:** a command whose dialog stays open and shows **every** outcome of its request
+  itself passes `withoutErrorSnackbar()` (`shared/api/error-snackbar.ts`, the `HttpContextToken`
+  `SHOW_ERROR_SNACKBAR`) as the options of `put` / `post`; the store reads the code with `problemCodeOf(error)`
+  (`shared/api/problem-code.ts`) in the mutation's `onError` and the dialog explains it – a hint for the codes it
+  expects, its error box for everything else. Only `checkInCustomer` / `checkOutCustomer` do it (dialogs
+  "Einchecken" / "Auschecken"); queries, also the dialog's own load, keep the snackbar. Why: one message instead of
+  two – the dialog is still open and says it better (decided 2026-12-20, issue #8).
 
 ### Queries → `httpResource` + `parseWith`
 

@@ -11,6 +11,7 @@ import de.schaffbar.core_pos.domain.customer.CustomerService;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageService;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionService;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.cqrs.Command;
 import de.schaffbar.core_pos.shared.exception.NoOpenWorkshopSessionException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
@@ -30,7 +31,7 @@ public class WorkshopUsageStop {
     private final @NonNull ToolUsageService toolUsageService;
 
     @Command
-    public void process(@NotNull @Valid CustomerId customerId) {
+    public void process(@NotNull @Valid CustomerId customerId, @NotNull WorkshopUsageSource exitSource) {
         this.customerService.getCustomer(customerId) //
                 .orElseThrow(() -> ResourceNotFoundException.customer(customerId));
 
@@ -38,7 +39,7 @@ public class WorkshopUsageStop {
 
         // the tools switch off when the person leaves (WU-5, TU-4); a rejected check-out undoes it, it is one transaction
         this.toolUsageService.stopToolUsages(customerId);
-        this.workshopUsageService.stopWorkshopUsage(customerId);
+        this.workshopUsageService.stopWorkshopUsage(customerId, exitSource);
     }
 
     // ------------------------------------------------------------------------

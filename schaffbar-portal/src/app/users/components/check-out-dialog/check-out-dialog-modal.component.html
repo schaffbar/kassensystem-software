@@ -1,0 +1,107 @@
+@let currentViewModel = viewModel();
+@let currentState = state();
+@let currentDuration = duration();
+
+<h2 mat-dialog-title>{{ 'users.dialogs.checkOut.title' | translate: { name: userName() } }}</h2>
+
+<mat-dialog-content>
+  <p class="message">{{ 'users.dialogs.checkOut.message' | translate }}</p>
+
+  @if (isLoading()) {
+    <div class="loading">
+      <mat-spinner diameter="40" />
+    </div>
+  } @else if (hasLoadError()) {
+    <p class="load-error">{{ 'shared.errors.loadFailed' | translate }}</p>
+  } @else {
+    @if (currentViewModel) {
+      <div class="time-box">
+        <span class="time-icon" aria-hidden="true"><mat-icon>logout</mat-icon></span>
+        <span class="time-text">
+          <span class="time">
+            {{ 'users.dialogs.checkOut.checkedOutAt' | translate: { time: now() | timeWithDay } }}
+          </span>
+          <span class="visit">
+            {{
+              'users.dialogs.checkOut.inWorkshopSince'
+                | translate
+                  : {
+                      time: currentViewModel.entryTime | timeWithDay,
+                      duration: currentDuration ? (currentDuration.key | translate: currentDuration) : '',
+                    }
+            }}
+          </span>
+        </span>
+      </div>
+
+      @if (currentViewModel.runningTools.length > 0 && currentState !== 'alreadyOut') {
+        <div class="running-tools">
+          <span class="running-tools-title">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            {{
+              (currentViewModel.runningTools.length === 1
+                ? 'users.dialogs.checkOut.runningTools.title.one'
+                : 'users.dialogs.checkOut.runningTools.title.other'
+              ) | translate
+            }}
+          </span>
+          <ul>
+            @for (tool of currentViewModel.runningTools; track tool.toolId) {
+              <li>
+                <span class="tool-name">{{ tool.name | orDash }}</span>
+                <span class="tool-since">
+                  ·
+                  {{ 'users.dialogs.checkOut.runningTools.since' | translate: { time: tool.startTime | timeWithDay } }}
+                </span>
+              </li>
+            }
+          </ul>
+          <span class="running-tools-hint">{{ 'users.dialogs.checkOut.runningTools.hint' | translate }}</span>
+        </div>
+      }
+    }
+
+    @if (currentState === 'alreadyOut') {
+      <div class="notice already-out" role="alert">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span class="notice-text">
+          <span class="notice-title">
+            {{ 'users.dialogs.checkOut.alreadyOut.title' | translate: { name: userName() } }}
+          </span>
+          <span>{{ 'users.dialogs.checkOut.alreadyOut.message' | translate }}</span>
+        </span>
+      </div>
+    } @else if (currentState === 'failed') {
+      <div class="notice failed" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span class="notice-text">
+          <span class="notice-title">{{ 'users.dialogs.checkOut.failed.title' | translate }}</span>
+          <span>{{ 'users.dialogs.checkOut.failed.message' | translate }}</span>
+        </span>
+      </div>
+    } @else {
+      <p class="afterwards">{{ 'users.dialogs.checkOut.afterwards' | translate }}</p>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  <button #cancelButton matButton="outlined" type="button" cdkFocusInitial (click)="cancelled.emit()">
+    {{ (currentState === 'alreadyOut' ? 'shared.actions.close' : 'shared.actions.cancel') | translate }}
+  </button>
+  @if (currentState !== 'alreadyOut') {
+    <button
+      #confirmButton
+      class="nav-button"
+      matButton="filled"
+      type="button"
+      [disabled]="!canConfirm()"
+      [attr.aria-busy]="isSaving()"
+      (click)="confirmed.emit()">
+      @if (isSaving()) {
+        <mat-spinner class="button-spinner" diameter="16" />
+      }
+      {{ confirmLabel() | translate }}
+    </button>
+  }
+</mat-dialog-actions>

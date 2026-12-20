@@ -17,7 +17,8 @@ job ───────── a change ──▶ use_case/<Aggregate><EntityCo
 
 - **A controller knows only use cases and its read facade** – every change goes through a use case, every query
   through the read facade, also when either only forwards to one service;
-  so every controller looks the same.
+  so every controller looks the same. A controller without queries has no read facade (`WorkshopUsageController`,
+  section "Read facade").
 - **A job knows only use cases** – it is an entry point like a controller, started by the clock instead of a request
   (section "Job").
 - **Both call services, never the other way round**, and a service never calls another service
@@ -247,6 +248,9 @@ public class RfidReaderReadFacade {
 - **One per controller, named after it and used only by it** – `CustomerController` → `CustomerReadFacade`,
   `DashboardController` → `DashboardReadFacade`, `DeviceController` → `DeviceReadFacade`. A new query of a controller
   is a method of its read facade, never a second facade.
+- **A controller that only changes has none** – `WorkshopUsageController` (check-in and check-out) has two use cases
+  and no query. Why: a controller that only changes has nothing to read, and the purpose of the rule – one facade per
+  controller, never shared – stays (decided 2026-12-20, issue #8); its first query brings the facade named after it.
 - `@Service` `@Validated` `@RequiredArgsConstructor`, `public class`; dependencies are `private final @NonNull`
   services – any number, never a use case or a repository.
 - **Every public method is `@Query`** – a read-only transaction. It never calls a `@Command`, an entity command, a
@@ -310,7 +314,7 @@ ArchUnit in `core-pos/src/test/java/de/schaffbar/core_pos/architecture/`, part o
 | use cases are public `@Service` + `@Validated`, have only `process`, which is `@Command` | `UseCaseArchitectureTest` |
 | a use case uses no read facade and no `OutboxEventStore` | `UseCaseArchitectureTest.useCasesChangeThroughServices` |
 | read facades: only `*ReadFacade` and `*Views` in `read_facade/`, public `@Service` + `@Validated`, every public method `@Query`, no `@Command` called, no use case used | `ReadFacadeArchitectureTest` |
-| one read facade per controller, named after it, used only by it | `ReadFacadeArchitectureTest` (`controllersUseTheReadFacadeNamedAfterThem`, `readFacadesServeOnlyTheirController`) |
+| at most one read facade per controller, named after it, used only by it | `ReadFacadeArchitectureTest` (`controllersUseTheReadFacadeNamedAfterThem`, `readFacadesServeOnlyTheirController`) |
 | a controller depends on no bean but use cases and read facades | `DependencyArchitectureTest.controllersKnowOnlyUseCasesAndReadFacades` |
 | a job (`job/`) depends on no bean but use cases | `DependencyArchitectureTest.jobsKnowOnlyUseCases` |
 | the domain uses no use case and no read facade | `DependencyArchitectureTest.domainDoesNotUseUseCases` |

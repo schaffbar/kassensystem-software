@@ -18,6 +18,7 @@ import de.schaffbar.core_pos.domain.customer.CustomerViews.CustomerView;
 import de.schaffbar.core_pos.domain.rfid_reader.RfidReaderType;
 import de.schaffbar.core_pos.domain.rfid_reader.RfidReaderViews.RfidReaderView;
 import de.schaffbar.core_pos.domain.tool.ToolViews.ToolView;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.read_facade.DeviceReadFacade;
 import de.schaffbar.core_pos.read_facade.DeviceViews.WorkshopStayView;
 import de.schaffbar.core_pos.shared.exception.BusinessRuleViolationException;
@@ -207,15 +208,17 @@ public class DeviceController {
         return CounterResponse.assignerOk(customer.getFullName(), rfidTagId);
     }
 
+    // WU-8, WU-10 – a check-in at the gate
     private DeviceCardResponse checkIn(CustomerView customer) {
-        this.workshopUsageStart.process(customer.id());
+        this.workshopUsageStart.process(customer.id(), WorkshopUsageSource.GATE);
 
         WorkshopStayView stay = this.deviceReadFacade.getWorkshopStay(customer.id());
         return DeviceCardResponse.enterOk(customer.getFullName(), stay.finishedUnits(), stay.entryTime());
     }
 
+    // WU-8, WU-10 – a check-out at the gate
     private DeviceCardResponse checkOut(CustomerView customer) {
-        this.workshopUsageStop.process(customer.id());
+        this.workshopUsageStop.process(customer.id(), WorkshopUsageSource.GATE);
 
         WorkshopStayView stay = this.deviceReadFacade.getWorkshopStay(customer.id());
         return DeviceCardResponse.leaveOk(customer.getFullName(), stay.finishedUnits(), stay.entryTime(), stay.exitTime());

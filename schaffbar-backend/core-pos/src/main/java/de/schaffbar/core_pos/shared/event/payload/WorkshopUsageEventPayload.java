@@ -5,6 +5,7 @@ import java.time.Instant;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.event.EventPayload;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
@@ -16,7 +17,8 @@ public interface WorkshopUsageEventPayload extends EventPayload {
             @Valid @NotNull WorkshopUsageId id, //
             @Valid @NotNull CustomerId customerId, //
             @Valid @NotNull WorkshopSessionId workshopSessionId, //
-            @NotNull Instant entryTime //
+            @NotNull Instant entryTime, //
+            @NotNull WorkshopUsageSource entrySource //
     ) implements WorkshopUsageEventPayload {}
 
     record WorkshopUsageLeftPayload( //
@@ -24,7 +26,9 @@ public interface WorkshopUsageEventPayload extends EventPayload {
             @Valid @NotNull CustomerId customerId, //
             @Valid @NotNull WorkshopSessionId workshopSessionId, //
             @NotNull Instant entryTime, //
-            @NotNull Instant exitTime //
+            @NotNull Instant exitTime, //
+            @NotNull WorkshopUsageSource entrySource, //
+            @NotNull WorkshopUsageSource exitSource //
     ) implements WorkshopUsageEventPayload {}
 
 }

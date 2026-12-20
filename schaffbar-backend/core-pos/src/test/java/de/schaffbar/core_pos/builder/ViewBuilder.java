@@ -36,6 +36,7 @@ import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView.ToolUsageViewBuilder;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionStatus;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionViews.WorkshopSessionView;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView.WorkshopUsageViewBuilder;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
@@ -197,7 +198,8 @@ public class ViewBuilder {
                 .id(WorkshopUsageId.random()) //
                 .customerId(CustomerId.random()) //
                 .workshopSessionId(WorkshopSessionId.random()) //
-                .entryTime(Instant.now().minusSeconds(3600));
+                .entryTime(Instant.now().minusSeconds(3600)) //
+                .entrySource(WorkshopUsageSource.PORTAL);
     }
 
     // ended before runningWorkshopUsageView() starts – a session with both shows the running one as the last visit
@@ -211,6 +213,8 @@ public class ViewBuilder {
                 .workshopSessionId(WorkshopSessionId.random()) //
                 .entryTime(entryTime) //
                 .exitTime(exitTime) //
+                .entrySource(WorkshopUsageSource.GATE) //
+                .exitSource(WorkshopUsageSource.PORTAL) //
                 .billableDuration(BillableDuration.between(entryTime, exitTime, BillingUnit.HOUR));
     }
 

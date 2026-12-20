@@ -10,7 +10,9 @@ import org.springframework.validation.annotation.Validated;
 import de.schaffbar.core_pos.domain.customer.CustomerService;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionService;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionViews.WorkshopSessionView;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.cqrs.Command;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.id.CustomerId;
@@ -28,7 +30,7 @@ public class WorkshopUsageStart {
     private final @NonNull WorkshopUsageService workshopUsageService;
 
     @Command
-    public void process(@NotNull @Valid CustomerId customerId) {
+    public void process(@NotNull @Valid CustomerId customerId, @NotNull WorkshopUsageSource entrySource) {
         this.customerService.getCustomer(customerId) //
                 .orElseThrow(() -> ResourceNotFoundException.customer(customerId));
 
@@ -37,7 +39,7 @@ public class WorkshopUsageStart {
                 .map(WorkshopSessionView::id) //
                 .orElseGet(() -> this.workshopSessionService.startWorkshopSession(customerId));
 
-        this.workshopUsageService.startWorkshopUsage(customerId, workshopSessionId);
+        this.workshopUsageService.startWorkshopUsage(new StartWorkshopUsageCommand(customerId, workshopSessionId, entrySource));
     }
 
 }

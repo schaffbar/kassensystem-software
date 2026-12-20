@@ -158,6 +158,24 @@ button (global class `nav-button`, skill `portal-design`); `true` then means "go
 which state it opened.
 The round icon above the title is `schbar-dialog-icon` (skill `portal-design`).
 
+## A dialog that waits for its request
+
+Normally a dialog closes with `true` and the caller's store runs the command. A dialog that must show the outcome of
+its own request – "Einchecken" / "Auschecken" (`users/components/check-in-dialog/`, `check-out-dialog/`): the gate
+may have been faster, the request may fail and is retried – stays open instead:
+
+- The store keeps the result in its state (`checkInResult: 'checkedIn' | 'alreadyIn' | 'failed' | null`, set in the
+  mutation's `onSuccess` / `onError`, cleared by the caller before it opens the dialog); the caller maps it with the
+  mutation's `isPending` to the modal's state (`'saving'` while pending) in a `computed` and passes that signal and a
+  callback that runs the command – `open(viewModel, state, checkInConfirmed)`.
+- The modal gets the state as an input and emits `confirmed` on every click (again after a failure); it never closes.
+- The part that holds `dialogRef` closes on success: the container with an `effect` on its `state` input, a service
+  without container with an `effect` it destroys in `afterClosed()` (`{ injector, manualCleanup: true }`).
+- Its request turns the snackbar of the error interceptor off (skill `portal-api`, "Errors from the backend").
+
+Why: `mutation()` reports no outcome per call, and an outcome in the store is what the open dialog can follow – like
+the RFID tag dialog follows the assignment (decided 2026-12-20, issue #8).
+
 ## Confirmations
 
 A yes/no question before an action uses one of the two confirmation dialogs – no new dialog per action; only the

@@ -1,0 +1,8 @@
+<schbar-check-out-dialog-modal
+  [userName]="userName()"
+  [isLoading]="isLoading()"
+  [hasLoadError]="hasLoadError()"
+  [viewModel]="viewModel()"
+  [state]="modalState()"
+  (confirmed)="confirmCheckOut()"
+  (cancelled)="closeCancelled()" />

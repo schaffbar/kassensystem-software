@@ -82,7 +82,9 @@ public class RfidReaderController {
   `ApiExceptionHandler` **and** of `ApiResponseValidationAdvice` – both lists stay equal –, else its errors become
   Spring's default answers and its responses go out unchecked.
 - `@Validated` `@RestController` `@RequiredArgsConstructor` `@RequestMapping(path = …)`, `public class`; the
-  dependencies are `private final @NonNull` fields – **its read facade and its use cases, no other bean**.
+  dependencies are `private final @NonNull` fields – **its read facade and its use cases, no other bean**. A
+  controller without queries has no read facade (`WorkshopUsageController`; skill `backend-use-case`, "Read
+  facade").
 - Sections `// query` and `// command`; a section only exists when it has content.
 - Every handler returns `ResponseEntity<…>` and names its media type: `produces = MediaType.APPLICATION_JSON_VALUE`
   on a query, `consumes = …` on a command with a body.
@@ -114,6 +116,11 @@ public class RfidReaderController {
 
 - An aggregate addressed by two references instead of an id has both in the path:
   `PUT /tool-certifications/customers/{customerId}/tools/{toolId}/pause`.
+- **The one exception: check-in and check-out** – `PUT /workshop-usages/{customerId}/check-in` and
+  `PUT /workshop-usages/{customerId}/check-out`, no body, `204`, instead of "create one: `POST /`" and the entity
+  command (`stop()`) as the verb. Why: check-in and check-out are the pair of actions the counter and the gates do for
+  a person – named as in the UI, the person in the path like `PUT /workshop-sessions/{customerId}/close`, although
+  check-in creates the visit (decided 2026-12-20, issue #8).
 - **Query parameters in camelCase** (`?customerId=`, `?rfidTagId=`), path segments in kebab case.
 
 ### Parameters
@@ -312,7 +319,7 @@ ArchUnit in `core-pos/src/test/java/de/schaffbar/core_pos/architecture/`, part o
 | Rule | Test |
 | --- | --- |
 | controllers live in `domain.<aggregate>.web` or `web.<object>` | `DependencyArchitectureTest.controllersLiveInAWebPackage` |
-| a controller depends on no bean but use cases and read facades; one read facade, named after it | `DependencyArchitectureTest.controllersKnowOnlyUseCasesAndReadFacades`, `ReadFacadeArchitectureTest` |
+| a controller depends on no bean but use cases and read facades; at most one read facade, named after it | `DependencyArchitectureTest.controllersKnowOnlyUseCasesAndReadFacades`, `ReadFacadeArchitectureTest` |
 | controllers are public and `@Validated`, fields `private final`, no `UUID` / `String` parameters, every object parameter `@NotNull` (except an optional filter) | `BeanArchitectureTest` |
 | `@PathVariable` / `@RequestParam` are never `UUID` or `String` | `BeanArchitectureTest.pathVariablesAndRequestParamsAreValueObjects` |
 | responses carry values as `String`, no value object | `ValueObjectArchitectureTest.responsesCarryValuesAsStrings` |

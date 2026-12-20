@@ -37,6 +37,8 @@ public interface WorkshopUsageViews {
             @NotNull @Valid WorkshopSessionId workshopSessionId, //
             @NotNull @PastOrPresent Instant entryTime, //
             @PastOrPresent Instant exitTime, //
+            @NotNull WorkshopUsageSource entrySource, //
+            WorkshopUsageSource exitSource, // null while the usage is running
             BillableDuration billableDuration // null while the usage is running
     ) {}
 

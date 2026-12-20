@@ -212,7 +212,9 @@
     "title": "Benutzer",
     "actions": {
       "addUser": "Benutzer hinzufügen",
-      "closeSession": "Sitzung beenden & abrechnen"
+      "closeSession": "Sitzung beenden & abrechnen",
+      "checkIn": "Einchecken …",
+      "checkOut": "Auschecken …"
     },
     "menu": {
       "profile": "Profil öffnen",
@@ -317,6 +319,56 @@
           "message": "gehört jetzt {{name}} ({{type}}).",
           "close": "Fertig"
         }
+      },
+      "checkIn": {
+        "title": "{{name}} jetzt einchecken?",
+        "message": "Für den Fall, dass es am Tor am Eingang nicht geht – das Tor ist gestört oder der Tag fehlt. Die Zeit in der Werkstatt läuft ab jetzt und wird abgerechnet.",
+        "checkedInAt": "Eingecheckt um {{time}}",
+        "newSession": "Startet eine neue Sitzung",
+        "joinsSession": "Kommt zur offenen Sitzung dazu (seit {{time}})",
+        "alreadyIn": {
+          "title": "{{name}} ist schon eingecheckt",
+          "message": "Vermutlich gerade eben am Tor. Es wurde nichts geändert."
+        },
+        "failed": {
+          "title": "Einchecken hat nicht geklappt",
+          "message": "Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen."
+        },
+        "confirm": "Einchecken",
+        "saving": "Wird eingecheckt …",
+        "retry": "Erneut versuchen"
+      },
+      "checkOut": {
+        "title": "{{name}} jetzt auschecken?",
+        "message": "Für den Fall, dass es am Tor am Ausgang nicht geht – das Tor ist gestört oder der Tag fehlt. Der Werkstattbesuch endet jetzt und wird abgerechnet.",
+        "checkedOutAt": "Ausgecheckt um {{time}}",
+        "inWorkshopSince": "In der Werkstatt seit {{time}} · {{duration}}",
+        "durationHours": "{{hours}} h {{minutes}} min",
+        "durationMinutes": "{{minutes}} min",
+        "durationDays": {
+          "one": "{{days}} Tag {{hours}} h",
+          "other": "{{days}} Tage {{hours}} h"
+        },
+        "runningTools": {
+          "title": {
+            "one": "Diese Nutzung endet beim Auschecken",
+            "other": "Diese Nutzungen enden beim Auschecken"
+          },
+          "since": "seit {{time}}",
+          "hint": "Vorher Bescheid geben, damit die Maschine nicht mitten in der Arbeit stehen bleibt."
+        },
+        "afterwards": "Danach lässt sich die Sitzung mit „Sitzung beenden & abrechnen“ abschließen.",
+        "alreadyOut": {
+          "title": "{{name}} ist schon ausgecheckt",
+          "message": "Vermutlich gerade eben am Tor. Es wurde nichts geändert."
+        },
+        "failed": {
+          "title": "Auschecken hat nicht geklappt",
+          "message": "Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen."
+        },
+        "confirm": "Auschecken",
+        "saving": "Wird ausgecheckt …",
+        "retry": "Erneut versuchen"
       }
     },
     "tables": {
@@ -358,7 +410,7 @@
           "label": "Laufende Sitzung",
           "inWorkshopSince": "In der Werkstatt seit {{time}}",
           "checkedOut": "Ausgecheckt um {{time}} – bereit zum Abrechnen",
-          "closeAfterCheckout": "Abrechnen geht erst nach dem Auschecken am Ausgang.",
+          "closeAfterCheckout": "Abrechnen geht erst nach dem Auschecken.",
           "closeAfterToolStopped": "Abrechnen geht erst, wenn kein Werkzeug mehr läuft."
         },
         "contact": {
@@ -477,7 +529,9 @@
       "updateUser": "{{name}} gespeichert",
       "deleteUser": "{{name}} gelöscht",
       "unassignRfidTag": "Zuweisung aufgehoben",
-      "closeWorkshopSession": "Sitzung beendet & abgerechnet"
+      "closeWorkshopSession": "Sitzung beendet & abgerechnet",
+      "checkInUser": "{{name}} eingecheckt",
+      "checkOutUser": "{{name}} ausgecheckt"
     }
   },
   "tools": {

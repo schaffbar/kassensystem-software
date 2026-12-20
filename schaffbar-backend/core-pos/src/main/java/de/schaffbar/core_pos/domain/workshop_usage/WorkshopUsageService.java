@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
 import de.schaffbar.core_pos.shared.billing.BillingTotal;
@@ -91,24 +92,24 @@ public class WorkshopUsageService {
     // command
 
     @Command
-    public void startWorkshopUsage(@NotNull @Valid CustomerId customerId, @NotNull @Valid WorkshopSessionId workshopSessionId) {
-        ensureCustomerNotInWorkshop(customerId);
+    public void startWorkshopUsage(@NotNull @Valid StartWorkshopUsageCommand command) {
+        ensureCustomerNotInWorkshop(command.customerId());
 
-        WorkshopUsage workshopUsage = WorkshopUsage.of(customerId, workshopSessionId);
+        WorkshopUsage workshopUsage = WorkshopUsage.of(command);
         this.workshopUsageRepository.save(workshopUsage);
         List<SchaffbarEvent> events = List.of(WorkshopUsageEventFactory.workshopUsageEntered(workshopUsage));
 
         this.outboxEventStore.save(events);
 
-        log.info("Customer {} entered workshop and published events {}", customerId, events);
+        log.info("Customer {} entered workshop and published events {}", command.customerId(), events);
     }
 
     @Command
-    public void stopWorkshopUsage(@NotNull @Valid CustomerId customerId) {
+    public void stopWorkshopUsage(@NotNull @Valid CustomerId customerId, @NotNull WorkshopUsageSource exitSource) {
         WorkshopUsage workshopUsage = this.workshopUsageRepository.findByCustomerIdAndExitTimeIsNull(customerId) //
                 .orElseThrow(() -> new NoRunningWorkshopUsageFoundException(customerId));
 
-        List<SchaffbarEvent> events = workshopUsage.stop();
+        List<SchaffbarEvent> events = workshopUsage.stop(exitSource);
 
         this.outboxEventStore.save(events);
 

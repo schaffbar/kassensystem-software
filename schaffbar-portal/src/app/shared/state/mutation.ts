@@ -13,7 +13,7 @@ import { SUCCESS_SNACKBAR_DURATION_MS } from '../snack-bar/snack-bar-constants';
 interface MutationConfig<TCommand> {
   request: (command: TCommand) => Observable<unknown>;
   onSuccess: () => void;
-  // the snackbar is shown by the error interceptor anyway
+  // the snackbar is shown by the error interceptor – unless the request turns it off (`withoutErrorSnackbar()`)
   onError?: (error: unknown) => void;
   // read when the command arrives – after a rename or a delete the store no longer holds the old name
   successMessage?: (command: TCommand) => SuccessMessage;

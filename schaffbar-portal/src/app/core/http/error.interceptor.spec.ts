@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
+import { withoutErrorSnackbar } from '../../shared/api/error-snackbar';
 import { errorInterceptor } from './error.interceptor';
 
 describe('errorInterceptor', () => {
@@ -125,6 +126,27 @@ describe('errorInterceptor', () => {
 
       expect(snackBar.open).toHaveBeenCalledWith('shared.errors.saveFailed', 'shared.actions.close', expect.anything());
     });
+  });
+
+  it('should show no snackbar for a request that turns it off and still pass the error on', () => {
+    const errorHandler = vi.fn();
+    http.put('/api/workshop-usages/user-1/check-in', {}, withoutErrorSnackbar()).subscribe({ error: errorHandler });
+
+    httpMock
+      .expectOne('/api/workshop-usages/user-1/check-in')
+      .flush({ status: 409, code: 'CUSTOMER_ALREADY_IN_WORKSHOP' }, { status: 409, statusText: 'Conflict' });
+
+    expect(snackBar.open).not.toHaveBeenCalled();
+    expect(errorHandler).toHaveBeenCalledOnce();
+    expect(errorHandler.mock.calls[0][0]).toBeInstanceOf(HttpErrorResponse);
+  });
+
+  it('should show no snackbar for a request that turns it off when there is no response', () => {
+    http.put('/api/workshop-usages/user-1/check-out', {}, withoutErrorSnackbar()).subscribe({ error: () => undefined });
+
+    httpMock.expectOne('/api/workshop-usages/user-1/check-out').error(new ProgressEvent('error'), { status: 0 });
+
+    expect(snackBar.open).not.toHaveBeenCalled();
   });
 
   it('should show "server unreachable" when there is no response', () => {

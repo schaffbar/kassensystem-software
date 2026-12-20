@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
@@ -18,6 +20,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
 import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
@@ -50,18 +53,26 @@ class WorkshopUsage {
 
     private Instant exitTime;
 
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private WorkshopUsageSource entrySource;
+
+    @Enumerated(EnumType.STRING)
+    private WorkshopUsageSource exitSource;
+
     @Version
     private Instant updatedAt;
 
     // ------------------------------------------------------------------------
     // static constructor
 
-    public static WorkshopUsage of(CustomerId customerId, WorkshopSessionId workshopSessionId) {
+    public static WorkshopUsage of(StartWorkshopUsageCommand command) {
         WorkshopUsage workshopUsage = new WorkshopUsage();
         workshopUsage.setId(WorkshopUsageId.random().getValue());
-        workshopUsage.setCustomerId(customerId.getValue());
-        workshopUsage.setWorkshopSessionId(workshopSessionId.getValue());
+        workshopUsage.setCustomerId(command.customerId().getValue());
+        workshopUsage.setWorkshopSessionId(command.workshopSessionId().getValue());
         workshopUsage.setEntryTime(Instant.now());
+        workshopUsage.setEntrySource(command.entrySource());
 
         return workshopUsage;
     }
@@ -92,13 +103,14 @@ class WorkshopUsage {
     // ------------------------------------------------------------------------
     // command
 
-    public List<SchaffbarEvent> stop() {
+    public List<SchaffbarEvent> stop(WorkshopUsageSource exitSource) {
         // the service finds only a running visit (WU-2)
         if (nonNull(this.exitTime)) {
             throw new IllegalStateException("Workshop usage [id: " + this.id + "] has already been stopped");
         }
 
         this.setExitTime(Instant.now());
+        this.setExitSource(exitSource);
 
         return List.of(WorkshopUsageEventFactory.workshopUsageLeft(this));
     }

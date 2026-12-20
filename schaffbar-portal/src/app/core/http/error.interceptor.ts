@@ -6,6 +6,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, throwError } from 'rxjs';
 
+import { SHOW_ERROR_SNACKBAR } from '../../shared/api/error-snackbar';
+import { problemCodeOf } from '../../shared/api/problem-code';
 import { SNACKBAR_DURATION_MS } from '../../shared/snack-bar/snack-bar-constants';
 
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
@@ -15,7 +17,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(request).pipe(
     catchError((error: unknown) => {
-      if (error instanceof HttpErrorResponse) {
+      if (error instanceof HttpErrorResponse && request.context.get(SHOW_ERROR_SNACKBAR)) {
         const snackBar = injector.get(MatSnackBar);
         const translate = injector.get(TranslateService);
         snackBar.open(toMessage(error, request.method, translate), translate.instant('shared.actions.close'), {
@@ -39,9 +41,8 @@ function toMessage(error: HttpErrorResponse, method: string, translate: Translat
 }
 
 function toProblemKey(error: HttpErrorResponse): string | null {
-  const body: unknown = error.error;
-  const code = typeof body === 'object' && body !== null && 'code' in body ? body.code : null;
-  return typeof code === 'string' && /^[A-Z][A-Z_]*$/.test(code) ? `shared.errors.${code}` : null;
+  const code = problemCodeOf(error);
+  return code ? `shared.errors.${code}` : null;
 }
 
 function toMessageKey(error: HttpErrorResponse, method: string): string {

@@ -1,0 +1,176 @@
+@use '@angular/material' as mat;
+
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.message {
+  margin: 0;
+  color: var(--text-2);
+}
+
+// the time of the check-out and the visit it ends
+.time-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.time-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-2);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.time-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.time {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.visit {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.load-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+// the tool usages that end with the check-out (WU-5)
+.running-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--warn-soft);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0 0 0 28px;
+  }
+}
+
+.running-tools-title {
+  display: flex;
+  gap: 10px;
+  color: var(--warn);
+  font-weight: 700;
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    font-size: 18px;
+  }
+}
+
+.tool-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tool-since,
+.running-tools-hint {
+  color: var(--text-2);
+}
+
+.running-tools-hint {
+  padding-left: 28px;
+}
+
+.afterwards {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+
+  mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    font-size: 20px;
+  }
+}
+
+.notice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-2);
+}
+
+.notice-title {
+  font-weight: 700;
+}
+
+.already-out {
+  background: var(--info-soft);
+  color: var(--info);
+
+  .notice-title {
+    color: var(--info);
+  }
+}
+
+.failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+
+  .notice-title {
+    color: var(--danger);
+  }
+}
+
+// small, in the color of the button text
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: currentColor,
+    )
+  );
+}

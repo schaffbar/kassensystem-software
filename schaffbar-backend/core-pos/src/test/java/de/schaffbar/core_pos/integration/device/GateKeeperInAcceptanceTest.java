@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import de.schaffbar.core_pos.builder.RandomValues;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.integration.IntegrationTest;
 import de.schaffbar.core_pos.integration.fixture.Scenario;
 import de.schaffbar.core_pos.integration.fixture.SchaffbarFixture;
@@ -79,6 +80,7 @@ class GateKeeperInAcceptanceTest {
         this.fixture.then().expectEntryTimeShown(result);
         this.fixture.then().expectOpenWorkshopSession(customerId);
         this.fixture.then().expectInTheWorkshop(customerId);
+        this.fixture.then().expectLastVisitFrom(customerId, WorkshopUsageSource.GATE, null); // WU-10
     }
 
     // WU-4

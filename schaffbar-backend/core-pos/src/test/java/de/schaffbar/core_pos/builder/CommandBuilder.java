@@ -36,6 +36,9 @@ import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageC
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageCommand.StartToolUsageCommandBuilder;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionCommands.CloseWorkshopSessionCommand;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionCommands.CloseWorkshopSessionCommand.CloseWorkshopSessionCommandBuilder;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand.StartWorkshopUsageCommandBuilder;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.billing.BillingTotal;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
@@ -200,6 +203,16 @@ public class CommandBuilder {
                 .id(id) //
                 .workshopTotal(new BillingTotal(31, 1)) //
                 .toolTotal(new BillingTotal(7, 2));
+    }
+
+    // ------------------------------------------------------------------------
+    // workshop usage
+
+    public static StartWorkshopUsageCommandBuilder startWorkshopUsageCommand() {
+        return StartWorkshopUsageCommand.builder() //
+                .customerId(CustomerId.random()) //
+                .workshopSessionId(WorkshopSessionId.random()) //
+                .entrySource(WorkshopUsageSource.GATE);
     }
 
 }

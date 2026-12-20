@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.domain.workshop_usage;
 
+import static de.schaffbar.core_pos.builder.CommandBuilder.startWorkshopUsageCommand;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
@@ -8,50 +9,59 @@ import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
 import de.schaffbar.core_pos.shared.billing.BillingUnit;
 import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
 import de.schaffbar.core_pos.shared.event.payload.WorkshopUsageEventPayload.WorkshopUsageLeftPayload;
-import de.schaffbar.core_pos.shared.id.CustomerId;
-import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
 
 class WorkshopUsageTest {
 
     // ------------------------------------------------------------------------
     // of
 
-    @Test
-    void of_startsARunningUsage() {
+    // WU-10
+    @ParameterizedTest
+    @EnumSource(WorkshopUsageSource.class)
+    void of_startsARunningUsageWithItsEntrySource(WorkshopUsageSource entrySource) {
         // given
-        CustomerId customerId = CustomerId.random();
-        WorkshopSessionId workshopSessionId = WorkshopSessionId.random();
+        StartWorkshopUsageCommand command = startWorkshopUsageCommand() //
+                .entrySource(entrySource) //
+                .build();
 
         // when
-        WorkshopUsage usage = WorkshopUsage.of(customerId, workshopSessionId);
+        WorkshopUsage usage = WorkshopUsage.of(command);
 
         // then
         assertThat(usage.getId()).isNotNull();
-        assertThat(usage.getCustomerId()).isEqualTo(customerId);
-        assertThat(usage.getWorkshopSessionId()).isEqualTo(workshopSessionId);
+        assertThat(usage.getCustomerId()).isEqualTo(command.customerId());
+        assertThat(usage.getWorkshopSessionId()).isEqualTo(command.workshopSessionId());
         assertThat(usage.getEntryTime()).isNotNull();
+        assertThat(usage.getEntrySource()).isEqualTo(entrySource);
         assertThat(usage.getExitTime()).isNull();
+        assertThat(usage.getExitSource()).isNull();
     }
 
     // ------------------------------------------------------------------------
     // stop
 
-    @Test
-    void stop_endsTheUsageAndReturnsTheEvent() {
+    // WU-10
+    @ParameterizedTest
+    @EnumSource(WorkshopUsageSource.class)
+    void stop_endsTheUsageWithItsExitSourceAndReturnsTheEvent(WorkshopUsageSource exitSource) {
         // given
         WorkshopUsage usage = givenRunningUsage();
 
         // when
-        List<SchaffbarEvent> events = usage.stop();
+        List<SchaffbarEvent> events = usage.stop(exitSource);
 
         // then
         assertThat(usage.getExitTime()).isAfterOrEqualTo(usage.getEntryTime());
+        assertThat(usage.getExitSource()).isEqualTo(exitSource);
 
         WorkshopUsageLeftPayload payload = expectSingleEvent(events, EventType.WORKSHOP_USAGE_LEFT, usage) //
                 .deserializeAndValidatePayload(WorkshopUsageLeftPayload.class);
@@ -60,6 +70,8 @@ class WorkshopUsageTest {
         assertThat(payload.workshopSessionId()).isEqualTo(usage.getWorkshopSessionId());
         assertThat(payload.entryTime()).isEqualTo(usage.getEntryTime());
         assertThat(payload.exitTime()).isEqualTo(usage.getExitTime());
+        assertThat(payload.entrySource()).isEqualTo(usage.getEntrySource());
+        assertThat(payload.exitSource()).isEqualTo(exitSource);
     }
 
     @Test
@@ -67,13 +79,15 @@ class WorkshopUsageTest {
         // given
         WorkshopUsage usage = givenStoppedUsage();
         Instant exitTime = usage.getExitTime();
+        WorkshopUsageSource exitSource = usage.getExitSource();
 
         // when
-        Throwable thrown = catchThrowable(usage::stop);
+        Throwable thrown = catchThrowable(() -> usage.stop(WorkshopUsageSource.PORTAL));
 
         // then
         assertThat(thrown).isInstanceOf(IllegalStateException.class);
         assertThat(usage.getExitTime()).isEqualTo(exitTime);
+        assertThat(usage.getExitSource()).isEqualTo(exitSource);
     }
 
     // ------------------------------------------------------------------------
@@ -152,12 +166,12 @@ class WorkshopUsageTest {
     // given
 
     private WorkshopUsage givenRunningUsage() {
-        return WorkshopUsage.of(CustomerId.random(), WorkshopSessionId.random());
+        return WorkshopUsage.of(startWorkshopUsageCommand().build());
     }
 
     private WorkshopUsage givenStoppedUsage() {
         WorkshopUsage usage = givenRunningUsage();
-        usage.stop();
+        usage.stop(WorkshopUsageSource.GATE);
 
         return usage;
     }

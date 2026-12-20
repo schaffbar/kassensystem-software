@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockIn
 
 import { environment } from '../../../../environments/environment';
 import { customerFixture } from '../../../shared/api/customers/customer.api-fixtures';
+import { SHOW_ERROR_SNACKBAR } from '../../../shared/api/error-snackbar';
 import { RfidTagAssignmentApiModel } from '../../../shared/api/rfid-tag-assignments/rfid-tag-assignment.api-model';
 import { ToolCertificationApiModel } from '../../../shared/api/tool-certifications/tool-certification.api-model';
 import { toolFixture } from '../../../shared/api/tools/tool.api-fixtures';
@@ -359,6 +360,156 @@ describe('UserDetailStore', () => {
     await settle();
     expect(store.openSession()).toBeNull();
     expectSuccessMessage('users.messages.closeWorkshopSession');
+  });
+
+  describe('check-in and check-out in the portal', () => {
+    const runningVisit = workshopSessionFixture({
+      workshopUsages: [
+        workshopUsageFixture({ exitTime: null, exitSource: null, durationInMinutes: null, unitsUsed: null }),
+      ],
+    });
+
+    it('should offer the check-in without an open session and after checking out, the check-out while in', async () => {
+      await loadUser({ session: null });
+      expect(store.canCheckIn()).toBe(true);
+      expect(store.canCheckOut()).toBe(false);
+
+      store.reloadOpenSession();
+      trigger();
+      expectSession().flush(session);
+      await settle();
+      expect(store.canCheckIn()).toBe(true);
+      expect(store.canCheckOut()).toBe(false);
+
+      store.reloadOpenSession();
+      trigger();
+      expectSession().flush(runningVisit);
+      await settle();
+      expect(store.canCheckIn()).toBe(false);
+      expect(store.canCheckOut()).toBe(true);
+    });
+
+    it('should offer neither while the open session could not be loaded', async () => {
+      store.setUserId('user-1');
+      trigger();
+      expectUser().flush(user);
+      expectAssignment().flush([assignment]);
+      expectSession().flush('boom', { status: 500, statusText: 'Server Error' });
+      expectCertifications().flush(certifications);
+      expectTools().flush([toolFixture()]);
+      expectUsers().flush([user, instructor]);
+      await settle();
+
+      expect(store.canCheckIn()).toBe(false);
+      expect(store.canCheckOut()).toBe(false);
+    });
+
+    it('should check in without a snackbar on error, reload only the open session and confirm it', async () => {
+      await loadUser({ session: null });
+
+      store.checkInUser({ userId: 'user-1' });
+      trigger();
+      const checkIn = expectPut('/workshop-usages/user-1/check-in');
+      expect(checkIn.request.body).toEqual({});
+      expect(checkIn.request.context.get(SHOW_ERROR_SNACKBAR)).toBe(false);
+      expect(store.checkInUser.isPending()).toBe(true);
+      checkIn.flush(null);
+      trigger();
+
+      expectSession().flush(runningVisit);
+      await settle();
+      expect(store.checkInResult()).toBe('checkedIn');
+      expect(store.canCheckOut()).toBe(true);
+      expectSuccessMessage('users.messages.checkInUser', { name: 'Max Mustermann' });
+    });
+
+    it('should show "already in" and reload the open session when the gate was faster (WU-1)', async () => {
+      await loadUser({ session: null });
+
+      store.checkInUser({ userId: 'user-1' });
+      trigger();
+      expectPut('/workshop-usages/user-1/check-in').flush(
+        { status: 409, code: 'CUSTOMER_ALREADY_IN_WORKSHOP' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      trigger();
+
+      expectSession().flush(runningVisit);
+      await settle();
+      expect(store.checkInResult()).toBe('alreadyIn');
+      expect(store.canCheckOut()).toBe(true);
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
+
+    it('should show "failed" for any other error of the check-in and reload nothing', async () => {
+      await loadUser({ session: null });
+
+      store.checkInUser({ userId: 'user-1' });
+      trigger();
+      expectPut('/workshop-usages/user-1/check-in').flush('boom', { status: 500, statusText: 'Server Error' });
+      await settle();
+
+      expect(store.checkInResult()).toBe('failed');
+      expect(store.checkInUser.isPending()).toBe(false);
+      expect(openSnackBar).not.toHaveBeenCalled();
+
+      store.clearCheckInResult();
+      expect(store.checkInResult()).toBeNull();
+    });
+
+    it('should check out without a snackbar on error, reload only the open session and confirm it', async () => {
+      await loadUser({ session: runningVisit });
+
+      store.checkOutUser({ userId: 'user-1' });
+      trigger();
+      const checkOut = expectPut('/workshop-usages/user-1/check-out');
+      expect(checkOut.request.body).toEqual({});
+      expect(checkOut.request.context.get(SHOW_ERROR_SNACKBAR)).toBe(false);
+      checkOut.flush(null);
+      trigger();
+
+      expectSession().flush(session);
+      await settle();
+      expect(store.checkOutResult()).toBe('checkedOut');
+      expect(store.canCheckIn()).toBe(true);
+      expectSuccessMessage('users.messages.checkOutUser', { name: 'Max Mustermann' });
+    });
+
+    it.each(['NO_RUNNING_WORKSHOP_USAGE_FOUND', 'NO_OPEN_WORKSHOP_SESSION'])(
+      'should show "already out" for %s and reload the open session',
+      async (code) => {
+        await loadUser({ session: runningVisit });
+
+        store.checkOutUser({ userId: 'user-1' });
+        trigger();
+        expectPut('/workshop-usages/user-1/check-out').flush(
+          { status: 409, code },
+          { status: 409, statusText: 'Conflict' },
+        );
+        trigger();
+
+        expectSession().flush(null);
+        await settle();
+        expect(store.checkOutResult()).toBe('alreadyOut');
+        expect(store.openSession()).toBeNull();
+        expect(openSnackBar).not.toHaveBeenCalled();
+      },
+    );
+
+    it('should show "failed" when the check-out gets no answer and reload nothing', async () => {
+      await loadUser({ session: runningVisit });
+
+      store.checkOutUser({ userId: 'user-1' });
+      trigger();
+      expectPut('/workshop-usages/user-1/check-out').error(new ProgressEvent('error'), { status: 0 });
+      await settle();
+
+      expect(store.checkOutResult()).toBe('failed');
+      expect(openSnackBar).not.toHaveBeenCalled();
+
+      store.clearCheckOutResult();
+      expect(store.checkOutResult()).toBeNull();
+    });
   });
 
   it.each([

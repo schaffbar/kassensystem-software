@@ -1,4 +1,5 @@
 import { WorkshopSessionStatus } from '../../models/workshop-session-status';
+import { WorkshopUsageSource } from '../../models/workshop-usage-source';
 import { ToolUsageSummaryApiModel, WorkshopSessionApiModel, WorkshopUsageApiModel } from './workshop-session.api-model';
 
 export function workshopUsageFixture(overrides: Partial<WorkshopUsageApiModel> = {}): WorkshopUsageApiModel {
@@ -6,6 +7,8 @@ export function workshopUsageFixture(overrides: Partial<WorkshopUsageApiModel> =
     id: 'usage-1',
     entryTime: '2026-10-31T10:00:00Z',
     exitTime: '2026-10-31T11:00:00Z',
+    entrySource: WorkshopUsageSource.Gate,
+    exitSource: WorkshopUsageSource.Gate,
     durationInMinutes: 60,
     unitsUsed: 1,
     ...overrides,

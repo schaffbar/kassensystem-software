@@ -107,6 +107,14 @@ export class UserDetailComponent {
     this.dialogs.assignRfidTag();
   }
 
+  protected checkInUser(): void {
+    this.dialogs.checkInUser();
+  }
+
+  protected checkOutUser(): void {
+    this.dialogs.checkOutUser();
+  }
+
   protected closeWorkshopSession(): void {
     this.dialogs.closeWorkshopSession();
   }

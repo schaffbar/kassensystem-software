@@ -26,16 +26,16 @@ body{margin:0}
       <span aria-hidden="true" style="flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--surface, #FFFFFF); color: var(--text-2, #4A5568); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg></span>
       <div style="display: flex; flex-direction: column">
         <span style="font-weight: 600">Ausgecheckt um {{now}}</span>
-        <span style="font-size: 13px; color: var(--text-2, #4A5568)">In der Werkstatt seit {{since}} · {{duration}} · {{units}} Einheiten</span>
+        <span style="font-size: 13px; color: var(--text-2, #4A5568)">In der Werkstatt seit {{since}} · {{duration}}</span>
       </div>
     </div>
 
     <sc-if value="{{toolsRunning}}" hint-placeholder-val="{{true}}">
     <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: var(--warn-soft, #FFF3DF)">
-      <span style="display: flex; gap: 10px; font-weight: 700; color: var(--warn, #9A5B00)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Diese Nutzung endet beim Auschecken</span>
+      <span style="display: flex; gap: 10px; font-weight: 700; color: var(--warn, #9A5B00)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto; margin-top: 2px"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>{{toolsTitle}}</span>
       <ul style="margin: 0; padding: 0 0 0 28px; display: flex; flex-direction: column; gap: 4px">
         <sc-for list="{{tools}}" as="t" hint-placeholder-count="1">
-          <li><span style="font-weight: 600">{{t.name}}</span> <span style="color: var(--text-2, #4A5568)">· seit {{t.since}} · {{t.units}} Einheiten</span></li>
+          <li><span style="font-weight: 600">{{t.name}}</span> <span style="color: var(--text-2, #4A5568)">· seit {{t.since}}</span></li>
         </sc-for>
       </ul>
       <span style="padding-left: 28px; color: var(--text-2, #4A5568)">Vorher Bescheid geben, damit die Maschine nicht mitten in der Arbeit stehen bleibt.</span>
@@ -72,7 +72,7 @@ body{margin:0}
   </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Anna Becker"},"tools":{"editor":"enum","options":["running","none"],"default":"running","section":"Zustand"},"state":{"editor":"enum","options":["confirm","saving","error","alreadyOut"],"default":"confirm","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":520,"height":620}}'>
+<script type="text/x-dc" data-dc-script data-props='{"userName":{"editor":"text","default":"Anna Becker"},"tools":{"editor":"enum","options":["running","several","none"],"default":"running","section":"Zustand"},"state":{"editor":"enum","options":["confirm","saving","error","alreadyOut"],"default":"confirm","section":"Zustand"},"onClose":{"editor":null},"$preview":{"width":520,"height":620}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -86,18 +86,23 @@ class Component extends DCLogic {
     const saving = state === 'saving';
     const alreadyOut = state === 'alreadyOut';
     // running tool usages end when leaving the workshop (WU-5)
-    const running = (this.props.tools ?? 'running') === 'running' && !alreadyOut;
+    const toolsProp = this.props.tools ?? 'running';
+    const running = toolsProp !== 'none' && !alreadyOut;
+    const tools = !running ? [] : toolsProp === 'several'
+      ? [{ name: 'Drechselbank', since: '14:40' }, { name: 'Bandsäge', since: '15:02' }]
+      : [{ name: 'Drechselbank', since: '14:40' }];
     const close = () => { if (this.props.onClose) this.props.onClose(); };
     return {
       userName: this.props.userName ?? 'Anna Becker',
-      // always now: the time cannot be changed; a unit of the stay is each started hour (WU-7), of a tool each started
-      // 6 minutes (TU-13)
+      // always now: the time cannot be changed; no units – the backend sends none for a running visit or tool usage
+      // (users/README 2026-12-20)
       now: '15:28',
       since: '14:05',
       duration: '1 h 23 min',
-      units: '2',
       toolsRunning: running,
-      tools: running ? [{ name: 'Drechselbank', since: '14:40', units: '8' }] : [],
+      tools,
+      // singular for one running tool, plural for more (users/README 2026-12-21)
+      toolsTitle: tools.length === 1 ? 'Diese Nutzung endet beim Auschecken' : 'Diese Nutzungen enden beim Auschecken',
       alreadyOut,
       failed: state === 'error',
       showAfter: !alreadyOut && state !== 'error',

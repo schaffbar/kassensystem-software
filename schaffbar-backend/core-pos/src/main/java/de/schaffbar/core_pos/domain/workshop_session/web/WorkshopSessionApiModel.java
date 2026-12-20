@@ -14,6 +14,7 @@ import org.mapstruct.factory.Mappers;
 
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionStatus;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSessionView;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView;
@@ -70,6 +71,8 @@ public interface WorkshopSessionApiModel extends ValueObjectMapper {
             @NotBlank String id, //
             @NotNull Instant entryTime, //
             Instant exitTime, //
+            @NotNull WorkshopUsageSource entrySource, //
+            WorkshopUsageSource exitSource, //
             @PositiveOrZero Long durationInMinutes, //
             @PositiveOrZero Long unitsUsed //
     ) {}

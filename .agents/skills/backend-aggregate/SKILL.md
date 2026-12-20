@@ -134,7 +134,7 @@ private void throwToolAlreadyInUseByAnotherCustomerException(ToolUsage existing)
   entity's command whose aggregate was found by its state – the guard stays, the comment says who found it:
 
   ```java
-  public List<SchaffbarEvent> stop() {
+  public List<SchaffbarEvent> stop(WorkshopUsageSource exitSource) {
       // the service finds only a running visit (WU-2)
       if (nonNull(this.exitTime)) {
           throw new IllegalStateException("Workshop usage [id: " + this.id + "] has already been stopped");

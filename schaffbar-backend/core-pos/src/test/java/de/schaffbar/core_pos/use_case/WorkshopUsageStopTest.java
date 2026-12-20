@@ -12,6 +12,8 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -21,6 +23,7 @@ import de.schaffbar.core_pos.domain.customer.CustomerService;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageService;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionService;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.exception.NoOpenWorkshopSessionException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
@@ -44,16 +47,18 @@ class WorkshopUsageStopTest {
     @InjectMocks
     private WorkshopUsageStop workshopUsageStop;
 
-    @Test
-    void stopsTheToolUsagesAndThenTheWorkshopUsage() {
+    // WU-5, WU-10 – the usage gets the source the caller passes
+    @ParameterizedTest
+    @EnumSource(WorkshopUsageSource.class)
+    void stopsTheToolUsagesAndThenTheWorkshopUsage(WorkshopUsageSource exitSource) {
         // given
         CustomerId customerId = givenCustomerWithOpenSession();
 
         // when
-        this.workshopUsageStop.process(customerId);
+        this.workshopUsageStop.process(customerId, exitSource);
 
         // then
-        expectToolsStoppedBeforeTheUsage(customerId);
+        expectToolsStoppedBeforeTheUsage(customerId, exitSource);
     }
 
     @Test
@@ -62,7 +67,7 @@ class WorkshopUsageStopTest {
         CustomerId customerId = givenCustomerWithoutOpenSession();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.workshopUsageStop.process(customerId));
+        Throwable thrown = catchThrowable(() -> this.workshopUsageStop.process(customerId, WorkshopUsageSource.PORTAL));
 
         // then
         assertThat(thrown) //
@@ -77,7 +82,7 @@ class WorkshopUsageStopTest {
         CustomerId unknown = givenUnknownCustomer();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.workshopUsageStop.process(unknown));
+        Throwable thrown = catchThrowable(() -> this.workshopUsageStop.process(unknown, WorkshopUsageSource.PORTAL));
 
         // then
         assertThat(thrown) //
@@ -121,10 +126,10 @@ class WorkshopUsageStopTest {
     // ------------------------------------------------------------------------
     // then
 
-    private void expectToolsStoppedBeforeTheUsage(CustomerId customerId) {
+    private void expectToolsStoppedBeforeTheUsage(CustomerId customerId, WorkshopUsageSource exitSource) {
         InOrder order = inOrder(this.toolUsageService, this.workshopUsageService);
         order.verify(this.toolUsageService).stopToolUsages(customerId);
-        order.verify(this.workshopUsageService).stopWorkshopUsage(customerId);
+        order.verify(this.workshopUsageService).stopWorkshopUsage(customerId, exitSource);
     }
 
     private void expectNothingStopped() {

@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.integration.IntegrationTest;
 import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
@@ -80,7 +81,8 @@ class OutboxEventStoreIntegrationTest {
     // given
 
     private WorkshopUsageEnteredPayload givenWorkshopUsageEnteredPayload() {
-        return new WorkshopUsageEnteredPayload(WorkshopUsageId.random(), CustomerId.random(), WorkshopSessionId.random(), Instant.now());
+        return new WorkshopUsageEnteredPayload(WorkshopUsageId.random(), CustomerId.random(), WorkshopSessionId.random(), Instant.now(),
+                WorkshopUsageSource.GATE);
     }
 
     // ------------------------------------------------------------------------

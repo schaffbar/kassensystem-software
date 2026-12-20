@@ -104,6 +104,8 @@ class WorkshopSessionControllerTest {
         assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].id").isEqualTo(workshopUsage.id().getValue().toString());
         assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].entryTime").isEqualTo(workshopUsage.entryTime().toString());
         assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].exitTime").isNull();
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].entrySource").isEqualTo(workshopUsage.entrySource().name());
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].exitSource").isNull();
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries").asArray().hasSize(1);
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].toolId").isEqualTo(summary.toolId().getValue().toString());
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].toolName").isEqualTo(summary.toolName());
@@ -131,6 +133,23 @@ class WorkshopSessionControllerTest {
         assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].unitsUsed").isEqualTo(0);
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].durationInMinutes").isEqualTo(0);
         assertThat(result).bodyJson().extractingPath("$.toolUsageSummaries[0].usages[0].unitsUsed").isEqualTo(0);
+    }
+
+    // WU-10 – where the visit was checked in and out
+    @Test
+    void getOpenWorkshopSession_finishedVisit_isSentWithItsEntryAndExitSource() {
+        // given
+        OpenWorkshopSessionView open = givenOpenSessionWithAFinishedVisit();
+        WorkshopUsageView visit = open.workshopUsages().getFirst();
+
+        // when
+        MvcTestResult result = getOpenWorkshopSession(open.session().customerId());
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].exitTime").isEqualTo(visit.exitTime().toString());
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].entrySource").isEqualTo(visit.entrySource().name());
+        assertThat(result).bodyJson().extractingPath("$.workshopUsages[0].exitSource").isEqualTo(visit.exitSource().name());
     }
 
     @Test
@@ -262,6 +281,15 @@ class WorkshopSessionControllerTest {
                 .workshopUsages(List.of(visit)) //
                 .toolUsageSummaries(List.of(toolUsageSummaryView(toolId).usages(List.of(toolUsage)).build())) //
                 .build();
+        when(this.workshopSessionReadFacade.getOpenWorkshopSession(session.customerId())).thenReturn(Optional.of(open));
+
+        return open;
+    }
+
+    private OpenWorkshopSessionView givenOpenSessionWithAFinishedVisit() {
+        WorkshopSessionView session = openWorkshopSessionView().build();
+        WorkshopUsageView visit = finishedWorkshopUsageView().workshopSessionId(session.id()).build();
+        OpenWorkshopSessionView open = openWorkshopSessionWithUsagesView(session).workshopUsages(List.of(visit)).build();
         when(this.workshopSessionReadFacade.getOpenWorkshopSession(session.customerId())).thenReturn(Optional.of(open));
 
         return open;

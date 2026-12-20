@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.domain.workshop_usage;
 
+import static de.schaffbar.core_pos.builder.CommandBuilder.startWorkshopUsageCommand;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,12 +16,15 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
 import de.schaffbar.core_pos.shared.billing.BillingTotal;
 import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
@@ -57,10 +61,10 @@ class WorkshopUsageServiceTest {
         // given – checked out twice
         WorkshopSessionId workshopSessionId = WorkshopSessionId.random();
         CustomerId customerId = CustomerId.random();
-        WorkshopUsage first = WorkshopUsage.of(customerId, workshopSessionId);
-        first.stop();
-        WorkshopUsage second = WorkshopUsage.of(customerId, workshopSessionId);
-        second.stop();
+        WorkshopUsage first = usageOf(customerId, workshopSessionId);
+        first.stop(WorkshopUsageSource.GATE);
+        WorkshopUsage second = usageOf(customerId, workshopSessionId);
+        second.stop(WorkshopUsageSource.GATE);
         givenUsagesOfTheSession(workshopSessionId, first, second);
 
         // when
@@ -125,32 +129,38 @@ class WorkshopUsageServiceTest {
     // ------------------------------------------------------------------------
     // startWorkshopUsage
 
-    @Test
-    void startWorkshopUsage_savesTheUsageAndItsEnteredEvent() {
+    // WU-10 – the source in the stored usage and in its event
+    @ParameterizedTest
+    @EnumSource(WorkshopUsageSource.class)
+    void startWorkshopUsage_savesTheUsageAndItsEnteredEvent(WorkshopUsageSource entrySource) {
         // given
         CustomerId customerId = givenCustomerNotInTheWorkshop();
-        WorkshopSessionId workshopSessionId = WorkshopSessionId.random();
+        StartWorkshopUsageCommand command = startWorkshopUsageCommand().customerId(customerId).entrySource(entrySource).build();
 
         // when
-        this.workshopUsageService.startWorkshopUsage(customerId, workshopSessionId);
+        this.workshopUsageService.startWorkshopUsage(command);
 
         // then
         WorkshopUsage usage = expectSavedUsage();
+        assertThat(usage.getEntrySource()).isEqualTo(entrySource);
+
         WorkshopUsageEnteredPayload payload = expectSavedEvent(EventType.WORKSHOP_USAGE_ENTERED, usage) //
                 .deserializeAndValidatePayload(WorkshopUsageEnteredPayload.class);
         assertThat(payload.id()).isEqualTo(usage.getId());
         assertThat(payload.customerId()).isEqualTo(customerId);
-        assertThat(payload.workshopSessionId()).isEqualTo(workshopSessionId);
+        assertThat(payload.workshopSessionId()).isEqualTo(command.workshopSessionId());
         assertThat(payload.entryTime()).isNotNull();
+        assertThat(payload.entrySource()).isEqualTo(entrySource);
     }
 
     @Test
     void startWorkshopUsage_rejectsACustomerInTheWorkshop() {
         // given
         WorkshopUsage running = givenCustomerInTheWorkshop();
+        StartWorkshopUsageCommand command = startWorkshopUsageCommand().customerId(running.getCustomerId()).build();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.workshopUsageService.startWorkshopUsage(running.getCustomerId(), WorkshopSessionId.random()));
+        Throwable thrown = catchThrowable(() -> this.workshopUsageService.startWorkshopUsage(command));
 
         // then
         assertThat(thrown) //
@@ -162,16 +172,19 @@ class WorkshopUsageServiceTest {
     // ------------------------------------------------------------------------
     // stopWorkshopUsage
 
-    @Test
-    void stopWorkshopUsage_endsTheUsageAndSavesTheEvent() {
+    // WU-10
+    @ParameterizedTest
+    @EnumSource(WorkshopUsageSource.class)
+    void stopWorkshopUsage_endsTheUsageAndSavesTheEvent(WorkshopUsageSource exitSource) {
         // given
         WorkshopUsage running = givenCustomerInTheWorkshop();
 
         // when
-        this.workshopUsageService.stopWorkshopUsage(running.getCustomerId());
+        this.workshopUsageService.stopWorkshopUsage(running.getCustomerId(), exitSource);
 
         // then
         assertThat(running.getExitTime()).isNotNull();
+        assertThat(running.getExitSource()).isEqualTo(exitSource);
         expectSavedEvent(EventType.WORKSHOP_USAGE_LEFT, running);
     }
 
@@ -181,7 +194,7 @@ class WorkshopUsageServiceTest {
         CustomerId customerId = givenCustomerNotInTheWorkshop();
 
         // when
-        Throwable thrown = catchThrowable(() -> this.workshopUsageService.stopWorkshopUsage(customerId));
+        Throwable thrown = catchThrowable(() -> this.workshopUsageService.stopWorkshopUsage(customerId, WorkshopUsageSource.PORTAL));
 
         // then
         assertThat(thrown) //
@@ -194,7 +207,7 @@ class WorkshopUsageServiceTest {
     // given
 
     private WorkshopUsage givenCustomerInTheWorkshop() {
-        WorkshopUsage running = WorkshopUsage.of(CustomerId.random(), WorkshopSessionId.random());
+        WorkshopUsage running = WorkshopUsage.of(startWorkshopUsageCommand().build());
         when(this.workshopUsageRepository.findByCustomerIdAndExitTimeIsNull(running.getCustomerId())).thenReturn(Optional.of(running));
 
         return running;
@@ -213,9 +226,9 @@ class WorkshopUsageServiceTest {
 
     private List<WorkshopUsage> givenAFinishedAndARunningUsageOfTheSession(WorkshopSessionId workshopSessionId) {
         CustomerId customerId = CustomerId.random();
-        WorkshopUsage finished = WorkshopUsage.of(customerId, workshopSessionId);
-        finished.stop();
-        WorkshopUsage running = WorkshopUsage.of(customerId, workshopSessionId);
+        WorkshopUsage finished = usageOf(customerId, workshopSessionId);
+        finished.stop(WorkshopUsageSource.GATE);
+        WorkshopUsage running = usageOf(customerId, workshopSessionId);
         List<WorkshopUsage> usages = List.of(finished, running);
         when(this.workshopUsageRepository.findByWorkshopSessionId(workshopSessionId)).thenReturn(usages);
 
@@ -250,6 +263,13 @@ class WorkshopUsageServiceTest {
 
     private void expectNoEvent() {
         verifyNoInteractions(this.outboxEventStore);
+    }
+
+    // ------------------------------------------------------------------------
+    // helper
+
+    private WorkshopUsage usageOf(CustomerId customerId, WorkshopSessionId workshopSessionId) {
+        return WorkshopUsage.of(startWorkshopUsageCommand().customerId(customerId).workshopSessionId(workshopSessionId).build());
     }
 
 }
