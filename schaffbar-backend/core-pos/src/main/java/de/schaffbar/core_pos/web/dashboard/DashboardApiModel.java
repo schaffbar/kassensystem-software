@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -50,8 +51,8 @@ public interface DashboardApiModel extends ValueObjectMapper {
     ) {}
 
     record CheckInsTodayApiDto( //
-            long totalCheckIns, //
-            long checkedOutCheckIns //
+            @PositiveOrZero long totalCheckIns, //
+            @PositiveOrZero long checkedOutCheckIns //
     ) {}
 
 }

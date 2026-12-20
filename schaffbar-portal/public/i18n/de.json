@@ -182,8 +182,8 @@
       "inWorkshop": "In der Werkstatt",
       "minors": "davon {{count}} unter 18",
       "toolsInUse": "Werkzeuge in Benutzung",
-      "checkInsToday": "Check-ins heute",
-      "checkedOut": "davon {{count}} ausgecheckt"
+      "checkInsToday": "Besucher heute",
+      "checkedOut": "{{count}} bereits ausgecheckt"
     },
     "activeUsers": {
       "title": "In der Werkstatt",

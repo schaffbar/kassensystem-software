@@ -13,3 +13,10 @@ get {
 headers {
   Accept: application/json
 }
+
+docs {
+  Compatibility response fields:
+  - totalCheckIns: distinct customerId values with at least one WorkshopUsage entry in today's Europe/Berlin half-open interval.
+  - checkedOutCheckIns: distinct customerId values in that total who have no running WorkshopUsage.
+  Both values are non-negative integers.
+}

@@ -15,10 +15,12 @@ deleted.
 - **Refresh** (2026-11-11) – the page reloads itself quietly every minute, and at once by a button.
 - **"Braucht Aufmerksamkeit"** (2026-11-11) – only when there is something: readers without a type, tools without
   switch box or WLAN relay; one entry links straight to it, several show the first names and link to the list.
-- **Two key figures** (2026-11-11) – "In der Werkstatt" and "Werkzeuge in Benutzung"; "Check-ins heute" and
+- **Two key figures** (2026-11-11) – "In der Werkstatt" and "Werkzeuge in Benutzung"; "Besucher heute" and
   "Lesegeräte online" only when the backend delivers them.
-- **Check-ins heute** (2026-12-10) – shown when the backend delivers the dedicated metric; the tile shows today's
-  total check-ins and "davon N ausgecheckt". The checked-out count is a subset of today's check-ins, not the number of
-  check-outs that occurred today.
+- **"Besucher heute"** (2026-12-20) – shown when the backend delivers the dedicated metric; the tile title is
+  "Besucher heute" and its detail is "N bereits ausgecheckt". The compatibility fields remain
+  `totalCheckIns` and `checkedOutCheckIns`, but the backend counts distinct people: a person with several stays today
+  counts once, and the checked-out count is the number of those people who have no running usage. It is not the number
+  of check-outs that occurred today.
 - **Times with a date** (2026-11-11) – a time of the session that is not from today shows its date (`timeWithDay`);
   whoever is checked in since an earlier day gets "Nicht ausgecheckt".

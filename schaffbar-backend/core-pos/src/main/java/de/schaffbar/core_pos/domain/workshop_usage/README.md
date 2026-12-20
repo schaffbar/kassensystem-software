@@ -50,6 +50,12 @@
 - **WU-9** – Checking out needs an open session – "never checked in" is told apart from "already checked out" (WU-2)
   - Enforced in: `WorkshopUsageStop` use case — `NoOpenWorkshopSessionException` (409)
 
+## Dashboard count
+
+- “Visitors today” uses distinct `customerId` values with an entry in today's `Europe/Berlin` half-open interval.
+  A customer remains uncounted as checked out while that customer has a running usage. Compatibility fields
+  `totalCheckIns` and `checkedOutCheckIns` expose this meaning through `GET /api/v1/dashboard/check-ins-today`.
+
 ## Domain Events
 
 | Event | Payload |

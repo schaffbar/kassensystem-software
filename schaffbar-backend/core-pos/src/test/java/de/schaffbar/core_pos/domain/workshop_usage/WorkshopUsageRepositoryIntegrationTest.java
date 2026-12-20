@@ -60,11 +60,10 @@ class WorkshopUsageRepositoryIntegrationTest {
                 .plusSeconds(1);
 
         // when
-        long totalCount = this.workshopUsageRepository.countByEntryTimeGreaterThanEqualAndEntryTimeLessThan(entryTimeFromInclusive,
-                entryTimeUntilExclusive);
-        long checkedOutCount = this.workshopUsageRepository.countByEntryTimeGreaterThanEqualAndEntryTimeLessThanAndExitTimeIsNotNull(
+        long totalCount = this.workshopUsageRepository.countDistinctCustomerIdsByEntryTime(entryTimeFromInclusive, entryTimeUntilExclusive);
+        long checkedOutCount = this.workshopUsageRepository.countDistinctCheckedOutCustomerIdsByEntryTime(
                 entryTimeFromInclusive, entryTimeUntilExclusive);
-        long countBeforeFirstEntry = this.workshopUsageRepository.countByEntryTimeGreaterThanEqualAndEntryTimeLessThan(
+        long countBeforeFirstEntry = this.workshopUsageRepository.countDistinctCustomerIdsByEntryTime(
                 entryTimeFromInclusive.minusSeconds(1), entryTimeFromInclusive);
 
         // then
@@ -90,13 +89,45 @@ class WorkshopUsageRepositoryIntegrationTest {
                 CustomerId.random(), workshopSessionId, entryTimeUntilExclusive));
 
         // when
-        long totalCount = this.workshopUsageRepository.countByEntryTimeGreaterThanEqualAndEntryTimeLessThan(
+        long totalCount = this.workshopUsageRepository.countDistinctCustomerIdsByEntryTime(
                 entryTimeFromInclusive, entryTimeUntilExclusive);
-        long checkedOutCount = this.workshopUsageRepository.countByEntryTimeGreaterThanEqualAndEntryTimeLessThanAndExitTimeIsNotNull(
+        long checkedOutCount = this.workshopUsageRepository.countDistinctCheckedOutCustomerIdsByEntryTime(
                 entryTimeFromInclusive, entryTimeUntilExclusive);
 
         // then
         assertThat(totalCount).isEqualTo(1);
+        assertThat(checkedOutCount).isEqualTo(1);
+    }
+
+    @Test
+    void countsDistinctCustomersAndKeepsRepeatVisitsWithRunningUsageNotCheckedOut() {
+        // given
+        LocalDate boundaryDay = LocalDate.of(1998, 1, 16);
+        Instant entryTimeFromInclusive = boundaryDay.atStartOfDay(WorkshopTime.ZONE).toInstant();
+        Instant entryTimeUntilExclusive = boundaryDay.plusDays(1).atStartOfDay(WorkshopTime.ZONE).toInstant();
+        CustomerId repeatCustomerId = CustomerId.random();
+        WorkshopSessionId workshopSessionId = WorkshopSessionId.random();
+        WorkshopUsage firstVisit = this.workshopUsageRepository.saveAndFlush(
+                givenWorkshopUsageAt(repeatCustomerId, workshopSessionId, entryTimeFromInclusive));
+        firstVisit.stop();
+        this.workshopUsageRepository.saveAndFlush(firstVisit);
+        this.workshopUsageRepository.saveAndFlush(
+                givenWorkshopUsageAt(repeatCustomerId, workshopSessionId, entryTimeFromInclusive.plusSeconds(1)));
+
+        CustomerId checkedOutCustomerId = CustomerId.random();
+        WorkshopUsage checkedOut = this.workshopUsageRepository.saveAndFlush(
+                givenWorkshopUsageAt(checkedOutCustomerId, workshopSessionId, entryTimeFromInclusive.plusSeconds(2)));
+        checkedOut.stop();
+        this.workshopUsageRepository.saveAndFlush(checkedOut);
+
+        // when
+        long totalCount = this.workshopUsageRepository.countDistinctCustomerIdsByEntryTime(
+                entryTimeFromInclusive, entryTimeUntilExclusive);
+        long checkedOutCount = this.workshopUsageRepository.countDistinctCheckedOutCustomerIdsByEntryTime(
+                entryTimeFromInclusive, entryTimeUntilExclusive);
+
+        // then
+        assertThat(totalCount).isEqualTo(2);
         assertThat(checkedOutCount).isEqualTo(1);
     }
 
