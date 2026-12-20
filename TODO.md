@@ -6,3 +6,6 @@
       nicht mehr aus der Zeitzone des Servers.
 - [ ] Fehlermeldungen gegen das echte Backend: eine Aktion, die das Backend ablehnt, zeigt im Portal den übersetzten
       Text des Codes, nicht die allgemeine Meldung „Speichern fehlgeschlagen“.
+
+- start und stop nicht über Instant.now() in Entity
+- alle Löschdialoge angleichen
