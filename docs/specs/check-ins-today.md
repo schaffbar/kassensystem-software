@@ -14,9 +14,9 @@ on the task's branch and is deleted after the merge.
 -->
 
 - **Source:** GitHub issue [#18 – "Kennzahl auf der Übersicht: Wie viele Personen waren heute schon in der Werkstatt?"](https://github.com/schaffbar/kassensystem-software/issues/18)
-- **Branch:** –
+- **Branch:** `18-visitors-today`
 - **State:** review done
-- **Follow-up base commit:** `27dfcb98bd734e751040f04391d94a7111f3ce8d`
+- **Base commit:** `bd2efd477597ddfafef4d54b258f4518ea555038` (`main`, branch `18-visitors-today`)
 
 ## 1. Spec
 
@@ -372,3 +372,92 @@ without the author's reasoning. -->
 - **Final re-review (2026-12-20):** No open findings. Reviewed the complete change against `c889414483d4ccef9ab7ee821bd229c797b74bb6`, the working-tree status and branch diff, the repository and feature rules, backend and portal implementation and tests, Bruno and translations. Verified the three fixed findings: the `docs/tasks.md` handover row is gone, the portal schema rejects negative/fractional counts, and the repository integration test proves the lower and exclusive upper Berlin-day boundaries. The recorded browser check covers the desktop success, error, invalid-response, manual-reload and polling states.
 
 - **Final pipeline review (2026-12-20):** Reviewed the complete follow-up working-tree diff and status against follow-up base commit `27dfcb98bd734e751040f04391d94a7111f3ce8d`; all 13 modified files were considered, and `git status --porcelain=v1 --untracked-files=all` showed no untracked files. I reviewed the contract and scope, backend and portal AGENTS/rules and relevant skills, implementation and tests, translations, README decisions, and Bruno request. Findings: **0 must**, **0 should**, **0 open**. No open finding in this follow-up diff. Open questions: none. Items not reviewed: the maintainer-owned `Main` prototype artboard/artifact sync and live backend data. Browser verification for desktop success/error/polling/manual-refresh states was already recorded in section 4 and showed no desktop finding. No test command was rerun because no finding depended on a build result. Duration and token usage: not available from the tool telemetry.
+
+### Review of PR #45 by the main session (2026-12-23) – findings and the maintainer's decisions
+
+PR #45 (branch `checkins-today`) was reviewed in the chat against `main` at `bd2efd4` (issue #8 merged). The change now
+lives on branch `18-visitors-today`, base commit `bd2efd477597ddfafef4d54b258f4518ea555038`.
+
+- **must** — the branch did not contain #8: after a merge, `WorkshopUsageRepositoryIntegrationTest` did not compile
+  (`WorkshopUsage.of(StartWorkshopUsageCommand)`, `stop(WorkshopUsageSource)`).
+  Decision pkrantz (in the chat, 2026-12-23): squash #45 onto `main` on a new branch `18-visitors-today`, new PR
+  replacing #45.
+  State: fixed (main session on the maintainer's word, 2026-12-23 – commit `6f55c53`).
+- **must** — `schaffbar-portal/package.json` (`allowScripts`) and `package-lock.json` (Angular CLI/build 22.2.2 →
+  22.3.1) changed without relation to the task.
+  Decision pkrantz (in the chat, 2026-12-23): left as on `main`.
+  State: fixed (commit `6f55c53`).
+- **must** — artboard `Main` still showed "Check-ins heute".
+  State: fixed (main session on the maintainer's word, prototype-sync publish, artifact version `1798039933-f65a`,
+  2026-12-23).
+- **should** — the names say check-ins, the values are people; "compatibility fields" for an endpoint never on `main`.
+  Decision pkrantz (in the chat, 2026-12-23): **this replaces the contract rows on the endpoint and its fields** –
+  `GET /api/v1/dashboard/visitors-today` with `{ visitors, checkedOut }` (non-negative integers, same meaning as in the
+  contract); backend `VisitorsTodayView` / `VisitorsTodayApiDto`, Bruno "Visitors today"; portal schema, resource,
+  model `VisitorsToday { visitors, checkedOut }`, store, mapper, i18n key `dashboard.stats.visitorsToday` (text
+  unchanged).
+  State: fixed (commit `7911332`).
+- **should** — two JPQL count queries in `WorkshopUsageRepository` and two count methods in `WorkshopUsageService`,
+  made for the dashboard only.
+  Decision pkrantz (in the chat, 2026-12-23): one derived query
+  `findByEntryTimeGreaterThanEqualAndEntryTimeLessThan`, one general service query
+  `getWorkshopUsagesStartedBetween(LocalDate from, LocalDate until)` (days of the workshop, half-open);
+  `DashboardReadFacade.getVisitorsToday` counts. New rule in skill `backend-aggregate`: an aggregate does not know who
+  reads it. Section "Dashboard count" removed from the `workshop_usage` README.
+  State: fixed (commit `7911332`).
+- **should** — `dashboard/README.md` "Two key figures" contradicted the new tile.
+  State: fixed (commit `7911332`).
+
+### Full review of branch `18-visitors-today` (review role, 2026-12-23)
+
+Reviewed against base commit `bd2efd477597ddfafef4d54b258f4518ea555038` (`main`): commits `6f55c53`, `7911332`,
+`35a5ee9` and the working tree (`git status`: only this spec modified, no untracked files) – all 30 changed files
+read completely. The contract is section 1 with the rows on the endpoint, its fields and the service query replaced
+by the maintainer's decisions above. Rules read: `AGENTS.md`, `schaffbar-backend/AGENTS.md`,
+`schaffbar-portal/AGENTS.md`, skills `backend-aggregate`, `backend-use-case`, `backend-rest-api`, `backend-testing`,
+`portal-api`, `portal-feature`, `portal-component`, `portal-testing`, the `workshop_usage` README,
+`dashboard/README.md`, `ddd-overview.md`. Run because the reports carry no result for the current code (finding 4):
+`mvn -q test` passed – 766 tests in 93 suites, 0 failures, 0 errors, 0 skipped; `npm run check` passed – lint,
+Prettier, spec types, 773 tests in 126 files, build.
+
+Holds as decided: `GET /api/v1/dashboard/visitors-today` with `{ visitors, checkedOut }` (`@PositiveOrZero` in
+`VisitorsTodayView` and `VisitorsTodayApiDto`, `int().nonnegative()` in the zod schema); one derived query
+`findByEntryTimeGreaterThanEqualAndEntryTimeLessThan`, one service query `getWorkshopUsagesStartedBetween(LocalDate,
+LocalDate)` in `WorkshopTime.ZONE`, counting in `DashboardReadFacade.getVisitorsToday` (distinct `CustomerId`s, a
+repeat visitor with a running usage not checked out); Bruno "Visitors today"; `ddd-overview.md`; the new rule with
+its "Why" and the checklist line in `backend-aggregate`; portal resource in `_resources` (minute polling and reload),
+`VisitorsToday` model and mapper, tile "Besucher heute" / "N bereits ausgecheckt" and "Visitors today" /
+"N already checked out" under `dashboard.stats.visitorsToday` / `checkedOut`; `dashboard/README.md`; artboard `Main`
+with "Besucher heute" and `sync.sha256` equal to the file. No old name (`check-ins-today`, `totalCheckIns`,
+`CheckInsToday`) is left in code, Bruno, docs or prototype; no device code changed.
+
+1. **should** — `schaffbar-backend/core-pos/src/test/java/de/schaffbar/core_pos/web/dashboard/DashboardControllerTest.java:120-133`,
+   skill `backend-rest-api` ("Tests": a constraint of an `…ApiDto` is proven in the controller test of its endpoint,
+   cf. `getOpenWorkshopSession_usageClosedInItsFirstSecond_isSent`): the only success test sends 12 / 7 and would
+   pass with `@Positive` too, yet 0 is the normal value every morning (nobody gone yet) and a wrong constraint would
+   answer `500`. Add a controller test that sends `visitors` and `checkedOut` 0 and expects `200`.
+   State: fixed (main session on the maintainer's word, 2026-12-23 – `getVisitorsToday_nobodyYet_sendsZero`; fails
+   with `@Positive` on `visitors`, checked once).
+2. **should** — `schaffbar-portal/src/app/dashboard/dashboard.mapper.spec.ts:80-87`, skill `portal-feature`
+   ("Mapper … spec per function"): `describe('toVisitorsToday')` is nested inside `describe('toRfidReader')`. Move
+   it one level up, next to the other functions' `describe` blocks.
+   State: fixed (main session on the maintainer's word, 2026-12-23).
+3. **should** — `docs/specs/check-ins-today.md` sections 2–4 and the header, role `review` ("The reports"): no report
+   covers `7911332` / `35a5ee9`; sections 2–3 describe what no longer exists (`CheckInsTodayView`, `totalCheckIns`,
+   the two count queries, the service test "distinct total and checked-out forwarding", the repository test
+   "repeat-visit semantics" and `boundaryDay` 2020-01-15), the browser check in section 4 simulated
+   `GET /dashboard/check-ins-today`, not `/dashboard/visitors-today`, and the header still names the follow-up base
+   `27dfcb9`. Add a short entry for the rename and the general query (what changed, the test results above) and
+   either a browser check against `/dashboard/visitors-today` or the statement that the visible tile is unchanged
+   and the path is proven by `DashboardControllerTest` and `dashboard.store.spec.ts`; update the base commit.
+   Decision pkrantz (in the chat, 2026-12-23): no new browser check – only this note.
+   State: fixed – note by the main session (2026-12-23): sections 2–4 describe PR #45 before the rename and stay as
+   written. What changed after them is listed in the block "Review of PR #45 by the main session" above (commits
+   `6f55c53`, `7911332`, `35a5ee9`); the test results of the current code are those of the full review above. The
+   visible tile is unchanged ("Besucher heute", "N bereits ausgecheckt"); the new path `/dashboard/visitors-today` and
+   its fields are proven by `DashboardControllerTest` and `dashboard.store.spec.ts`. The base commit of the branch is
+   `bd2efd477597ddfafef4d54b258f4518ea555038` (header).
+
+Findings: **0 must**, **3 should**, 3 open. Not reviewed: the Claude artifact of the prototype (only the repository
+side and its checksum), the browser, live backend data; the earlier entries of this section were not re-checked
+beyond what the current diff shows.

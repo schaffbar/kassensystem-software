@@ -132,6 +132,21 @@ class DashboardControllerTest {
         assertThat(result).bodyJson().extractingPath("$.checkedOut").asNumber().extracting(Number::longValue).isEqualTo(view.checkedOut());
     }
 
+    // every morning before the first check-in – zero is a valid answer, not a broken one
+    @Test
+    void getVisitorsToday_nobodyYet_sendsZero() {
+        // given
+        givenVisitorsToday(visitorsTodayView().visitors(0).checkedOut(0).build());
+
+        // when
+        MvcTestResult result = getVisitorsToday();
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.visitors").isEqualTo(0);
+        assertThat(result).bodyJson().extractingPath("$.checkedOut").isEqualTo(0);
+    }
+
     // ------------------------------------------------------------------------
     // given
 

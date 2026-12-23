@@ -76,13 +76,13 @@ describe('dashboard.mapper', () => {
         }),
       ).toEqual({ id: 'reader-1', name: null, macAddress: 'AA:BB', type: null });
     });
+  });
 
-    describe('toVisitorsToday', () => {
-      it('should map the visitors and those checked out', () => {
-        expect(toVisitorsToday({ visitors: 12, checkedOut: 7 })).toEqual({
-          visitors: 12,
-          checkedOut: 7,
-        });
+  describe('toVisitorsToday', () => {
+    it('should map the visitors and those checked out', () => {
+      expect(toVisitorsToday({ visitors: 12, checkedOut: 7 })).toEqual({
+        visitors: 12,
+        checkedOut: 7,
       });
     });
   });
