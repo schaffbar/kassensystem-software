@@ -188,7 +188,7 @@ button,input{font:inherit;color:inherit}
       <sc-if value="{{hasToolsInUse}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: var(--text-3)">{{toolsInUseNames}}</span></sc-if>
     </div>
     <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border)">
-      <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">Check-ins heute</span>
+      <span style="font-size: 13px; font-weight: 500; color: var(--text-2)">Besucher heute</span>
       <span style="font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">22</span>
       <span style="font-size: 13px; color: var(--text-3)">{{checkedOutCount}} bereits ausgecheckt</span>
     </div>
@@ -380,7 +380,8 @@ class Component extends DCLogic {
     ];
     const people = workshop === 'empty' ? [] : workshop === 'one' ? allPeople.filter((p) => p.name === 'Sophie Wagner') : allPeople;
     const minorsCount = people.filter((p) => p.minor).length;
-    // check-ins today: 22; whoever is inside since today is not checked out yet (Mia since yesterday)
+    // visitors today: 22 people who checked in today, each once; whoever is inside since today is not checked out yet
+    // (Mia is inside since yesterday and not counted)
     const insideSinceToday = people.filter((p) => !p.overnight).length;
     const gateOffline = attention !== 'none';
     // open session (OPEN) without a running workshop usage – checked out, not billed yet; oldest checkout first,
