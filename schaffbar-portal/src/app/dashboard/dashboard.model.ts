@@ -44,6 +44,12 @@ export interface RfidReader {
   type: RfidReaderType | null;
 }
 
+// distinct visitors today
+export interface CheckInsToday {
+  total: number;
+  checkedOut: number;
+}
+
 // ----------------------------------------------------------------------------
 // needs attention
 

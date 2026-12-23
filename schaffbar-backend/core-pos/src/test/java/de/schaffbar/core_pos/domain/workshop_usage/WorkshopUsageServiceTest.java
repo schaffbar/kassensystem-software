@@ -54,6 +54,40 @@ class WorkshopUsageServiceTest {
     private WorkshopUsageService workshopUsageService;
 
     // ------------------------------------------------------------------------
+    // getWorkshopUsageCount
+
+    @Test
+    void getWorkshopUsageCount_returnsDistinctVisitorsInTheEntryInterval() {
+        // given
+        Instant entryTimeFromInclusive = Instant.parse("2026-12-20T00:00:00Z");
+        Instant entryTimeUntilExclusive = entryTimeFromInclusive.plusSeconds(86400);
+        givenDistinctVisitorCount(entryTimeFromInclusive, entryTimeUntilExclusive, 12L);
+
+        // when
+        long count = this.workshopUsageService.getWorkshopUsageCount(entryTimeFromInclusive, entryTimeUntilExclusive);
+
+        // then
+        assertThat(count).isEqualTo(12);
+    }
+
+    // ------------------------------------------------------------------------
+    // getCheckedOutWorkshopUsageCount
+
+    @Test
+    void getCheckedOutWorkshopUsageCount_returnsDistinctVisitorsWithoutRunningUsage() {
+        // given
+        Instant entryTimeFromInclusive = Instant.parse("2026-12-20T00:00:00Z");
+        Instant entryTimeUntilExclusive = entryTimeFromInclusive.plusSeconds(86400);
+        givenDistinctCheckedOutVisitorCount(entryTimeFromInclusive, entryTimeUntilExclusive, 7L);
+
+        // when
+        long count = this.workshopUsageService.getCheckedOutWorkshopUsageCount(entryTimeFromInclusive, entryTimeUntilExclusive);
+
+        // then
+        assertThat(count).isEqualTo(7);
+    }
+
+    // ------------------------------------------------------------------------
     // getBillingTotal
 
     @Test
@@ -205,6 +239,15 @@ class WorkshopUsageServiceTest {
 
     // ------------------------------------------------------------------------
     // given
+
+    private void givenDistinctVisitorCount(Instant entryTimeFromInclusive, Instant entryTimeUntilExclusive, long count) {
+        when(this.workshopUsageRepository.countDistinctCustomerIdsByEntryTime(entryTimeFromInclusive, entryTimeUntilExclusive)).thenReturn(count);
+    }
+
+    private void givenDistinctCheckedOutVisitorCount(Instant entryTimeFromInclusive, Instant entryTimeUntilExclusive, long count) {
+        when(this.workshopUsageRepository.countDistinctCheckedOutCustomerIdsByEntryTime(entryTimeFromInclusive,
+                entryTimeUntilExclusive)).thenReturn(count);
+    }
 
     private WorkshopUsage givenCustomerInTheWorkshop() {
         WorkshopUsage running = WorkshopUsage.of(startWorkshopUsageCommand().build());

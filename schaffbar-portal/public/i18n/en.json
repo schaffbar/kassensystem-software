@@ -181,7 +181,9 @@
       "label": "Key figures",
       "inWorkshop": "In the workshop",
       "minors": "{{count}} of them under 18",
-      "toolsInUse": "Tools in use"
+      "toolsInUse": "Tools in use",
+      "checkInsToday": "Visitors today",
+      "checkedOut": "{{count}} already checked out"
     },
     "activeUsers": {
       "title": "In the workshop",

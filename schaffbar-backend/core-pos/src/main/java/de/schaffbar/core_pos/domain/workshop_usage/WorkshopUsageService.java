@@ -68,6 +68,16 @@ public class WorkshopUsageService {
         return this.workshopUsageRepository.existsByWorkshopSessionIdAndExitTimeIsNull(workshopSessionId);
     }
 
+    @Query
+    public long getWorkshopUsageCount(@NotNull Instant entryTimeFromInclusive, @NotNull Instant entryTimeUntilExclusive) {
+        return this.workshopUsageRepository.countDistinctCustomerIdsByEntryTime(entryTimeFromInclusive, entryTimeUntilExclusive);
+    }
+
+    @Query
+    public long getCheckedOutWorkshopUsageCount(@NotNull Instant entryTimeFromInclusive, @NotNull Instant entryTimeUntilExclusive) {
+        return this.workshopUsageRepository.countDistinctCheckedOutCustomerIdsByEntryTime(entryTimeFromInclusive, entryTimeUntilExclusive);
+    }
+
     // the final total of a session without a running usage – the caller checks that first
     @Query
     public BillingTotal getBillingTotal(@NotNull @Valid WorkshopSessionId workshopSessionId) {

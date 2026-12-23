@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import de.schaffbar.core_pos.read_facade.DashboardReadFacade;
 import de.schaffbar.core_pos.web.dashboard.DashboardApiModel.ActiveToolUsageApiDto;
 import de.schaffbar.core_pos.web.dashboard.DashboardApiModel.ActiveWorkshopUserApiDto;
+import de.schaffbar.core_pos.web.dashboard.DashboardApiModel.CheckInsTodayApiDto;
 
 @Validated
 @RestController
@@ -42,6 +43,13 @@ public class DashboardController {
                 .toList();
 
         return ResponseEntity.ok(activeToolUsages);
+    }
+
+    @GetMapping(value = "/check-ins-today", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CheckInsTodayApiDto> getCheckInsToday() {
+        CheckInsTodayApiDto checkInsToday = DashboardApiModel.MAPPER.toCheckInsTodayApiDto(this.dashboardReadFacade.getCheckInsToday());
+
+        return ResponseEntity.ok(checkInsToday);
     }
 
 }

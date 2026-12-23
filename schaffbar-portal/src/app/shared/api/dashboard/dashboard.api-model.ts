@@ -18,3 +18,10 @@ export const activeToolUsageSchema = z.object({
 });
 
 export type ActiveToolUsageApiModel = z.infer<typeof activeToolUsageSchema>;
+
+export const checkInsTodaySchema = z.object({
+  totalCheckIns: z.number().int().nonnegative(),
+  checkedOutCheckIns: z.number().int().nonnegative(),
+});
+
+export type CheckInsTodayApiModel = z.infer<typeof checkInsTodaySchema>;

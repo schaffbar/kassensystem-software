@@ -43,6 +43,12 @@
         [value]="store.activeTools().length"
         [total]="store.tools().length"
         [detail]="toolsInUse() || null" />
+      @if (store.checkInsToday(); as checkInsToday) {
+        <schbar-stat-tile
+          [label]="'dashboard.stats.checkInsToday' | translate"
+          [value]="checkInsToday.total"
+          [detail]="'dashboard.stats.checkedOut' | translate: { count: checkInsToday.checkedOut }" />
+      }
     </section>
 
     <div class="columns">
