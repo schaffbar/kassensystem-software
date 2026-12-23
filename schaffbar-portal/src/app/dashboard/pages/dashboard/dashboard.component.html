@@ -43,11 +43,11 @@
         [value]="store.activeTools().length"
         [total]="store.tools().length"
         [detail]="toolsInUse() || null" />
-      @if (store.checkInsToday(); as checkInsToday) {
+      @if (store.visitorsToday(); as visitorsToday) {
         <schbar-stat-tile
-          [label]="'dashboard.stats.checkInsToday' | translate"
-          [value]="checkInsToday.total"
-          [detail]="'dashboard.stats.checkedOut' | translate: { count: checkInsToday.checkedOut }" />
+          [label]="'dashboard.stats.visitorsToday' | translate"
+          [value]="visitorsToday.visitors"
+          [detail]="'dashboard.stats.checkedOut' | translate: { count: visitorsToday.checkedOut }" />
       }
     </section>
 

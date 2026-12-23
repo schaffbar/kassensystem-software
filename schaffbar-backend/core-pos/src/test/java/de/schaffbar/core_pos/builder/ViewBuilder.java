@@ -43,8 +43,8 @@ import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView.ActiveToolUsageViewBuilder;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView.ActiveWorkshopUserViewBuilder;
-import de.schaffbar.core_pos.read_facade.DashboardViews.CheckInsTodayView;
-import de.schaffbar.core_pos.read_facade.DashboardViews.CheckInsTodayView.CheckInsTodayViewBuilder;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView.VisitorsTodayViewBuilder;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSessionView;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSessionView.OpenWorkshopSessionViewBuilder;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView;
@@ -287,10 +287,10 @@ public class ViewBuilder {
                 .lastName("Mustermann");
     }
 
-    public static CheckInsTodayViewBuilder checkInsTodayView() {
-        return CheckInsTodayView.builder() //
-                .totalCheckIns(12) //
-                .checkedOutCheckIns(7);
+    public static VisitorsTodayViewBuilder visitorsTodayView() {
+        return VisitorsTodayView.builder() //
+                .visitors(12) //
+                .checkedOut(7);
     }
 
 }

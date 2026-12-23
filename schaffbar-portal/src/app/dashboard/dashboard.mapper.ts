@@ -4,11 +4,11 @@ import { CustomerApiModel } from '../shared/api/customers/customer.api-model';
 import {
   ActiveToolUsageApiModel,
   ActiveWorkshopUserApiModel,
-  CheckInsTodayApiModel,
+  VisitorsTodayApiModel,
 } from '../shared/api/dashboard/dashboard.api-model';
 import { RfidReaderApiModel } from '../shared/api/rfid-readers/rfid-reader.api-model';
 import { ToolApiModel } from '../shared/api/tools/tool.api-model';
-import { ActiveTool, ActiveUser, CheckInsToday, RfidReader, Tool, User } from './dashboard.model';
+import { ActiveTool, ActiveUser, RfidReader, Tool, User, VisitorsToday } from './dashboard.model';
 
 // ----------------------------------------------------------------------------
 // API model → feature model
@@ -59,9 +59,9 @@ export function toRfidReader(apiModel: RfidReaderApiModel): RfidReader {
   };
 }
 
-export function toCheckInsToday(apiModel: CheckInsTodayApiModel): CheckInsToday {
+export function toVisitorsToday(apiModel: VisitorsTodayApiModel): VisitorsToday {
   return {
-    total: apiModel.totalCheckIns,
-    checkedOut: apiModel.checkedOutCheckIns,
+    visitors: apiModel.visitors,
+    checkedOut: apiModel.checkedOut,
   };
 }

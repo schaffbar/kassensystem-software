@@ -468,6 +468,13 @@ public class RfidReaderService {
   `List<View>` – or a plain answer (`boolean`, value object), never `void`. Never an entity, also not inside
   `Optional` or `List`. They map with `<Aggregate>Views.MAPPER`. Called from a use case they join its writing
   transaction.
+- **An aggregate does not know who reads it.** A service query is named after the aggregate's own data
+  (`getWorkshopUsagesStartedBetween(from, until)`), never after the screen or the figure it feeds
+  (`getVisitorCount`); combining, counting and filtering for a page is the read facade's job
+  (`DashboardReadFacade.getVisitorsToday`). The README describes the aggregate's rules, not what others make of its
+  queries.
+  - Why: a query built for one consumer moves that consumer's meaning into the aggregate (decided 2026-12-23,
+    issue #18).
 - **Commands** are `@Command` and return `void` – only a create returns the new id. **A service command is the
   entity's command; where the entity leaves out the aggregate's name, it stands after the verb**. The use case
   is named `<Aggregate><EntityCommand>` – the prefix is the aggregate whose state changes (the rules and the
@@ -646,8 +653,8 @@ Every rule is strict (no `freeze(…)`): a violation is fixed, never excepted to
       its event, an inner entity's change is in the aggregate's event.
 - [ ] Ids and references are value objects everywhere outside the entity's fields and the repository's derived queries.
 - [ ] Commands and views validated field by field; `@Builder` + `@Validated`.
-- [ ] Service: own repository + `OutboxEventStore` only; queries `@Query` returning views; commands `@Command`, save their
-      events, log them.
+- [ ] Service: own repository + `OutboxEventStore` only; queries `@Query` returning views, named after the aggregate's
+      own data, not after who reads them; commands `@Command`, save their events, log them.
 - [ ] Rule in the right place (table "Where a rule lives") with a dedicated exception and a test; a guard against a
       bug says who checks before.
 - [ ] Each check an `ensure…` with its rule id; `throw` in a `throw…` helper, never inside a lambda.

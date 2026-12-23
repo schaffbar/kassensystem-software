@@ -10,8 +10,8 @@ import {
   activeToolUsageSchema,
   ActiveWorkshopUserApiModel,
   activeWorkshopUserSchema,
-  CheckInsTodayApiModel,
-  checkInsTodaySchema,
+  VisitorsTodayApiModel,
+  visitorsTodaySchema,
 } from './dashboard.api-model';
 
 const DASHBOARD_API_URL = `${API_URL}/dashboard`;
@@ -33,9 +33,9 @@ export class DashboardApiService {
     });
   }
 
-  checkInsTodayResource(): HttpResourceRef<CheckInsTodayApiModel | undefined> {
-    return httpResource(() => `${DASHBOARD_API_URL}/check-ins-today`, {
-      parse: parseWith(checkInsTodaySchema, 'GET /dashboard/check-ins-today'),
+  visitorsTodayResource(): HttpResourceRef<VisitorsTodayApiModel | undefined> {
+    return httpResource(() => `${DASHBOARD_API_URL}/visitors-today`, {
+      parse: parseWith(visitorsTodaySchema, 'GET /dashboard/visitors-today'),
     });
   }
 }

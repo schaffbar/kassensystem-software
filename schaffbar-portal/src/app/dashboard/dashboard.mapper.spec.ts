@@ -4,7 +4,7 @@ import { customerFixture } from '../shared/api/customers/customer.api-fixtures';
 import { toolFixture } from '../shared/api/tools/tool.api-fixtures';
 import { AgeGroup } from '../shared/models/age-group';
 import { ToolArea } from '../shared/models/tool-area';
-import { toActiveTool, toActiveUser, toCheckInsToday, toRfidReader, toTool, toUser } from './dashboard.mapper';
+import { toActiveTool, toActiveUser, toRfidReader, toTool, toUser, toVisitorsToday } from './dashboard.mapper';
 
 describe('dashboard.mapper', () => {
   describe('toActiveUser', () => {
@@ -77,10 +77,10 @@ describe('dashboard.mapper', () => {
       ).toEqual({ id: 'reader-1', name: null, macAddress: 'AA:BB', type: null });
     });
 
-    describe('toCheckInsToday', () => {
-      it('should map the total and checked-out counts', () => {
-        expect(toCheckInsToday({ totalCheckIns: 12, checkedOutCheckIns: 7 })).toEqual({
-          total: 12,
+    describe('toVisitorsToday', () => {
+      it('should map the visitors and those checked out', () => {
+        expect(toVisitorsToday({ visitors: 12, checkedOut: 7 })).toEqual({
+          visitors: 12,
           checkedOut: 7,
         });
       });

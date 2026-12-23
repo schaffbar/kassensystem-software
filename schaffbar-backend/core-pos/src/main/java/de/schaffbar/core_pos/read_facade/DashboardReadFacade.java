@@ -1,10 +1,12 @@
 package de.schaffbar.core_pos.read_facade;
 
 import static java.util.Comparator.comparing;
+import static java.util.Objects.isNull;
+import static java.util.stream.Collectors.toSet;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +23,7 @@ import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
-import de.schaffbar.core_pos.read_facade.DashboardViews.CheckInsTodayView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView;
 import de.schaffbar.core_pos.shared.cqrs.Query;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolId;
@@ -57,16 +59,23 @@ public class DashboardReadFacade {
                 .toList();
     }
 
+    // everybody who checked in today, each person once, and how many of them have left again – whoever is still there
+    // started their running usage today: a person has at most one, and it is their latest (WU-1)
     @Query
-    public CheckInsTodayView getCheckInsToday() {
+    public VisitorsTodayView getVisitorsToday() {
         LocalDate today = WorkshopTime.today();
-        Instant entryTimeFromInclusive = today.atStartOfDay(WorkshopTime.ZONE).toInstant();
-        Instant entryTimeUntilExclusive = today.plusDays(1).atStartOfDay(WorkshopTime.ZONE).toInstant();
+        List<WorkshopUsageView> usages = this.workshopUsageService.getWorkshopUsagesStartedBetween(today, today.plusDays(1));
+        Set<CustomerId> visitors = usages.stream() //
+                .map(WorkshopUsageView::customerId) //
+                .collect(toSet());
+        Set<CustomerId> stillThere = usages.stream() //
+                .filter(usage -> isNull(usage.exitTime())) //
+                .map(WorkshopUsageView::customerId) //
+                .collect(toSet());
 
-        return CheckInsTodayView.builder() //
-                .totalCheckIns(this.workshopUsageService.getWorkshopUsageCount(entryTimeFromInclusive, entryTimeUntilExclusive)) //
-                .checkedOutCheckIns(
-                        this.workshopUsageService.getCheckedOutWorkshopUsageCount(entryTimeFromInclusive, entryTimeUntilExclusive)) //
+        return VisitorsTodayView.builder() //
+                .visitors(visitors.size()) //
+                .checkedOut(visitors.size() - stillThere.size()) //
                 .build();
     }
 

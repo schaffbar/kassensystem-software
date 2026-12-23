@@ -1,14 +1,13 @@
 package de.schaffbar.core_pos.read_facade;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.customerView;
+import static de.schaffbar.core_pos.builder.ViewBuilder.finishedWorkshopUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.runningToolUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.runningWorkshopUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.toolView;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.Assertions.tuple;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
@@ -18,8 +17,6 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -34,7 +31,7 @@ import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
-import de.schaffbar.core_pos.read_facade.DashboardViews.CheckInsTodayView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolId;
 import de.schaffbar.core_pos.shared.time.WorkshopTime;
@@ -53,9 +50,6 @@ class DashboardReadFacadeTest {
 
     @Mock
     private CustomerService customerService;
-
-    @Captor
-    private ArgumentCaptor<Instant> entryTimeBounds;
 
     @InjectMocks
     private DashboardReadFacade dashboardReadFacade;
@@ -154,21 +148,39 @@ class DashboardReadFacadeTest {
     }
 
     // ------------------------------------------------------------------------
-    // getCheckInsToday
+    // getVisitorsToday
 
     @Test
-    void getCheckInsToday_usesTheWorkshopDayAndReturnsBothCounts() {
+    void getVisitorsToday_countsEachPersonOnceAndThoseNoLongerThere() {
         // given
-        LocalDate today = WorkshopTime.today();
-        givenCheckInCounts();
+        CustomerId cameBack = CustomerId.random();
+        CustomerId left = CustomerId.random();
+        CustomerId stillThere = CustomerId.random();
+        givenWorkshopUsagesStartedToday( //
+                finishedWorkshopUsageView().customerId(cameBack).build(), //
+                runningWorkshopUsageView().customerId(cameBack).build(), //
+                finishedWorkshopUsageView().customerId(left).build(), //
+                runningWorkshopUsageView().customerId(stillThere).build());
 
         // when
-        CheckInsTodayView view = this.dashboardReadFacade.getCheckInsToday();
+        VisitorsTodayView view = this.dashboardReadFacade.getVisitorsToday();
 
         // then
-        assertThat(view.totalCheckIns()).isEqualTo(12);
-        assertThat(view.checkedOutCheckIns()).isEqualTo(7);
-        expectWorkshopUsageCountsForToday(today);
+        assertThat(view.visitors()).isEqualTo(3);
+        assertThat(view.checkedOut()).isEqualTo(1);
+    }
+
+    @Test
+    void getVisitorsToday_withoutAnUsageToday_isZero() {
+        // given
+        givenWorkshopUsagesStartedToday();
+
+        // when
+        VisitorsTodayView view = this.dashboardReadFacade.getVisitorsToday();
+
+        // then
+        assertThat(view.visitors()).isZero();
+        assertThat(view.checkedOut()).isZero();
     }
 
     // ------------------------------------------------------------------------
@@ -206,21 +218,9 @@ class DashboardReadFacadeTest {
         when(this.toolService.getTool(toolId)).thenReturn(Optional.empty());
     }
 
-    private void givenCheckInCounts() {
-        when(this.workshopUsageService.getWorkshopUsageCount(any(Instant.class), any(Instant.class))).thenReturn(12L);
-        when(this.workshopUsageService.getCheckedOutWorkshopUsageCount(any(Instant.class), any(Instant.class))).thenReturn(7L);
-    }
-
-    // ------------------------------------------------------------------------
-    // then
-
-    private void expectWorkshopUsageCountsForToday(LocalDate today) {
-        Instant startOfToday = today.atStartOfDay(WorkshopTime.ZONE).toInstant();
-        Instant startOfTomorrow = today.plusDays(1).atStartOfDay(WorkshopTime.ZONE).toInstant();
-
-        verify(this.workshopUsageService).getWorkshopUsageCount(this.entryTimeBounds.capture(), this.entryTimeBounds.capture());
-        verify(this.workshopUsageService).getCheckedOutWorkshopUsageCount(this.entryTimeBounds.capture(), this.entryTimeBounds.capture());
-        assertThat(this.entryTimeBounds.getAllValues()).containsExactly(startOfToday, startOfTomorrow, startOfToday, startOfTomorrow);
+    private void givenWorkshopUsagesStartedToday(WorkshopUsageView... usages) {
+        LocalDate today = WorkshopTime.today();
+        when(this.workshopUsageService.getWorkshopUsagesStartedBetween(today, today.plusDays(1))).thenReturn(List.of(usages));
     }
 
 }

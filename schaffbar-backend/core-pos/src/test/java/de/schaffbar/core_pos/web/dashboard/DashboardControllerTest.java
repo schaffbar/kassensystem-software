@@ -2,7 +2,7 @@ package de.schaffbar.core_pos.web.dashboard;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.activeToolUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.activeWorkshopUserView;
-import static de.schaffbar.core_pos.builder.ViewBuilder.checkInsTodayView;
+import static de.schaffbar.core_pos.builder.ViewBuilder.visitorsTodayView;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import de.schaffbar.core_pos.read_facade.DashboardReadFacade;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
-import de.schaffbar.core_pos.read_facade.DashboardViews.CheckInsTodayView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView;
 import de.schaffbar.core_pos.shared.web.ApiExceptionHandler;
 import de.schaffbar.core_pos.shared.web.ApiResponseValidationAdvice;
 import de.schaffbar.core_pos.support.Json;
@@ -115,21 +115,21 @@ class DashboardControllerTest {
     }
 
     // ------------------------------------------------------------------------
-    // getCheckInsToday
+    // getVisitorsToday
 
     @Test
-    void getCheckInsToday_returnsTheTotalAndCheckedOutCounts() {
+    void getVisitorsToday_returnsTheVisitorsAndThoseCheckedOut() {
         // given
-        CheckInsTodayView view = checkInsTodayView().build();
-        givenCheckInsToday(view);
+        VisitorsTodayView view = visitorsTodayView().build();
+        givenVisitorsToday(view);
 
         // when
-        MvcTestResult result = getCheckInsToday();
+        MvcTestResult result = getVisitorsToday();
 
         // then
         assertThat(result).hasStatus(HttpStatus.OK);
-        assertThat(result).bodyJson().extractingPath("$.totalCheckIns").asNumber().extracting(Number::longValue).isEqualTo(view.totalCheckIns());
-        assertThat(result).bodyJson().extractingPath("$.checkedOutCheckIns").asNumber().extracting(Number::longValue).isEqualTo(view.checkedOutCheckIns());
+        assertThat(result).bodyJson().extractingPath("$.visitors").asNumber().extracting(Number::longValue).isEqualTo(view.visitors());
+        assertThat(result).bodyJson().extractingPath("$.checkedOut").asNumber().extracting(Number::longValue).isEqualTo(view.checkedOut());
     }
 
     // ------------------------------------------------------------------------
@@ -151,8 +151,8 @@ class DashboardControllerTest {
         givenActiveToolUsages();
     }
 
-    private void givenCheckInsToday(CheckInsTodayView view) {
-        when(this.dashboardReadFacade.getCheckInsToday()).thenReturn(view);
+    private void givenVisitorsToday(VisitorsTodayView view) {
+        when(this.dashboardReadFacade.getVisitorsToday()).thenReturn(view);
     }
 
     // ------------------------------------------------------------------------
@@ -166,8 +166,8 @@ class DashboardControllerTest {
         return this.mvc.get().uri("/api/v1/dashboard/active-tools").exchange();
     }
 
-    private MvcTestResult getCheckInsToday() {
-        return this.mvc.get().uri("/api/v1/dashboard/check-ins-today").exchange();
+    private MvcTestResult getVisitorsToday() {
+        return this.mvc.get().uri("/api/v1/dashboard/visitors-today").exchange();
     }
 
 }

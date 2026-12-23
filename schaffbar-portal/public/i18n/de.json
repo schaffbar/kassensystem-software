@@ -182,7 +182,7 @@
       "inWorkshop": "In der Werkstatt",
       "minors": "davon {{count}} unter 18",
       "toolsInUse": "Werkzeuge in Benutzung",
-      "checkInsToday": "Besucher heute",
+      "visitorsToday": "Besucher heute",
       "checkedOut": "{{count}} bereits ausgecheckt"
     },
     "activeUsers": {

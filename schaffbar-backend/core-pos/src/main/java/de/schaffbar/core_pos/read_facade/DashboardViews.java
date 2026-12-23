@@ -36,9 +36,9 @@ public interface DashboardViews {
 
     @Builder
     @Validated
-    record CheckInsTodayView( //
-            @PositiveOrZero long totalCheckIns, //
-            @PositiveOrZero long checkedOutCheckIns //
+    record VisitorsTodayView( //
+            @PositiveOrZero long visitors, //
+            @PositiveOrZero long checkedOut //
     ) {}
 
 }

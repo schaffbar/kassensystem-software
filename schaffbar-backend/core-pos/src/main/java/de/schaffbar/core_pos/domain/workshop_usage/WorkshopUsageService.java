@@ -4,6 +4,7 @@ import static java.util.Comparator.comparing;
 import static java.util.Objects.isNull;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +28,7 @@ import de.schaffbar.core_pos.shared.exception.CustomerAlreadyInWorkshopException
 import de.schaffbar.core_pos.shared.exception.NoRunningWorkshopUsageFoundException;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 
 @Slf4j
 @Service
@@ -69,13 +71,14 @@ public class WorkshopUsageService {
     }
 
     @Query
-    public long getWorkshopUsageCount(@NotNull Instant entryTimeFromInclusive, @NotNull Instant entryTimeUntilExclusive) {
-        return this.workshopUsageRepository.countDistinctCustomerIdsByEntryTime(entryTimeFromInclusive, entryTimeUntilExclusive);
-    }
+    public List<WorkshopUsageView> getWorkshopUsagesStartedBetween(@NotNull LocalDate from, @NotNull LocalDate until) {
+        Instant fromInclusive = from.atStartOfDay(WorkshopTime.ZONE).toInstant();
+        Instant untilExclusive = until.atStartOfDay(WorkshopTime.ZONE).toInstant();
 
-    @Query
-    public long getCheckedOutWorkshopUsageCount(@NotNull Instant entryTimeFromInclusive, @NotNull Instant entryTimeUntilExclusive) {
-        return this.workshopUsageRepository.countDistinctCheckedOutCustomerIdsByEntryTime(entryTimeFromInclusive, entryTimeUntilExclusive);
+        return this.workshopUsageRepository.findByEntryTimeGreaterThanEqualAndEntryTimeLessThan(fromInclusive, untilExclusive).stream() //
+                .map(WorkshopUsageViews.MAPPER::toWorkshopUsageView) //
+                .sorted(comparing(WorkshopUsageView::entryTime)) //
+                .toList();
     }
 
     // the final total of a session without a running usage – the caller checks that first

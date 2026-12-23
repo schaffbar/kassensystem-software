@@ -1,0 +1,21 @@
+meta {
+  name: Visitors today
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{domain_url}}/api/v1/dashboard/visitors-today
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+docs {
+  The people who checked in today (the workshop's day in Europe/Berlin), each person once:
+  - visitors: everybody with at least one workshop usage started today
+  - checkedOut: those of them who are no longer in the workshop
+}

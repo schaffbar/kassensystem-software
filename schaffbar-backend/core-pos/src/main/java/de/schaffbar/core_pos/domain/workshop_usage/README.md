@@ -72,12 +72,6 @@
     (V16, decided 2026-12-20, issue #8). The events stored before carry no source and stay as written – an event
     records what was known then, nothing reads the payloads yet, and no old value breaks (decided 2026-12-20)
 
-## Dashboard count
-
-- “Visitors today” uses distinct `customerId` values with an entry in today's `Europe/Berlin` half-open interval.
-  A customer remains uncounted as checked out while that customer has a running usage. Compatibility fields
-  `totalCheckIns` and `checkedOutCheckIns` expose this meaning through `GET /api/v1/dashboard/check-ins-today`.
-
 ## Domain Events
 
 | Event | Payload |
