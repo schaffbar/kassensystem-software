@@ -1,0 +1,73 @@
+// Dev Container of the whole repository – first draft (tools only).
+// Open with "Dev Containers: Reopen in Container"; after a change here: "Dev Containers: Rebuild Container".
+// Not yet included: the backend inside the container on the Shelly network (172.28.10.x) – see README.md here.
+{
+  "name": "SchaffBar Kassensystem",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+
+  "features": {
+    // versions as in the Dockerfiles of backend (maven:3.9.12-eclipse-temurin-25) and portal (node:24)
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "installMaven": true,
+      "mavenVersion": "3.9.12"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Docker of the host: Testcontainers in `mvn test` and `docker compose` in infrastructure/
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+
+  // The same path as on the host, so that the bind mounts of docker-compose.yml (./database/init.sql) resolve
+  // when `docker compose` runs inside the container against the Docker of the host.
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+
+  // Postgres of infrastructure/ (port 5432 on the host) is reachable as host.docker.internal:5432
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
+
+  // kept across rebuilds: logins of Claude and gh, the Maven repository
+  "mounts": [
+    "source=schaffbar-claude-${devcontainerId},target=/home/vscode/.claude,type=volume",
+    "source=schaffbar-gh-${devcontainerId},target=/home/vscode/.config/gh,type=volume",
+    "source=schaffbar-m2,target=/home/vscode/.m2,type=volume",
+    // node_modules of the container apart from the one of the host: native packages (esbuild, rollup) are built for
+    // Linux in the container, for macOS or Windows on the host – and npm ci is faster in a volume than in a bind mount
+    "source=schaffbar-node-modules-${devcontainerId},target=${localWorkspaceFolder}/schaffbar-portal/node_modules,type=volume"
+  ],
+  "containerEnv": {
+    // Claude keeps .claude.json (login, MCP servers) in the volume instead of the home folder
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // git over HTTPS uses the login of gh (personal access token, README.md "Git access"); SSH remotes are not affected
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "credential.https://github.com.helper",
+    "GIT_CONFIG_VALUE_0": "!gh auth git-credential"
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "forwardPorts": [4200, 5000],
+  "portsAttributes": {
+    "4200": { "label": "Portal (ng serve)" },
+    "5000": { "label": "Backend", "onAutoForward": "silent" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-spring-boot",
+        "angular.ng-template",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "ms-azuretools.vscode-containers"
+      ]
+    }
+  },
+
+  "remoteUser": "vscode"
+}
