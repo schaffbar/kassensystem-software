@@ -1,10 +1,14 @@
 import { parseISO } from 'date-fns';
 
 import { CustomerApiModel } from '../shared/api/customers/customer.api-model';
-import { ActiveToolUsageApiModel, ActiveWorkshopUserApiModel } from '../shared/api/dashboard/dashboard.api-model';
+import {
+  ActiveToolUsageApiModel,
+  ActiveWorkshopUserApiModel,
+  VisitorsTodayApiModel,
+} from '../shared/api/dashboard/dashboard.api-model';
 import { RfidReaderApiModel } from '../shared/api/rfid-readers/rfid-reader.api-model';
 import { ToolApiModel } from '../shared/api/tools/tool.api-model';
-import { ActiveTool, ActiveUser, RfidReader, Tool, User } from './dashboard.model';
+import { ActiveTool, ActiveUser, RfidReader, Tool, User, VisitorsToday } from './dashboard.model';
 
 // ----------------------------------------------------------------------------
 // API model → feature model
@@ -52,5 +56,12 @@ export function toRfidReader(apiModel: RfidReaderApiModel): RfidReader {
     name: apiModel.name,
     macAddress: apiModel.macAddress,
     type: apiModel.type,
+  };
+}
+
+export function toVisitorsToday(apiModel: VisitorsTodayApiModel): VisitorsToday {
+  return {
+    visitors: apiModel.visitors,
+    checkedOut: apiModel.checkedOut,
   };
 }

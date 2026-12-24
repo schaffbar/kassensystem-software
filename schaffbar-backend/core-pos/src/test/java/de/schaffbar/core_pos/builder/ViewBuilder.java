@@ -43,6 +43,8 @@ import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView.ActiveToolUsageViewBuilder;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView.ActiveWorkshopUserViewBuilder;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView.VisitorsTodayViewBuilder;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSessionView;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSessionView.OpenWorkshopSessionViewBuilder;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView;
@@ -283,6 +285,12 @@ public class ViewBuilder {
                 .customerId(CustomerId.random()) //
                 .firstName("Erika") //
                 .lastName("Mustermann");
+    }
+
+    public static VisitorsTodayViewBuilder visitorsTodayView() {
+        return VisitorsTodayView.builder() //
+                .visitors(12) //
+                .checkedOut(7);
     }
 
 }

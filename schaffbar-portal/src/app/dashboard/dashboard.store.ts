@@ -8,7 +8,7 @@ import { CustomersApiService } from '../shared/api/customers/customers.api-servi
 import { DashboardApiService } from '../shared/api/dashboard/dashboard.api-service';
 import { RfidReadersApiService } from '../shared/api/rfid-readers/rfid-readers.api-service';
 import { ToolsApiService } from '../shared/api/tools/tools.api-service';
-import { toActiveTool, toActiveUser, toRfidReader, toTool, toUser } from './dashboard.mapper';
+import { toActiveTool, toActiveUser, toRfidReader, toTool, toUser, toVisitorsToday } from './dashboard.mapper';
 import { isHardwareSetUp, isMinor, needsRfidReaderType } from './dashboard.model';
 
 export const DashboardStore = signalStore(
@@ -18,6 +18,7 @@ export const DashboardStore = signalStore(
       // all load when the overview opens
       _activeUsersResource: dashboardApi.activeUsersResource(),
       _activeToolsResource: dashboardApi.activeToolsResource(),
+      _visitorsTodayResource: dashboardApi.visitorsTodayResource(),
       _usersResource: inject(CustomersApiService).customersResource(),
       _toolsResource: inject(ToolsApiService).toolsResource(),
       _rfidReadersResource: inject(RfidReadersApiService).rfidReadersResource(),
@@ -27,6 +28,7 @@ export const DashboardStore = signalStore(
     _resources: [
       store._activeUsersResource,
       store._activeToolsResource,
+      store._visitorsTodayResource,
       store._toolsResource,
       store._usersResource,
       store._rfidReadersResource,
@@ -36,6 +38,7 @@ export const DashboardStore = signalStore(
     ({
       _activeUsersResource,
       _activeToolsResource,
+      _visitorsTodayResource,
       _toolsResource,
       _usersResource,
       _rfidReadersResource,
@@ -46,6 +49,9 @@ export const DashboardStore = signalStore(
       ),
       activeTools: computed(() =>
         _activeToolsResource.hasValue() ? _activeToolsResource.value().map(toActiveTool) : [],
+      ),
+      visitorsToday: computed(() =>
+        _visitorsTodayResource.hasValue() ? toVisitorsToday(_visitorsTodayResource.value()) : null,
       ),
       tools: computed(() => (_toolsResource.hasValue() ? _toolsResource.value().map(toTool) : [])),
       users: computed(() => (_usersResource.hasValue() ? _usersResource.value().map(toUser) : [])),

@@ -2,6 +2,7 @@ package de.schaffbar.core_pos.web.dashboard;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.activeToolUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.activeWorkshopUserView;
+import static de.schaffbar.core_pos.builder.ViewBuilder.visitorsTodayView;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
@@ -21,6 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import de.schaffbar.core_pos.read_facade.DashboardReadFacade;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView;
 import de.schaffbar.core_pos.shared.web.ApiExceptionHandler;
 import de.schaffbar.core_pos.shared.web.ApiResponseValidationAdvice;
 import de.schaffbar.core_pos.support.Json;
@@ -113,6 +115,39 @@ class DashboardControllerTest {
     }
 
     // ------------------------------------------------------------------------
+    // getVisitorsToday
+
+    @Test
+    void getVisitorsToday_returnsTheVisitorsAndThoseCheckedOut() {
+        // given
+        VisitorsTodayView view = visitorsTodayView().build();
+        givenVisitorsToday(view);
+
+        // when
+        MvcTestResult result = getVisitorsToday();
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.visitors").asNumber().extracting(Number::longValue).isEqualTo(view.visitors());
+        assertThat(result).bodyJson().extractingPath("$.checkedOut").asNumber().extracting(Number::longValue).isEqualTo(view.checkedOut());
+    }
+
+    // every morning before the first check-in – zero is a valid answer, not a broken one
+    @Test
+    void getVisitorsToday_nobodyYet_sendsZero() {
+        // given
+        givenVisitorsToday(visitorsTodayView().visitors(0).checkedOut(0).build());
+
+        // when
+        MvcTestResult result = getVisitorsToday();
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.visitors").isEqualTo(0);
+        assertThat(result).bodyJson().extractingPath("$.checkedOut").isEqualTo(0);
+    }
+
+    // ------------------------------------------------------------------------
     // given
 
     private void givenActiveWorkshopUsers(ActiveWorkshopUserView... users) {
@@ -131,6 +166,10 @@ class DashboardControllerTest {
         givenActiveToolUsages();
     }
 
+    private void givenVisitorsToday(VisitorsTodayView view) {
+        when(this.dashboardReadFacade.getVisitorsToday()).thenReturn(view);
+    }
+
     // ------------------------------------------------------------------------
     // when
 
@@ -140,6 +179,10 @@ class DashboardControllerTest {
 
     private MvcTestResult getActiveToolUsages() {
         return this.mvc.get().uri("/api/v1/dashboard/active-tools").exchange();
+    }
+
+    private MvcTestResult getVisitorsToday() {
+        return this.mvc.get().uri("/api/v1/dashboard/visitors-today").exchange();
     }
 
 }

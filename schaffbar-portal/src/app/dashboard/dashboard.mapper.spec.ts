@@ -4,7 +4,7 @@ import { customerFixture } from '../shared/api/customers/customer.api-fixtures';
 import { toolFixture } from '../shared/api/tools/tool.api-fixtures';
 import { AgeGroup } from '../shared/models/age-group';
 import { ToolArea } from '../shared/models/tool-area';
-import { toActiveTool, toActiveUser, toRfidReader, toTool, toUser } from './dashboard.mapper';
+import { toActiveTool, toActiveUser, toRfidReader, toTool, toUser, toVisitorsToday } from './dashboard.mapper';
 
 describe('dashboard.mapper', () => {
   describe('toActiveUser', () => {
@@ -75,6 +75,15 @@ describe('dashboard.mapper', () => {
           createdAt: '2026-01-01T10:00:00Z',
         }),
       ).toEqual({ id: 'reader-1', name: null, macAddress: 'AA:BB', type: null });
+    });
+  });
+
+  describe('toVisitorsToday', () => {
+    it('should map the visitors and those checked out', () => {
+      expect(toVisitorsToday({ visitors: 12, checkedOut: 7 })).toEqual({
+        visitors: 12,
+        checkedOut: 7,
+      });
     });
   });
 });

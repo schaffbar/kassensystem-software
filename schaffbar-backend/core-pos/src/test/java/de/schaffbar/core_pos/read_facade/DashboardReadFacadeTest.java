@@ -1,6 +1,7 @@
 package de.schaffbar.core_pos.read_facade;
 
 import static de.schaffbar.core_pos.builder.ViewBuilder.customerView;
+import static de.schaffbar.core_pos.builder.ViewBuilder.finishedWorkshopUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.runningToolUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.runningWorkshopUsageView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.toolView;
@@ -10,6 +11,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,8 +31,10 @@ import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageService;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveToolUsageView;
 import de.schaffbar.core_pos.read_facade.DashboardViews.ActiveWorkshopUserView;
+import de.schaffbar.core_pos.read_facade.DashboardViews.VisitorsTodayView;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.time.WorkshopTime;
 
 @ExtendWith(MockitoExtension.class)
 class DashboardReadFacadeTest {
@@ -144,6 +148,42 @@ class DashboardReadFacadeTest {
     }
 
     // ------------------------------------------------------------------------
+    // getVisitorsToday
+
+    @Test
+    void getVisitorsToday_countsEachPersonOnceAndThoseNoLongerThere() {
+        // given
+        CustomerId cameBack = CustomerId.random();
+        CustomerId left = CustomerId.random();
+        CustomerId stillThere = CustomerId.random();
+        givenWorkshopUsagesStartedToday( //
+                finishedWorkshopUsageView().customerId(cameBack).build(), //
+                runningWorkshopUsageView().customerId(cameBack).build(), //
+                finishedWorkshopUsageView().customerId(left).build(), //
+                runningWorkshopUsageView().customerId(stillThere).build());
+
+        // when
+        VisitorsTodayView view = this.dashboardReadFacade.getVisitorsToday();
+
+        // then
+        assertThat(view.visitors()).isEqualTo(3);
+        assertThat(view.checkedOut()).isEqualTo(1);
+    }
+
+    @Test
+    void getVisitorsToday_withoutAnUsageToday_isZero() {
+        // given
+        givenWorkshopUsagesStartedToday();
+
+        // when
+        VisitorsTodayView view = this.dashboardReadFacade.getVisitorsToday();
+
+        // then
+        assertThat(view.visitors()).isZero();
+        assertThat(view.checkedOut()).isZero();
+    }
+
+    // ------------------------------------------------------------------------
     // given
 
     private void givenRunningWorkshopUsages(WorkshopUsageView... usages) {
@@ -176,6 +216,11 @@ class DashboardReadFacadeTest {
     // broken data – the usage points to a tool that does not exist
     private void givenNoTool(ToolId toolId) {
         when(this.toolService.getTool(toolId)).thenReturn(Optional.empty());
+    }
+
+    private void givenWorkshopUsagesStartedToday(WorkshopUsageView... usages) {
+        LocalDate today = WorkshopTime.today();
+        when(this.workshopUsageService.getWorkshopUsagesStartedBetween(today, today.plusDays(1))).thenReturn(List.of(usages));
     }
 
 }

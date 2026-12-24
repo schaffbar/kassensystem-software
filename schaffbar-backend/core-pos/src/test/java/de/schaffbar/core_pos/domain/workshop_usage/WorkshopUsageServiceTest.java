@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
+import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageViews.WorkshopUsageView;
 import de.schaffbar.core_pos.shared.billing.BillingTotal;
 import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
@@ -52,6 +54,22 @@ class WorkshopUsageServiceTest {
 
     @InjectMocks
     private WorkshopUsageService workshopUsageService;
+
+    // ------------------------------------------------------------------------
+    // getWorkshopUsagesStartedBetween
+
+    @Test
+    void getWorkshopUsagesStartedBetween_readsTheDaysOfTheWorkshopInBerlin() {
+        // given – the day the clocks go forward in Berlin: from midnight CET to midnight CEST, 23 hours
+        LocalDate day = LocalDate.of(2026, 3, 29);
+        WorkshopUsage usage = givenWorkshopUsageStartedBetween(Instant.parse("2026-03-28T23:00:00Z"), Instant.parse("2026-03-29T22:00:00Z"));
+
+        // when
+        List<WorkshopUsageView> usages = this.workshopUsageService.getWorkshopUsagesStartedBetween(day, day.plusDays(1));
+
+        // then
+        assertThat(usages).extracting(WorkshopUsageView::id).containsExactly(usage.getId());
+    }
 
     // ------------------------------------------------------------------------
     // getBillingTotal
@@ -205,6 +223,13 @@ class WorkshopUsageServiceTest {
 
     // ------------------------------------------------------------------------
     // given
+
+    private WorkshopUsage givenWorkshopUsageStartedBetween(Instant from, Instant until) {
+        WorkshopUsage usage = WorkshopUsage.of(startWorkshopUsageCommand().build());
+        when(this.workshopUsageRepository.findByEntryTimeGreaterThanEqualAndEntryTimeLessThan(from, until)).thenReturn(List.of(usage));
+
+        return usage;
+    }
 
     private WorkshopUsage givenCustomerInTheWorkshop() {
         WorkshopUsage running = WorkshopUsage.of(startWorkshopUsageCommand().build());

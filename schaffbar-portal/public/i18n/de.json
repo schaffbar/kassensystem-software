@@ -181,7 +181,9 @@
       "label": "Kennzahlen",
       "inWorkshop": "In der Werkstatt",
       "minors": "davon {{count}} unter 18",
-      "toolsInUse": "Werkzeuge in Benutzung"
+      "toolsInUse": "Werkzeuge in Benutzung",
+      "visitorsToday": "Besucher heute",
+      "checkedOut": "{{count}} bereits ausgecheckt"
     },
     "activeUsers": {
       "title": "In der Werkstatt",

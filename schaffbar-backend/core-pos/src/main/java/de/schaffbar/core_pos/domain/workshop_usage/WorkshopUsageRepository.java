@@ -1,5 +1,6 @@
 package de.schaffbar.core_pos.domain.workshop_usage;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,5 +38,8 @@ interface WorkshopUsageRepository extends JpaRepository<WorkshopUsage, UUID> {
     }
 
     List<WorkshopUsage> findByExitTimeIsNull();
+
+    // half-open, so an entry at midnight belongs to one day only
+    List<WorkshopUsage> findByEntryTimeGreaterThanEqualAndEntryTimeLessThan(Instant from, Instant until);
 
 }
