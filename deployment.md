@@ -146,7 +146,30 @@ docker compose up -d postgres backend
 
 - Replace the service names with the ones you want to start, as defined in `docker-compose.yml`.
 
-### 4. Stop all running containers
+### 4. Add example data (optional)
+
+For development only, install Node.js 18 or newer. Start the backend and wait until it has started successfully and
+applied its database migrations. From `infrastructure`, run:
+
+```bash
+node ../schaffbar-backend/core-pos/data/seed.mjs
+```
+
+The script calls the backend at `http://127.0.0.1:5000`. To use another local port, pass the backend origin as an
+argument, for example `node ../schaffbar-backend/core-pos/data/seed.mjs http://127.0.0.1:5001`. Only loopback addresses
+are accepted and redirects are refused. **Make sure that backend uses a development database**: a local address alone
+does not guarantee this. Do not use the backend concurrently while seeding, especially for RFID assignments.
+
+The script copies the active examples in [`users.sql`](schaffbar-backend/core-pos/data/users.sql): customers, tools,
+readers, tags and an open session with two visits. The API generates IDs and timestamps, so visits occur at seed time
+rather than at the historical offsets in the SQL. The session also needs two additional simulated gate readers and an
+RFID tag assignment. The script's example data is maintained separately from the SQL file.
+
+Matching records are skipped; conflicts stop the script without overwriting existing records. API operations are not
+one transaction, so earlier changes remain after a failure. Inspect them before retrying: an incomplete reader or
+session may need manual resolution. Never delete existing data merely to make the script run.
+
+### 5. Stop all running containers
 
 ```bash
 docker compose down

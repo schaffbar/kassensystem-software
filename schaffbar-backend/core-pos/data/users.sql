@@ -1,4 +1,4 @@
--- create random data for testing
+-- Example data for testing
 INSERT INTO schaffbar.customer
     (id, first_name, last_name, date_of_birth, club_member, email, phone, address_line1, address_line2, postal_code, city, country, created_at, updated_at)
 VALUES
@@ -24,11 +24,11 @@ VALUES
     (gen_random_uuid(), 'Carolin', 'Bergmann', '1991-06-17', FALSE, 'carolin.bergmann@example.com', '+4918012345678', 'Wilhelmstraße 17', NULL, '34117', 'Kassel', 'Deutschland', NOW(), NOW());
 
 -- Insert tools
-INSERT INTO schaffbar.tool (id,name,description,rfid_reader_id,ip_address,http_start_command,on_command,off_command,created_at,updated_at) VALUES
-	 (gen_random_uuid(),'Schleifmaschine','Elektrische Schleifmaschine',NULL,NULL,NULL,NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:08:26.922025'),
-	 (gen_random_uuid(),'Hobel','Elektrische Hobel',NULL,NULL,NULL,NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:00.810274'),
-	 (gen_random_uuid(),'Fräse','Elektrische Fräse',NULL,NULL,NULL,NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:38.20927'),
-	 (gen_random_uuid(),'Kreissäge','Elektrische Kreissäge',NULL,NULL,NULL,NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:11:25.058038');
+INSERT INTO schaffbar.tool (id,name,description,area,certification_requirement,rfid_reader_id,ip_address,created_at,updated_at) VALUES
+	 (gen_random_uuid(),'Schleifmaschine','Elektrische Schleifmaschine','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:08:26.922025'),
+	 (gen_random_uuid(),'Hobel','Elektrische Hobel','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:00.810274'),
+	 (gen_random_uuid(),'Fräse','Elektrische Fräse','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:38.20927'),
+	 (gen_random_uuid(),'Kreissäge','Elektrische Kreissäge','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:11:25.058038');
 
 -- Insert RFID readers
 INSERT INTO schaffbar.rfid_reader (id,mac_address,name,socket_name,"type",created_at,updated_at) VALUES
