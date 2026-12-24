@@ -12,7 +12,7 @@ Bereit (Definition of Ready, AGENTS.md "Open tasks"):
 - Ohne sichtbare Änderung: "Keine sichtbare Änderung." statt des Platzhalters, ohne Label screenshots.
 - Screenshots ohne echte Personendaten (Namen, Geburtsdaten, Tag-IDs) – das Repository ist öffentlich
 - die offenen Fragen sind beantwortet
-Labels: Teil (portal, backend, prototype, production), Feature (dashboard, user, tool, rfid-tag, rfid-reader) oder global,
+Labels: Teil (portal, backend, prototype, production), Feature (dashboard, user, tool, rfid-tag, rfid-reader, wifi-relay) oder global,
 Priorität (prio: high, prio: medium, prio: low), technical bei einer Aufgabe ohne fachliche Änderung (Abhängigkeiten,
 Tests, Code-Qualität), screenshots, wenn Bilder aus dem Prototyp fehlen.
 -->

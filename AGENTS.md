@@ -75,11 +75,11 @@ The UI speaks German, the code English – and not always word for word.
 - The commit (or the pull request) that finishes an issue says `Closes #<n>` in its message, so GitHub closes the issue
   when it reaches `main` – one keyword per issue (`Closes #43, closes #44`); `[issue #<n>]` alone only links it.
 - Labels of an issue: the part (`portal`, `backend`, `prototype`, `production` – the server of the workshop), the
-  feature (`dashboard`, `user`, `tool`, `rfid-tag`, `rfid-reader`) or `global` for several, the kind (`bug`,
-  `enhancement`, `question`), the priority (`prio: high` – disturbs the work at the counter or gives wrong data, next
-  in line; `prio: medium` – planned, no hurry; `prio: low` – nice to have), `technical` for a task without a change
-  of behaviour (dependencies, tests, code quality), and `screenshots` while it still needs images – and a design –
-  from the prototype.
+  feature (`dashboard`, `user`, `tool`, `rfid-tag`, `rfid-reader`, `wifi-relay`) or `global` for several, the kind
+  (`bug`, `enhancement`, `question`), the priority (`prio: high` – disturbs the work at the counter or gives wrong
+  data, next in line; `prio: medium` – planned, no hurry; `prio: low` – nice to have), `technical` for a task without
+  a change of behaviour (dependencies, tests, code quality), and `screenshots` while it still needs images – and a
+  design – from the prototype.
 - An issue is ready (Definition of Ready) when a visible bug has a screenshot of today ("Aktuell") and a bug or a
   feature with a design has a screenshot of the prototype ("Erwartet" / "Wie es aussehen soll", artboard and Tweak
   named), and a feature's open questions are answered; screenshots show no real personal data – the repository is
