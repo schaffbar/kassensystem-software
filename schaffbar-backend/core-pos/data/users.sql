@@ -25,10 +25,10 @@ VALUES
 
 -- Insert tools
 INSERT INTO schaffbar.tool (id,name,description,area,certification_requirement,rfid_reader_id,ip_address,created_at,updated_at) VALUES
-	 (gen_random_uuid(),'Schleifmaschine','Elektrische Schleifmaschine','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:08:26.922025'),
-	 (gen_random_uuid(),'Hobel','Elektrische Hobel','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:00.810274'),
-	 (gen_random_uuid(),'Fräse','Elektrische Fräse','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:38.20927'),
-	 (gen_random_uuid(),'Kreissäge','Elektrische Kreissäge','HOLZ','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:11:25.058038');
+	 (gen_random_uuid(),'Schleifmaschine','Elektrische Schleifmaschine','WOOD','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:08:26.922025'),
+	 (gen_random_uuid(),'Hobel','Elektrische Hobel','WOOD','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:00.810274'),
+	 (gen_random_uuid(),'Fräse','Elektrische Fräse','WOOD','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:10:38.20927'),
+	 (gen_random_uuid(),'Kreissäge','Elektrische Kreissäge','WOOD','RED',NULL,NULL,'2026-02-11 17:44:31.4393','2026-02-21 18:11:25.058038');
 
 -- Insert RFID readers
 INSERT INTO schaffbar.rfid_reader (id,mac_address,name,socket_name,"type",created_at,updated_at) VALUES
@@ -57,17 +57,17 @@ INSERT INTO schaffbar.workshop_session (id, customer_id, start_time, close_time,
 ON CONFLICT (id) DO NOTHING;
 
 -- Active workshop usages (exit_time IS NULL = currently in workshop)
-INSERT INTO schaffbar.workshop_usage (id, customer_id, workshop_session_id, entry_time, exit_time, updated_at) VALUES
+INSERT INTO schaffbar.workshop_usage (id, customer_id, workshop_session_id, entry_time, exit_time, entry_source, exit_source, updated_at) VALUES
     -- entered 2 hours ago, still working
---    (gen_random_uuid(), '46417d27-ff9a-4cc8-a765-8ac55fc8b793', '275701f9-2fbb-4b15-a370-5a89260d0f2a', NOW() - INTERVAL '2 hours',   NULL, NOW()),
+--    (gen_random_uuid(), '46417d27-ff9a-4cc8-a765-8ac55fc8b793', '275701f9-2fbb-4b15-a370-5a89260d0f2a', NOW() - INTERVAL '2 hours',   NULL, 'GATE', NULL, NOW()),
     -- entered 45 minutes ago, still working
---    (gen_random_uuid(), '015e98c1-8a6e-40c7-88ae-af635644a85f', '0c0d3258-772a-48a9-a564-6fc850787513', NOW() - INTERVAL '45 minutes', NULL, NOW()),
+--    (gen_random_uuid(), '015e98c1-8a6e-40c7-88ae-af635644a85f', '0c0d3258-772a-48a9-a564-6fc850787513', NOW() - INTERVAL '45 minutes', NULL, 'GATE', NULL, NOW()),
     -- first visit earlier today (already left), then came back 30 min ago
---    (gen_random_uuid(), '57c717c3-cbec-4b33-a413-dff0c07082f0', 'b2c5c409-281f-482f-9f3d-58a52295f201', NOW() - INTERVAL '3 hours',   NOW() - INTERVAL '1 hour', NOW()),  -- left after 2h
---    (gen_random_uuid(), '57c717c3-cbec-4b33-a413-dff0c07082f0', 'b2c5c409-281f-482f-9f3d-58a52295f201', NOW() - INTERVAL '30 minutes', NULL, NOW()),  -- came back, still here
+--    (gen_random_uuid(), '57c717c3-cbec-4b33-a413-dff0c07082f0', 'b2c5c409-281f-482f-9f3d-58a52295f201', NOW() - INTERVAL '3 hours',   NOW() - INTERVAL '1 hour', 'GATE', 'GATE', NOW()),  -- left after 2h
+--    (gen_random_uuid(), '57c717c3-cbec-4b33-a413-dff0c07082f0', 'b2c5c409-281f-482f-9f3d-58a52295f201', NOW() - INTERVAL '30 minutes', NULL, 'GATE', NULL, NOW()),  -- came back, still here
     -- was in workshop but already left (closed session)
---    (gen_random_uuid(), '57363bdf-2853-46bf-8477-3e288ee289fb', 'fe72c9b6-e225-4e82-af69-0a48befb863a', NOW() - INTERVAL '5 hours',   NOW() - INTERVAL '1 hour', NOW()),
+--    (gen_random_uuid(), '57363bdf-2853-46bf-8477-3e288ee289fb', 'fe72c9b6-e225-4e82-af69-0a48befb863a', NOW() - INTERVAL '5 hours',   NOW() - INTERVAL '1 hour', 'GATE', 'GATE', NOW()),
     -- was in workshop for 6 hours, still here
-    (gen_random_uuid(), '3c0825ad-6be3-426b-903c-463762c5c2e5', '57a43da8-2c4e-49cf-b61c-0fe2f40c5cbc', NOW() - INTERVAL '6 hours',   NOW() - INTERVAL '5 hours', NOW()),
-    (gen_random_uuid(), '3c0825ad-6be3-426b-903c-463762c5c2e5', '57a43da8-2c4e-49cf-b61c-0fe2f40c5cbc', NOW() - INTERVAL '2 hours',   NULL, NOW())
+    (gen_random_uuid(), '3c0825ad-6be3-426b-903c-463762c5c2e5', '57a43da8-2c4e-49cf-b61c-0fe2f40c5cbc', NOW() - INTERVAL '6 hours',   NOW() - INTERVAL '5 hours', 'GATE', 'GATE', NOW()),
+    (gen_random_uuid(), '3c0825ad-6be3-426b-903c-463762c5c2e5', '57a43da8-2c4e-49cf-b61c-0fe2f40c5cbc', NOW() - INTERVAL '2 hours',   NULL, 'GATE', NULL, NOW())
 ON CONFLICT (id) DO NOTHING;

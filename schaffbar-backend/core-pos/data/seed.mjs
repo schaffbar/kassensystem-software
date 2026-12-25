@@ -31,7 +31,7 @@ const tools = [
   ['Hobel', 'Elektrische Hobel'],
   ['Fräse', 'Elektrische Fräse'],
   ['Kreissäge', 'Elektrische Kreissäge'],
-].map(([name, description]) => ({ name, description, area: 'HOLZ', certificationRequirement: 'RED' }));
+].map(([name, description]) => ({ name, description, area: 'WOOD', certificationRequirement: 'RED' }));
 
 const readers = [
   { macAddress: '34:CD:B0:D3:8F:0C', name: 'Werkstatt Eingang', socketName: null, type: null },
