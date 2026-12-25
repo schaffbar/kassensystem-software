@@ -41,6 +41,12 @@ const readers = [
   { macAddress: '02:00:00:00:00:02', name: 'Beispiel Ausgang', socketName: null, type: 'GATE_KEEPER_OUT' },
 ];
 
+const wifiRelays = [
+  { type: 'SHELLY_1_GEN3', ipAddress: '192.168.10.41', socketName: 'relay-fraese' },
+  { type: 'SHELLY_1', ipAddress: '192.168.10.42', socketName: 'relay-kreissaege' },
+  { type: 'SHELLY_2', ipAddress: '192.168.10.43', socketName: null },
+];
+
 const tags = ['2373C001', 'C385A62C'];
 const sessionCustomerEmail = 'peter.fischer@example.com';
 
@@ -140,6 +146,18 @@ export async function seed(baseUrl = 'http://127.0.0.1:5000', log = console.log)
       await request('PUT', `/api/v1/rfid-readers/${id}`, { name: reader.name, socketName: reader.socketName }, 204);
       if (reader.type) await request('PATCH', `/api/v1/rfid-readers/${id}/type`, { type: reader.type }, 204);
       log(`Created reader ${reader.macAddress}`);
+    }
+  }
+
+  const existingWifiRelays = (await request('GET', '/api/v1/wifi-relays')).data;
+  for (const wifiRelay of wifiRelays) {
+    const existing = matching(existingWifiRelays, (item) => item.ipAddress === wifiRelay.ipAddress, `WLAN relay ${wifiRelay.ipAddress}`);
+    if (existing) {
+      requireFields(existing, wifiRelay, `WLAN relay ${wifiRelay.ipAddress}`);
+      log(`Skipped WLAN relay ${wifiRelay.ipAddress}`);
+    } else {
+      createdId(await create('/api/v1/wifi-relays', wifiRelay), 'wifi-relays');
+      log(`Created WLAN relay ${wifiRelay.ipAddress}`);
     }
   }
 

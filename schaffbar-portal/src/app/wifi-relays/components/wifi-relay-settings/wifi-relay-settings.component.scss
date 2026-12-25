@@ -1,0 +1,22 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// the card header brings its own margin
+.card-header {
+  margin-bottom: 0;
+}
+
+.commands {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.commands-label {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}

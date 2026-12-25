@@ -25,6 +25,7 @@
       "CUSTOMER_HAS_OPEN_WORKSHOP_SESSION": "Die Person hat noch eine offene Sitzung – zuerst die Sitzung beenden und abrechnen.",
       "TOOL_NAME_ALREADY_USED": "Ein Werkzeug mit diesem Namen gibt es schon.",
       "IP_ADDRESS_ALREADY_USED": "Die IP-Adresse gehört schon zum WLAN-Relais eines anderen Werkzeugs.",
+      "WIFI_RELAY_IP_ADDRESS_ALREADY_USED": "Diese IP-Adresse hat schon ein anderes WLAN-Relais. Jede IP-Adresse gehört zu genau einem Relais.",
       "RFID_READER_ALREADY_ASSIGNED_TO_TOOL": "Die Schaltbox ist schon einem anderen Werkzeug zugewiesen.",
       "INVALID_RFID_READER_TYPE_FOR_TOOL": "Nur ein Lesegerät vom Typ Schaltbox kann einem Werkzeug zugewiesen werden.",
       "CUSTOMER_ALREADY_INSTRUCTOR": "Die Person ist schon Einweiser für dieses Werkzeug.",
@@ -147,6 +148,7 @@
     "tools": "Werkzeuge",
     "rfidTags": "RFID-Tags",
     "rfidReaders": "RFID-Lesegeräte",
+    "wifiRelays": "WLAN-Relais",
     "label": "Hauptnavigation",
     "subtitle": "Werkstatt-Portal",
     "openMenu": "Menü öffnen",
@@ -1029,6 +1031,85 @@
       "updateRfidReader": "{{name}} gespeichert",
       "changeRfidReaderType": "Gerätetyp gespeichert",
       "deleteRfidReader": "{{name}} gelöscht"
+    }
+  },
+  "wifiRelays": {
+    "title": "WLAN-Relais",
+    "actions": {
+      "addWifiRelay": "WLAN-Relais hinzufügen"
+    },
+    "types": {
+      "SHELLY_1": "Shelly 1",
+      "SHELLY_2": "Shelly 2",
+      "SHELLY_1_GEN3": "Shelly 1 Gen3"
+    },
+    "dialogs": {
+      "createWifiRelay": {
+        "title": "WLAN-Relais hinzufügen",
+        "subtitle": "Das Relais muss im WLAN der Werkstatt eine feste IP-Adresse haben.",
+        "confirm": "WLAN-Relais anlegen"
+      },
+      "updateWifiRelay": {
+        "title": "WLAN-Relais bearbeiten"
+      },
+      "wifiRelayForm": {
+        "optional": "(optional)",
+        "ipAddressPlaceholder": "192.168.10.42",
+        "socketNamePlaceholder": "z. B. relay-laser",
+        "socketNameHint": "Freier Text, z. B. wie die Steckdose am Werkzeug beschriftet ist.",
+        "commands": "Befehle (aus dem Typ)",
+        "errors": {
+          "invalidIpAddress": "Bitte eine IP-Adresse wie 192.168.10.42 eingeben."
+        }
+      }
+    },
+    "pages": {
+      "wifiRelayList": {
+        "subtitle": "{{count}} Relais",
+        "subtitleOne": "1 Relais",
+        "search": "WLAN-Relais durchsuchen",
+        "searchPlaceholder": "IP-Adresse oder Socket-Name",
+        "clearSearch": "Suche leeren",
+        "noResults": {
+          "title": "Kein WLAN-Relais gefunden",
+          "message": "Suchbegriff anpassen."
+        },
+        "empty": {
+          "title": "Noch keine WLAN-Relais",
+          "message": "Ein WLAN-Relais schaltet den Strom eines Werkzeugs."
+        }
+      },
+      "wifiRelayDetails": {
+        "headers": {
+          "settings": "Einstellungen"
+        },
+        "commands": "Befehle (aus dem Typ, nicht einstellbar)",
+        "actions": {
+          "edit": "Bearbeiten"
+        },
+        "notFound": {
+          "title": "WLAN-Relais nicht gefunden",
+          "message": "Das Relais wurde vielleicht gelöscht, oder der Link ist veraltet.",
+          "backToList": "Zu den WLAN-Relais"
+        }
+      }
+    },
+    "shared": {
+      "wifiRelayProperties": {
+        "type": "Typ",
+        "ipAddress": "IP-Adresse",
+        "socketName": "Socket-Name",
+        "createdAt": "Angelegt am"
+      },
+      "commands": {
+        "on": "Ein",
+        "off": "Aus",
+        "ipAddressPlaceholder": "<IP-Adresse>"
+      }
+    },
+    "messages": {
+      "createWifiRelay": "WLAN-Relais {{ipAddress}} angelegt",
+      "updateWifiRelay": "WLAN-Relais {{ipAddress}} gespeichert"
     }
   },
   "notFound": {

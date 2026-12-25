@@ -1,0 +1,109 @@
+<schbar-page-header
+  [title]="'wifiRelays.title' | translate"
+  [subtitle]="subtitleKey() | translate: { count: wifiRelaysCount() }">
+  <button
+    matIconButton
+    type="button"
+    [attr.aria-label]="'shared.actions.reload' | translate"
+    (click)="reloadWifiRelays()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <button matButton="filled" type="button" [disabled]="store.createWifiRelay.isPending()" (click)="createWifiRelay()">
+    <mat-icon>add</mat-icon>
+    {{ 'wifiRelays.actions.addWifiRelay' | translate }}
+  </button>
+</schbar-page-header>
+
+@if (store.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (store.hasLoadError()) {
+  <p class="load-error">{{ 'shared.errors.loadFailed' | translate }}</p>
+}
+
+@if (isEmpty()) {
+  <schbar-empty-state
+    class="table-card"
+    icon="wifi"
+    [title]="'wifiRelays.pages.wifiRelayList.empty.title' | translate"
+    [message]="'wifiRelays.pages.wifiRelayList.empty.message' | translate">
+    <button matButton="filled" type="button" (click)="createWifiRelay()">
+      <mat-icon>add</mat-icon>
+      {{ 'wifiRelays.actions.addWifiRelay' | translate }}
+    </button>
+  </schbar-empty-state>
+} @else {
+  <div class="toolbar">
+    <mat-form-field class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        #searchInput
+        matInput
+        type="search"
+        [attr.aria-label]="'wifiRelays.pages.wifiRelayList.search' | translate"
+        [placeholder]="'wifiRelays.pages.wifiRelayList.searchPlaceholder' | translate"
+        [value]="searchText()"
+        (input)="searchWifiRelays(searchInput.value)" />
+      @if (searchText()) {
+        <button
+          matIconButton
+          matSuffix
+          type="button"
+          [attr.aria-label]="'wifiRelays.pages.wifiRelayList.clearSearch' | translate"
+          (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (hasNoResults()) {
+    <schbar-empty-state
+      class="no-results"
+      icon="search_off"
+      [title]="'wifiRelays.pages.wifiRelayList.noResults.title' | translate"
+      [message]="'wifiRelays.pages.wifiRelayList.noResults.message' | translate" />
+  } @else if (shownWifiRelays().length > 0) {
+    <div class="table-card">
+      <div class="table-scroll">
+        <table mat-table [dataSource]="shownWifiRelays()">
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'wifiRelays.shared.wifiRelayProperties.type' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">{{ row.type | wifiRelayTypeKey | translate }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="ipAddress">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'wifiRelays.shared.wifiRelayProperties.ipAddress' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <!-- the link reaches the detail page by keyboard; the row's click must not navigate a second time -->
+              <a
+                class="ip-address-link mono"
+                [routerLink]="[wifiRelaysLink, row.id]"
+                (click)="$event.stopPropagation()">
+                {{ row.ipAddress }}
+              </a>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="socketName">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'wifiRelays.shared.wifiRelayProperties.socketName' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="socket-name mono">{{ row.socketName | orDash }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: columns"
+            (click)="openWifiRelayDetail(row)"
+            class="clickable-row"></tr>
+        </table>
+      </div>
+    </div>
+  }
+}

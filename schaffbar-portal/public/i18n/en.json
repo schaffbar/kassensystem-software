@@ -25,6 +25,7 @@
       "CUSTOMER_HAS_OPEN_WORKSHOP_SESSION": "The person still has an open session – end and bill the session first.",
       "TOOL_NAME_ALREADY_USED": "A tool with this name already exists.",
       "IP_ADDRESS_ALREADY_USED": "The IP address already belongs to the Wi-Fi relay of another tool.",
+      "WIFI_RELAY_IP_ADDRESS_ALREADY_USED": "Another Wi-Fi relay already has this IP address. Each IP address belongs to exactly one relay.",
       "RFID_READER_ALREADY_ASSIGNED_TO_TOOL": "The switch box is already assigned to another tool.",
       "INVALID_RFID_READER_TYPE_FOR_TOOL": "Only an RFID reader of type switch box can be assigned to a tool.",
       "CUSTOMER_ALREADY_INSTRUCTOR": "The person is already an instructor for this tool.",
@@ -147,6 +148,7 @@
     "tools": "Tools",
     "rfidTags": "RFID Tags",
     "rfidReaders": "RFID Readers",
+    "wifiRelays": "Wi-Fi Relays",
     "label": "Main navigation",
     "subtitle": "Workshop portal",
     "openMenu": "Open menu",
@@ -1029,6 +1031,85 @@
       "updateRfidReader": "{{name}} saved",
       "changeRfidReaderType": "Device type saved",
       "deleteRfidReader": "{{name}} deleted"
+    }
+  },
+  "wifiRelays": {
+    "title": "Wi-Fi Relays",
+    "actions": {
+      "addWifiRelay": "Add Wi-Fi Relay"
+    },
+    "types": {
+      "SHELLY_1": "Shelly 1",
+      "SHELLY_2": "Shelly 2",
+      "SHELLY_1_GEN3": "Shelly 1 Gen3"
+    },
+    "dialogs": {
+      "createWifiRelay": {
+        "title": "Add Wi-Fi Relay",
+        "subtitle": "The relay needs a fixed IP address in the workshop's Wi-Fi.",
+        "confirm": "Create Wi-Fi Relay"
+      },
+      "updateWifiRelay": {
+        "title": "Edit Wi-Fi Relay"
+      },
+      "wifiRelayForm": {
+        "optional": "(optional)",
+        "ipAddressPlaceholder": "192.168.10.42",
+        "socketNamePlaceholder": "e.g. relay-laser",
+        "socketNameHint": "Free text, e.g. the label of the socket at the tool.",
+        "commands": "Commands (from the type)",
+        "errors": {
+          "invalidIpAddress": "Please enter an IP address like 192.168.10.42."
+        }
+      }
+    },
+    "pages": {
+      "wifiRelayList": {
+        "subtitle": "{{count}} relays",
+        "subtitleOne": "1 relay",
+        "search": "Search Wi-Fi relays",
+        "searchPlaceholder": "IP address or socket name",
+        "clearSearch": "Clear search",
+        "noResults": {
+          "title": "No Wi-Fi relay found",
+          "message": "Change the search."
+        },
+        "empty": {
+          "title": "No Wi-Fi relays yet",
+          "message": "A Wi-Fi relay switches the power of a tool."
+        }
+      },
+      "wifiRelayDetails": {
+        "headers": {
+          "settings": "Settings"
+        },
+        "commands": "Commands (from the type, not adjustable)",
+        "actions": {
+          "edit": "Edit"
+        },
+        "notFound": {
+          "title": "Wi-Fi relay not found",
+          "message": "The relay may have been deleted, or the link is out of date.",
+          "backToList": "To the Wi-Fi relays"
+        }
+      }
+    },
+    "shared": {
+      "wifiRelayProperties": {
+        "type": "Type",
+        "ipAddress": "IP Address",
+        "socketName": "Socket-Name",
+        "createdAt": "Created on"
+      },
+      "commands": {
+        "on": "On",
+        "off": "Off",
+        "ipAddressPlaceholder": "<IP address>"
+      }
+    },
+    "messages": {
+      "createWifiRelay": "Wi-Fi relay {{ipAddress}} created",
+      "updateWifiRelay": "Wi-Fi relay {{ipAddress}} saved"
     }
   },
   "notFound": {

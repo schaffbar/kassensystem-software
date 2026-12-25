@@ -34,6 +34,9 @@ import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationViews.To
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationViews.ToolCertificationView.ToolCertificationViewBuilder;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView.ToolUsageViewBuilder;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayViews.WifiRelayView;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayViews.WifiRelayView.WifiRelayViewBuilder;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionStatus;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionViews.WorkshopSessionView;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
@@ -59,6 +62,7 @@ import de.schaffbar.core_pos.shared.id.RfidTagId;
 import de.schaffbar.core_pos.shared.id.ToolCertificationId;
 import de.schaffbar.core_pos.shared.id.ToolId;
 import de.schaffbar.core_pos.shared.id.ToolUsageId;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
 import de.schaffbar.core_pos.shared.id.WorkshopUsageId;
 
@@ -244,6 +248,22 @@ public class ViewBuilder {
                 .startTime(startTime) //
                 .endTime(endTime) //
                 .billableDuration(BillableDuration.between(startTime, endTime, BillingUnit.SIX_MINUTES));
+    }
+
+    // ------------------------------------------------------------------------
+    // WLAN relay
+
+    public static WifiRelayViewBuilder wifiRelayView() {
+        return wifiRelayView(WifiRelayId.random());
+    }
+
+    public static WifiRelayViewBuilder wifiRelayView(WifiRelayId id) {
+        return WifiRelayView.builder() //
+                .id(id) //
+                .type(WifiRelayType.SHELLY_1_GEN3) //
+                .ipAddress(RandomValues.ipAddress()) //
+                .socketName("relay-laser") //
+                .createdAt(Instant.now());
     }
 
     // ------------------------------------------------------------------------

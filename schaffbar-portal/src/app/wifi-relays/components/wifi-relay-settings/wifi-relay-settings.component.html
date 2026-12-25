@@ -1,0 +1,32 @@
+@let settings = wifiRelaySettings();
+
+<div class="card-header">
+  <h2>{{ 'wifiRelays.pages.wifiRelayDetails.headers.settings' | translate }}</h2>
+  <button matButton type="button" (click)="editRequested.emit()">
+    {{ 'wifiRelays.pages.wifiRelayDetails.actions.edit' | translate }}
+  </button>
+</div>
+
+<dl class="detail-list">
+  <div>
+    <dt>{{ 'wifiRelays.shared.wifiRelayProperties.type' | translate }}</dt>
+    <dd class="type">{{ settings.type | wifiRelayTypeKey | translate }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'wifiRelays.shared.wifiRelayProperties.ipAddress' | translate }}</dt>
+    <dd class="ip-address mono">{{ settings.ipAddress }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'wifiRelays.shared.wifiRelayProperties.socketName' | translate }}</dt>
+    <dd class="socket-name mono">{{ settings.socketName | orDash }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'wifiRelays.shared.wifiRelayProperties.createdAt' | translate }}</dt>
+    <dd class="created-at">{{ settings.createdAt | date: 'mediumDate' }}</dd>
+  </div>
+</dl>
+
+<div class="commands">
+  <span class="commands-label">{{ 'wifiRelays.pages.wifiRelayDetails.commands' | translate }}</span>
+  <schbar-wifi-relay-commands [type]="settings.type" [ipAddress]="settings.ipAddress" />
+</div>

@@ -1,0 +1,23 @@
+// the <form> wraps mat-dialog-content and mat-dialog-actions; without display: contents it would break the dialog
+// layout (scrollable content, actions at the bottom)
+form {
+  display: contents;
+}
+
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// type and IP address side by side
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.optional {
+  color: var(--text-3);
+  font-weight: 400;
+}

@@ -71,6 +71,12 @@ public enum EventType {
     // workshop usage
 
     WORKSHOP_USAGE_ENTERED, //
-    WORKSHOP_USAGE_LEFT
+    WORKSHOP_USAGE_LEFT, //
+
+    // ------------------------------------------------------------------------
+    // WLAN relay
+
+    WIFI_RELAY_CREATED, //
+    WIFI_RELAY_UPDATED
 
 }

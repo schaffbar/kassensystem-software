@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+// the full URLs that switch the relay, built from the template of its type
+code {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.7;
+  word-break: break-all;
+}

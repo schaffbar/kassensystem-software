@@ -13,12 +13,14 @@ import de.schaffbar.core_pos.domain.rfid_reader.RfidReaderType;
 import de.schaffbar.core_pos.domain.rfid_tag_assignment.RfidTagAssignmentType;
 import de.schaffbar.core_pos.domain.tool.CertificationRequirement;
 import de.schaffbar.core_pos.domain.tool.WlanRelaisType;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.IpAddress;
 import de.schaffbar.core_pos.shared.id.MacAddress;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.RfidTagId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 
 public final class GivenFixture {
 
@@ -159,6 +161,16 @@ public final class GivenFixture {
         assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
 
         return instructorId;
+    }
+
+    // ------------------------------------------------------------------------
+    // WLAN relays
+
+    public WifiRelayId wifiRelay(IpAddress ipAddress) {
+        MvcTestResult result = this.api.createWifiRelay(WifiRelayType.SHELLY_1_GEN3, ipAddress, null);
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+
+        return WifiRelayId.of(createdId(result));
     }
 
     // ------------------------------------------------------------------------

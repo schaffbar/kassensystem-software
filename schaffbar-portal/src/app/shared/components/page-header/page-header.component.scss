@@ -103,6 +103,11 @@ h1 {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
+
+  // an address reads lighter in the monospace font
+  &.mono {
+    font-weight: 500;
+  }
 }
 
 .subtitle {

@@ -1,0 +1,73 @@
+<schbar-form-dialog-header
+  [title]="'wifiRelays.dialogs.createWifiRelay.title' | translate"
+  [subtitle]="'wifiRelays.dialogs.createWifiRelay.subtitle' | translate" />
+
+<form [formRoot]="wifiRelayForm" (submit)="saveWifiRelay()">
+  <mat-dialog-content>
+    <div class="fields">
+      <div>
+        <label class="field-label" for="type">{{ 'wifiRelays.shared.wifiRelayProperties.type' | translate }}</label>
+        <mat-form-field class="full-width" subscriptSizing="dynamic">
+          <mat-select id="type" [formField]="wifiRelayForm.type">
+            @for (type of wifiRelayTypes; track type) {
+              <mat-option [value]="type">{{ type | wifiRelayTypeKey | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div>
+        <label class="field-label" for="ipAddress">
+          {{ 'wifiRelays.shared.wifiRelayProperties.ipAddress' | translate }}
+        </label>
+        <mat-form-field class="full-width mono-field" subscriptSizing="dynamic">
+          <input
+            id="ipAddress"
+            matInput
+            autocomplete="off"
+            spellcheck="false"
+            [placeholder]="'wifiRelays.dialogs.wifiRelayForm.ipAddressPlaceholder' | translate"
+            [formField]="wifiRelayForm.ipAddress" />
+          <mat-error>
+            <schbar-field-error
+              [field]="wifiRelayForm.ipAddress"
+              label="wifiRelays.shared.wifiRelayProperties.ipAddress" />
+          </mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div>
+      <label class="field-label" for="socketName">
+        {{ 'wifiRelays.shared.wifiRelayProperties.socketName' | translate }}
+        <span class="optional">{{ 'wifiRelays.dialogs.wifiRelayForm.optional' | translate }}</span>
+      </label>
+      <mat-form-field class="full-width mono-field" subscriptSizing="dynamic">
+        <input
+          id="socketName"
+          matInput
+          autocomplete="off"
+          spellcheck="false"
+          [placeholder]="'wifiRelays.dialogs.wifiRelayForm.socketNamePlaceholder' | translate"
+          [formField]="wifiRelayForm.socketName" />
+        <mat-hint>{{ 'wifiRelays.dialogs.wifiRelayForm.socketNameHint' | translate }}</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <div class="commands">
+      <span class="field-label">{{ 'wifiRelays.dialogs.wifiRelayForm.commands' | translate }}</span>
+      <schbar-wifi-relay-commands
+        [type]="wifiRelayForm.type().value()"
+        [ipAddress]="wifiRelayForm.ipAddress().value()" />
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions>
+    <button matButton="outlined" type="button" [mat-dialog-close]="undefined">
+      {{ 'shared.actions.cancel' | translate }}
+    </button>
+    <button matButton="filled" type="submit">
+      {{ 'wifiRelays.dialogs.createWifiRelay.confirm' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

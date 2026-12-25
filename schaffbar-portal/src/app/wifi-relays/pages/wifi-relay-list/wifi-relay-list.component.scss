@@ -1,0 +1,45 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+// the page header brings its own margin
+schbar-page-header {
+  margin-bottom: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .search-field {
+    flex: 1 1 300px;
+  }
+}
+
+.ip-address-link {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.socket-name {
+  color: var(--text-2);
+}
+
+.no-results {
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+}
+
+.load-error {
+  margin: 0;
+  color: var(--danger);
+}

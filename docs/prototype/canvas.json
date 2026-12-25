@@ -315,7 +315,7 @@
    "y": 10350
   },
   "WifiRelayEditDialog.dc.html": {
-   "h": 620,
+   "h": 680,
    "is_interactive": true,
    "title": "WLAN-Relais – Dialog: Hinzufügen / Bearbeiten (Tweaks: mode, state)",
    "w": 600,

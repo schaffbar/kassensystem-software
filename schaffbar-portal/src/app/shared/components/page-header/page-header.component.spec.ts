@@ -12,6 +12,7 @@ import { BreadcrumbViewModel, PageHeaderComponent } from './page-header.componen
   template: `
     <schbar-page-header
       [title]="title()"
+      [monoTitle]="monoTitle()"
       [subtitle]="subtitle()"
       [icon]="icon()"
       [avatar]="avatar()"
@@ -22,7 +23,8 @@ import { BreadcrumbViewModel, PageHeaderComponent } from './page-header.componen
   `,
 })
 class HostComponent {
-  readonly title = signal('Bandsäge');
+  readonly title = signal<string | null>('Bandsäge');
+  readonly monoTitle = signal(false);
   readonly subtitle = signal<string | null>(null);
   readonly icon = signal<string | null>(null);
   readonly avatar = signal<string | null>(null);
@@ -88,5 +90,27 @@ describe('PageHeaderComponent', () => {
     expect(link?.textContent).toBe('Werkzeuge');
     expect(link?.getAttribute('href')).toBe('/tools');
     expect(query('nav [aria-current="page"]')?.textContent).toBe('Bandsäge');
+  });
+
+  it('should show an address as title in the monospace font', async () => {
+    expect(query('h1')?.classList).not.toContain('mono');
+
+    fixture.componentInstance.title.set('192.168.10.42');
+    fixture.componentInstance.monoTitle.set(true);
+    await fixture.whenStable();
+
+    expect(query('h1')?.classList).toContain('mono');
+  });
+
+  it('should show only the breadcrumbs back without a title', async () => {
+    fixture.componentInstance.title.set(null);
+    fixture.componentInstance.breadcrumbs.set([{ label: 'WLAN-Relais', link: '/wifi-relays' }]);
+    await fixture.whenStable();
+
+    expect(query('nav a')?.textContent).toBe('WLAN-Relais');
+    expect(query('nav mat-icon')).toBeNull();
+    expect(query('nav [aria-current="page"]')).toBeNull();
+    expect(query('h1')).toBeNull();
+    expect(query('.actions')).toBeNull();
   });
 });

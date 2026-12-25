@@ -1,0 +1,25 @@
+meta {
+  name: Create WLAN relay
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{domain_url}}/api/v1/wifi-relays
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    //"type": "SHELLY_1",
+    //"type": "SHELLY_2",
+    "type": "SHELLY_1_GEN3",
+    "ipAddress": "192.168.10.42",
+    "socketName": "relay-laser"
+  }
+}

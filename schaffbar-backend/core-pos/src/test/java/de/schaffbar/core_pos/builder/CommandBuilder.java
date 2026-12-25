@@ -34,6 +34,11 @@ import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationCommands.CreateToolCertificationsCommand.CreateToolCertificationsCommandBuilder;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageCommand;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageCommands.StartToolUsageCommand.StartToolUsageCommandBuilder;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.CreateWifiRelayCommand;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.CreateWifiRelayCommand.CreateWifiRelayCommandBuilder;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.UpdateWifiRelayCommand;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.UpdateWifiRelayCommand.UpdateWifiRelayCommandBuilder;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionCommands.CloseWorkshopSessionCommand;
 import de.schaffbar.core_pos.domain.workshop_session.WorkshopSessionCommands.CloseWorkshopSessionCommand.CloseWorkshopSessionCommandBuilder;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageCommands.StartWorkshopUsageCommand;
@@ -43,6 +48,7 @@ import de.schaffbar.core_pos.shared.billing.BillingTotal;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
 import de.schaffbar.core_pos.shared.time.WorkshopTime;
 
@@ -213,6 +219,28 @@ public class CommandBuilder {
                 .customerId(CustomerId.random()) //
                 .workshopSessionId(WorkshopSessionId.random()) //
                 .entrySource(WorkshopUsageSource.GATE);
+    }
+
+    // ------------------------------------------------------------------------
+    // WLAN relay
+
+    public static CreateWifiRelayCommandBuilder createWifiRelayCommand() {
+        return CreateWifiRelayCommand.builder() //
+                .type(WifiRelayType.SHELLY_1_GEN3) //
+                .ipAddress(RandomValues.ipAddress()) //
+                .socketName("relay-laser");
+    }
+
+    public static UpdateWifiRelayCommandBuilder updateWifiRelayCommand() {
+        return updateWifiRelayCommand(WifiRelayId.random());
+    }
+
+    public static UpdateWifiRelayCommandBuilder updateWifiRelayCommand(WifiRelayId id) {
+        return UpdateWifiRelayCommand.builder() //
+                .id(id) //
+                .type(WifiRelayType.SHELLY_1) //
+                .ipAddress(RandomValues.ipAddress()) //
+                .socketName("relay-fraese");
     }
 
 }

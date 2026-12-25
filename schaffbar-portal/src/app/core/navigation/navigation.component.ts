@@ -56,6 +56,7 @@ export class NavigationComponent {
       items: [
         { icon: 'sell', name: 'sidebar.rfidTags', route: ROUTE.RFID_TAGS },
         { icon: 'sensors', name: 'sidebar.rfidReaders', route: ROUTE.RFID_READERS },
+        { icon: 'wifi', name: 'sidebar.wifiRelays', route: ROUTE.WIFI_RELAYS },
       ],
     },
   ];

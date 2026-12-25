@@ -6,6 +6,7 @@ export const ROUTE = {
   TOOLS: 'tools',
   RFID_READERS: 'rfid-readers',
   RFID_TAGS: 'rfid-tags',
+  WIFI_RELAYS: 'wifi-relays',
 } as const;
 
 // tabs of a detail page that can be opened by the `tab` query parameter
@@ -64,6 +65,20 @@ export const routes: Routes = [
     title: 'sidebar.rfidTags',
     loadComponent: () =>
       import('./rfid-tags/pages/rfid-tag-list/rfid-tag-list.component').then((m) => m.RfidTagListComponent),
+  },
+  {
+    path: ROUTE.WIFI_RELAYS,
+    title: 'sidebar.wifiRelays',
+    loadComponent: () =>
+      import('./wifi-relays/pages/wifi-relay-list/wifi-relay-list.component').then((m) => m.WifiRelayListComponent),
+  },
+  {
+    path: `${ROUTE.WIFI_RELAYS}/:id`,
+    title: 'sidebar.wifiRelays',
+    loadComponent: () =>
+      import('./wifi-relays/pages/wifi-relay-detail/wifi-relay-detail.component').then(
+        (m) => m.WifiRelayDetailComponent,
+      ),
   },
   {
     path: '',

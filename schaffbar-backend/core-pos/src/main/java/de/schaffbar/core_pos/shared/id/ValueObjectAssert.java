@@ -53,6 +53,7 @@ public class ValueObjectAssert {
         TOOL_CERTIFICATION_ID("tool certification id"), //
         WORKSHOP_SESSION_ID("workshop session id"), //
         WORKSHOP_USAGE_ID("workshop usage id"), //
+        WIFI_RELAY_ID("wifi relay id"), //
         IP_ADDRESS("ip address");
 
         private final String value;

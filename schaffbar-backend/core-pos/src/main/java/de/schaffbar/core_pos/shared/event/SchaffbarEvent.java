@@ -21,6 +21,7 @@ import de.schaffbar.core_pos.shared.event.payload.RfidTagEventPayload;
 import de.schaffbar.core_pos.shared.event.payload.ToolCertificationEventPayload;
 import de.schaffbar.core_pos.shared.event.payload.ToolEventPayload;
 import de.schaffbar.core_pos.shared.event.payload.ToolUsageEventPayload;
+import de.schaffbar.core_pos.shared.event.payload.WifiRelayEventPayload;
 import de.schaffbar.core_pos.shared.event.payload.WorkshopSessionEventPayload;
 import de.schaffbar.core_pos.shared.event.payload.WorkshopUsageEventPayload;
 import de.schaffbar.core_pos.shared.id.CustomerId;
@@ -30,6 +31,7 @@ import de.schaffbar.core_pos.shared.id.RfidTagId;
 import de.schaffbar.core_pos.shared.id.ToolCertificationId;
 import de.schaffbar.core_pos.shared.id.ToolId;
 import de.schaffbar.core_pos.shared.id.ToolUsageId;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
 import de.schaffbar.core_pos.shared.id.WorkshopUsageId;
 
@@ -130,6 +132,14 @@ public class SchaffbarEvent {
         return builderWithDefaultsAndNow(eventType) //
                 .aggregateType(AggregateType.TOOL_CERTIFICATION) //
                 .aggregateId(toolCertificationId.getValue().toString()) //
+                .payload(toJsonNode(payload)) //
+                .build();
+    }
+
+    public static SchaffbarEvent wifiRelayEvent(EventType eventType, WifiRelayId wifiRelayId, WifiRelayEventPayload payload) {
+        return builderWithDefaultsAndNow(eventType) //
+                .aggregateType(AggregateType.WIFI_RELAY) //
+                .aggregateId(wifiRelayId.getValue().toString()) //
                 .payload(toJsonNode(payload)) //
                 .build();
     }

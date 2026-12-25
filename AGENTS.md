@@ -57,7 +57,7 @@ The UI speaks German, the code English – and not always word for word.
 | RFID-Tag-Register, -Zuweiser | `RFID_TAG_REGISTER`, `RFID_TAG_ASSIGNER` | registers new tags / completes a requested assignment (the reader at the counter) |
 | Türwächter Eingang / Ausgang | `GATE_KEEPER_IN` / `GATE_KEEPER_OUT` | check-in / check-out at the gate |
 | Schaltbox | `SWITCH_BOX` | the reader at a tool; unlocks it together with the WLAN relay |
-| WLAN-Relais | `WlanRelaisType` (Shelly 1, Shelly 2, Shelly 1 Gen3) | switches the tool's power over HTTP |
+| WLAN-Relais | `WifiRelay` (`WifiRelayType`: Shelly 1, Shelly 2, Shelly 1 Gen3) | switches the tool's power over HTTP; a feature of its own (issue #28) – the tool's old fields `wlanRelaisType` (`WlanRelaisType`) and `ipAddress` remain until #28 step 5 |
 | Altersgruppe | `AgeGroup` `UNDER_16`, `UNDER_18`, `ADULT` | computed by the backend from the date of birth |
 | Vereinsmitglied | `clubMember` | |
 | Übersicht | dashboard | |

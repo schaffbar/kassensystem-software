@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const state = { customers: [], tools: [], readers: [], tags: [], assignments: [], session: null, writes: [], failDevice: 0 };
+  const state = { customers: [], tools: [], readers: [], wifiRelays: [], tags: [], assignments: [], session: null, writes: [], failDevice: 0 };
   let nextId = 0;
   const id = () => `00000000-0000-4000-8000-${String(++nextId).padStart(12, '0')}`;
   const server = createServer(async (req, res) => {
@@ -33,6 +33,7 @@ async function fixture() {
       '/api/v1/customers': state.customers,
       '/api/v1/tools': state.tools,
       '/api/v1/rfid-readers': state.readers,
+      '/api/v1/wifi-relays': state.wifiRelays,
       '/api/v1/rfid-tags': state.tags,
       '/api/v1/rfid-tag-assignments': state.assignments,
     };
@@ -62,6 +63,14 @@ async function fixture() {
       if (!reader) return send(404);
       Object.assign(reader, body);
       return send(204);
+    }
+    if (method === 'POST' && path === '/api/v1/wifi-relays') {
+      if (state.wifiRelays.some((item) => item.ipAddress === body.ipAddress)) {
+        return send(409, { code: 'WIFI_RELAY_IP_ADDRESS_ALREADY_USED' });
+      }
+      const wifiRelay = { id: id(), ...body, createdAt: '2026-01-01T00:00:00Z' };
+      state.wifiRelays.push(wifiRelay);
+      return send(201, undefined, `${path}/${wifiRelay.id}`);
     }
     if (method === 'POST' && path === '/api/v1/rfid-tags') {
       state.tags.push({ id: body.rfidTagId, active: true });
@@ -103,6 +112,8 @@ test('seeds the example data and skips it on a second run', async () => {
   assert.equal(state.customers.length, 20);
   assert.equal(state.tools.length, 4);
   assert.equal(state.readers.length, 5);
+  assert.deepEqual(state.wifiRelays.map((relay) => [relay.type, relay.socketName === null]),
+    [['SHELLY_1_GEN3', false], ['SHELLY_1', false], ['SHELLY_2', true]]);
   assert.equal(state.tags.length, 2);
   assert.equal(state.assignments.length, 1);
   assert.deepEqual(state.session.workshopUsages.map((visit) => visit.exitTime === null), [false, true]);
@@ -126,6 +137,14 @@ test('does not overwrite a customer with the same email but different details', 
   state.customers.push({ email: 'max.mustermann@example.com', firstName: 'Different', address: {} });
   await assert.rejects(seed(url, quiet), /Conflicting customer .* firstName differs/);
   assert.deepEqual(state.writes, []);
+});
+
+test('does not overwrite a WLAN relay with the same IP address but a different type', async () => {
+  const { state, url } = await fixture();
+  state.wifiRelays.push({ id: 'other', type: 'SHELLY_2', ipAddress: '192.168.10.41', socketName: 'relay-fraese' });
+  await assert.rejects(seed(url, quiet), /Conflicting WLAN relay 192.168.10.41: type differs/);
+  assert.ok(!state.writes.includes('POST /api/v1/wifi-relays'));
+  assert.equal(state.wifiRelays[0].type, 'SHELLY_2');
 });
 
 test('does not interfere with another waiting assignment', async () => {

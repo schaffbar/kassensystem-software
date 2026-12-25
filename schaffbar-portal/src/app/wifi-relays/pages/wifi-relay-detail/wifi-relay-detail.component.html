@@ -1,0 +1,51 @@
+@if (detailsStore.isLoading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+@if (detailsStore.hasLoadError()) {
+  <p class="load-error">{{ 'shared.errors.loadFailed' | translate }}</p>
+}
+
+@if (detailsStore.wifiRelay(); as wifiRelay) {
+  <schbar-page-header
+    icon="wifi"
+    [title]="wifiRelay.ipAddress"
+    [monoTitle]="true"
+    [breadcrumbs]="[{ label: 'wifiRelays.title' | translate, link: wifiRelaysLink }]">
+    <schbar-status-badge pageHeaderMeta tone="neutral">
+      {{ wifiRelay.type | wifiRelayTypeKey | translate }}
+    </schbar-status-badge>
+    <span pageHeaderMeta class="socket-name mono">{{ wifiRelay.socketName | orDash }}</span>
+
+    <button matButton="outlined" type="button" (click)="editWifiRelay()">
+      <mat-icon>edit</mat-icon>
+      {{ 'wifiRelays.pages.wifiRelayDetails.actions.edit' | translate }}
+    </button>
+    <button
+      matIconButton
+      type="button"
+      [attr.aria-label]="'shared.actions.reload' | translate"
+      (click)="reloadWifiRelay()">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </schbar-page-header>
+
+  <div class="detail-layout">
+    <schbar-wifi-relay-settings [wifiRelaySettings]="wifiRelay" (editRequested)="editWifiRelay()" />
+  </div>
+} @else if (detailsStore.isNotFound()) {
+  <schbar-page-header [breadcrumbs]="[{ label: 'wifiRelays.title' | translate, link: wifiRelaysLink }]" />
+
+  <!-- in the detail layout, so the card is as wide as the card „Einstellungen“ -->
+  <div class="detail-layout">
+    <schbar-empty-state
+      class="not-found table-card"
+      icon="search_off"
+      [title]="'wifiRelays.pages.wifiRelayDetails.notFound.title' | translate"
+      [message]="'wifiRelays.pages.wifiRelayDetails.notFound.message' | translate">
+      <a matButton="outlined" [routerLink]="wifiRelaysLink">
+        <mat-icon>arrow_back</mat-icon>
+        {{ 'wifiRelays.pages.wifiRelayDetails.notFound.backToList' | translate }}
+      </a>
+    </schbar-empty-state>
+  </div>
+}

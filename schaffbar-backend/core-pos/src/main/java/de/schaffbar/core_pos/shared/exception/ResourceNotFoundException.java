@@ -11,6 +11,7 @@ import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.RfidTagId;
 import de.schaffbar.core_pos.shared.id.ToolCertificationId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.shared.id.WorkshopSessionId;
 
 public class ResourceNotFoundException extends RuntimeException {
@@ -61,6 +62,10 @@ public class ResourceNotFoundException extends RuntimeException {
         return new ResourceNotFoundException(Resource.TOOL_CERTIFICATION, "customer " + customerId.getValue() + ", tool " + toolId.getValue());
     }
 
+    public static ResourceNotFoundException wifiRelay(WifiRelayId id) {
+        return new ResourceNotFoundException(Resource.WIFI_RELAY, id.getValue().toString());
+    }
+
     // ------------------------------------------------------------------------
     // helper
 
@@ -77,7 +82,8 @@ public class ResourceNotFoundException extends RuntimeException {
         TOOL_CERTIFICATION("tool certification"), //
         RFID_READER("RFID reader"), //
         RFID_TAG("RFID tag"), //
-        WORKSHOP_SESSION("workshop session");
+        WORKSHOP_SESSION("workshop session"), //
+        WIFI_RELAY("WLAN relay");
 
         private final String value;
 

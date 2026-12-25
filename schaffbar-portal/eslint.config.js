@@ -80,7 +80,7 @@ module.exports = tseslint.config(
         'error',
         {
           zones: [
-            ...['dashboard', 'rfid-readers', 'rfid-tags', 'tools', 'users'].map((feature) => ({
+            ...['dashboard', 'rfid-readers', 'rfid-tags', 'tools', 'users', 'wifi-relays'].map((feature) => ({
               target: `./src/app/${feature}`,
               from: './src/app',
               except: [`./${feature}`, './shared', './app.routes.ts'],

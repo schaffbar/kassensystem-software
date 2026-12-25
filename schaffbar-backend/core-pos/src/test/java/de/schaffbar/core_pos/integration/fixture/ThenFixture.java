@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import de.schaffbar.core_pos.domain.rfid_reader.RfidReaderType;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType;
 import de.schaffbar.core_pos.domain.workshop_usage.WorkshopUsageSource;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.id.CustomerId;
@@ -18,6 +19,7 @@ import de.schaffbar.core_pos.shared.id.MacAddress;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.RfidTagId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.support.Json;
 
 public final class ThenFixture {
@@ -217,6 +219,28 @@ public final class ThenFixture {
                 .extractingPath("$.instructors") //
                 .asArray() //
                 .containsExactlyInAnyOrder(values(instructorIds));
+    }
+
+    // ------------------------------------------------------------------------
+    // WLAN relays
+
+    public void expectWifiRelay(WifiRelayId wifiRelayId, WifiRelayType type, IpAddress ipAddress) {
+        MvcTestResult result = this.api.getWifiRelay(wifiRelayId);
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.type").isEqualTo(type.name());
+        assertThat(result).bodyJson().extractingPath("$.ipAddress").isEqualTo(ipAddress.getValue());
+    }
+
+    // the list has no filter – only the relays with this address are counted, the other tests' relays are left out
+    public void expectWifiRelayCount(IpAddress ipAddress, int count) {
+        MvcTestResult result = this.api.getWifiRelays();
+
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson() //
+                .extractingPath("$[?(@.ipAddress == '%s')]".formatted(ipAddress.getValue())) //
+                .asArray() //
+                .hasSize(count);
     }
 
     // ------------------------------------------------------------------------

@@ -19,8 +19,11 @@ export interface BreadcrumbViewModel {
   imports: [RouterLink, MatIconModule, TranslatePipe],
 })
 export class PageHeaderComponent {
-  // translated, like all texts of the header
-  readonly title = input.required<string>();
+  // translated, like all texts of the header; null while a detail page has nothing to name (not found) – then only
+  // the breadcrumbs back to the list are shown
+  readonly title = input<string | null>(null);
+  // an IP or MAC address as title, in the monospace font
+  readonly monoTitle = input(false);
   readonly subtitle = input<string | null>(null);
   // Material icon in a navy tile in front of the title (detail pages)
   readonly icon = input<string | null>(null);

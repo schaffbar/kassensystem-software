@@ -1,0 +1,51 @@
+import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+
+import { Observable } from 'rxjs';
+import * as z from 'zod';
+
+import { API_URL } from '../api-url';
+import { parseWith } from '../parse';
+import {
+  CreateWifiRelayRequest,
+  UpdateWifiRelayRequest,
+  WifiRelayApiModel,
+  wifiRelaySchema,
+} from './wifi-relay.api-model';
+
+const WIFI_RELAYS_API_URL = `${API_URL}/wifi-relays`;
+
+@Service()
+export class WifiRelaysApiService {
+  private readonly http = inject(HttpClient);
+
+  // --------------------------------------------------------------------------
+  // queries
+
+  wifiRelaysResource(): HttpResourceRef<WifiRelayApiModel[] | undefined> {
+    return httpResource(() => WIFI_RELAYS_API_URL, {
+      parse: parseWith(z.array(wifiRelaySchema), 'GET /wifi-relays'),
+    });
+  }
+
+  wifiRelayResource(id: () => string | null): HttpResourceRef<WifiRelayApiModel | undefined> {
+    return httpResource(
+      () => {
+        const wifiRelayId = id();
+        return wifiRelayId ? `${WIFI_RELAYS_API_URL}/${wifiRelayId}` : undefined;
+      },
+      { parse: parseWith(wifiRelaySchema, 'GET /wifi-relays/{wifiRelayId}') },
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // commands
+
+  createWifiRelay(request: CreateWifiRelayRequest): Observable<void> {
+    return this.http.post<void>(WIFI_RELAYS_API_URL, request);
+  }
+
+  updateWifiRelay(wifiRelayId: string, request: UpdateWifiRelayRequest): Observable<void> {
+    return this.http.put<void>(`${WIFI_RELAYS_API_URL}/${wifiRelayId}`, request);
+  }
+}

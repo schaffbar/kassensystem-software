@@ -15,12 +15,14 @@ import de.schaffbar.core_pos.domain.rfid_reader.RfidReaderType;
 import de.schaffbar.core_pos.domain.rfid_tag_assignment.RfidTagAssignmentType;
 import de.schaffbar.core_pos.domain.tool.CertificationRequirement;
 import de.schaffbar.core_pos.domain.tool.WlanRelaisType;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType;
 import de.schaffbar.core_pos.shared.id.CustomerId;
 import de.schaffbar.core_pos.shared.id.IpAddress;
 import de.schaffbar.core_pos.shared.id.MacAddress;
 import de.schaffbar.core_pos.shared.id.RfidReaderId;
 import de.schaffbar.core_pos.shared.id.RfidTagId;
 import de.schaffbar.core_pos.shared.id.ToolId;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.shared.time.WorkshopTime;
 import de.schaffbar.core_pos.support.Json;
 
@@ -233,6 +235,36 @@ public final class SchaffbarApi {
                 .content("""
                         { "instructorIds": ["%s"] }
                         """.formatted(instructorId.getValue())) //
+                .exchange();
+    }
+
+    // ------------------------------------------------------------------------
+    // WLAN relays
+
+    public MvcTestResult getWifiRelays() {
+        return this.mvc.get().uri("/api/v1/wifi-relays").exchange();
+    }
+
+    public MvcTestResult getWifiRelay(WifiRelayId wifiRelayId) {
+        return this.mvc.get().uri("/api/v1/wifi-relays/{wifiRelayId}", wifiRelayId.getValue()).exchange();
+    }
+
+    // socketName null: the field left empty in the portal
+    public MvcTestResult createWifiRelay(WifiRelayType type, IpAddress ipAddress, String socketName) {
+        return this.mvc.post().uri("/api/v1/wifi-relays") //
+                .contentType(MediaType.APPLICATION_JSON) //
+                .content("""
+                        { "type": "%s", "ipAddress": "%s", "socketName": %s }
+                        """.formatted(type.name(), ipAddress.getValue(), quotedOrNull(socketName))) //
+                .exchange();
+    }
+
+    public MvcTestResult updateWifiRelay(WifiRelayId wifiRelayId, WifiRelayType type, IpAddress ipAddress, String socketName) {
+        return this.mvc.put().uri("/api/v1/wifi-relays/{wifiRelayId}", wifiRelayId.getValue()) //
+                .contentType(MediaType.APPLICATION_JSON) //
+                .content("""
+                        { "type": "%s", "ipAddress": "%s", "socketName": %s }
+                        """.formatted(type.name(), ipAddress.getValue(), quotedOrNull(socketName))) //
                 .exchange();
     }
 

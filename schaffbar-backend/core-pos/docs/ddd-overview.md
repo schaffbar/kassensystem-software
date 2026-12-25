@@ -25,6 +25,8 @@ billed for their time. The core domain revolves around:
 - **Customer management** — personal data, contact info, addresses, age group
 - **RFID infrastructure** — readers, tags, and their assignment to customers
 - **Tool management** — workshop tools with their switch box (RFID reader) and WLAN relais (Shelly), instructors
+- **WLAN relays** — the Shelly relays that switch the power of a tool, as an aggregate of their own; not connected to
+  a tool yet – the tool still switches over its own relay fields (issue #28)
 - **Tool certification management** — per-customer, per-tool certifications (Einweisungen) that gate access to
   machines (ACTIVE/PAUSED/REVOKED lifecycle)
 - **Workshop access tracking** — sessions (what is billed, `OPEN` → `PAID`) and workshop usages (one stay from
@@ -138,6 +140,7 @@ inside its package. This keeps the documentation close to the code it describes.
 | 3.7 | WorkshopUsage     | `de.schaffbar.core_pos.domain.workshop_usage`      | `WorkshopUsageId` (UUID)     | [workshop_usage/README.md](../src/main/java/de/schaffbar/core_pos/domain/workshop_usage/README.md)           |
 | 3.8 | ToolUsage         | `de.schaffbar.core_pos.domain.tool_usage`          | `ToolUsageId` (UUID)         | [tool_usage/README.md](../src/main/java/de/schaffbar/core_pos/domain/tool_usage/README.md)                   |
 | 3.9 | ToolCertification | `de.schaffbar.core_pos.domain.tool_certification`  | `ToolCertificationId` (UUID) | [tool_certification/README.md](../src/main/java/de/schaffbar/core_pos/domain/tool_certification/README.md)   |
+| 3.10 | WifiRelay        | `de.schaffbar.core_pos.domain.wifi_relay`          | `WifiRelayId` (UUID)         | [wifi_relay/README.md](../src/main/java/de/schaffbar/core_pos/domain/wifi_relay/README.md)                   |
 
 ---
 
@@ -175,7 +178,8 @@ the aggregate READMEs.
 `CustomerUpdate`, `CustomerChangeContact`, `CustomerChangeAddress`, `RfidReaderCreate`, `RfidReaderUpdate`,
 `RfidTagCreate`, `ToolCreate`, `ToolUpdate`, `ToolSetWlanRelais`, `ToolClearWlanRelais`, `ToolCertificationPause`,
 `ToolCertificationReactivate`, `ToolCertificationRevoke`, `ToolCertificationDelete`, `ToolUsageStop`,
-`RfidTagAssignmentCancelExpired` (called by `RfidTagAssignmentCancelExpiredJob`, TA-13).
+`WifiRelayCreate`, `WifiRelayUpdate`, `RfidTagAssignmentCancelExpired` (called by `RfidTagAssignmentCancelExpiredJob`,
+TA-13).
 
 ---
 
@@ -193,7 +197,7 @@ Those that combine several aggregates have views of their own (`DashboardViews`,
 | `DeviceReadFacade`            | RfidReader, RfidTag, RfidTagAssignment, Customer, Tool, ToolUsage, WorkshopSession, WorkshopUsage | `/device/*`: the reader by its MAC address, the customer of a tag (tag → assignment → customer), the tool of a switch box, whether a tool runs, the stay shown after a check-in or check-out |
 | `WorkshopSessionReadFacade`   | WorkshopSession, WorkshopUsage, ToolUsage, Tool, Customer                                         | `GET /workshop-sessions/{customerId}/open`: the open session with its visits and one summary per tool, with the totals                                                                       |
 | `RfidTagAssignmentReadFacade` | RfidTagAssignment, Customer                                                                       | the assignments (the customer must exist) and their history                                                                                                                                  |
-| the others                    | their aggregate                                                                                   | `CustomerReadFacade`, `RfidReaderReadFacade`, `RfidTagReadFacade`, `ToolReadFacade`, `ToolCertificationReadFacade`                                                                           |
+| the others                    | their aggregate                                                                                   | `CustomerReadFacade`, `RfidReaderReadFacade`, `RfidTagReadFacade`, `ToolReadFacade`, `ToolCertificationReadFacade`, `WifiRelayReadFacade`                                                    |
 
 ---
 
@@ -214,8 +218,9 @@ invents one.
 | `RfidTagAssignmentId` | `UUID`   | RFID Tag Assignment identity                  |
 | `WorkshopSessionId`   | `UUID`   | Workshop Session identity                     |
 | `WorkshopUsageId`     | `UUID`   | Workshop Usage identity                       |
+| `WifiRelayId`         | `UUID`   | WLAN Relay identity                           |
 | `MacAddress`          | `String` | RFID Reader MAC address (`34:CD:B0:D3:A9:30`) |
-| `IpAddress`           | `String` | IPv4 address of a tool's WLAN relais          |
+| `IpAddress`           | `String` | IPv4 address of a WLAN relay (and of a tool's old relay fields) |
 
 ---
 
@@ -265,3 +270,4 @@ EventFactory.someEvent(aggregate)
 | RfidTagAssignment | `RFID_TAG_ASSIGNMENT_REQUESTED`, `RFID_TAG_ASSIGNMENT_CANCELLED`, `RFID_TAG_ASSIGNED`, `RFID_TAG_UNASSIGNED`                                                                                                      |
 | WorkshopSession   | `WORKSHOP_SESSION_STARTED`, `WORKSHOP_SESSION_CLOSED`                                                                                                                                                             |
 | WorkshopUsage     | `WORKSHOP_USAGE_ENTERED`, `WORKSHOP_USAGE_LEFT`                                                                                                                                                                   |
+| WifiRelay         | `WIFI_RELAY_CREATED`, `WIFI_RELAY_UPDATED`                                                                                                                                                                        |

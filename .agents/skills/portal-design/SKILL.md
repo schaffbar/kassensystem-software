@@ -138,7 +138,7 @@ Their texts are passed **translated**.
 
 | Block | Use |
 | --- | --- |
-| `schbar-page-header` | every page: `title`, `subtitle`, `breadcrumbs` (detail pages), `icon` (navy tile) or `avatar` (initials of a person); actions projected; badges and meta with `pageHeaderMeta` |
+| `schbar-page-header` | every page: `title` (`monoTitle` for an IP or MAC address; left out for a detail page with an unknown id – only the breadcrumbs remain), `subtitle`, `breadcrumbs` (detail pages), `icon` (navy tile) or `avatar` (initials of a person); actions projected; badges and meta with `pageHeaderMeta` |
 | `schbar-status-badge` | a status as icon + text (`tone`: `success`, `info`, `warn`, `danger`, `neutral`); without icon only `neutral` for a plain property; not inside a `mat-option` – `mat-select` takes the icon name into the text |
 | `schbar-certification-status-badge`, `schbar-certification-requirement-badge` | an enum mapped once to tone, icon and text – give a new enum its own badge like these |
 | `schbar-row-menu` | the ⋯ menu of a row or a header; destructive entries last after `<mat-divider />` |

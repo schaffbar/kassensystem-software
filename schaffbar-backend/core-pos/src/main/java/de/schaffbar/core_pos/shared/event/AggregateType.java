@@ -10,4 +10,5 @@ public enum AggregateType {
     WORKSHOP_USAGE, //
     TOOL_USAGE, //
     TOOL_CERTIFICATION, //
+    WIFI_RELAY, //
 }
