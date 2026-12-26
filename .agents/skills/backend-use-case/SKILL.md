@@ -47,6 +47,7 @@ Reference implementations:
 | a read facade with a view of its own over several aggregates | `read_facade/WorkshopSessionReadFacade` + `OpenWorkshopSessionViews` |
 | queries with a precondition | `read_facade/DeviceReadFacade` |
 | a read facade that asks a device through a client, with a view of its own | `read_facade/WifiRelayReadFacade` + `WifiRelayStateViews` + `rest/client/WifiRelayClient` + `WifiRelayProperties` |
+| a use case that needs a device's confirmation before it changes a row, and a forced variant without the device | `use_case/WifiRelayDelete` + `rest/client/WifiRelayClient.switchOff` |
 
 ## Use case
 
@@ -302,7 +303,8 @@ A query throws, like a command, when it cannot answer:
 
 ## Client
 
-A call from the backend to a device – the first: asking a WLAN relay for its state (issue #50, ADR 0011):
+A call from the backend to a device – the first: asking a WLAN relay for its state (issue #50, ADR 0011), then
+switching it off (issue #51):
 
 ```java
 @Slf4j
@@ -340,6 +342,16 @@ public class WifiRelayClient {
         };
     }
 
+    // WR-7 – OFF only when the relay confirms the off command of its type, every other outcome UNREACHABLE
+    public WifiRelayAnswer switchOff(WifiRelayView wifiRelay) {
+        requireNonNull(wifiRelay, "wifiRelay must not be null");
+
+        return switch (wifiRelay.type()) {
+            case SHELLY_1 -> switchOffGen1(wifiRelay);
+            case SHELLY_1_GEN3 -> switchOffRpc(wifiRelay);
+        };
+    }
+
     // the Gen1 API: GET /relay/0 → {"ison": true, …}
     private WifiRelayAnswer getGen1State(WifiRelayView wifiRelay) {
         return askState(wifiRelay, "/relay/0", "ison");
@@ -350,7 +362,28 @@ public class WifiRelayClient {
         return askState(wifiRelay, "/rpc/Switch.GetStatus?id=0", "output");
     }
 
-    private WifiRelayAnswer askState(WifiRelayView wifiRelay, String pathAndQuery, String stateField) { … }
+    // the Gen1 API: GET /relay/0?turn=off → {"ison": false, …} – confirmed only by the new state off
+    private WifiRelayAnswer switchOffGen1(WifiRelayView wifiRelay) {
+        return send(wifiRelay, offPathAndQuery(wifiRelay), "the boolean field 'ison' = false", answer -> booleanField(answer, "ison") //
+                .filter(isOn -> !isOn) //
+                .map(_ -> WifiRelayState.OFF));
+    }
+
+    // the RPC API: GET /rpc/Switch.Set?id=0&on=false → {"was_on": true} – either value confirms the command
+    private WifiRelayAnswer switchOffRpc(WifiRelayView wifiRelay) { … }
+
+    // WR-4 – the off command from WifiRelayType: getPath() + getOffCommand()
+    private String offPathAndQuery(WifiRelayView wifiRelay) { … }
+
+    // a state query reads the boolean field of its type: true → ON, false → OFF
+    private WifiRelayAnswer askState(WifiRelayView wifiRelay, String pathAndQuery, String stateField) {
+        return send(wifiRelay, pathAndQuery, "the boolean field '" + stateField + "'", answer -> booleanField(answer, stateField) //
+                .map(isOn -> isOn ? WifiRelayState.ON : WifiRelayState.OFF));
+    }
+
+    // what every call shares: one GET without body with the timeouts, the response time, every failure – and every
+    // answer the reader finds nothing in – as UNREACHABLE, logged at info
+    private WifiRelayAnswer send(WifiRelayView wifiRelay, String pathAndQuery, String expectedAnswer, Function<JsonNode, Optional<WifiRelayState>> reader) { … }
 
 }
 ```
@@ -358,13 +391,14 @@ public class WifiRelayClient {
 - **In `rest.client`, named `<Device>Client`** – one per kind of device (`WifiRelayClient`), `@Component`, `public
   class`; no `@Service` (it is no part of the application layer – `BeanArchitectureTest` does not apply) and no
   `@Validated`: a `null` argument is a bug, `requireNonNull`.
-- **It knows the device's protocol and nothing of the application** – per type of device one private method with its
-  path and field (`getGen1State` for `SHELLY_1`, `getRpcState` for `SHELLY_1_GEN3`), chosen by the one public method
-  with a `switch` expression on the type without `default` – a new type does not compile without its method; what all
-  types share stays in one place (`askState`: the request with the timeouts, the response time, every failure as the
-  result for "does not answer"). It takes the aggregate's view (`WifiRelayView`) and returns what the device answered as
-  a record nested in the client (`WifiRelayAnswer`) – what that means for the page is decided by the read facade or use
-  case. It depends on no service, use case, read facade or repository, and only read facades and use cases depend on it
+- **It knows the device's protocol and nothing of the application** – **one public method per action** (`getState`,
+  `switchOff`), each with a `switch` expression on the type without `default` to **one private method per type** with
+  its path and field (`getGen1State` / `getRpcState`, `switchOffGen1` / `switchOffRpc`) – a new type does not compile
+  without its methods; what all calls share stays in one place (`send`: the request with the timeouts, the response
+  time, every failure as the result for "does not answer"). A command the aggregate's enum already holds (the off
+  command of `WifiRelayType`, WR-4) is taken from there – the per-type method knows only how the answer confirms it.
+  It takes the aggregate's view (`WifiRelayView`) and returns what the device answered as a record nested in the
+  client (`WifiRelayAnswer`) – what that means for the page is decided by the read facade or use case. It depends on no service, use case, read facade or repository, and only read facades and use cases depend on it
   (ArchUnit, below).
 - **Built on Spring's `RestClient` from Boot's injected `RestClient.Builder`** (`spring-boot-starter-restclient`). The
   builder bean is a prototype – a new one per injection point – so the client sets its own request factory with its
@@ -381,10 +415,16 @@ public class WifiRelayClient {
   (`RestClientException` and its subclasses), an answer without the expected field: the client returns the result for
   "does not answer" (`WifiRelayState.UNREACHABLE`) and logs the reason at `info` with the ids; nothing reaches
   `ApiExceptionHandler` as a `500` (ADR 0011, ADR 0003).
+- **A use case that needs the device's confirmation to go on** (switch off, delete only after switching off – WR-7,
+  WR-8) gets the client's result like a read facade and turns "does not answer" into the exception of its rule in an
+  `ensure…` (`WifiRelayNotSwitchedOffException`, `409`) – the client still returns a result, never throws (ADR 0011:
+  what the answer means is decided by its caller). A switch that changes no row is a use case anyway (one class per
+  change), without a service command and without an event (`WifiRelaySwitchOff`).
 - **A response time is measured with `System.nanoTime()`**, never as a difference of `Instant.now()` – the clock can
   jump (WSL). A point in time the caller reports (`queriedAt`) is `Instant.now()` in the read facade, taken once.
-- **A read facade calls the client inside its `@Query`** – the read-only transaction waits up to the client's timeouts
-  (accepted for the one counter, ADR 0011); an unknown aggregate is not asked (the `Optional` of the service first).
+- **A read facade calls the client inside its `@Query`, a use case inside its `@Command`** – the transaction (read-only
+  or writing) waits up to the client's timeouts (accepted for the one counter, ADR 0011: `open-in-view` holds the
+  connection anyway); an unknown aggregate is not asked (the `Optional` of the service first).
 
 ## Tests
 

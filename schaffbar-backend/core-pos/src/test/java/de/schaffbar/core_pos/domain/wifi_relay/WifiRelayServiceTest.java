@@ -15,6 +15,8 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
@@ -27,6 +29,7 @@ import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
 import de.schaffbar.core_pos.shared.event.outbox.OutboxEventStore;
 import de.schaffbar.core_pos.shared.event.payload.WifiRelayEventPayload.WifiRelayCreatedPayload;
+import de.schaffbar.core_pos.shared.event.payload.WifiRelayEventPayload.WifiRelayDeletedPayload;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
 import de.schaffbar.core_pos.shared.exception.WifiRelayIpAddressAlreadyUsedException;
@@ -156,6 +159,43 @@ class WifiRelayServiceTest {
     }
 
     // ------------------------------------------------------------------------
+    // deleteWifiRelay
+
+    // switchedOff: true after a confirmed switch-off, false for „Trotzdem löschen“ (WR-8)
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void deleteWifiRelay_deletesTheRelayAndSavesTheEvent(boolean switchedOff) {
+        // given
+        WifiRelay wifiRelay = givenRelay();
+
+        // when
+        this.wifiRelayService.deleteWifiRelay(wifiRelay.getId(), switchedOff);
+
+        // then
+        expectDeleted(wifiRelay);
+        WifiRelayDeletedPayload payload = expectSavedEvent(EventType.WIFI_RELAY_DELETED, wifiRelay.getId()) //
+                .deserializeAndValidatePayload(WifiRelayDeletedPayload.class);
+        assertThat(payload.id()).isEqualTo(wifiRelay.getId());
+        assertThat(payload.switchedOff()).isEqualTo(switchedOff);
+    }
+
+    @Test
+    void deleteWifiRelay_rejectsAnUnknownRelay() {
+        // given
+        WifiRelayId unknown = givenUnknownRelay();
+
+        // when
+        Throwable thrown = catchThrowable(() -> this.wifiRelayService.deleteWifiRelay(unknown, true));
+
+        // then
+        assertThat(thrown) //
+                .isInstanceOf(ResourceNotFoundException.class) //
+                .hasFieldOrPropertyWithValue("resource", Resource.WIFI_RELAY);
+        expectNothingDeleted();
+        expectNoEvent();
+    }
+
+    // ------------------------------------------------------------------------
     // given
 
     private WifiRelay givenRelay() {
@@ -215,6 +255,14 @@ class WifiRelayServiceTest {
 
     private void expectSaved() {
         verify(this.wifiRelayRepository).save(any());
+    }
+
+    private void expectDeleted(WifiRelay wifiRelay) {
+        verify(this.wifiRelayRepository).delete(wifiRelay);
+    }
+
+    private void expectNothingDeleted() {
+        verify(this.wifiRelayRepository, never()).delete(any());
     }
 
     private void expectNothingSaved() {

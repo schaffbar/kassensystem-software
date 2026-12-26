@@ -114,6 +114,23 @@ export function currentWifiRelayState(
 }
 
 // ----------------------------------------------------------------------------
+// switching off and deleting
+
+// offered only while the tile shows the relay on (issue #51) – the state the page shows, a query or a test
+export function canSwitchOffWifiRelay(current: WifiRelayCurrentState | null): boolean {
+  return current?.state === WifiRelayState.On;
+}
+
+// the outcome of the request of an open dialog: switchedOff / deleted – it succeeded, the dialog is about to close
+export type SwitchOffWifiRelayResult = 'switchedOff' | 'notSwitchedOff' | 'failed';
+export type DeleteWifiRelayResult = 'deleted' | 'notSwitchedOff' | 'failed';
+
+// the relay did not confirm the off command (WR-7, WR-8) – any other error is a failure of the request
+export function toFailedWifiRelayResult(problemCode: string | null): 'notSwitchedOff' | 'failed' {
+  return problemCode === 'WIFI_RELAY_NOT_SWITCHED_OFF' ? 'notSwitchedOff' : 'failed';
+}
+
+// ----------------------------------------------------------------------------
 // commands
 
 export interface CreateWifiRelayCommand {
@@ -127,4 +144,13 @@ export interface UpdateWifiRelayCommand {
   type: WifiRelayType;
   ipAddress: string;
   socketName?: string;
+}
+
+export interface SwitchOffWifiRelayCommand {
+  wifiRelayId: string;
+}
+
+export interface DeleteWifiRelayCommand {
+  wifiRelayId: string;
+  force: boolean;
 }

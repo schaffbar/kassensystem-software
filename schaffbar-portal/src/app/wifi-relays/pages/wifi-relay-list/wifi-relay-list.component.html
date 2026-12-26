@@ -96,6 +96,25 @@
             <td mat-cell *matCellDef="let row" class="socket-name mono">{{ row.socketName | orDash }}</td>
           </ng-container>
 
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="cdk-visually-hidden">{{ 'shared.table.actionsColumn' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <schbar-row-menu [label]="'shared.actions.rowMenu' | translate: { name: row.ipAddress }">
+                <button mat-menu-item type="button" (click)="openWifiRelayDetail(row)">
+                  <mat-icon>arrow_forward</mat-icon>
+                  <span>{{ 'shared.actions.details' | translate }}</span>
+                </button>
+                <mat-divider />
+                <button mat-menu-item type="button" class="danger-menu-item" (click)="deleteWifiRelay(row)">
+                  <mat-icon>delete</mat-icon>
+                  <span>{{ 'wifiRelays.pages.wifiRelayDetails.actions.delete' | translate }}</span>
+                </button>
+              </schbar-row-menu>
+            </td>
+          </ng-container>
+
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
           <tr
             mat-row

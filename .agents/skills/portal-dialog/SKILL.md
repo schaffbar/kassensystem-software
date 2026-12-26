@@ -147,8 +147,8 @@ differences:
   backend's `409` stays the explanation for a stale page.
 - Once a second feature needs it, it moves to `shared/dialogs/` and its texts to `shared.dialogs.<name>.*`.
 
-Why: the delete dialogs of a person, a tool and a reader each have their own consequences, guard, data and next step
-into their feature – a shared view model would carry three variants of each part.
+Why: the delete dialogs of a person, a tool, a reader and a WLAN relay each have their own consequences, guard, data
+and next step into their feature – a shared view model would carry a variant of each part per entity.
 
 The deletes of a person, a tool and an RFID reader use such a dialog (`delete-user-dialog`, `delete-tool-dialog`,
 `delete-rfid-reader-dialog`): the title a question with the name, the consequences as a list, for far-reaching ones a
@@ -158,17 +158,24 @@ button (global class `nav-button`, skill `portal-design`); `true` then means "go
 which state it opened.
 The round icon above the title is `schbar-dialog-icon` (skill `portal-design`).
 
+The delete of a WLAN relay (`wifi-relays/components/delete-wifi-relay-dialog/`) and its switch-off
+(`switch-off-wifi-relay-dialog/`) are dialogs of one feature too, but without a guard or a blocked state: they switch
+the relay off first and wait for that request ("A dialog that waits for its request" below).
+
 ## A dialog that waits for its request
 
 Normally a dialog closes with `true` and the caller's store runs the command. A dialog that must show the outcome of
 its own request – "Einchecken" / "Auschecken" (`users/components/check-in-dialog/`, `check-out-dialog/`): the gate
-may have been faster, the request may fail and is retried – stays open instead:
+may have been faster, the request may fail and is retried; "WLAN-Relais jetzt ausschalten?" / "WLAN-Relais …
+löschen?" (`wifi-relays/components/switch-off-wifi-relay-dialog/`, `delete-wifi-relay-dialog/`): the relay may not
+answer, then retry or „Trotzdem löschen“ – stays open instead:
 
 - The store keeps the result in its state (`checkInResult: 'checkedIn' | 'alreadyIn' | 'failed' | null`, set in the
   mutation's `onSuccess` / `onError`, cleared by the caller before it opens the dialog); the caller maps it with the
   mutation's `isPending` to the modal's state (`'saving'` while pending) in a `computed` and passes that signal and a
   callback that runs the command – `open(viewModel, state, checkInConfirmed)`.
-- The modal gets the state as an input and emits `confirmed` on every click (again after a failure); it never closes.
+- The modal gets the state as an input and emits `confirmed` on every click (again after a failure) – or a result
+  type when the user chooses (`DeleteWifiRelayDialogChoice { force }`); it never closes.
 - The part that holds `dialogRef` closes on success: the container with an `effect` on its `state` input, a service
   without container with an `effect` it destroys in `afterClosed()` (`{ injector, manualCleanup: true }`).
 - Its request turns the snackbar of the error interceptor off (skill `portal-api`, "Errors from the backend").
@@ -179,7 +186,8 @@ the RFID tag dialog follows the assignment (decided 2026-12-20, issue #8).
 ## Confirmations
 
 A yes/no question before an action uses one of the two confirmation dialogs – no new dialog per action; only the
-deletes of a person, a tool and a reader have their own dialog ("Dialog of one feature" above). **Every
+deletes of a person, a tool, a reader and a WLAN relay and the switch-off of a WLAN relay have their own dialog
+("Dialog of one feature" above). **Every
 button with `danger-button` asks first** (unassign a tag, remove instructors, clear a reader, …) – no red button acts
 directly:
 

@@ -16,7 +16,10 @@ The other way round, **the backend calls devices** (the WLAN relays) – not thr
 `rest.client` that a read facade or use case calls (`WifiRelayClient`; skill `backend-use-case`, "Client"; ADR 0011).
 An endpoint that reports what a device answered is an ordinary query of the portal: a device that does not answer is
 its result with `200` (`GET /wifi-relays/{id}/state` → `"state": "UNREACHABLE"`), not an error status – `404` stays
-for the unknown id, before any device is asked.
+for the unknown id, before any device is asked. A command whose device does not confirm the change answers `409` with
+the code of its rule (`PUT /wifi-relays/{id}/switch-off` → `WIFI_RELAY_NOT_SWITCHED_OFF`, WR-7): the requested change
+did not happen – never a `502` / `504`, which would be a fourth kind of error (ADR 0003; decided 2026-12-26, issue
+#51).
 
 A controller only translates between HTTP and the application: a change goes to a use case, a query to its read
 facade (skill `backend-use-case`) – never a service, no logic of its own beyond choosing which call to make.
@@ -119,6 +122,7 @@ public class RfidReaderController {
   | add entries to a list | `POST /{id}/<list>` with body | `POST /tools/{toolId}/instructors` |
   | remove entries, clear a part | `DELETE /{id}/<list>` with body, `DELETE /{id}/<part>` | `DELETE /tools/{toolId}/instructors`, `DELETE /tools/{toolId}/wlan-relais` |
   | delete | `DELETE /{id}` | `DELETE /rfid-readers/{rfidReaderId}` |
+  | delete without a precondition the rule normally needs (staff chose it) | `DELETE /{id}?force=true` | `DELETE /wifi-relays/{wifiRelayId}?force=true` – „Trotzdem löschen“, WR-8 |
 
 - An aggregate addressed by two references instead of an id has both in the path:
   `PUT /tool-certifications/customers/{customerId}/tools/{toolId}/pause`.
@@ -137,6 +141,9 @@ public class RfidReaderController {
 - **An optional filter** is `@RequestParam(required = false) @Valid MacAddress macAddress`, the only parameter that
   may be `null`; the controller chooses the read facade method with `nonNull(…)`. A list filtered to one entry is
   still a list: `getRfidReader(macAddress).stream().toList()`.
+- **A forced delete** is `@RequestParam(defaultValue = "false") boolean force` – the ordinary `DELETE /{id}` stays
+  without anything, visible in the log and in Bruno like the path; a primitive needs no `@NotNull`, a value that is no
+  boolean answers `400` (decided 2026-12-26, issue #51).
 - **The body** is `@RequestBody @NotNull @Valid <Name>RequestBody`. The id comes from the path, never from the body;
   the API model puts both into the command (`toUpdateRfidReaderCommand(rfidReaderId, requestBody)`). A use case that
   takes value objects gets them straight from the body (`requestBody.macAddress()`).

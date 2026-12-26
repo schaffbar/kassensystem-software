@@ -17,6 +17,14 @@
   gap: 2px;
 }
 
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .asked-at {
   color: var(--text-3);
   font-size: 13px;

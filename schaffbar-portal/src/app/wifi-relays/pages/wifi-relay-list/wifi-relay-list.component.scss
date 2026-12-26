@@ -30,6 +30,11 @@ schbar-page-header {
   }
 }
 
+.mat-column-actions {
+  width: 56px;
+  text-align: right;
+}
+
 .socket-name {
   color: var(--text-2);
 }

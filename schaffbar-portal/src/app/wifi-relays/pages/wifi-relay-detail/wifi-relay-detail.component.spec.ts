@@ -1,4 +1,4 @@
-import { provideZonelessChangeDetection, signal, WritableSignal } from '@angular/core';
+import { provideZonelessChangeDetection, Signal, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -6,17 +6,26 @@ import { provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 import { provideTranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { of, Subject } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { WifiRelayState } from '../../../shared/models/wifi-relay-state';
 import { WifiRelayType } from '../../../shared/models/wifi-relay-type';
+import {
+  DeleteWifiRelayDialogChoice,
+  DeleteWifiRelayDialogState,
+} from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog-modal.component';
+import { DeleteWifiRelayDialogService } from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog.service';
+import { SwitchOffWifiRelayDialogState } from '../../components/switch-off-wifi-relay-dialog/switch-off-wifi-relay-dialog-modal.component';
+import { SwitchOffWifiRelayDialogService } from '../../components/switch-off-wifi-relay-dialog/switch-off-wifi-relay-dialog.service';
 import { UpdateWifiRelayFormComponent } from '../../components/update-wifi-relay-form/update-wifi-relay-form.component';
 import { WifiRelayConnectionTestBannerComponent } from '../../components/wifi-relay-connection-test-banner/wifi-relay-connection-test-banner.component';
 import { WifiRelaySettingsComponent } from '../../components/wifi-relay-settings/wifi-relay-settings.component';
 import { WifiRelayStateCardComponent } from '../../components/wifi-relay-state-card/wifi-relay-state-card.component';
 import {
+  DeleteWifiRelayResult,
+  SwitchOffWifiRelayResult,
   UpdateWifiRelayCommand,
   WifiRelay,
   WifiRelayConnectionTest,
@@ -52,12 +61,21 @@ describe('WifiRelayDetailComponent', () => {
     reloadWifiRelayState: Mock;
     testWifiRelayConnection: Mock;
     updateWifiRelay: Mock;
+    canSwitchOffWifiRelay: WritableSignal<boolean>;
+    switchOffWifiRelay: Mock & { isPending: WritableSignal<boolean> };
+    switchOffWifiRelayResult: WritableSignal<SwitchOffWifiRelayResult | null>;
+    clearSwitchOffWifiRelayResult: Mock;
+    deleteWifiRelay: Mock & { isPending: WritableSignal<boolean> };
+    deleteWifiRelayResult: WritableSignal<DeleteWifiRelayResult | null>;
+    clearDeleteWifiRelayResult: Mock;
   };
   let wifiRelaysStoreMock: {
     wifiRelays: WritableSignal<WifiRelay[]>;
     reloadWifiRelays: Mock;
   };
   let openDialog: Mock;
+  let openSwitchOffDialog: Mock;
+  let openDeleteDialog: Mock;
 
   beforeEach(async () => {
     storeMock = {
@@ -75,12 +93,21 @@ describe('WifiRelayDetailComponent', () => {
       reloadWifiRelayState: vi.fn(),
       testWifiRelayConnection: vi.fn(),
       updateWifiRelay: vi.fn(),
+      canSwitchOffWifiRelay: signal(true),
+      switchOffWifiRelay: Object.assign(vi.fn(), { isPending: signal(false) }),
+      switchOffWifiRelayResult: signal(null),
+      clearSwitchOffWifiRelayResult: vi.fn(),
+      deleteWifiRelay: Object.assign(vi.fn(), { isPending: signal(false) }),
+      deleteWifiRelayResult: signal(null),
+      clearDeleteWifiRelayResult: vi.fn(),
     };
     wifiRelaysStoreMock = {
       wifiRelays: signal([wifiRelay, { ...wifiRelay, id: 'relay-2', ipAddress: '192.168.10.42' }]),
       reloadWifiRelays: vi.fn(),
     };
     openDialog = vi.fn();
+    openSwitchOffDialog = vi.fn();
+    openDeleteDialog = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [WifiRelayDetailComponent],
@@ -90,6 +117,8 @@ describe('WifiRelayDetailComponent', () => {
         provideTranslateService(),
         { provide: MatDialog, useValue: { open: openDialog } },
         { provide: WifiRelaysStore, useValue: wifiRelaysStoreMock },
+        { provide: SwitchOffWifiRelayDialogService, useValue: { open: openSwitchOffDialog } },
+        { provide: DeleteWifiRelayDialogService, useValue: { open: openDeleteDialog } },
       ],
     })
       .overrideComponent(WifiRelayDetailComponent, {
@@ -148,7 +177,7 @@ describe('WifiRelayDetailComponent', () => {
     expect(child(WifiRelaySettingsComponent).wifiRelaySettings()).toBe(wifiRelay);
   });
 
-  it('should show the test banner, the state card and the settings card one below the other', async () => {
+  it('should show the test banner, the state card, the settings card and the danger zone one below the other', async () => {
     storeMock.isTestingWifiRelayConnection.set(true);
     await fixture.whenStable();
 
@@ -159,6 +188,7 @@ describe('WifiRelayDetailComponent', () => {
       'SCHBAR-WIFI-RELAY-CONNECTION-TEST-BANNER',
       'SCHBAR-WIFI-RELAY-STATE-CARD',
       'SCHBAR-WIFI-RELAY-SETTINGS',
+      'SCHBAR-DANGER-ZONE',
     ]);
   });
 
@@ -171,6 +201,7 @@ describe('WifiRelayDetailComponent', () => {
         isQuerying: false,
         hasLoadError: false,
         showsUnknownHint: false,
+        showsSwitchOff: true,
       });
     });
 
@@ -178,6 +209,7 @@ describe('WifiRelayDetailComponent', () => {
       storeMock.wifiRelay.set({ ...wifiRelay, type: WifiRelayType.Shelly1 });
       storeMock.currentWifiRelayState.set(null);
       storeMock.isQueryingWifiRelayState.set(true);
+      storeMock.canSwitchOffWifiRelay.set(false);
       await fixture.whenStable();
 
       expect(child(WifiRelayStateCardComponent).wifiRelayStateCard()).toEqual({
@@ -187,6 +219,7 @@ describe('WifiRelayDetailComponent', () => {
         isQuerying: true,
         hasLoadError: false,
         showsUnknownHint: false,
+        showsSwitchOff: false,
       });
     });
 
@@ -340,6 +373,135 @@ describe('WifiRelayDetailComponent', () => {
       child(WifiRelaySettingsComponent).editRequested.emit();
 
       expect(storeMock.updateWifiRelay).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('switch off', () => {
+    let closed: Subject<void>;
+
+    beforeEach(() => {
+      closed = new Subject<void>();
+      openSwitchOffDialog.mockReturnValue(closed);
+    });
+
+    function switchOff(): { state: Signal<SwitchOffWifiRelayDialogState>; switchOffConfirmed: () => void } {
+      child(WifiRelayStateCardComponent).switchOffRequested.emit();
+      const [viewModel, state, switchOffConfirmed] = openSwitchOffDialog.mock.calls[0];
+      expect(viewModel).toEqual({ type: WifiRelayType.Shelly1Gen3, ipAddress: '192.168.10.41' });
+      return { state, switchOffConfirmed };
+    }
+
+    it('should clear the last result and open the dialog with type and IP address from the state card', () => {
+      switchOff();
+
+      expect(storeMock.clearSwitchOffWifiRelayResult).toHaveBeenCalledOnce();
+      expect(storeMock.clearSwitchOffWifiRelayResult.mock.invocationCallOrder[0]).toBeLessThan(
+        openSwitchOffDialog.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('should let the dialog follow the request of the store and switch the relay off', () => {
+      const { state, switchOffConfirmed } = switchOff();
+      expect(state()).toBe('confirm');
+
+      storeMock.switchOffWifiRelay.isPending.set(true);
+      expect(state()).toBe('switchingOff');
+      storeMock.switchOffWifiRelay.isPending.set(false);
+      storeMock.switchOffWifiRelayResult.set('notSwitchedOff');
+      expect(state()).toBe('notSwitchedOff');
+      storeMock.switchOffWifiRelayResult.set('switchedOff');
+      expect(state()).toBe('switchedOff');
+
+      switchOffConfirmed();
+      expect(storeMock.switchOffWifiRelay).toHaveBeenCalledExactlyOnceWith({ wifiRelayId: 'relay-1' });
+    });
+
+    it.each(['notSwitchedOff', 'failed'] as const)(
+      'should ask the state again when the dialog closes after %s',
+      (result) => {
+        switchOff();
+        storeMock.switchOffWifiRelayResult.set(result);
+
+        closed.next();
+
+        expect(storeMock.reloadWifiRelayState).toHaveBeenCalledOnce();
+      },
+    );
+
+    it('should ask nothing when the dialog closes before any attempt or after switching off', () => {
+      switchOff();
+      closed.next();
+
+      storeMock.switchOffWifiRelayResult.set('switchedOff');
+      closed.next();
+
+      expect(storeMock.reloadWifiRelayState).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('delete', () => {
+    afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+    function openedDeleteDialog(): {
+      state: Signal<DeleteWifiRelayDialogState>;
+      deleteConfirmed: (choice: DeleteWifiRelayDialogChoice) => void;
+    } {
+      const [viewModel, state, deleteConfirmed] = openDeleteDialog.mock.calls[0];
+      expect(viewModel).toEqual({ type: WifiRelayType.Shelly1Gen3, ipAddress: '192.168.10.41' });
+      return { state, deleteConfirmed };
+    }
+
+    it('should offer deleting in the danger zone', () => {
+      expect(text('schbar-danger-zone p')).toBe('wifiRelays.pages.wifiRelayDetails.hints.dangerZone');
+      const button = query('schbar-danger-zone button');
+      expect(button?.textContent?.trim()).toBe('wifiRelays.pages.wifiRelayDetails.actions.delete');
+      expect(button?.classList).toContain('danger-button');
+
+      button?.click();
+
+      expect(storeMock.clearDeleteWifiRelayResult).toHaveBeenCalledOnce();
+      expect(openDeleteDialog).toHaveBeenCalledOnce();
+      expect(storeMock.clearDeleteWifiRelayResult.mock.invocationCallOrder[0]).toBeLessThan(
+        openDeleteDialog.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('should offer the same in the ⋯ menu of the header', async () => {
+      const menuButton = query('schbar-page-header schbar-row-menu button');
+      expect(menuButton?.getAttribute('aria-label')).toBe('shared.actions.rowMenu');
+      menuButton?.click();
+      await fixture.whenStable();
+
+      const items = [...document.querySelectorAll<HTMLElement>('.mat-mdc-menu-item')];
+      expect(items.map((item) => item.textContent?.trim())).toEqual([
+        'deletewifiRelays.pages.wifiRelayDetails.actions.delete',
+      ]);
+      expect(items[0].classList).toContain('danger-menu-item');
+
+      items[0].click();
+
+      expect(openDeleteDialog).toHaveBeenCalledOnce();
+      openedDeleteDialog();
+    });
+
+    it('should let the dialog follow the request of the store and delete with its choice', () => {
+      query('schbar-danger-zone button')?.click();
+      const { state, deleteConfirmed } = openedDeleteDialog();
+      expect(state()).toBe('confirm');
+
+      storeMock.deleteWifiRelay.isPending.set(true);
+      expect(state()).toBe('deleting');
+      storeMock.deleteWifiRelay.isPending.set(false);
+      storeMock.deleteWifiRelayResult.set('failed');
+      expect(state()).toBe('failed');
+
+      deleteConfirmed({ force: false });
+      deleteConfirmed({ force: true });
+
+      expect(storeMock.deleteWifiRelay.mock.calls).toEqual([
+        [{ wifiRelayId: 'relay-1', force: false }],
+        [{ wifiRelayId: 'relay-1', force: true }],
+      ]);
     });
   });
 

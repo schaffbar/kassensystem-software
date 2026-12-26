@@ -10,12 +10,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.CreateWifiRelayCommand;
@@ -29,6 +31,8 @@ import de.schaffbar.core_pos.read_facade.WifiRelayReadFacade;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.use_case.WifiRelayCreate;
+import de.schaffbar.core_pos.use_case.WifiRelayDelete;
+import de.schaffbar.core_pos.use_case.WifiRelaySwitchOff;
 import de.schaffbar.core_pos.use_case.WifiRelayUpdate;
 
 @Validated
@@ -42,6 +46,10 @@ public class WifiRelayController {
     private final @NonNull WifiRelayCreate wifiRelayCreate;
 
     private final @NonNull WifiRelayUpdate wifiRelayUpdate;
+
+    private final @NonNull WifiRelaySwitchOff wifiRelaySwitchOff;
+
+    private final @NonNull WifiRelayDelete wifiRelayDelete;
 
     // ------------------------------------------------------------------------
     // query
@@ -99,6 +107,23 @@ public class WifiRelayController {
     ) {
         UpdateWifiRelayCommand command = WifiRelayApiModel.MAPPER.toUpdateWifiRelayCommand(wifiRelayId, requestBody);
         this.wifiRelayUpdate.process(command);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping(value = "/{wifiRelayId}/switch-off")
+    public ResponseEntity<Void> switchOffWifiRelay(@PathVariable @NotNull @Valid WifiRelayId wifiRelayId) {
+        this.wifiRelaySwitchOff.process(wifiRelayId);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping(value = "/{wifiRelayId}")
+    public ResponseEntity<Void> deleteWifiRelay( //
+            @PathVariable @NotNull @Valid WifiRelayId wifiRelayId, //
+            @RequestParam(defaultValue = "false") boolean force //
+    ) {
+        this.wifiRelayDelete.process(wifiRelayId, force);
 
         return ResponseEntity.noContent().build();
     }

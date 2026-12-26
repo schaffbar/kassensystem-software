@@ -24,4 +24,9 @@ public interface WifiRelayEventPayload extends EventPayload {
             String socketName //
     ) implements WifiRelayEventPayload {}
 
+    record WifiRelayDeletedPayload( //
+            @Valid @NotNull WifiRelayId id, //
+            @NotNull Boolean switchedOff // false for a delete without switching off („Trotzdem löschen“, WR-8)
+    ) implements WifiRelayEventPayload {}
+
 }

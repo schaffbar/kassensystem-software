@@ -43,8 +43,8 @@ All source paths below are relative to `core-pos/src/test/java/de/schaffbar/core
 - **A job** gets a job test – it calls its use case with the value it computes from the clock (section "Job"). The
   rule it triggers is tested where it is enforced (the service), and – it reads the database – in the acceptance
   test, triggered by the use case the job calls (section "Acceptance test").
-- **A client of a device** (`rest.client`) gets a client test – section "Client". The rules it enforces (WR-5, WR-6)
-  are proven there; an acceptance test through the endpoint would call a real address (no `@MockitoBean` in
+- **A client of a device** (`rest.client`) gets a client test – section "Client". The rules it enforces (WR-5, WR-6,
+  WR-7) are proven there; an acceptance test through the endpoint would call a real address (no `@MockitoBean` in
   `@IntegrationTest`) and is not written.
 - **A read facade query that combines, filters or has a precondition** gets a read facade test; one that only
   forwards to one service has none – the controller test covers it (skill `backend-use-case`).
@@ -363,6 +363,10 @@ used. See `WifiRelayClientTest`:
   no body – as recorded requests (`expectRequests("GET /relay/0 without body")`), so a switching path or a followed
   redirect fails; each failure as the result for "does not answer" – an error status, a body that is not JSON, broken
   JSON, a missing or non-boolean field, an empty body, a redirect, no connection.
+- **A switching method is tested like a state query** (`switchOff`, WR-7): per type the command sent
+  (`expectRequests("GET /relay/0?turn=off without body")`) and the confirmation read, and every answer that does not
+  confirm – the failures above and an answer that says the opposite (`"ison": true`) – as "not switched off", the
+  timeouts included.
 - **The timeouts:** a `ServerSocket` that is never `accept()`ed (the operating system completes the connection, nobody
   answers) and a handler that stops after the headers – both end after the read timeout, which the test sets short and
   far below its connect timeout, so the read timeout is what ends them (`expectEndedByTheReadTimeout`); a closed port

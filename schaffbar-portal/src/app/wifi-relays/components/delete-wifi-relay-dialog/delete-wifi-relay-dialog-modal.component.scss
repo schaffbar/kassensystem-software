@@ -1,0 +1,81 @@
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  // focused only by the dialog while a request runs – it is no control, so no focus ring
+  &:focus {
+    outline: none;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+// the relay that is deleted, as in the artboard
+.wifi-relay {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+
+  mat-icon {
+    flex: none;
+    color: var(--text-2);
+  }
+}
+
+.wifi-relay-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wifi-relay-type {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ip-address {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+
+  mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    font-size: 20px;
+  }
+}
+
+.notice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text);
+}
+
+.notice-title {
+  color: var(--danger);
+  font-weight: 700;
+}

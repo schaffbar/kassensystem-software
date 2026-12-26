@@ -1,0 +1,62 @@
+@let currentViewModel = viewModel();
+@let currentState = state();
+
+<h2 mat-dialog-title>{{ 'wifiRelays.dialogs.switchOffWifiRelay.title' | translate }}</h2>
+
+<!-- takes the focus while a request runs, when every button is disabled -->
+<mat-dialog-content #content tabindex="-1">
+  <div class="wifi-relay">
+    <mat-icon aria-hidden="true">power_settings_new</mat-icon>
+    <div class="wifi-relay-text">
+      <span class="wifi-relay-type">{{ currentViewModel.type | wifiRelayTypeKey | translate }}</span>
+      <span class="ip-address mono">{{ currentViewModel.ipAddress }}</span>
+    </div>
+  </div>
+
+  <div class="message">
+    <p>{{ 'wifiRelays.dialogs.switchOffWifiRelay.effect' | translate }}</p>
+    <p>{{ 'wifiRelays.dialogs.switchOffWifiRelay.onlyRelay' | translate }}</p>
+  </div>
+
+  @if (currentState === 'notSwitchedOff') {
+    <div class="notice not-switched-off" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span class="notice-text">
+        <span class="notice-title">{{ 'wifiRelays.dialogs.switchOffWifiRelay.noResponse.title' | translate }}</span>
+        <span>{{ 'wifiRelays.dialogs.switchOffWifiRelay.noResponse.message' | translate }}</span>
+      </span>
+    </div>
+  } @else if (currentState === 'failed') {
+    <div class="notice failed" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span class="notice-text">
+        <span class="notice-title">{{ 'wifiRelays.dialogs.switchOffWifiRelay.failed.title' | translate }}</span>
+        <span>{{ 'wifiRelays.dialogs.switchOffWifiRelay.failed.message' | translate }}</span>
+      </span>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  <button
+    #cancelButton
+    matButton="outlined"
+    type="button"
+    cdkFocusInitial
+    [disabled]="isSwitchingOff()"
+    (click)="cancelled.emit()">
+    {{ (hasFailed() ? 'shared.actions.close' : 'shared.actions.cancel') | translate }}
+  </button>
+  <button
+    class="nav-button"
+    matButton="filled"
+    type="button"
+    [disabled]="isSwitchingOff()"
+    [attr.aria-busy]="isSwitchingOff()"
+    (click)="confirmed.emit()">
+    @if (isSwitchingOff()) {
+      <mat-spinner class="button-spinner" diameter="16" />
+    }
+    {{ confirmLabel() | translate }}
+  </button>
+</mat-dialog-actions>

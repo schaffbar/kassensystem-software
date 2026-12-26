@@ -1,8 +1,11 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { patchState, signalMethod, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
 
+import { ROUTE } from '../../../app.routes';
+import { problemCodeOf } from '../../../shared/api/problem-code';
 import { WifiRelaysApiService } from '../../../shared/api/wifi-relays/wifi-relays.api-service';
 import { mutation } from '../../../shared/state/mutation';
 import {
@@ -11,20 +14,38 @@ import {
   toWifiRelayConnectionTest,
   toWifiRelayStateReading,
 } from '../../wifi-relay.mapper';
-import { currentWifiRelayState, UpdateWifiRelayCommand } from '../../wifi-relay.model';
+import {
+  canSwitchOffWifiRelay,
+  currentWifiRelayState,
+  DeleteWifiRelayCommand,
+  DeleteWifiRelayResult,
+  SwitchOffWifiRelayCommand,
+  SwitchOffWifiRelayResult,
+  toFailedWifiRelayResult,
+  UpdateWifiRelayCommand,
+} from '../../wifi-relay.model';
 
 interface WifiRelayDetailState {
   wifiRelayId: string | null;
   // the connection test asks the relay only on a click; false again after a saved edit removes its result
   isConnectionTestRequested: boolean;
+  // followed by the open switch-off and delete dialogs; cleared by the caller before it opens the dialog
+  switchOffWifiRelayResult: SwitchOffWifiRelayResult | null;
+  deleteWifiRelayResult: DeleteWifiRelayResult | null;
 }
 
 export const WifiRelayDetailStore = signalStore(
-  withState<WifiRelayDetailState>({ wifiRelayId: null, isConnectionTestRequested: false }),
+  withState<WifiRelayDetailState>({
+    wifiRelayId: null,
+    isConnectionTestRequested: false,
+    switchOffWifiRelayResult: null,
+    deleteWifiRelayResult: null,
+  }),
   withProps((store) => {
     const wifiRelaysApi = inject(WifiRelaysApiService);
     return {
       _wifiRelaysApi: wifiRelaysApi,
+      _router: inject(Router),
       // (re)loads whenever the id changes
       _wifiRelayResource: wifiRelaysApi.wifiRelayResource(store.wifiRelayId),
       // asked live together with the relay – the page shows the relay without waiting for it
@@ -50,6 +71,7 @@ export const WifiRelayDetailStore = signalStore(
         ? toWifiRelayConnectionTest(_wifiRelayConnectionTestResource.value())
         : null,
     );
+    const current = computed(() => currentWifiRelayState(wifiRelayStateReading(), wifiRelayConnectionTest()));
     return {
       // hasValue() stays true while reloading, so the page keeps showing the relay instead of flickering
       wifiRelay: computed(() => (_wifiRelayResource.hasValue() ? toWifiRelay(_wifiRelayResource.value()) : null)),
@@ -57,7 +79,8 @@ export const WifiRelayDetailStore = signalStore(
       isLoading: computed(() => _wifiRelayResource.isLoading()),
       isNotFound,
       hasLoadError: computed(() => !!_wifiRelayResource.error() && !isNotFound()),
-      currentWifiRelayState: computed(() => currentWifiRelayState(wifiRelayStateReading(), wifiRelayConnectionTest())),
+      currentWifiRelayState: current,
+      canSwitchOffWifiRelay: computed(() => canSwitchOffWifiRelay(current())),
       isQueryingWifiRelayState: computed(() => _wifiRelayStateResource.isLoading()),
       hasWifiRelayStateLoadError: computed(() => !!_wifiRelayStateResource.error()),
       wifiRelayConnectionTest,
@@ -75,6 +98,12 @@ export const WifiRelayDetailStore = signalStore(
     },
     reloadWifiRelayState(): void {
       store._wifiRelayStateResource.reload();
+    },
+    clearSwitchOffWifiRelayResult(): void {
+      patchState(store, { switchOffWifiRelayResult: null });
+    },
+    clearDeleteWifiRelayResult(): void {
+      patchState(store, { deleteWifiRelayResult: null });
     },
     testWifiRelayConnection(): void {
       // a running test is not started again – reload() would cancel it and ask the relay a second time
@@ -100,6 +129,35 @@ export const WifiRelayDetailStore = signalStore(
       successMessage: (command) => ({
         key: 'wifiRelays.messages.updateWifiRelay',
         params: { ipAddress: command.ipAddress },
+      }),
+    }),
+  })),
+  // the dialogs stay open and show the result; their requests have no snackbar of the error interceptor
+  withMethods((store) => ({
+    // a command returns nothing – the tile shows what the relay says when asked again, with the time of that answer
+    switchOffWifiRelay: mutation<SwitchOffWifiRelayCommand>({
+      request: (command) => store._wifiRelaysApi.switchOffWifiRelay(command.wifiRelayId),
+      onSuccess: () => {
+        patchState(store, { switchOffWifiRelayResult: 'switchedOff' });
+        store._wifiRelayStateResource.reload();
+      },
+      onError: (error) =>
+        patchState(store, { switchOffWifiRelayResult: toFailedWifiRelayResult(problemCodeOf(error)) }),
+      successMessage: () => ({
+        key: 'wifiRelays.messages.switchOffWifiRelay',
+        params: { ipAddress: store.wifiRelay()?.ipAddress ?? '' },
+      }),
+    }),
+    deleteWifiRelay: mutation<DeleteWifiRelayCommand>({
+      request: (command) => store._wifiRelaysApi.deleteWifiRelay(command.wifiRelayId, command.force),
+      onSuccess: () => {
+        patchState(store, { deleteWifiRelayResult: 'deleted' });
+        void store._router.navigate([ROUTE.WIFI_RELAYS]);
+      },
+      onError: (error) => patchState(store, { deleteWifiRelayResult: toFailedWifiRelayResult(problemCodeOf(error)) }),
+      successMessage: () => ({
+        key: 'wifiRelays.messages.deleteWifiRelay',
+        params: { ipAddress: store.wifiRelay()?.ipAddress ?? '' },
       }),
     }),
   })),

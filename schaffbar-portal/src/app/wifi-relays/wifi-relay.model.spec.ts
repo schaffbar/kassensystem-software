@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { WifiRelayState } from '../shared/models/wifi-relay-state';
 import { WifiRelayType } from '../shared/models/wifi-relay-type';
 import {
+  canSwitchOffWifiRelay,
   compareIpAddresses,
   currentWifiRelayState,
   isIpAddress,
   isWifiRelayIpAddressUsed,
+  toFailedWifiRelayResult,
   wifiRelayCommands,
   WifiRelayConnectionTest,
   wifiRelayOutput,
@@ -151,6 +153,25 @@ describe('wifi-relay.model', () => {
         state: WifiRelayState.Off,
         askedAt: at(42),
       });
+    });
+  });
+
+  describe('canSwitchOffWifiRelay', () => {
+    const askedAt = new Date(2026, 11, 26, 15, 40);
+
+    it('should offer switching off only while the relay is shown on', () => {
+      expect(canSwitchOffWifiRelay({ state: WifiRelayState.On, askedAt })).toBe(true);
+      expect(canSwitchOffWifiRelay({ state: WifiRelayState.Off, askedAt })).toBe(false);
+      expect(canSwitchOffWifiRelay({ state: WifiRelayState.Unreachable, askedAt })).toBe(false);
+      expect(canSwitchOffWifiRelay(null)).toBe(false);
+    });
+  });
+
+  describe('toFailedWifiRelayResult (WR-7, WR-8)', () => {
+    it('should tell a relay that did not confirm the off command from any other failure', () => {
+      expect(toFailedWifiRelayResult('WIFI_RELAY_NOT_SWITCHED_OFF')).toBe('notSwitchedOff');
+      expect(toFailedWifiRelayResult('RESOURCE_NOT_FOUND')).toBe('failed');
+      expect(toFailedWifiRelayResult(null)).toBe('failed');
     });
   });
 });

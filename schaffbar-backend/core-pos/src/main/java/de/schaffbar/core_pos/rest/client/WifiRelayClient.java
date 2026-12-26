@@ -3,7 +3,9 @@ package de.schaffbar.core_pos.rest.client;
 import static java.util.Objects.requireNonNull;
 
 import java.net.URI;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -64,6 +66,25 @@ public class WifiRelayClient {
     }
 
     // ------------------------------------------------------------------------
+    // command
+
+    // WR-7 – the off command of its type; OFF only when the relay confirms it, every other outcome UNREACHABLE
+    public WifiRelayAnswer switchOff(WifiRelayView wifiRelay) {
+        requireNonNull(wifiRelay, "wifiRelay must not be null");
+
+        WifiRelayAnswer answer = switch (wifiRelay.type()) {
+            case SHELLY_1 -> switchOffGen1(wifiRelay);
+            case SHELLY_1_GEN3 -> switchOffRpc(wifiRelay);
+        };
+
+        if (answer.state() == WifiRelayState.OFF) {
+            log.info("WLAN relay [id: {}, ipAddress: {}] confirmed the off command", wifiRelay.id().getValue(), wifiRelay.ipAddress().getValue());
+        }
+
+        return answer;
+    }
+
+    // ------------------------------------------------------------------------
     // helper
 
     // the Gen1 API: GET /relay/0 → {"ison": true, …}
@@ -76,9 +97,36 @@ public class WifiRelayClient {
         return askState(wifiRelay, "/rpc/Switch.GetStatus?id=0", "output");
     }
 
-    // what every type shares: the request with the relay's timeouts, the response time, every failure as UNREACHABLE
+    // the Gen1 API: GET /relay/0?turn=off → {"ison": false, …} – confirmed only by the new state off
+    private WifiRelayAnswer switchOffGen1(WifiRelayView wifiRelay) {
+        return send(wifiRelay, offPathAndQuery(wifiRelay), "the boolean field 'ison' = false", answer -> booleanField(answer, "ison") //
+                .filter(isOn -> !isOn) //
+                .map(_ -> WifiRelayState.OFF));
+    }
+
+    // the RPC API: GET /rpc/Switch.Set?id=0&on=false → {"was_on": true} – it reports the state before, either value
+    // confirms the command
+    private WifiRelayAnswer switchOffRpc(WifiRelayView wifiRelay) {
+        return send(wifiRelay, offPathAndQuery(wifiRelay), "the boolean field 'was_on'", answer -> booleanField(answer, "was_on") //
+                .map(_ -> WifiRelayState.OFF));
+    }
+
+    // WR-4 – the off command comes from the type: the URL the portal shows as „Aus:“ and the switch box gets after the
+    // switch-over (#28)
+    private String offPathAndQuery(WifiRelayView wifiRelay) {
+        return wifiRelay.type().getPath() + wifiRelay.type().getOffCommand();
+    }
+
+    // WR-6 – an answer without the boolean field of the type is no state
     private WifiRelayAnswer askState(WifiRelayView wifiRelay, String pathAndQuery, String stateField) {
-        URI uri = stateUri(wifiRelay, pathAndQuery);
+        return send(wifiRelay, pathAndQuery, "the boolean field '" + stateField + "'", answer -> booleanField(answer, stateField) //
+                .map(isOn -> isOn ? WifiRelayState.ON : WifiRelayState.OFF));
+    }
+
+    // what every call shares: one GET without body with the relay's timeouts, the response time, every failure as
+    // UNREACHABLE – also an answer the reader finds no state in (empty), described by expectedAnswer for the log
+    private WifiRelayAnswer send(WifiRelayView wifiRelay, String pathAndQuery, String expectedAnswer, Function<JsonNode, Optional<WifiRelayState>> reader) {
+        URI uri = uri(wifiRelay, pathAndQuery);
         long start = System.nanoTime();
         try {
             JsonNode answer = this.restClient.get() //
@@ -87,7 +135,10 @@ public class WifiRelayClient {
                     .body(JsonNode.class);
             long responseTimeInMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
 
-            return toAnswer(wifiRelay, uri, answer, stateField, responseTimeInMillis);
+            return Optional.ofNullable(answer) //
+                    .flatMap(reader) //
+                    .map(state -> WifiRelayAnswer.answered(state, responseTimeInMillis)) //
+                    .orElseGet(() -> unreachable(wifiRelay, uri, "answer without " + expectedAnswer + ": " + answer));
         }
         catch (RestClientException exception) {
             // WR-6 – a timeout, no connection, an HTTP error status or a body that is not JSON
@@ -97,21 +148,20 @@ public class WifiRelayClient {
         }
     }
 
-    private URI stateUri(WifiRelayView wifiRelay, String pathAndQuery) {
+    private URI uri(WifiRelayView wifiRelay, String pathAndQuery) {
         String host = wifiRelay.ipAddress().getValue();
         String authority = this.port == DEFAULT_PORT ? host : host + ":" + this.port;
 
         return URI.create(wifiRelay.type().getProtocol() + "://" + authority + pathAndQuery);
     }
 
-    // WR-6 – an answer without the boolean field of the type is no state
-    private WifiRelayAnswer toAnswer(WifiRelayView wifiRelay, URI uri, JsonNode answer, String stateField, long responseTimeInMillis) {
-        JsonNode state = answer == null ? null : answer.get(stateField);
-        if (state == null || !state.isBoolean()) {
-            return unreachable(wifiRelay, uri, "answer without the boolean field '" + stateField + "': " + answer);
+    private Optional<Boolean> booleanField(JsonNode answer, String field) {
+        JsonNode value = answer.get(field);
+        if (value == null || !value.isBoolean()) {
+            return Optional.empty();
         }
 
-        return WifiRelayAnswer.answered(state.booleanValue() ? WifiRelayState.ON : WifiRelayState.OFF, responseTimeInMillis);
+        return Optional.of(value.booleanValue());
     }
 
     private WifiRelayAnswer unreachable(WifiRelayView wifiRelay, URI uri, String reason) {
@@ -123,6 +173,7 @@ public class WifiRelayClient {
     // ------------------------------------------------------------------------
     // answer
 
+    // getState: ON, OFF or UNREACHABLE; switchOff: OFF when the relay confirmed the off command, else UNREACHABLE (WR-7)
     public record WifiRelayAnswer( //
             @NotNull WifiRelayState state, //
             @PositiveOrZero Long responseTimeInMillis // null exactly when the relay does not answer (UNREACHABLE)

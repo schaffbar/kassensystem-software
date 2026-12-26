@@ -32,7 +32,8 @@ import de.schaffbar.core_pos.rest.client.WifiRelayClient.WifiRelayAnswer;
 import de.schaffbar.core_pos.shared.id.IpAddress;
 
 // the client against a fake relay on this machine (JDK HttpServer, a ServerSocket) – the paths and fields of each type,
-// that it never switches (WR-5) and that every answer that is no state ends as UNREACHABLE – within its timeouts (WR-6)
+// that asking never switches (WR-5) and that every answer that is no state ends as UNREACHABLE – within its timeouts
+// (WR-6); switching off sends the off command of the type and counts only a confirmation (WR-7)
 class WifiRelayClientTest {
 
     private final List<String> requests = new CopyOnWriteArrayList<>();
@@ -245,6 +246,186 @@ class WifiRelayClientTest {
         // when
         long start = System.nanoTime();
         WifiRelayAnswer wifiRelayAnswer = client.getState(relayOnThisMachine(WifiRelayType.SHELLY_1));
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+        assertThat(elapsed).isLessThan(Duration.ofSeconds(1));
+    }
+
+    // ------------------------------------------------------------------------
+    // switchOff
+
+    // the off command of each type and how its answer confirms – Gen1 the new state, RPC the state before (either value)
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = { //
+            "SHELLY_1      | /relay/0?turn=off             | {\"ison\": false, \"has_timer\": false}", //
+            "SHELLY_1_GEN3 | /rpc/Switch.Set?id=0&on=false | {\"was_on\": true}", //
+            "SHELLY_1_GEN3 | /rpc/Switch.Set?id=0&on=false | {\"was_on\": false}" //
+    })
+    void switchOff_confirmedByTheAnswerOfTheType_isOff(WifiRelayType type, String offUrl, String answer) throws IOException {
+        // given
+        int port = givenRelayAnsweringOn(offUrl, 200, "application/json", answer);
+        WifiRelayClient client = client(port);
+
+        // when
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(type));
+
+        // then
+        assertThat(wifiRelayAnswer.state()).isEqualTo(WifiRelayState.OFF);
+        assertThat(wifiRelayAnswer.responseTimeInMillis()).isNotNull().isNotNegative().isLessThan(2000L);
+    }
+
+    // WR-7 – one GET without body with the off command of the type, the state is not asked first
+    @ParameterizedTest
+    @CsvSource({ //
+            "SHELLY_1, /relay/0?turn=off, GET /relay/0?turn=off without body", //
+            "SHELLY_1_GEN3, /rpc/Switch.Set?id=0&on=false, GET /rpc/Switch.Set?id=0&on=false without body" //
+    })
+    void switchOff_sendsOnlyTheOffCommandOfTheType(WifiRelayType type, String offUrl, String expectedRequest) throws IOException {
+        // given
+        int port = givenRelayAnsweringOn(offUrl, 200, "application/json", "{\"ison\": false, \"was_on\": true}");
+        WifiRelayClient client = client(port);
+
+        // when
+        client.switchOff(relayOnThisMachine(type));
+
+        // then
+        expectRequests(expectedRequest);
+    }
+
+    // WR-7 – a password (401), another device or the wrong type (404), a relay error (500)
+    @ParameterizedTest
+    @ValueSource(ints = {401, 404, 500})
+    void switchOff_errorStatus_isNotSwitchedOff(int status) throws IOException {
+        // given
+        int port = givenRelayAnsweringOn("/rpc/Switch.Set?id=0&on=false", status, "application/json", "{\"was_on\": true}");
+        WifiRelayClient client = client(port);
+
+        // when
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(WifiRelayType.SHELLY_1_GEN3));
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+    }
+
+    // WR-7 – another device at the address
+    @Test
+    void switchOff_answerThatIsNoJson_isNotSwitchedOff() throws IOException {
+        // given
+        int port = givenRelayAnsweringOn("/relay/0?turn=off", 200, "text/html", "<html><body>Router</body></html>");
+        WifiRelayClient client = client(port);
+
+        // when
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(WifiRelayType.SHELLY_1));
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+    }
+
+    // WR-7 – the field of the type is missing (the wrong type chosen), not a boolean, or the body is empty
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = { //
+            "SHELLY_1      | /relay/0?turn=off             | {\"was_on\": true}", //
+            "SHELLY_1      | /relay/0?turn=off             | {\"ison\": \"false\"}", //
+            "SHELLY_1      | /relay/0?turn=off             | {\"ison\": null}", //
+            "SHELLY_1      | /relay/0?turn=off             | ''", //
+            "SHELLY_1_GEN3 | /rpc/Switch.Set?id=0&on=false | {\"ison\": false}", //
+            "SHELLY_1_GEN3 | /rpc/Switch.Set?id=0&on=false | {\"was_on\": 1}", //
+            "SHELLY_1_GEN3 | /rpc/Switch.Set?id=0&on=false | [true]", //
+            "SHELLY_1_GEN3 | /rpc/Switch.Set?id=0&on=false | ''" //
+    })
+    void switchOff_answerWithoutTheConfirmationOfTheType_isNotSwitchedOff(WifiRelayType type, String offUrl, String answer) throws IOException {
+        // given
+        int port = givenRelayAnsweringOn(offUrl, 200, "application/json", answer);
+        WifiRelayClient client = client(port);
+
+        // when
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(type));
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+    }
+
+    // WR-7 – a Gen1 relay that answers it is still on did not switch off
+    @Test
+    void switchOff_gen1RelayStillOn_isNotSwitchedOff() throws IOException {
+        // given
+        int port = givenRelayAnsweringOn("/relay/0?turn=off", 200, "application/json", "{\"ison\": true, \"has_timer\": false}");
+        WifiRelayClient client = client(port);
+
+        // when
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(WifiRelayType.SHELLY_1));
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+    }
+
+    // WR-7 – no redirect followed: only the off command of the type is sent
+    @Test
+    void switchOff_redirect_isNotFollowed() throws IOException {
+        // given
+        int port = givenRelayRedirectingFrom("/rpc/Switch.Set?id=0&on=false", "/rpc/Switch.Set?id=0&on=true");
+        WifiRelayClient client = client(port);
+
+        // when
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(WifiRelayType.SHELLY_1_GEN3));
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+        expectRequests("GET /rpc/Switch.Set?id=0&on=false without body");
+    }
+
+    // WR-7 – the timeouts of WR-6: the connection is accepted, but no answer comes
+    @Test
+    void switchOff_relayThatAcceptsButDoesNotAnswer_isNotSwitchedOffAfterTheReadTimeout() throws IOException {
+        // given
+        Duration connectTimeout = Duration.ofSeconds(5);
+        Duration readTimeout = Duration.ofMillis(500);
+        int port = givenRelayThatAcceptsButDoesNotAnswer();
+        WifiRelayClient client = client(port, connectTimeout, readTimeout);
+
+        // when
+        long start = System.nanoTime();
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(WifiRelayType.SHELLY_1));
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+        expectEndedByTheReadTimeout(elapsed, readTimeout);
+    }
+
+    // WR-7 – an answer that stops after the headers ends after the read timeout too
+    @Test
+    void switchOff_answerThatStopsAfterTheHeaders_isNotSwitchedOffAfterTheReadTimeout() throws IOException {
+        // given
+        Duration connectTimeout = Duration.ofSeconds(5);
+        Duration readTimeout = Duration.ofMillis(500);
+        int port = givenRelayThatStopsAfterTheHeaders("/rpc/Switch.Set?id=0&on=false");
+        WifiRelayClient client = client(port, connectTimeout, readTimeout);
+
+        // when
+        long start = System.nanoTime();
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(WifiRelayType.SHELLY_1_GEN3));
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+        // then
+        expectUnreachable(wifiRelayAnswer);
+        expectEndedByTheReadTimeout(elapsed, readTimeout);
+    }
+
+    // WR-7 – nobody listens: refused at once
+    @Test
+    void switchOff_noConnection_isNotSwitchedOffAtOnce() throws IOException {
+        // given
+        Duration connectTimeout = Duration.ofSeconds(5);
+        Duration readTimeout = Duration.ofSeconds(5);
+        int port = givenClosedPort();
+        WifiRelayClient client = client(port, connectTimeout, readTimeout);
+
+        // when
+        long start = System.nanoTime();
+        WifiRelayAnswer wifiRelayAnswer = client.switchOff(relayOnThisMachine(WifiRelayType.SHELLY_1_GEN3));
         Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
 
         // then

@@ -1,7 +1,7 @@
 # WLAN relays (`wifi-relays/`)
 
-The list of WLAN relays, the detail page of a relay and the dialogs "WLAN-Relais hinzufügen" and "WLAN-Relais
-bearbeiten".
+The list of WLAN relays, the detail page of a relay and the dialogs "WLAN-Relais hinzufügen", "WLAN-Relais
+bearbeiten", "WLAN-Relais jetzt ausschalten?" and "WLAN-Relais … löschen?".
 
 What the user sees in this feature and was decided. A decision that changes the design is carried into the prototype
 too (`docs/prototype/`, skill `prototype-sync`); where the two disagree, this file wins and the artboard is out of
@@ -18,10 +18,10 @@ deleted.
   4), everything that names a tool or the assignment in the tab "Hardware" is left out: the column and the card
   "Werkzeug", the filter chips "Alle / Zugeordnet / Nicht zugeordnet", the info banner about free relays, the badge
   "Nicht zugeordnet", "Zugeordnet zu …" in the dialog and the hints that send staff to the tab "Hardware" – every relay
-  would be "Nicht zugeordnet", and the tab only sets the old fields of the tool. The ⋯ menu, "Relais ausschalten …" and
-  the danger zone come with #51. "Aktueller Zustand" and "Verbindung testen" are there since #50 (2026-12-25, issue
-  #50, replaces the sentence of 2026-12-25, issue #49), without what names a tool or the assignment (below, "Relay
-  detail").
+  would be "Nicht zugeordnet", and the tab only sets the old fields of the tool. "Aktueller Zustand" and "Verbindung
+  testen" are there since #50 (2026-12-25, issue #50, replaces the sentence of 2026-12-25, issue #49), the ⋯ menus,
+  "Relais ausschalten …" and the danger zone since #51 (2026-12-26, issue #51, replaces the sentence of 2026-12-25,
+  issue #50), each without what names a tool or the assignment (below, "Relay detail" and "Dialogs …").
 - **IP address as the relay's name** (2026-12-25, issue #49) – a relay has no name: lists, title, breadcrumb and the
   messages ("WLAN-Relais 192.168.10.42 gespeichert" – the new address after an edit) name it by its IP address.
 
@@ -33,8 +33,9 @@ deleted.
   dann beim Werkzeug im Tab „Hardware“ zuordnen.“
 - **Sorted by IP address** (2026-12-25, issue #49) – numerically per octet (`192.168.10.9` before `192.168.10.31`);
   the artboard sorts by tool, which a relay does not have yet.
-- **The IP address is the link** (2026-12-25) – the whole row opens the detail page, the IP address cell is a link, so
-  a row is reachable by keyboard while there is no ⋯ menu.
+- **The IP address is the link** (2026-12-25; reason changed 2026-12-26, issue #51) – the whole row opens the detail
+  page, the IP address cell is a link and the last column the ⋯ menu („Details“, „Relais löschen …“), as the artboard
+  `WifiRelays` has both. The entry „Relais löschen …“ is offered for every relay – in phase 1 nothing blocks a delete.
 
 ## Relay detail
 
@@ -44,9 +45,20 @@ deleted.
   „Ein“ / „Aus“ only.
 - **One column: test banner, „Aktueller Zustand“, „Einstellungen“** (2026-12-25, issue #50) – header actions
   „Bearbeiten“, „Verbindung testen“, then the reload icon; the banner of the test inside the column, as wide as the
-  cards. Left out until #28 step 6 / #51: the tile „Werkzeug“ and the comparison line below the tiles, „Relais
-  ausschalten …“, and the effect line of the offline banner („Das Relais ist keinem Werkzeug zugeordnet – es fällt
-  nichts aus.“) – it names the assignment, and in phase 1 a tool may still switch the same relay over its old fields.
+  cards. Left out until #28 step 6: the tile „Werkzeug“ and the comparison line below the tiles, and the effect line of
+  the offline banner („Das Relais ist keinem Werkzeug zugeordnet – es fällt nichts aus.“) – it names the assignment,
+  and in phase 1 a tool may still switch the same relay over its old fields.
+- **Danger zone last, a ⋯ menu in the header** (2026-12-26, issue #51, question 5) – the danger zone „Entfernt das
+  Relais aus dem System. Es wird vorher ausgeschaltet, …“ with „Relais löschen …“ is the last card of the column; the
+  header gets a ⋯ menu after the reload icon with the one entry „Relais löschen …“, unlike the artboard (its header
+  has none) – as every detail page that can delete (skill `portal-design`). Both open the same dialog.
+- **„Relais ausschalten …“ only while the tile shows on** (2026-12-26, issue #51) – next to „Neu abfragen“, whatever
+  asked last (a query or a test, `canSwitchOffWifiRelay`). After switching off the state is asked again as with „Neu
+  abfragen“ – the tile then shows what the relay says and the time line its time, instead of setting „Ausgeschaltet“
+  by itself.
+- **The tile is asked again after a failed switch-off** (2026-12-26, issue #51, question 6) – when the switch-off
+  dialog is closed after „Relais antwortet nicht“ or the generic failure, the state is asked as with „Neu abfragen“;
+  closing it with „Abbrechen“ before any attempt asks nothing. The artboard shows only a successful switch-off.
 - **When the state is asked** (2026-12-25, issue #50) – live when the page opens, together with the relay (the page
   shows the relay without waiting), again on „Neu abfragen“, the reload icon and after a saved edit; never on a timer.
   The page's progress bar and red line stay for the relay; a failed state request shows the red line in the card
@@ -85,3 +97,26 @@ deleted.
 - **"IP address taken" at the field** (2026-12-25, issue #49) – compared with the loaded relay list (WR-3, the edited
   relay keeps its own address), shown once the field is left or on saving – as the name check of the RFID readers
   (R-6), not while typing as the artboard's state `ipTaken` suggests.
+
+## Dialogs "WLAN-Relais jetzt ausschalten?" / "WLAN-Relais … löschen?"
+
+- **Phase-1 texts** (2026-12-26, issue #51) – the card names the type and the IP address without „· nicht zugeordnet“,
+  and the variants for a relay at a tool are left out (its name, „Laut Portal nutzt ihn gerade niemand …“, „Trennen“) –
+  see "The whole feature".
+- **The dialog waits for its request** (2026-12-26, issue #51) – „Wird ausgeschaltet …“ while the relay is asked
+  (up to the backend's timeouts); „Relais antwortet nicht – nichts ausgeschaltet / gelöscht“ for
+  `WIFI_RELAY_NOT_SWITCHED_OFF`, „Ausschalten / Löschen hat nicht geklappt“ with „Erneut versuchen“ for every other
+  failure, without the snackbar of the error interceptor; while a request runs the focus stays inside the dialog (on its
+  content – every button is disabled; since 2026-12-26 after the browser check), after a failure it goes back to
+  „Schließen“ / „Abbrechen“. On success the dialog closes with the snackbar „WLAN-Relais … ausgeschaltet / gelöscht“.
+- **No closing while a request runs** (2026-12-26, issue #51, pkrantz) – „Abbrechen“ is disabled in both dialogs while
+  the switch-off or the delete runs, with or without force (Escape and a click outside never close them); closing must
+  never let a switch-off or a delete happen in the background, unseen.
+- **Known console warning** (2026-12-26, issue #51, pkrantz) – a click outside the dialog while its request runs logs
+  `Element matching '[cdkFocusInitial]' is not focusable` once per click: the dialog's focus trap looks for the
+  disabled „Abbrechen“. Accepted – nothing is visible, the dialog stays open and the focus stays inside it.
+- **„Trotzdem löschen“ does not ask the relay** (2026-12-26, issue #51) – offered after „Relais antwortet nicht“,
+  between „Abbrechen“ and „Erneut versuchen“; it deletes at once (WR-8), without „Wird ausgeschaltet …“ – its own
+  button waits with a spinner and every button is disabled. „Erneut versuchen“ after the generic failure repeats the
+  last request, with or without force; while „Erneut versuchen“ runs after „Relais antwortet nicht“, „Trotzdem löschen“
+  stays in place, disabled.

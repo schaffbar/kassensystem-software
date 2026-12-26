@@ -47,8 +47,10 @@ Controllers never call a service. Besides the controllers, a **job** in `job/` s
 a request that waits longer than the timeout every minute (TA-13).
 
 The backend also calls devices: a **client** in `rest.client` (Spring's `RestClient`) is the only place that talks to
-one – `WifiRelayClient` asks a WLAN relay for its state (WR-5, WR-6). Read facades and use cases use a client, never
-the domain, a controller or a job; a device that does not answer is a result of the query, not an error (ADR 0011).
+one – `WifiRelayClient` asks a WLAN relay for its state (WR-5, WR-6) and switches it off (WR-7). Read facades and use
+cases use a client, never the domain, a controller or a job; a device that does not answer is a result of the client,
+not an error (ADR 0011) – a use case that needs the device's confirmation turns it into the exception of its rule
+(`WifiRelaySwitchOff`, `WifiRelayDelete`: `409`).
 
 ### Event-Driven Architecture
 
@@ -177,6 +179,8 @@ the aggregate READMEs.
 | `WorkshopSessionClose`             | Customer, WorkshopUsage, ToolUsage                                  | the customer's open session (WS-4); no visit and no tool usage runs (WS-5); closes it with the totals of both                                                                                                                                                    |
 | `WorkshopUsageStart`               | Customer; changes WorkshopSession                                   | the first check-in starts the session, every later one joins it (WU-4); the visit records where it came in – `GATE` or `PORTAL`, passed by the caller (WU-10)                                                                                                    |
 | `WorkshopUsageStop`                | Customer, WorkshopSession; changes ToolUsage                        | an open session – "never checked in" apart from "already checked out" (WU-9, WU-2); the running tools are switched off (WU-5, TU-4); the visit records where it left (WU-10)                                                                                     |
+| `WifiRelayDelete`                  | the relay itself (`WifiRelayClient`)                                | switches the relay off first and deletes it only when it confirmed (WR-8, WR-7) – with force („Trotzdem löschen“) deleted without calling the relay                                                                                                              |
+| `WifiRelaySwitchOff`               | the relay itself (`WifiRelayClient`)                                | sends the off command of the type; not confirmed → `409` (WR-7); changes no row, so no service command and no event                                                                                                                                              |
 
 **Only their own aggregate** – they forward to the service, which checks the aggregate's own rules: `CustomerCreate`,
 `CustomerUpdate`, `CustomerChangeContact`, `CustomerChangeAddress`, `RfidReaderCreate`, `RfidReaderUpdate`,
@@ -275,4 +279,4 @@ EventFactory.someEvent(aggregate)
 | RfidTagAssignment | `RFID_TAG_ASSIGNMENT_REQUESTED`, `RFID_TAG_ASSIGNMENT_CANCELLED`, `RFID_TAG_ASSIGNED`, `RFID_TAG_UNASSIGNED`                                                                                                      |
 | WorkshopSession   | `WORKSHOP_SESSION_STARTED`, `WORKSHOP_SESSION_CLOSED`                                                                                                                                                             |
 | WorkshopUsage     | `WORKSHOP_USAGE_ENTERED`, `WORKSHOP_USAGE_LEFT`                                                                                                                                                                   |
-| WifiRelay         | `WIFI_RELAY_CREATED`, `WIFI_RELAY_UPDATED`                                                                                                                                                                        |
+| WifiRelay         | `WIFI_RELAY_CREATED`, `WIFI_RELAY_UPDATED`, `WIFI_RELAY_DELETED`                                                                                                                                                  |

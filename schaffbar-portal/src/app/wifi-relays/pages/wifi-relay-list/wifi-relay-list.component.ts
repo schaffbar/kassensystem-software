@@ -3,8 +3,10 @@ import { Router, RouterLink } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 
@@ -13,14 +15,26 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ROUTE } from '../../../app.routes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { DIALOG_WIDTH, FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { OrDashPipe } from '../../../shared/pipes/or-dash.pipe';
+import {
+  DeleteWifiRelayDialogChoice,
+  DeleteWifiRelayDialogState,
+} from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog-modal.component';
+import { DeleteWifiRelayDialogService } from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog.service';
 import {
   NewWifiRelayDialogData,
   NewWifiRelayFormComponent,
 } from '../../components/new-wifi-relay-form/new-wifi-relay-form.component';
 import { WifiRelayTypeKeyPipe } from '../../wifi-relay-type-key.pipe';
-import { compareIpAddresses, CreateWifiRelayCommand, WifiRelay } from '../../wifi-relay.model';
+import {
+  compareIpAddresses,
+  CreateWifiRelayCommand,
+  DeleteWifiRelayCommand,
+  DeleteWifiRelayResult,
+  WifiRelay,
+} from '../../wifi-relay.model';
 import { WifiRelaysStore } from '../../wifi-relays.store';
 
 @Component({
@@ -30,8 +44,10 @@ import { WifiRelaysStore } from '../../wifi-relays.store';
   imports: [
     RouterLink,
     MatButtonModule,
+    MatDividerModule,
     MatIconModule,
     MatInputModule,
+    MatMenuModule,
     MatProgressBarModule,
     MatTableModule,
     TranslatePipe,
@@ -39,16 +55,18 @@ import { WifiRelaysStore } from '../../wifi-relays.store';
     WifiRelayTypeKeyPipe,
     PageHeaderComponent,
     EmptyStateComponent,
+    RowMenuComponent,
   ],
 })
 export class WifiRelayListComponent {
   protected readonly store = inject(WifiRelaysStore);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
+  private readonly deleteWifiRelayDialog = inject(DeleteWifiRelayDialogService);
 
   protected readonly searchText = signal('');
 
-  protected readonly columns = ['type', 'ipAddress', 'socketName'];
+  protected readonly columns = ['type', 'ipAddress', 'socketName', 'actions'];
   protected readonly wifiRelaysLink = `/${ROUTE.WIFI_RELAYS}`;
 
   protected readonly wifiRelaysCount = computed(() => this.store.wifiRelays().length);
@@ -110,6 +128,32 @@ export class WifiRelayListComponent {
       }
     });
   }
+
+  // stays open while the relay is switched off and deleted: the dialog follows the request of the store and closes
+  // once the relay is deleted
+  protected deleteWifiRelay(wifiRelay: WifiRelay): void {
+    this.store.clearDeleteWifiRelayResult();
+    this.deleteWifiRelayDialog.open(
+      { type: wifiRelay.type, ipAddress: wifiRelay.ipAddress },
+      computed(() =>
+        toDeleteWifiRelayDialogState(this.store.deleteWifiRelay.isPending(), this.store.deleteWifiRelayResult()),
+      ),
+      (choice: DeleteWifiRelayDialogChoice) => {
+        const command: DeleteWifiRelayCommand = { wifiRelayId: wifiRelay.id, force: choice.force };
+        this.store.deleteWifiRelay(command);
+      },
+    );
+  }
+}
+
+// ----------------------------------------------------------------------------
+// mappers
+
+function toDeleteWifiRelayDialogState(
+  isPending: boolean,
+  result: DeleteWifiRelayResult | null,
+): DeleteWifiRelayDialogState {
+  return isPending ? 'deleting' : (result ?? 'confirm');
 }
 
 // ----------------------------------------------------------------------------

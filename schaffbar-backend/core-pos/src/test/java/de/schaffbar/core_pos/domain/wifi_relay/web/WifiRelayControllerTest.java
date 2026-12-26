@@ -7,6 +7,7 @@ import static de.schaffbar.core_pos.builder.ViewBuilder.wifiRelayStateView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.wifiRelayView;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -40,12 +41,15 @@ import de.schaffbar.core_pos.read_facade.WifiRelayStateViews.WifiRelayStateView;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
 import de.schaffbar.core_pos.shared.exception.WifiRelayIpAddressAlreadyUsedException;
+import de.schaffbar.core_pos.shared.exception.WifiRelayNotSwitchedOffException;
 import de.schaffbar.core_pos.shared.id.WifiRelayId;
 import de.schaffbar.core_pos.shared.util.StringToWifiRelayIdConverter;
 import de.schaffbar.core_pos.shared.web.ApiExceptionHandler;
 import de.schaffbar.core_pos.shared.web.ApiResponseValidationAdvice;
 import de.schaffbar.core_pos.support.Json;
 import de.schaffbar.core_pos.use_case.WifiRelayCreate;
+import de.schaffbar.core_pos.use_case.WifiRelayDelete;
+import de.schaffbar.core_pos.use_case.WifiRelaySwitchOff;
 import de.schaffbar.core_pos.use_case.WifiRelayUpdate;
 
 @ExtendWith(MockitoExtension.class)
@@ -60,6 +64,12 @@ class WifiRelayControllerTest {
     @Mock
     private WifiRelayUpdate wifiRelayUpdate;
 
+    @Mock
+    private WifiRelaySwitchOff wifiRelaySwitchOff;
+
+    @Mock
+    private WifiRelayDelete wifiRelayDelete;
+
     private MockMvcTester mvc;
 
     @BeforeEach
@@ -67,7 +77,8 @@ class WifiRelayControllerTest {
         DefaultFormattingConversionService conversionService = new DefaultFormattingConversionService();
         conversionService.addConverter(new StringToWifiRelayIdConverter());
 
-        WifiRelayController controller = new WifiRelayController(this.wifiRelayReadFacade, this.wifiRelayCreate, this.wifiRelayUpdate);
+        WifiRelayController controller = new WifiRelayController(this.wifiRelayReadFacade, this.wifiRelayCreate, this.wifiRelayUpdate, this.wifiRelaySwitchOff,
+                this.wifiRelayDelete);
 
         this.mvc = MockMvcTester.create(MockMvcBuilders.standaloneSetup(controller) //
                 .setConversionService(conversionService) //
@@ -440,6 +451,151 @@ class WifiRelayControllerTest {
     }
 
     // ------------------------------------------------------------------------
+    // switchOffWifiRelay
+
+    @Test
+    void switchOffWifiRelay_switchesOffAndIs204() {
+        // given
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+
+        // when
+        MvcTestResult result = switchOffWifiRelay(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(result).hasBodyTextEqualTo("");
+        expectSwitchedOff(wifiRelayId);
+    }
+
+    @Test
+    void switchOffWifiRelay_unknownId_is404() {
+        // given
+        WifiRelayId unknown = WifiRelayId.random();
+        givenSwitchOffRejectedWith(unknown, ResourceNotFoundException.wifiRelay(unknown));
+
+        // when
+        MvcTestResult result = switchOffWifiRelay(unknown);
+
+        // then
+        expectWifiRelayNotFound(result);
+    }
+
+    @Test
+    void switchOffWifiRelay_relayDoesNotConfirm_is409WithTheCode() {
+        // given – WR-7
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+        givenSwitchOffRejectedWith(wifiRelayId, WifiRelayNotSwitchedOffException.switchOff(wifiRelayId));
+
+        // when
+        MvcTestResult result = switchOffWifiRelay(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(WifiRelayNotSwitchedOffException.CODE);
+    }
+
+    @Test
+    void switchOffWifiRelay_withInvalidId_is400() {
+        // when
+        MvcTestResult result = switchOffWifiRelay("not-a-uuid");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        expectNotSwitchedOff();
+    }
+
+    // ------------------------------------------------------------------------
+    // deleteWifiRelay
+
+    @Test
+    void deleteWifiRelay_withoutForce_switchesOffFirstAndIs204() {
+        // given
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+
+        // when
+        MvcTestResult result = deleteWifiRelay(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(result).hasBodyTextEqualTo("");
+        expectDeleted(wifiRelayId, false);
+    }
+
+    @Test
+    void deleteWifiRelay_withForceFalse_switchesOffFirstAndIs204() {
+        // given
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+
+        // when
+        MvcTestResult result = deleteWifiRelay(wifiRelayId.getValue().toString(), "false");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+        expectDeleted(wifiRelayId, false);
+    }
+
+    @Test
+    void deleteWifiRelay_withForce_deletesWithoutSwitchingOffAndIs204() {
+        // given – „Trotzdem löschen“ (WR-8)
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+
+        // when
+        MvcTestResult result = deleteWifiRelay(wifiRelayId.getValue().toString(), "true");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(result).hasBodyTextEqualTo("");
+        expectDeleted(wifiRelayId, true);
+    }
+
+    @Test
+    void deleteWifiRelay_unknownId_is404() {
+        // given
+        WifiRelayId unknown = WifiRelayId.random();
+        givenDeleteRejectedWith(unknown, ResourceNotFoundException.wifiRelay(unknown));
+
+        // when
+        MvcTestResult result = deleteWifiRelay(unknown);
+
+        // then
+        expectWifiRelayNotFound(result);
+    }
+
+    @Test
+    void deleteWifiRelay_relayDoesNotConfirmTheSwitchOff_is409WithTheCode() {
+        // given – WR-8
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+        givenDeleteRejectedWith(wifiRelayId, WifiRelayNotSwitchedOffException.delete(wifiRelayId));
+
+        // when
+        MvcTestResult result = deleteWifiRelay(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.CONFLICT);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(WifiRelayNotSwitchedOffException.CODE);
+    }
+
+    @Test
+    void deleteWifiRelay_withInvalidId_is400() {
+        // when
+        MvcTestResult result = deleteWifiRelay("not-a-uuid", "false");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        expectNotDeleted();
+    }
+
+    @Test
+    void deleteWifiRelay_withInvalidForce_is400() {
+        // when
+        MvcTestResult result = deleteWifiRelay(WifiRelayId.random().getValue().toString(), "yes please");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        expectNotDeleted();
+    }
+
+    // ------------------------------------------------------------------------
     // given
 
     private void givenRelays(WifiRelayView... wifiRelays) {
@@ -501,6 +657,14 @@ class WifiRelayControllerTest {
         doThrow(rejection).when(this.wifiRelayUpdate).process(command);
     }
 
+    private void givenSwitchOffRejectedWith(WifiRelayId wifiRelayId, RuntimeException rejection) {
+        doThrow(rejection).when(this.wifiRelaySwitchOff).process(wifiRelayId);
+    }
+
+    private void givenDeleteRejectedWith(WifiRelayId wifiRelayId, RuntimeException rejection) {
+        doThrow(rejection).when(this.wifiRelayDelete).process(wifiRelayId, false);
+    }
+
     // ------------------------------------------------------------------------
     // when
 
@@ -554,6 +718,22 @@ class WifiRelayControllerTest {
                 .exchange();
     }
 
+    private MvcTestResult switchOffWifiRelay(WifiRelayId wifiRelayId) {
+        return switchOffWifiRelay(wifiRelayId.getValue().toString());
+    }
+
+    private MvcTestResult switchOffWifiRelay(String wifiRelayId) {
+        return this.mvc.put().uri("/api/v1/wifi-relays/{wifiRelayId}/switch-off", wifiRelayId).exchange();
+    }
+
+    private MvcTestResult deleteWifiRelay(WifiRelayId wifiRelayId) {
+        return this.mvc.delete().uri("/api/v1/wifi-relays/{wifiRelayId}", wifiRelayId.getValue()).exchange();
+    }
+
+    private MvcTestResult deleteWifiRelay(String wifiRelayId, String force) {
+        return this.mvc.delete().uri("/api/v1/wifi-relays/{wifiRelayId}?force={force}", wifiRelayId, force).exchange();
+    }
+
     // ------------------------------------------------------------------------
     // then
 
@@ -577,6 +757,22 @@ class WifiRelayControllerTest {
 
     private void expectNotUpdated() {
         verify(this.wifiRelayUpdate, never()).process(any());
+    }
+
+    private void expectSwitchedOff(WifiRelayId wifiRelayId) {
+        verify(this.wifiRelaySwitchOff).process(wifiRelayId);
+    }
+
+    private void expectNotSwitchedOff() {
+        verify(this.wifiRelaySwitchOff, never()).process(any());
+    }
+
+    private void expectDeleted(WifiRelayId wifiRelayId, boolean force) {
+        verify(this.wifiRelayDelete).process(wifiRelayId, force);
+    }
+
+    private void expectNotDeleted() {
+        verify(this.wifiRelayDelete, never()).process(any(), anyBoolean());
     }
 
 }

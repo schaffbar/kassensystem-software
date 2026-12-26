@@ -18,6 +18,8 @@ export interface WifiRelayStateCardViewModel {
   isQuerying: boolean;
   hasLoadError: boolean;
   showsUnknownHint: boolean;
+  // „Relais ausschalten …“ – only while the tile shows the relay on
+  showsSwitchOff: boolean;
 }
 
 @Component({
@@ -31,6 +33,8 @@ export class WifiRelayStateCardComponent {
   readonly wifiRelayStateCard = input.required<WifiRelayStateCardViewModel>();
 
   readonly stateQueryRequested = output<void>();
+  // opens the switch-off dialog – the page decides how
+  readonly switchOffRequested = output<void>();
 
   protected readonly tile = computed(() => toTile(this.wifiRelayStateCard()));
 }

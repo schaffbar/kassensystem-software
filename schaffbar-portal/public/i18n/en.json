@@ -26,6 +26,7 @@
       "TOOL_NAME_ALREADY_USED": "A tool with this name already exists.",
       "IP_ADDRESS_ALREADY_USED": "The IP address already belongs to the Wi-Fi relay of another tool.",
       "WIFI_RELAY_IP_ADDRESS_ALREADY_USED": "Another Wi-Fi relay already has this IP address. Each IP address belongs to exactly one relay.",
+      "WIFI_RELAY_NOT_SWITCHED_OFF": "The Wi-Fi relay does not respond and was not switched off. Try again, or switch it off by hand where it is installed.",
       "RFID_READER_ALREADY_ASSIGNED_TO_TOOL": "The switch box is already assigned to another tool.",
       "INVALID_RFID_READER_TYPE_FOR_TOOL": "Only an RFID reader of type switch box can be assigned to a tool.",
       "CUSTOMER_ALREADY_INSTRUCTOR": "The person is already an instructor for this tool.",
@@ -1060,6 +1061,39 @@
         "errors": {
           "invalidIpAddress": "Please enter an IP address like 192.168.10.42."
         }
+      },
+      "switchOffWifiRelay": {
+        "title": "Switch off the Wi-Fi relay now?",
+        "effect": "Whatever is connected to the relay has no power afterwards.",
+        "onlyRelay": "Only the relay is switched – no usage starts or ends, nothing is billed.",
+        "confirm": "Switch off relay",
+        "switchingOff": "Switching off …",
+        "retry": "Try again",
+        "noResponse": {
+          "title": "Relay not responding – nothing switched off",
+          "message": "Try again – or switch it off by hand where it is installed, or pull the plug."
+        },
+        "failed": {
+          "title": "Switching off did not work",
+          "message": "Try again in a moment – if that does not help, check the connection to the server."
+        }
+      },
+      "deleteWifiRelay": {
+        "title": "Delete Wi-Fi relay {{ipAddress}}?",
+        "switchOffFirst": "The relay is switched off first, so that nothing keeps its power for good.",
+        "consequences": "Afterwards type, IP address and socket name are deleted. The device itself stays unchanged and can be added again at any time.",
+        "confirm": "Switch off & delete",
+        "switchingOff": "Switching off …",
+        "retry": "Try again",
+        "force": "Delete anyway",
+        "noResponse": {
+          "title": "Relay not responding – nothing deleted",
+          "message": "It may still be switched on. Try again – or switch it off by hand where it is installed, or pull the plug, and then delete it anyway."
+        },
+        "failed": {
+          "title": "Deleting did not work",
+          "message": "Try again in a moment – if that does not help, check the connection to the server."
+        }
       }
     },
     "pages": {
@@ -1086,7 +1120,9 @@
         "actions": {
           "edit": "Edit",
           "testConnection": "Test connection",
-          "testingConnection": "Testing …"
+          "testingConnection": "Testing …",
+          "switchOff": "Switch off relay …",
+          "delete": "Delete relay …"
         },
         "state": {
           "title": "Current state",
@@ -1136,6 +1172,9 @@
           "title": "Wi-Fi relay not found",
           "message": "The relay may have been deleted, or the link is out of date.",
           "backToList": "To the Wi-Fi relays"
+        },
+        "hints": {
+          "dangerZone": "Removes the relay from the system. It is switched off first, so that nothing keeps its power for good."
         }
       }
     },
@@ -1155,7 +1194,9 @@
     },
     "messages": {
       "createWifiRelay": "Wi-Fi relay {{ipAddress}} created",
-      "updateWifiRelay": "Wi-Fi relay {{ipAddress}} saved"
+      "updateWifiRelay": "Wi-Fi relay {{ipAddress}} saved",
+      "switchOffWifiRelay": "Wi-Fi relay {{ipAddress}} switched off",
+      "deleteWifiRelay": "Wi-Fi relay {{ipAddress}} deleted"
     }
   },
   "notFound": {

@@ -47,7 +47,9 @@ environment `local`).
 
 The detail page of a WLAN relay asks its state – the backend sends only `GET /relay/0` (`SHELLY_1`, field `ison`) or
 `GET /rpc/Switch.GetStatus?id=0` (`SHELLY_1_GEN3`, field `output`) and switches nothing (WR-5); the connection test
-asks the same.
+asks the same. „Relais ausschalten“ and „Relais löschen“ (before the delete, unless „Trotzdem löschen“) send the off
+command of the type (WR-7): `GET /relay/0?turn=off` (`SHELLY_1`, confirmed by `"ison": false`) or
+`GET /rpc/Switch.Set?id=0&on=false` (`SHELLY_1_GEN3`, confirmed by `"was_on"`) – the mock's log shows the switch.
 
 Errors as on the device: unknown method → 404 `{"code": 404, "message": "No handler for …"}`, missing or wrong
 argument → 500 with code `-103`, a switch other than 0 → 500 with code `-105`. The HTTP status codes of the errors are
@@ -66,5 +68,6 @@ Environment variables of a service (set per mock in the compose file):
 ## Testing failures
 
 - relay not reachable (connection timeout): `docker compose stop shelly-3` – the WLAN relay `172.28.10.12` then shows
-  "Antwortet nicht" (within the connect timeout of the backend, WR-6)
+  "Antwortet nicht" (within the connect timeout of the backend, WR-6), and „Relais ausschalten“ and „Relais löschen“
+  show „Relais antwortet nicht“ (WR-7, WR-8)
 - another relay: copy `shelly-3` in the compose file as `shelly-4` with the next `ipv4_address`, port and `SHELLY_MAC`

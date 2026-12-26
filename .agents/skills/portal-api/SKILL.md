@@ -204,10 +204,12 @@ errors – with one exception below. A success is confirmed by `mutation()` (`su
 - `detail` is English and meant for the log – never shown.
 - **The one way out of the snackbar:** a command whose dialog stays open and shows **every** outcome of its request
   itself passes `withoutErrorSnackbar()` (`shared/api/error-snackbar.ts`, the `HttpContextToken`
-  `SHOW_ERROR_SNACKBAR`) as the options of `put` / `post`; the store reads the code with `problemCodeOf(error)`
-  (`shared/api/problem-code.ts`) in the mutation's `onError` and the dialog explains it – a hint for the codes it
-  expects, its error box for everything else. Only `checkInCustomer` / `checkOutCustomer` do it (dialogs
-  "Einchecken" / "Auschecken"); queries, also the dialog's own load, keep the snackbar. Why: one message instead of
+  `SHOW_ERROR_SNACKBAR`) as the options of `put` / `post` / `delete` (with query parameters: `{ ...options, params }`);
+  the store reads the code with `problemCodeOf(error)` (`shared/api/problem-code.ts`) in the mutation's `onError` and
+  the dialog explains it – a hint for the codes it expects, its error box for everything else. Only
+  `checkInCustomer` / `checkOutCustomer` (dialogs "Einchecken" / "Auschecken") and `switchOffWifiRelay` /
+  `deleteWifiRelay` (dialogs "WLAN-Relais jetzt ausschalten?" / "WLAN-Relais … löschen?", 2026-12-26, issue #51) do
+  it; queries, also the dialog's own load, keep the snackbar. Why: one message instead of
   two – the dialog is still open and says it better (decided 2026-12-20, issue #8).
 
 ### Queries → `httpResource` + `parseWith`

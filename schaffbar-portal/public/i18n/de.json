@@ -26,6 +26,7 @@
       "TOOL_NAME_ALREADY_USED": "Ein Werkzeug mit diesem Namen gibt es schon.",
       "IP_ADDRESS_ALREADY_USED": "Die IP-Adresse gehört schon zum WLAN-Relais eines anderen Werkzeugs.",
       "WIFI_RELAY_IP_ADDRESS_ALREADY_USED": "Diese IP-Adresse hat schon ein anderes WLAN-Relais. Jede IP-Adresse gehört zu genau einem Relais.",
+      "WIFI_RELAY_NOT_SWITCHED_OFF": "Das WLAN-Relais antwortet nicht und wurde nicht ausgeschaltet. Erneut versuchen oder es am Einbauort von Hand ausschalten.",
       "RFID_READER_ALREADY_ASSIGNED_TO_TOOL": "Die Schaltbox ist schon einem anderen Werkzeug zugewiesen.",
       "INVALID_RFID_READER_TYPE_FOR_TOOL": "Nur ein Lesegerät vom Typ Schaltbox kann einem Werkzeug zugewiesen werden.",
       "CUSTOMER_ALREADY_INSTRUCTOR": "Die Person ist schon Einweiser für dieses Werkzeug.",
@@ -1060,6 +1061,39 @@
         "errors": {
           "invalidIpAddress": "Bitte eine IP-Adresse wie 192.168.10.42 eingeben."
         }
+      },
+      "switchOffWifiRelay": {
+        "title": "WLAN-Relais jetzt ausschalten?",
+        "effect": "Was an dem Relais hängt, hat danach keinen Strom mehr.",
+        "onlyRelay": "Es wird nur das Relais geschaltet – keine Nutzung beginnt oder endet, nichts wird abgerechnet.",
+        "confirm": "Relais ausschalten",
+        "switchingOff": "Wird ausgeschaltet …",
+        "retry": "Erneut versuchen",
+        "noResponse": {
+          "title": "Relais antwortet nicht – nichts ausgeschaltet",
+          "message": "Erneut versuchen – oder es am Einbauort von Hand ausschalten bzw. den Stecker ziehen."
+        },
+        "failed": {
+          "title": "Ausschalten hat nicht geklappt",
+          "message": "Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen."
+        }
+      },
+      "deleteWifiRelay": {
+        "title": "WLAN-Relais {{ipAddress}} löschen?",
+        "switchOffFirst": "Das Relais wird zuerst ausgeschaltet, damit nichts dauerhaft Strom behält.",
+        "consequences": "Danach sind Typ, IP-Adresse und Socket-Name gelöscht. Das Gerät selbst bleibt unverändert und kann jederzeit neu angelegt werden.",
+        "confirm": "Ausschalten & löschen",
+        "switchingOff": "Wird ausgeschaltet …",
+        "retry": "Erneut versuchen",
+        "force": "Trotzdem löschen",
+        "noResponse": {
+          "title": "Relais antwortet nicht – nichts gelöscht",
+          "message": "Vielleicht ist es noch eingeschaltet. Erneut versuchen – oder es am Einbauort von Hand ausschalten bzw. den Stecker ziehen und dann trotzdem löschen."
+        },
+        "failed": {
+          "title": "Löschen hat nicht geklappt",
+          "message": "Gleich noch einmal versuchen – hilft das nicht, die Verbindung zum Server prüfen."
+        }
       }
     },
     "pages": {
@@ -1086,7 +1120,9 @@
         "actions": {
           "edit": "Bearbeiten",
           "testConnection": "Verbindung testen",
-          "testingConnection": "Wird getestet …"
+          "testingConnection": "Wird getestet …",
+          "switchOff": "Relais ausschalten …",
+          "delete": "Relais löschen …"
         },
         "state": {
           "title": "Aktueller Zustand",
@@ -1136,6 +1172,9 @@
           "title": "WLAN-Relais nicht gefunden",
           "message": "Das Relais wurde vielleicht gelöscht, oder der Link ist veraltet.",
           "backToList": "Zu den WLAN-Relais"
+        },
+        "hints": {
+          "dangerZone": "Entfernt das Relais aus dem System. Es wird vorher ausgeschaltet, damit nichts dauerhaft Strom behält."
         }
       }
     },
@@ -1155,7 +1194,9 @@
     },
     "messages": {
       "createWifiRelay": "WLAN-Relais {{ipAddress}} angelegt",
-      "updateWifiRelay": "WLAN-Relais {{ipAddress}} gespeichert"
+      "updateWifiRelay": "WLAN-Relais {{ipAddress}} gespeichert",
+      "switchOffWifiRelay": "WLAN-Relais {{ipAddress}} ausgeschaltet",
+      "deleteWifiRelay": "WLAN-Relais {{ipAddress}} gelöscht"
     }
   },
   "notFound": {

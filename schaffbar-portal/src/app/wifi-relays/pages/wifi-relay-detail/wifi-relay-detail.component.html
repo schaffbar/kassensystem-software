@@ -46,6 +46,12 @@
       (click)="reloadWifiRelay()">
       <mat-icon>refresh</mat-icon>
     </button>
+    <schbar-row-menu [label]="'shared.actions.rowMenu' | translate: { name: wifiRelay.ipAddress }">
+      <button mat-menu-item type="button" class="danger-menu-item" (click)="deleteWifiRelay()">
+        <mat-icon>delete</mat-icon>
+        <span>{{ 'wifiRelays.pages.wifiRelayDetails.actions.delete' | translate }}</span>
+      </button>
+    </schbar-row-menu>
   </schbar-page-header>
 
   <div class="detail-layout">
@@ -55,9 +61,17 @@
         (connectionTestRequested)="testWifiRelayConnection()" />
     }
     @if (stateCard(); as card) {
-      <schbar-wifi-relay-state-card [wifiRelayStateCard]="card" (stateQueryRequested)="reloadWifiRelayState()" />
+      <schbar-wifi-relay-state-card
+        [wifiRelayStateCard]="card"
+        (stateQueryRequested)="reloadWifiRelayState()"
+        (switchOffRequested)="switchOffWifiRelay()" />
     }
     <schbar-wifi-relay-settings [wifiRelaySettings]="wifiRelay" (editRequested)="editWifiRelay()" />
+    <schbar-danger-zone [message]="'wifiRelays.pages.wifiRelayDetails.hints.dangerZone' | translate">
+      <button matButton="outlined" type="button" class="danger-button" (click)="deleteWifiRelay()">
+        {{ 'wifiRelays.pages.wifiRelayDetails.actions.delete' | translate }}
+      </button>
+    </schbar-danger-zone>
   </div>
 } @else if (detailsStore.isNotFound()) {
   <schbar-page-header [breadcrumbs]="[{ label: 'wifiRelays.title' | translate, link: wifiRelaysLink }]" />

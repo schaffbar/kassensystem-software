@@ -4,18 +4,28 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ROUTE } from '../../../app.routes';
+import { DangerZoneComponent } from '../../../shared/components/danger-zone/danger-zone.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { RowMenuComponent } from '../../../shared/components/row-menu/row-menu.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { DIALOG_WIDTH, FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { WifiRelayState } from '../../../shared/models/wifi-relay-state';
 import { OrDashPipe } from '../../../shared/pipes/or-dash.pipe';
+import {
+  DeleteWifiRelayDialogChoice,
+  DeleteWifiRelayDialogState,
+} from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog-modal.component';
+import { DeleteWifiRelayDialogService } from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog.service';
+import { SwitchOffWifiRelayDialogState } from '../../components/switch-off-wifi-relay-dialog/switch-off-wifi-relay-dialog-modal.component';
+import { SwitchOffWifiRelayDialogService } from '../../components/switch-off-wifi-relay-dialog/switch-off-wifi-relay-dialog.service';
 import {
   UpdateWifiRelayDialogData,
   UpdateWifiRelayFormComponent,
@@ -31,6 +41,10 @@ import {
 } from '../../components/wifi-relay-state-card/wifi-relay-state-card.component';
 import { WifiRelayTypeKeyPipe } from '../../wifi-relay-type-key.pipe';
 import {
+  DeleteWifiRelayCommand,
+  DeleteWifiRelayResult,
+  SwitchOffWifiRelayCommand,
+  SwitchOffWifiRelayResult,
   UpdateWifiRelayCommand,
   WifiRelay,
   WifiRelayConnectionTest,
@@ -48,6 +62,7 @@ import { WifiRelayDetailStore } from './wifi-relay-detail.store';
     RouterLink,
     MatButtonModule,
     MatIconModule,
+    MatMenuModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
     TranslatePipe,
@@ -56,6 +71,8 @@ import { WifiRelayDetailStore } from './wifi-relay-detail.store';
     PageHeaderComponent,
     EmptyStateComponent,
     StatusBadgeComponent,
+    RowMenuComponent,
+    DangerZoneComponent,
     WifiRelaySettingsComponent,
     WifiRelayStateCardComponent,
     WifiRelayConnectionTestBannerComponent,
@@ -66,6 +83,8 @@ export class WifiRelayDetailComponent {
   protected readonly detailsStore = inject(WifiRelayDetailStore);
   private readonly wifiRelaysStore = inject(WifiRelaysStore);
   private readonly dialog = inject(MatDialog);
+  private readonly switchOffWifiRelayDialog = inject(SwitchOffWifiRelayDialogService);
+  private readonly deleteWifiRelayDialog = inject(DeleteWifiRelayDialogService);
 
   readonly id = input.required<string>();
 
@@ -88,6 +107,7 @@ export class WifiRelayDetailComponent {
           this.detailsStore.isQueryingWifiRelayState(),
           this.detailsStore.hasWifiRelayStateLoadError(),
           this.connectionTestBanner(),
+          this.detailsStore.canSwitchOffWifiRelay(),
         )
       : null;
   });
@@ -133,6 +153,55 @@ export class WifiRelayDetailComponent {
       }
     });
   }
+
+  // stays open while the relay is switched off: the dialog follows the request of the store and closes once the
+  // relay is off
+  protected switchOffWifiRelay(): void {
+    const wifiRelay = this.detailsStore.wifiRelay();
+    if (!wifiRelay) return;
+
+    this.detailsStore.clearSwitchOffWifiRelayResult();
+    const command: SwitchOffWifiRelayCommand = { wifiRelayId: wifiRelay.id };
+    this.switchOffWifiRelayDialog
+      .open(
+        { type: wifiRelay.type, ipAddress: wifiRelay.ipAddress },
+        computed(() =>
+          toSwitchOffWifiRelayDialogState(
+            this.detailsStore.switchOffWifiRelay.isPending(),
+            this.detailsStore.switchOffWifiRelayResult(),
+          ),
+        ),
+        () => this.detailsStore.switchOffWifiRelay(command),
+      )
+      .subscribe(() => {
+        // after a failed attempt the tile would still say "Eingeschaltet" next to „Relais ausschalten …“ – it shows
+        // what the relay says now (decided 2026-12-26, issue #51); after switching off the store asks already
+        if (isFailedSwitchOff(this.detailsStore.switchOffWifiRelayResult())) {
+          this.detailsStore.reloadWifiRelayState();
+        }
+      });
+  }
+
+  // like the switch-off; the store goes to the list once the relay is deleted
+  protected deleteWifiRelay(): void {
+    const wifiRelay = this.detailsStore.wifiRelay();
+    if (!wifiRelay) return;
+
+    this.detailsStore.clearDeleteWifiRelayResult();
+    this.deleteWifiRelayDialog.open(
+      { type: wifiRelay.type, ipAddress: wifiRelay.ipAddress },
+      computed(() =>
+        toDeleteWifiRelayDialogState(
+          this.detailsStore.deleteWifiRelay.isPending(),
+          this.detailsStore.deleteWifiRelayResult(),
+        ),
+      ),
+      (choice: DeleteWifiRelayDialogChoice) => {
+        const command: DeleteWifiRelayCommand = { wifiRelayId: wifiRelay.id, force: choice.force };
+        this.detailsStore.deleteWifiRelay(command);
+      },
+    );
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -157,6 +226,7 @@ function toWifiRelayStateCardViewModel(
   isQuerying: boolean,
   hasLoadError: boolean,
   connectionTestBanner: WifiRelayConnectionTestBannerViewModel | null,
+  canSwitchOff: boolean,
 ): WifiRelayStateCardViewModel {
   return {
     state: current?.state ?? null,
@@ -170,5 +240,27 @@ function toWifiRelayStateCardViewModel(
       current?.state === WifiRelayState.Unreachable &&
       connectionTestBanner?.result !== 'offline' &&
       connectionTestBanner?.result !== 'testing',
+    showsSwitchOff: canSwitchOff,
   };
+}
+
+function toSwitchOffWifiRelayDialogState(
+  isPending: boolean,
+  result: SwitchOffWifiRelayResult | null,
+): SwitchOffWifiRelayDialogState {
+  return isPending ? 'switchingOff' : (result ?? 'confirm');
+}
+
+function toDeleteWifiRelayDialogState(
+  isPending: boolean,
+  result: DeleteWifiRelayResult | null,
+): DeleteWifiRelayDialogState {
+  return isPending ? 'deleting' : (result ?? 'confirm');
+}
+
+// ----------------------------------------------------------------------------
+// helper
+
+function isFailedSwitchOff(result: SwitchOffWifiRelayResult | null): boolean {
+  return result === 'notSwitchedOff' || result === 'failed';
 }

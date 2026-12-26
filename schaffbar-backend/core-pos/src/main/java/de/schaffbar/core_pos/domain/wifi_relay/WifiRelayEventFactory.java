@@ -5,6 +5,8 @@ import lombok.NoArgsConstructor;
 
 import de.schaffbar.core_pos.shared.event.EventType;
 import de.schaffbar.core_pos.shared.event.SchaffbarEvent;
+import de.schaffbar.core_pos.shared.event.payload.WifiRelayEventPayload.WifiRelayDeletedPayload;
+import de.schaffbar.core_pos.shared.id.WifiRelayId;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class WifiRelayEventFactory {
@@ -21,6 +23,13 @@ final class WifiRelayEventFactory {
         payload.validate();
 
         return SchaffbarEvent.wifiRelayEvent(EventType.WIFI_RELAY_UPDATED, wifiRelay.getId(), payload);
+    }
+
+    static SchaffbarEvent wifiRelayDeleted(WifiRelayId wifiRelayId, boolean switchedOff) {
+        var payload = new WifiRelayDeletedPayload(wifiRelayId, switchedOff);
+        payload.validate();
+
+        return SchaffbarEvent.wifiRelayEvent(EventType.WIFI_RELAY_DELETED, wifiRelayId, payload);
     }
 
 }

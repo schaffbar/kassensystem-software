@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import * as z from 'zod';
 
 import { API_URL } from '../api-url';
+import { withoutErrorSnackbar } from '../error-snackbar';
 import { parseWith } from '../parse';
 import {
   CreateWifiRelayRequest,
@@ -73,5 +74,17 @@ export class WifiRelaysApiService {
 
   updateWifiRelay(wifiRelayId: string, request: UpdateWifiRelayRequest): Observable<void> {
     return this.http.put<void>(`${WIFI_RELAYS_API_URL}/${wifiRelayId}`, request);
+  }
+
+  switchOffWifiRelay(wifiRelayId: string): Observable<void> {
+    return this.http.put<void>(`${WIFI_RELAYS_API_URL}/${wifiRelayId}/switch-off`, {}, withoutErrorSnackbar());
+  }
+
+  deleteWifiRelay(wifiRelayId: string, force: boolean): Observable<void> {
+    const options = withoutErrorSnackbar();
+    return this.http.delete<void>(
+      `${WIFI_RELAYS_API_URL}/${wifiRelayId}`,
+      force ? { ...options, params: { force: true } } : options,
+    );
   }
 }

@@ -1,0 +1,23 @@
+meta {
+  name: Switch off WLAN relay
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{domain_url}}/api/v1/wifi-relays/:wifiRelayId/switch-off
+  body: none
+  auth: inherit
+}
+
+params:path {
+  wifiRelayId: 28cd9ac9-995b-4578-9ae2-ec647d852f08
+}
+
+docs {
+  Sends the off command of the type to the relay (WR-7): `SHELLY_1` `GET /relay/0?turn=off`, `SHELLY_1_GEN3`
+  `GET /rpc/Switch.Set?id=0&on=false`. `204` when the relay confirms it; `409` `WIFI_RELAY_NOT_SWITCHED_OFF` when it
+  does not connect within the connect timeout, does not answer within the read timeout or answers anything else;
+  `404` for an unknown id (the relay is not called). "Antwortet nicht" against the mocks: `docker compose stop shelly-3`
+  (`172.28.10.12`). Switches the real relay – nothing is written to the database.
+}

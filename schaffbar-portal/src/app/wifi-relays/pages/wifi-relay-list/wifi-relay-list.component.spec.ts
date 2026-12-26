@@ -1,4 +1,4 @@
-import { provideZonelessChangeDetection, signal, WritableSignal } from '@angular/core';
+import { provideZonelessChangeDetection, Signal, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
@@ -6,12 +6,14 @@ import { MatDialog } from '@angular/material/dialog';
 
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
 import { WifiRelayType } from '../../../shared/models/wifi-relay-type';
+import { DeleteWifiRelayDialogState } from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog-modal.component';
+import { DeleteWifiRelayDialogService } from '../../components/delete-wifi-relay-dialog/delete-wifi-relay-dialog.service';
 import { NewWifiRelayFormComponent } from '../../components/new-wifi-relay-form/new-wifi-relay-form.component';
-import { CreateWifiRelayCommand, WifiRelay } from '../../wifi-relay.model';
+import { CreateWifiRelayCommand, DeleteWifiRelayResult, WifiRelay } from '../../wifi-relay.model';
 import { WifiRelaysStore } from '../../wifi-relays.store';
 import { WifiRelayListComponent } from './wifi-relay-list.component';
 
@@ -37,8 +39,12 @@ describe('WifiRelayListComponent', () => {
     hasLoadError: WritableSignal<boolean>;
     reloadWifiRelays: Mock;
     createWifiRelay: Mock & { isPending: WritableSignal<boolean> };
+    deleteWifiRelay: Mock & { isPending: WritableSignal<boolean> };
+    deleteWifiRelayResult: WritableSignal<DeleteWifiRelayResult | null>;
+    clearDeleteWifiRelayResult: Mock;
   };
   let openDialog: Mock;
+  let openDeleteDialog: Mock;
 
   beforeEach(async () => {
     storeMock = {
@@ -47,8 +53,12 @@ describe('WifiRelayListComponent', () => {
       hasLoadError: signal(false),
       reloadWifiRelays: vi.fn(),
       createWifiRelay: Object.assign(vi.fn(), { isPending: signal(false) }),
+      deleteWifiRelay: Object.assign(vi.fn(), { isPending: signal(false) }),
+      deleteWifiRelayResult: signal(null),
+      clearDeleteWifiRelayResult: vi.fn(),
     };
     openDialog = vi.fn();
+    openDeleteDialog = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [WifiRelayListComponent],
@@ -58,6 +68,7 @@ describe('WifiRelayListComponent', () => {
         provideTranslateService(),
         { provide: WifiRelaysStore, useValue: storeMock },
         { provide: MatDialog, useValue: { open: openDialog } },
+        { provide: DeleteWifiRelayDialogService, useValue: { open: openDeleteDialog } },
       ],
     }).compileComponents();
 
@@ -103,11 +114,12 @@ describe('WifiRelayListComponent', () => {
       'wifiRelays.shared.wifiRelayProperties.type',
       'wifiRelays.shared.wifiRelayProperties.ipAddress',
       'wifiRelays.shared.wifiRelayProperties.socketName',
+      'shared.table.actionsColumn',
     ]);
     expect(texts('tr[mat-row]')).toEqual([
-      'wifiRelays.types.SHELLY_1 192.168.10.9 relay-Laser',
-      'wifiRelays.types.SHELLY_1_GEN3 192.168.10.31 relay-kreissaege',
-      'wifiRelays.types.SHELLY_1 192.168.10.100 –',
+      'wifiRelays.types.SHELLY_1 192.168.10.9 relay-Lasermore_horiz',
+      'wifiRelays.types.SHELLY_1_GEN3 192.168.10.31 relay-kreissaegemore_horiz',
+      'wifiRelays.types.SHELLY_1 192.168.10.100 –more_horiz',
     ]);
   });
 
@@ -131,6 +143,99 @@ describe('WifiRelayListComponent', () => {
 
     expect(navigate).not.toHaveBeenCalled();
     expect(navigateByUrl).toHaveBeenCalledOnce();
+  });
+
+  describe('row menu', () => {
+    afterEach(() => document.querySelector('.cdk-overlay-container')?.replaceChildren());
+
+    async function openMenu(): Promise<string[]> {
+      query('tr[mat-row] schbar-row-menu button')?.click();
+      await fixture.whenStable();
+      return [...document.querySelectorAll('.mat-mdc-menu-item')].map((item) => item.textContent!.trim());
+    }
+
+    function clickMenuItem(index: number): void {
+      document.querySelectorAll<HTMLElement>('.mat-mdc-menu-item')[index].click();
+    }
+
+    it('should name the menu by the IP address and offer details and delete', async () => {
+      expect(query('tr[mat-row] schbar-row-menu button')?.getAttribute('aria-label')).toBe('shared.actions.rowMenu');
+
+      expect(await openMenu()).toEqual([
+        'arrow_forwardshared.actions.details',
+        'deletewifiRelays.pages.wifiRelayDetails.actions.delete',
+      ]);
+      expect(document.querySelector('.mat-mdc-menu-item.danger-menu-item')?.textContent?.trim()).toBe(
+        'deletewifiRelays.pages.wifiRelayDetails.actions.delete',
+      );
+    });
+
+    it('should open the menu without opening the detail page', async () => {
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      await openMenu();
+
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('should open the detail page from "Details"', async () => {
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      await openMenu();
+
+      clickMenuItem(0);
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(['wifi-relays', 'relay-9']);
+    });
+
+    describe('delete', () => {
+      async function deleteFirstRelay(): Promise<{
+        state: Signal<DeleteWifiRelayDialogState>;
+        deleteConfirmed: (choice: { force: boolean }) => void;
+      }> {
+        await openMenu();
+        clickMenuItem(1);
+        const [viewModel, state, deleteConfirmed] = openDeleteDialog.mock.calls[0];
+        expect(viewModel).toEqual({ type: WifiRelayType.Shelly1, ipAddress: '192.168.10.9' });
+        return { state, deleteConfirmed };
+      }
+
+      it('should clear the last result and open the dialog with type and IP address of the row', async () => {
+        await deleteFirstRelay();
+
+        expect(storeMock.clearDeleteWifiRelayResult).toHaveBeenCalledOnce();
+        expect(openDeleteDialog).toHaveBeenCalledOnce();
+        expect(storeMock.clearDeleteWifiRelayResult.mock.invocationCallOrder[0]).toBeLessThan(
+          openDeleteDialog.mock.invocationCallOrder[0],
+        );
+      });
+
+      it('should let the dialog follow the request of the store', async () => {
+        const { state } = await deleteFirstRelay();
+        expect(state()).toBe('confirm');
+
+        storeMock.deleteWifiRelay.isPending.set(true);
+        expect(state()).toBe('deleting');
+
+        storeMock.deleteWifiRelay.isPending.set(false);
+        storeMock.deleteWifiRelayResult.set('notSwitchedOff');
+        expect(state()).toBe('notSwitchedOff');
+
+        storeMock.deleteWifiRelayResult.set('deleted');
+        expect(state()).toBe('deleted');
+      });
+
+      it('should delete the relay of the row with the choice of the dialog', async () => {
+        const { deleteConfirmed } = await deleteFirstRelay();
+
+        deleteConfirmed({ force: false });
+        deleteConfirmed({ force: true });
+
+        expect(storeMock.deleteWifiRelay.mock.calls).toEqual([
+          [{ wifiRelayId: 'relay-9', force: false }],
+          [{ wifiRelayId: 'relay-9', force: true }],
+        ]);
+      });
+    });
   });
 
   describe('search', () => {

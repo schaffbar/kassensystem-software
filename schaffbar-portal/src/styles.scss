@@ -302,8 +302,10 @@ body {
 }
 
 // a small spinner inside a button that waits (`<mat-spinner class="button-spinner" diameter="16" />`), in the color of
-// the button text – "Einchecken", "Auschecken", "Verbindung testen", "Neu abfragen"
-.button-spinner {
+// the button text, next to it – "Einchecken", "Auschecken", "Verbindung testen", "Neu abfragen", "Wird ausgeschaltet …".
+// With the element in the selector: Material's own `display: block` of the spinner has the same weight as a single
+// class and comes later, so it would put the spinner on a line of its own above the text (decided 2026-12-26, #51)
+mat-spinner.button-spinner {
   display: inline-block;
   margin-right: 8px;
   vertical-align: middle;

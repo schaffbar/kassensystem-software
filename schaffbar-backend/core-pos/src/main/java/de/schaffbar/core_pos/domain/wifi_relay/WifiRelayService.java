@@ -82,6 +82,20 @@ public class WifiRelayService {
         log.info("Updated WLAN relay with id {} and published events {}", command.id(), events);
     }
 
+    // switchedOff: whether the relay confirmed the off command before (WR-8) – false for a delete without switching off
+    @Command
+    public void deleteWifiRelay(@NotNull @Valid WifiRelayId id, boolean switchedOff) {
+        WifiRelay wifiRelay = this.wifiRelayRepository.findById(id.getValue()) //
+                .orElseThrow(() -> ResourceNotFoundException.wifiRelay(id));
+
+        this.wifiRelayRepository.delete(wifiRelay);
+        List<SchaffbarEvent> events = List.of(WifiRelayEventFactory.wifiRelayDeleted(id, switchedOff));
+
+        this.outboxEventStore.save(events);
+
+        log.info("Deleted WLAN relay with id {} and published events {}", id, events);
+    }
+
     // ------------------------------------------------------------------------
     // helper
 

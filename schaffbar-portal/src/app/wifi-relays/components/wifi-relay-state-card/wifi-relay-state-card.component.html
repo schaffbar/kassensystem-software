@@ -9,19 +9,28 @@
       </span>
     }
   </div>
-  <button
-    matButton="outlined"
-    type="button"
-    [disabled]="card.isQuerying"
-    [attr.aria-busy]="card.isQuerying"
-    (click)="stateQueryRequested.emit()">
-    @if (card.isQuerying) {
-      <mat-spinner class="button-spinner" diameter="16" />
-      {{ 'wifiRelays.pages.wifiRelayDetails.state.querying' | translate }}
-    } @else {
-      {{ 'wifiRelays.pages.wifiRelayDetails.state.query' | translate }}
+  <div class="actions">
+    <button
+      class="query-button"
+      matButton="outlined"
+      type="button"
+      [disabled]="card.isQuerying"
+      [attr.aria-busy]="card.isQuerying"
+      (click)="stateQueryRequested.emit()">
+      @if (card.isQuerying) {
+        <mat-spinner class="button-spinner" diameter="16" />
+        {{ 'wifiRelays.pages.wifiRelayDetails.state.querying' | translate }}
+      } @else {
+        {{ 'wifiRelays.pages.wifiRelayDetails.state.query' | translate }}
+      }
+    </button>
+    @if (card.showsSwitchOff) {
+      <button class="switch-off-button" matButton="outlined" type="button" (click)="switchOffRequested.emit()">
+        <mat-icon>power_settings_new</mat-icon>
+        {{ 'wifiRelays.pages.wifiRelayDetails.actions.switchOff' | translate }}
+      </button>
     }
-  </button>
+  </div>
 </div>
 
 @if (tile(); as tile) {

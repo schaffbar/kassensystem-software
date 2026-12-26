@@ -40,7 +40,9 @@ them, a use case, or in `shared/`. **A call to a device** (asking a WLAN relay f
 of the aggregate: it lives in a client in `rest.client` (`WifiRelayClient`), which read facades and use cases call –
 never the entity or the service (ArchUnit `restClientsAreUsedOnlyByReadFacadesAndUseCases`; skill
 `backend-use-case`, "Client"; ADR 0011). How a device is asked (the state URL and field of a relay type) lives in the
-client, one method per type – not in the aggregate's enum.
+client, one method per type – not in the aggregate's enum. The on/off commands of a relay type are the enum's (WR-4):
+the client takes the off command from `WifiRelayType` and knows only how the answer confirms it (decided 2026-12-26,
+issue #51 – one place for the command the backend sends and the switch box will receive).
 
 ## Where a rule lives
 

@@ -232,6 +232,10 @@ public final class ThenFixture {
         assertThat(result).bodyJson().extractingPath("$.ipAddress").isEqualTo(ipAddress.getValue());
     }
 
+    public void expectNoWifiRelay(WifiRelayId wifiRelayId) {
+        expectProblem(this.api.getWifiRelay(wifiRelayId), HttpStatus.NOT_FOUND, ResourceNotFoundException.CODE);
+    }
+
     // the list has no filter – only the relays with this address are counted, the other tests' relays are left out
     public void expectWifiRelayCount(IpAddress ipAddress, int count) {
         MvcTestResult result = this.api.getWifiRelays();

@@ -268,6 +268,11 @@ public final class SchaffbarApi {
                 .exchange();
     }
 
+    // „Trotzdem löschen“ (WR-8) – the delete without force calls the relay at its real address, so no test sends it
+    public MvcTestResult deleteWifiRelayWithoutSwitchingOff(WifiRelayId wifiRelayId) {
+        return this.mvc.delete().uri("/api/v1/wifi-relays/{wifiRelayId}", wifiRelayId.getValue()).param("force", "true").exchange();
+    }
+
     // ------------------------------------------------------------------------
     // tool certifications
 

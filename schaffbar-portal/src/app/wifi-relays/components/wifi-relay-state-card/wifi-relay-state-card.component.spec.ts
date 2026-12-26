@@ -19,6 +19,7 @@ describe('WifiRelayStateCardComponent', () => {
     isQuerying: false,
     hasLoadError: false,
     showsUnknownHint: false,
+    showsSwitchOff: false,
   };
 
   let fixture: ComponentFixture<WifiRelayStateCardComponent>;
@@ -122,5 +123,32 @@ describe('WifiRelayStateCardComponent', () => {
 
     expect(text('.card-header button')).toBe('wifiRelays.pages.wifiRelayDetails.state.query');
     expect(stateQueryRequested).toHaveBeenCalledOnce();
+  });
+
+  describe('switching off', () => {
+    it('should offer „Relais ausschalten …“ next to „Neu abfragen“ when asked to', async () => {
+      await show({ ...on, showsSwitchOff: true });
+
+      expect(text('.actions .switch-off-button')).toBe(
+        'power_settings_new wifiRelays.pages.wifiRelayDetails.actions.switchOff',
+      );
+      expect(query('.actions .query-button')).not.toBeNull();
+    });
+
+    it('should not offer it otherwise', async () => {
+      await show(on);
+
+      expect(query('.switch-off-button')).toBeNull();
+    });
+
+    it('should ask for the switch-off dialog', async () => {
+      await show({ ...on, showsSwitchOff: true });
+      const switchOffRequested = vi.fn();
+      fixture.componentInstance.switchOffRequested.subscribe(switchOffRequested);
+
+      query('.switch-off-button')?.click();
+
+      expect(switchOffRequested).toHaveBeenCalledOnce();
+    });
   });
 });

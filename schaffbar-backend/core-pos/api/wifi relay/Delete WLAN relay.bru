@@ -1,0 +1,26 @@
+meta {
+  name: Delete WLAN relay
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{domain_url}}/api/v1/wifi-relays/:wifiRelayId
+  body: none
+  auth: inherit
+}
+
+params:query {
+  ~force: true
+}
+
+params:path {
+  wifiRelayId: 28cd9ac9-995b-4578-9ae2-ec647d852f08
+}
+
+docs {
+  Switches the relay off first (WR-7) and deletes it only when it confirmed (WR-8): `204`; not confirmed → `409`
+  `WIFI_RELAY_NOT_SWITCHED_OFF`, nothing deleted. With the query parameter `force=true` („Trotzdem löschen“, disabled
+  here) the relay is not called and deleted at once. Event `WIFI_RELAY_DELETED` with `switchedOff`. `404` for an
+  unknown id.
+}

@@ -9,6 +9,7 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../environments/environment';
+import { SHOW_ERROR_SNACKBAR } from '../shared/api/error-snackbar';
 import { WifiRelayApiModel } from '../shared/api/wifi-relays/wifi-relay.api-model';
 import { WifiRelayType } from '../shared/models/wifi-relay-type';
 import { toWifiRelay } from './wifi-relay.mapper';
@@ -139,6 +140,78 @@ describe('WifiRelaysStore', () => {
 
     httpMock.expectNone((req) => req.method === 'GET' && req.url === url);
     expect(openSnackBar).not.toHaveBeenCalled();
+  });
+
+  describe('delete', () => {
+    const expectDelete = (): TestRequest =>
+      httpMock.expectOne((req) => req.method === 'DELETE' && req.url === `${url}/relay-3`);
+
+    it('should switch the relay off and delete it without a snackbar on error, reload the list and name it by its IP address', async () => {
+      await load();
+
+      store.deleteWifiRelay({ wifiRelayId: 'relay-3', force: false });
+      trigger();
+      const request = expectDelete();
+      expect(request.request.params.has('force')).toBe(false);
+      expect(request.request.context.get(SHOW_ERROR_SNACKBAR)).toBe(false);
+      expect(store.deleteWifiRelay.isPending()).toBe(true);
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      trigger();
+
+      expectLoad().flush([wifiRelays[0]]);
+      await settle();
+      expect(store.deleteWifiRelay.isPending()).toBe(false);
+      expect(store.deleteWifiRelayResult()).toBe('deleted');
+      expect(store.wifiRelays()).toEqual([toWifiRelay(wifiRelays[0])]);
+      expectSuccessMessage('wifiRelays.messages.deleteWifiRelay', { ipAddress: '192.168.10.43' });
+    });
+
+    it('should delete without switching off for „Trotzdem löschen“ and confirm it the same way', async () => {
+      await load();
+
+      store.deleteWifiRelay({ wifiRelayId: 'relay-3', force: true });
+      trigger();
+      const request = expectDelete();
+      expect(request.request.params.get('force')).toBe('true');
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      trigger();
+
+      expectLoad().flush([wifiRelays[0]]);
+      await settle();
+      expect(store.deleteWifiRelayResult()).toBe('deleted');
+      expectSuccessMessage('wifiRelays.messages.deleteWifiRelay', { ipAddress: '192.168.10.43' });
+    });
+
+    it('should record that the relay did not answer, and neither reload nor confirm (WR-8)', async () => {
+      await load();
+
+      store.deleteWifiRelay({ wifiRelayId: 'relay-3', force: false });
+      trigger();
+      expectDelete().flush(
+        { status: 409, code: 'WIFI_RELAY_NOT_SWITCHED_OFF' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      await settle();
+
+      httpMock.expectNone((req) => req.method === 'GET' && req.url === url);
+      expect(store.deleteWifiRelayResult()).toBe('notSwitchedOff');
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
+
+    it('should record any other error as failed and clear the result on request', async () => {
+      await load();
+
+      store.deleteWifiRelay({ wifiRelayId: 'relay-3', force: true });
+      trigger();
+      expectDelete().flush('boom', { status: 500, statusText: 'Server Error' });
+      await settle();
+      expect(store.deleteWifiRelayResult()).toBe('failed');
+      expect(openSnackBar).not.toHaveBeenCalled();
+
+      store.clearDeleteWifiRelayResult();
+
+      expect(store.deleteWifiRelayResult()).toBeNull();
+    });
   });
 
   it('should expose a load error for a response that does not match the schema', async () => {

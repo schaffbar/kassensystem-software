@@ -77,6 +77,7 @@ public enum EventType {
     // WLAN relay
 
     WIFI_RELAY_CREATED, //
-    WIFI_RELAY_UPDATED
+    WIFI_RELAY_UPDATED, //
+    WIFI_RELAY_DELETED
 
 }
