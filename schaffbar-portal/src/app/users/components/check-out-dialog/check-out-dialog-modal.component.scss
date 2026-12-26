@@ -1,5 +1,3 @@
-@use '@angular/material' as mat;
-
 mat-dialog-content {
   display: flex;
   flex-direction: column;
@@ -160,17 +158,4 @@ mat-dialog-content {
   .notice-title {
     color: var(--danger);
   }
-}
-
-// small, in the color of the button text
-.button-spinner {
-  display: inline-block;
-  margin-right: 8px;
-  vertical-align: middle;
-
-  @include mat.progress-spinner-overrides(
-    (
-      active-indicator-color: currentColor,
-    )
-  );
 }

@@ -125,7 +125,7 @@ describe('UpdateWifiRelayFormComponent', () => {
 
     it('should let the commands follow the fields as typed', async () => {
       await setValue('ipAddress', '192.168.10.44');
-      await (await typeSelect()).clickOptions({ text: 'wifiRelays.types.SHELLY_2' });
+      await (await typeSelect()).clickOptions({ text: 'wifiRelays.types.SHELLY_1' });
       await fixture.whenStable();
 
       expect(text('.off')).toBe('http://192.168.10.44/relay/0?turn=off');

@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
+import { WifiRelayState } from '../shared/models/wifi-relay-state';
 import { WifiRelayType } from '../shared/models/wifi-relay-type';
-import { compareIpAddresses, isIpAddress, isWifiRelayIpAddressUsed, wifiRelayCommands } from './wifi-relay.model';
+import {
+  compareIpAddresses,
+  currentWifiRelayState,
+  isIpAddress,
+  isWifiRelayIpAddressUsed,
+  wifiRelayCommands,
+  WifiRelayConnectionTest,
+  wifiRelayOutput,
+  WifiRelayStateReading,
+  wifiRelayStateUrl,
+} from './wifi-relay.model';
 
 describe('wifi-relay.model', () => {
   describe('compareIpAddresses', () => {
@@ -64,20 +75,81 @@ describe('wifi-relay.model', () => {
   });
 
   describe('wifiRelayCommands (WR-4)', () => {
-    it('should switch a Shelly 1 and a Shelly 2 over /relay/0', () => {
+    it('should switch a Shelly 1 over /relay/0', () => {
       const expected = {
         on: 'http://192.168.10.42/relay/0?turn=on',
         off: 'http://192.168.10.42/relay/0?turn=off',
       };
 
       expect(wifiRelayCommands(WifiRelayType.Shelly1, '192.168.10.42')).toEqual(expected);
-      expect(wifiRelayCommands(WifiRelayType.Shelly2, '192.168.10.42')).toEqual(expected);
     });
 
     it('should switch a Shelly 1 Gen3 over the RPC API', () => {
       expect(wifiRelayCommands(WifiRelayType.Shelly1Gen3, '192.168.10.42')).toEqual({
         on: 'http://192.168.10.42/rpc/Switch.Set?id=0&on=true',
         off: 'http://192.168.10.42/rpc/Switch.Set?id=0&on=false',
+      });
+    });
+  });
+
+  describe('wifiRelayStateUrl', () => {
+    it('should ask a Shelly 1 at /relay/0', () => {
+      expect(wifiRelayStateUrl(WifiRelayType.Shelly1, '172.28.10.11')).toBe('http://172.28.10.11/relay/0');
+    });
+
+    it('should ask a Shelly 1 Gen3 over the RPC API', () => {
+      expect(wifiRelayStateUrl(WifiRelayType.Shelly1Gen3, '172.28.10.10')).toBe(
+        'http://172.28.10.10/rpc/Switch.GetStatus?id=0',
+      );
+    });
+  });
+
+  describe('wifiRelayOutput', () => {
+    it('should call the output of a Gen1 relay "relay" and of a Gen3 relay "switch"', () => {
+      expect(wifiRelayOutput(WifiRelayType.Shelly1)).toBe('relay');
+      expect(wifiRelayOutput(WifiRelayType.Shelly1Gen3)).toBe('switch');
+    });
+  });
+
+  describe('currentWifiRelayState', () => {
+    const at = (minutes: number) => new Date(2026, 11, 26, 15, minutes);
+    const reading: WifiRelayStateReading = { state: WifiRelayState.On, queriedAt: at(40) };
+    const test = (state: WifiRelayState, minutes: number): WifiRelayConnectionTest => ({
+      state,
+      responseTimeInMillis: state === WifiRelayState.Unreachable ? null : 38,
+      testedAt: at(minutes),
+    });
+
+    it('should have no state before anything answered', () => {
+      expect(currentWifiRelayState(null, null)).toBeNull();
+    });
+
+    it('should take the state of the query', () => {
+      expect(currentWifiRelayState(reading, null)).toEqual({ state: WifiRelayState.On, askedAt: at(40) });
+    });
+
+    it('should take the state of a later test, also when the relay answered', () => {
+      expect(currentWifiRelayState(reading, test(WifiRelayState.Off, 42))).toEqual({
+        state: WifiRelayState.Off,
+        askedAt: at(42),
+      });
+      expect(currentWifiRelayState(reading, test(WifiRelayState.Unreachable, 42))).toEqual({
+        state: WifiRelayState.Unreachable,
+        askedAt: at(42),
+      });
+    });
+
+    it('should take the state of a later query over an earlier test', () => {
+      expect(currentWifiRelayState({ ...reading, queriedAt: at(45) }, test(WifiRelayState.Unreachable, 42))).toEqual({
+        state: WifiRelayState.On,
+        askedAt: at(45),
+      });
+    });
+
+    it('should take the state of a test while the query has no answer', () => {
+      expect(currentWifiRelayState(null, test(WifiRelayState.Off, 42))).toEqual({
+        state: WifiRelayState.Off,
+        askedAt: at(42),
       });
     });
   });

@@ -1,0 +1,72 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+}
+
+// over the width of the cards, above them – the result of the last test until the next one
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 14px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.banner-icon {
+  flex: none;
+}
+
+.testing {
+  background: var(--info-soft);
+
+  .banner-icon {
+    @include mat.progress-spinner-overrides(
+      (
+        active-indicator-color: var(--info),
+      )
+    );
+  }
+}
+
+.online {
+  background: var(--accent-soft);
+
+  .banner-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--accent-text);
+    font-size: 18px;
+  }
+}
+
+.offline {
+  gap: 16px 32px;
+  padding: 18px 20px;
+  background: var(--danger-soft);
+}
+
+.offline-text {
+  display: flex;
+  flex: 1 1 360px;
+  flex-direction: column;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+    color: var(--danger);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding-left: 20px;
+    color: var(--text-2);
+  }
+}

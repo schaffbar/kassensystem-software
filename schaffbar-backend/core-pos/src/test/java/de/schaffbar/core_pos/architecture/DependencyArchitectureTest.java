@@ -10,6 +10,7 @@ import static de.schaffbar.core_pos.architecture.ArchitectureSupport.DOMAIN;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.DOMAIN_SERVICE;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.JOB;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.READ_FACADE;
+import static de.schaffbar.core_pos.architecture.ArchitectureSupport.REST_CLIENT;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.ROOT;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.USE_CASE;
 import static de.schaffbar.core_pos.architecture.ArchitectureSupport.WEB;
@@ -86,6 +87,24 @@ class DependencyArchitectureTest {
             .because("a job starts a change on a schedule, like a controller on a request – through a use case");
 
     // ------------------------------------------------------------------------
+    // rest clients
+
+    // also keeps the domain, the services, the controllers and the jobs away from the clients
+    @ArchTest
+    static final ArchRule restClientsAreUsedOnlyByReadFacadesAndUseCases = classes() //
+            .that().resideInAPackage(REST_CLIENT) //
+            .should().onlyHaveDependentClassesThat().resideInAnyPackage(REST_CLIENT, READ_FACADE, USE_CASE) //
+            .because("a call to a device is a query or a change of the application, never part of an aggregate (ADR 0011)");
+
+    @ArchTest
+    static final ArchRule restClientsKnowNoServicesUseCasesReadFacadesOrRepositories = noClasses() //
+            .that().resideInAPackage(REST_CLIENT) //
+            .should().dependOnClassesThat(DOMAIN_SERVICE) //
+            .orShould().dependOnClassesThat().resideInAnyPackage(USE_CASE, READ_FACADE) //
+            .orShould().dependOnClassesThat().haveSimpleNameEndingWith("Repository") //
+            .because("a client only talks to its device – what the answer means is decided by the read facade or use case that calls it");
+
+    // ------------------------------------------------------------------------
     // events
 
     @ArchTest
@@ -102,7 +121,7 @@ class DependencyArchitectureTest {
             .that().resideInAPackage("..shared..") //
             // the event payloads carry the enums and value objects of their aggregate
             .and().resideOutsideOfPackage("..shared.event.payload..") //
-            .should().dependOnClassesThat().resideInAnyPackage(DOMAIN, USE_CASE, READ_FACADE, WEB_OUTSIDE_AGGREGATES) //
+            .should().dependOnClassesThat().resideInAnyPackage(DOMAIN, USE_CASE, READ_FACADE, REST_CLIENT, WEB_OUTSIDE_AGGREGATES) //
             .because("shared is used by everyone and knows no feature");
 
 }

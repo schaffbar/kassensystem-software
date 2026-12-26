@@ -92,13 +92,12 @@ describe('NewWifiRelayFormComponent', () => {
     );
   });
 
-  it('should offer the three types in their order', async () => {
+  it('should offer the two types in their order', async () => {
     const select = await typeSelect();
     await select.open();
 
     expect(await Promise.all((await select.getOptions()).map((option) => option.getText()))).toEqual([
       'wifiRelays.types.SHELLY_1',
-      'wifiRelays.types.SHELLY_2',
       'wifiRelays.types.SHELLY_1_GEN3',
     ]);
   });
@@ -115,14 +114,14 @@ describe('NewWifiRelayFormComponent', () => {
   });
 
   it('should close with the create command', async () => {
-    await (await typeSelect()).clickOptions({ text: 'wifiRelays.types.SHELLY_2' });
+    await (await typeSelect()).clickOptions({ text: 'wifiRelays.types.SHELLY_1' });
     await setValue('ipAddress', '192.168.10.42');
     await setValue('socketName', 'relay-laser');
 
     await save();
 
     expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith({
-      type: WifiRelayType.Shelly2,
+      type: WifiRelayType.Shelly1,
       ipAddress: '192.168.10.42',
       socketName: 'relay-laser',
     });

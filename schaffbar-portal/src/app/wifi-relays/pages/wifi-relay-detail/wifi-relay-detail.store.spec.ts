@@ -9,9 +9,14 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
-import { WifiRelayApiModel } from '../../../shared/api/wifi-relays/wifi-relay.api-model';
+import {
+  WifiRelayApiModel,
+  WifiRelayConnectionTestApiModel,
+  WifiRelayStateApiModel,
+} from '../../../shared/api/wifi-relays/wifi-relay.api-model';
+import { WifiRelayState } from '../../../shared/models/wifi-relay-state';
 import { WifiRelayType } from '../../../shared/models/wifi-relay-type';
-import { toWifiRelay } from '../../wifi-relay.mapper';
+import { toWifiRelay, toWifiRelayConnectionTest } from '../../wifi-relay.mapper';
 import { WifiRelayDetailStore } from './wifi-relay-detail.store';
 
 describe('WifiRelayDetailStore', () => {
@@ -22,6 +27,17 @@ describe('WifiRelayDetailStore', () => {
     ipAddress: '192.168.10.41',
     socketName: 'relay-fraese',
     createdAt: '2026-12-25T09:15:00Z',
+  };
+  const relayState: WifiRelayStateApiModel = { state: WifiRelayState.On, queriedAt: '2026-12-26T14:40:00Z' };
+  const online: WifiRelayConnectionTestApiModel = {
+    state: WifiRelayState.Off,
+    responseTimeInMillis: 38,
+    testedAt: '2026-12-26T14:42:00Z',
+  };
+  const offline: WifiRelayConnectionTestApiModel = {
+    state: WifiRelayState.Unreachable,
+    responseTimeInMillis: null,
+    testedAt: '2026-12-26T14:43:00Z',
   };
 
   let store: InstanceType<typeof WifiRelayDetailStore>;
@@ -67,12 +83,23 @@ describe('WifiRelayDetailStore', () => {
     expect(openSnackBar).toHaveBeenCalledOnce();
   }
 
-  const expectRelay = () => httpMock.expectOne((req) => req.method === 'GET' && req.url === `${url}/relay-1`);
+  const expectGet = (path: string) => httpMock.expectOne((req) => req.method === 'GET' && req.url === `${url}${path}`);
+  const expectRelay = () => expectGet('/relay-1');
+  const expectState = () => expectGet('/relay-1/state');
+  const expectConnectionTest = () => expectGet('/relay-1/connection-test');
 
   async function loadRelay(): Promise<void> {
     store.setWifiRelayId('relay-1');
     trigger();
     expectRelay().flush(wifiRelay);
+    expectState().flush(relayState);
+    await settle();
+  }
+
+  async function testConnection(answer: WifiRelayConnectionTestApiModel): Promise<void> {
+    store.testWifiRelayConnection();
+    trigger();
+    expectConnectionTest().flush(answer);
     await settle();
   }
 
@@ -81,30 +108,193 @@ describe('WifiRelayDetailStore', () => {
 
     httpMock.expectNone(() => true);
     expect(store.wifiRelay()).toBeNull();
+    expect(store.currentWifiRelayState()).toBeNull();
   });
 
-  it('should load the relay when the id is set', async () => {
+  it('should load the relay and ask its state when the id is set', async () => {
     await loadRelay();
 
     expect(store.wifiRelay()).toEqual(toWifiRelay(wifiRelay));
     expect(store.isLoading()).toBe(false);
     expect(store.hasLoadError()).toBe(false);
     expect(store.isNotFound()).toBe(false);
+    expect(store.currentWifiRelayState()).toEqual({
+      state: WifiRelayState.On,
+      askedAt: new Date('2026-12-26T14:40:00Z'),
+    });
+    expect(store.isQueryingWifiRelayState()).toBe(false);
+    expect(store.hasWifiRelayStateLoadError()).toBe(false);
   });
 
-  it('should reload the relay on request', async () => {
+  it('should show the relay without waiting for its state', async () => {
+    store.setWifiRelayId('relay-1');
+    trigger();
+    expectRelay().flush(wifiRelay);
+    const state = expectState();
+    // settle() would wait for the open state request
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(store.wifiRelay()).toEqual(toWifiRelay(wifiRelay));
+    expect(store.isLoading()).toBe(false);
+    expect(store.isQueryingWifiRelayState()).toBe(true);
+    expect(store.currentWifiRelayState()).toBeNull();
+
+    state.flush(relayState);
+    await settle();
+  });
+
+  it('should reload the relay and ask its state again, but not test the connection', async () => {
     await loadRelay();
 
     store.reloadWifiRelay();
     trigger();
     expectRelay().flush({ ...wifiRelay, socketName: 'relay-07' });
+    expectState().flush({ state: WifiRelayState.Off, queriedAt: '2026-12-26T14:45:00Z' });
     await settle();
 
+    httpMock.expectNone(`${url}/relay-1/connection-test`);
     expect(store.wifiRelay()?.socketName).toBe('relay-07');
+    expect(store.currentWifiRelayState()?.state).toBe(WifiRelayState.Off);
   });
 
-  it('should update the relay, reload it and name it by its new IP address', async () => {
+  it('should ask the state again and keep the last state while asking', async () => {
     await loadRelay();
+
+    store.reloadWifiRelayState();
+    trigger();
+    const state = expectState();
+    httpMock.expectNone(`${url}/relay-1`);
+    expect(store.isQueryingWifiRelayState()).toBe(true);
+    expect(store.currentWifiRelayState()?.state).toBe(WifiRelayState.On);
+
+    state.flush({ state: WifiRelayState.Unreachable, queriedAt: '2026-12-26T14:45:00Z' });
+    await settle();
+    expect(store.isQueryingWifiRelayState()).toBe(false);
+    expect(store.currentWifiRelayState()).toEqual({
+      state: WifiRelayState.Unreachable,
+      askedAt: new Date('2026-12-26T14:45:00Z'),
+    });
+  });
+
+  it('should keep a failed state query out of the load state of the page', async () => {
+    store.setWifiRelayId('relay-1');
+    trigger();
+    expectRelay().flush(wifiRelay);
+    expectState().flush(null, { status: 500, statusText: 'Server Error' });
+    await settle();
+
+    expect(store.hasWifiRelayStateLoadError()).toBe(true);
+    expect(store.currentWifiRelayState()).toBeNull();
+    expect(store.hasLoadError()).toBe(false);
+    expect(store.wifiRelay()).toEqual(toWifiRelay(wifiRelay));
+  });
+
+  it('should expose a state load error for a state answer that does not match the schema', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    store.setWifiRelayId('relay-1');
+    trigger();
+    expectRelay().flush(wifiRelay);
+    expectState().flush({ ...relayState, state: 'BROKEN' });
+    await settle();
+
+    expect(store.hasWifiRelayStateLoadError()).toBe(true);
+    expect(store.hasLoadError()).toBe(false);
+  });
+
+  describe('connection test', () => {
+    it('should test the connection only on request', async () => {
+      await loadRelay();
+
+      httpMock.expectNone(`${url}/relay-1/connection-test`);
+      expect(store.wifiRelayConnectionTest()).toBeNull();
+      expect(store.isTestingWifiRelayConnection()).toBe(false);
+    });
+
+    it('should test the connection and take its state for the current state', async () => {
+      await loadRelay();
+
+      store.testWifiRelayConnection();
+      trigger();
+      const test = expectConnectionTest();
+      expect(store.isTestingWifiRelayConnection()).toBe(true);
+      test.flush(online);
+      await settle();
+
+      expect(store.isTestingWifiRelayConnection()).toBe(false);
+      expect(store.wifiRelayConnectionTest()).toEqual(toWifiRelayConnectionTest(online));
+      expect(store.currentWifiRelayState()).toEqual({
+        state: WifiRelayState.Off,
+        askedAt: new Date('2026-12-26T14:42:00Z'),
+      });
+    });
+
+    it('should keep the missing response time of a relay that does not answer', async () => {
+      await loadRelay();
+
+      await testConnection(offline);
+
+      expect(store.wifiRelayConnectionTest()).toEqual({
+        state: WifiRelayState.Unreachable,
+        responseTimeInMillis: null,
+        testedAt: new Date('2026-12-26T14:43:00Z'),
+      });
+      expect(store.currentWifiRelayState()?.state).toBe(WifiRelayState.Unreachable);
+    });
+
+    it('should test again on every further request', async () => {
+      await loadRelay();
+      await testConnection(offline);
+
+      await testConnection(online);
+
+      expect(store.wifiRelayConnectionTest()).toEqual(toWifiRelayConnectionTest(online));
+    });
+
+    it('should not start a second test while one runs', async () => {
+      await loadRelay();
+      store.testWifiRelayConnection();
+      trigger();
+      const test = expectConnectionTest();
+
+      store.testWifiRelayConnection();
+      trigger();
+
+      httpMock.expectNone(`${url}/relay-1/connection-test`);
+      test.flush(online);
+      await settle();
+    });
+
+    it('should keep the result when the state is asked again, and show the later state', async () => {
+      await loadRelay();
+      await testConnection(offline);
+
+      store.reloadWifiRelayState();
+      trigger();
+      expectState().flush({ state: WifiRelayState.On, queriedAt: '2026-12-26T14:45:00Z' });
+      await settle();
+
+      expect(store.wifiRelayConnectionTest()).toEqual(toWifiRelayConnectionTest(offline));
+      expect(store.currentWifiRelayState()?.state).toBe(WifiRelayState.On);
+    });
+
+    it('should show no result when the test request fails', async () => {
+      await loadRelay();
+
+      store.testWifiRelayConnection();
+      trigger();
+      expectConnectionTest().flush(null, { status: 500, statusText: 'Server Error' });
+      await settle();
+
+      expect(store.wifiRelayConnectionTest()).toBeNull();
+      expect(store.currentWifiRelayState()?.state).toBe(WifiRelayState.On);
+      expect(store.hasLoadError()).toBe(false);
+    });
+  });
+
+  it('should update the relay, reload it, ask its state anew without the old one, remove the test result and name it by its new IP address', async () => {
+    await loadRelay();
+    await testConnection(online);
 
     store.updateWifiRelay({
       wifiRelayId: 'relay-1',
@@ -124,10 +314,61 @@ describe('WifiRelayDetailStore', () => {
     trigger();
 
     expectRelay().flush({ ...wifiRelay, type: WifiRelayType.Shelly1, ipAddress: '192.168.10.44' });
+    const state = expectState();
+    // settle() would wait for the open state request
+    await new Promise((resolve) => setTimeout(resolve));
+    // the state of the old address is gone – the card asks as on opening
+    expect(store.currentWifiRelayState()).toBeNull();
+    expect(store.isQueryingWifiRelayState()).toBe(true);
+    expect(store.wifiRelayConnectionTest()).toBeNull();
+
+    state.flush({ state: WifiRelayState.Unreachable, queriedAt: '2026-12-26T14:50:00Z' });
     await settle();
+    httpMock.expectNone(`${url}/relay-1/connection-test`);
     expect(store.updateWifiRelay.isPending()).toBe(false);
     expect(store.wifiRelay()?.ipAddress).toBe('192.168.10.44');
+    expect(store.wifiRelayConnectionTest()).toBeNull();
+    expect(store.currentWifiRelayState()?.state).toBe(WifiRelayState.Unreachable);
     expectSuccessMessage('wifiRelays.messages.updateWifiRelay', { ipAddress: '192.168.10.44' });
+  });
+
+  it('should test anew after an update removed the result', async () => {
+    await loadRelay();
+    await testConnection(online);
+    store.updateWifiRelay({ wifiRelayId: 'relay-1', type: WifiRelayType.Shelly1Gen3, ipAddress: '192.168.10.44' });
+    trigger();
+    httpMock
+      .expectOne((req) => req.method === 'PUT' && req.url === `${url}/relay-1`)
+      .flush(null, { status: 204, statusText: 'No Content' });
+    trigger();
+    expectRelay().flush({ ...wifiRelay, ipAddress: '192.168.10.44' });
+    expectState().flush(relayState);
+    await settle();
+
+    await testConnection(offline);
+
+    expect(store.wifiRelayConnectionTest()).toEqual(toWifiRelayConnectionTest(offline));
+  });
+
+  it('should ask the state anew after an update also when the last query failed', async () => {
+    store.setWifiRelayId('relay-1');
+    trigger();
+    expectRelay().flush(wifiRelay);
+    expectState().flush(null, { status: 500, statusText: 'Server Error' });
+    await settle();
+
+    store.updateWifiRelay({ wifiRelayId: 'relay-1', type: WifiRelayType.Shelly1Gen3, ipAddress: '192.168.10.44' });
+    trigger();
+    httpMock
+      .expectOne((req) => req.method === 'PUT' && req.url === `${url}/relay-1`)
+      .flush(null, { status: 204, statusText: 'No Content' });
+    trigger();
+    expectRelay().flush({ ...wifiRelay, ipAddress: '192.168.10.44' });
+    expectState().flush(relayState);
+    await settle();
+
+    expect(store.hasWifiRelayStateLoadError()).toBe(false);
+    expect(store.currentWifiRelayState()?.state).toBe(WifiRelayState.On);
   });
 
   it('should neither reload nor confirm when updating fails', async () => {
@@ -145,12 +386,11 @@ describe('WifiRelayDetailStore', () => {
   });
 
   it('should tell an unknown relay apart from a load error', async () => {
+    const notFound = { status: 404, statusText: 'Not Found' };
     store.setWifiRelayId('relay-1');
     trigger();
-    expectRelay().flush(
-      { code: 'RESOURCE_NOT_FOUND', resource: 'WIFI_RELAY' },
-      { status: 404, statusText: 'Not Found' },
-    );
+    expectRelay().flush({ code: 'RESOURCE_NOT_FOUND', resource: 'WIFI_RELAY' }, notFound);
+    expectState().flush({ code: 'RESOURCE_NOT_FOUND', resource: 'WIFI_RELAY' }, notFound);
     await settle();
 
     expect(store.isNotFound()).toBe(true);
@@ -162,6 +402,7 @@ describe('WifiRelayDetailStore', () => {
     store.setWifiRelayId('relay-1');
     trigger();
     expectRelay().flush(null, { status: 500, statusText: 'Server Error' });
+    expectState().flush(relayState);
     await settle();
 
     expect(store.hasLoadError()).toBe(true);
@@ -174,6 +415,7 @@ describe('WifiRelayDetailStore', () => {
     store.setWifiRelayId('relay-1');
     trigger();
     expectRelay().flush({ ...wifiRelay, type: 'SHELLY_PLUS' });
+    expectState().flush(relayState);
     await settle();
 
     expect(store.hasLoadError()).toBe(true);

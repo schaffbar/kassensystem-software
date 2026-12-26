@@ -25,3 +25,4 @@ that does not change the decision is added with its date.
 | [0008](0008-skills-are-the-knowledge.md) | Skills are the knowledge – unify first | accepted |
 | [0009](0009-shared-ai-configuration.md) | Shared AI configuration | accepted |
 | [0010](0010-prototype-in-the-repository.md) | The prototype lives in the repository | accepted |
+| [0011](0011-device-calls-through-rest-clients.md) | Calls to devices go through a client in `rest.client`; a device that does not answer is a result, not an error | accepted |

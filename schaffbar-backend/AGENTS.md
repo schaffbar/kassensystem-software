@@ -58,6 +58,9 @@ core_pos/
   job/                  triggers on a schedule (`@Scheduled`, `SchedulingConfiguration`) – each calls only a use case
                         (`RfidTagAssignmentCancelExpiredJob`); their properties as `@ConfigurationProperties` records
                         (`RfidTagAssignmentProperties`)
+  rest/client/          the clients of devices (ADR 0011) – Spring's `RestClient` from the injected builder, used only
+                        by read facades and use cases (`WifiRelayClient` asks a WLAN relay for its state); their
+                        properties next to them (`WifiRelayProperties`)
   web/<object>/         controllers that belong to no aggregate (*Controller, *ApiModel):
     dashboard/          the overview – who is in the workshop, which tools run
     device/             the endpoints the readers and switch boxes call (`/device/init`, `/counter`, `/card`)

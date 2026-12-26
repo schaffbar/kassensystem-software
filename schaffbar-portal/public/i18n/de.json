@@ -1040,7 +1040,6 @@
     },
     "types": {
       "SHELLY_1": "Shelly 1",
-      "SHELLY_2": "Shelly 2",
       "SHELLY_1_GEN3": "Shelly 1 Gen3"
     },
     "dialogs": {
@@ -1085,7 +1084,53 @@
         },
         "commands": "Befehle (aus dem Typ, nicht einstellbar)",
         "actions": {
-          "edit": "Bearbeiten"
+          "edit": "Bearbeiten",
+          "testConnection": "Verbindung testen",
+          "testingConnection": "Wird getestet …"
+        },
+        "state": {
+          "title": "Aktueller Zustand",
+          "askedAt": "Live abgefragt um {{time}}",
+          "query": "Neu abfragen",
+          "querying": "Wird abgefragt …",
+          "relay": "WLAN-Relais",
+          "states": {
+            "ON": "Eingeschaltet",
+            "OFF": "Ausgeschaltet",
+            "UNREACHABLE": "Antwortet nicht"
+          },
+          "details": {
+            "relay": {
+              "ON": "Relais 0 · Strom an",
+              "OFF": "Relais 0 · Strom aus"
+            },
+            "switch": {
+              "ON": "Schalter 0 · Strom an",
+              "OFF": "Schalter 0 · Strom aus"
+            },
+            "UNREACHABLE": "Zustand unbekannt"
+          },
+          "unknownHint": "Ob das Relais ein- oder ausgeschaltet ist, lässt sich gerade nicht sagen. Mit „Verbindung testen“ nach der Ursache suchen."
+        },
+        "connectionTest": {
+          "testing": {
+            "title": "Verbindung wird getestet …",
+            "message": "Das Relais wird nur angefragt, nicht geschaltet."
+          },
+          "online": {
+            "title": "Online",
+            "message": "· antwortet in {{ms}} ms · getestet um {{time}}"
+          },
+          "offline": {
+            "title": "Antwortet nicht · getestet um {{time}}",
+            "checkPower": "Stromversorgung und Status-LED am Relais prüfen",
+            "checkIpAddress": {
+              "before": "Am Relais nachsehen, ob es die IP-Adresse",
+              "after": "hat"
+            },
+            "checkWifi": "WLAN-Empfang am Einbauort prüfen",
+            "retest": "Erneut testen"
+          }
         },
         "notFound": {
           "title": "WLAN-Relais nicht gefunden",
@@ -1104,6 +1149,7 @@
       "commands": {
         "on": "Ein",
         "off": "Aus",
+        "state": "Zustand",
         "ipAddressPlaceholder": "<IP-Adresse>"
       }
     },

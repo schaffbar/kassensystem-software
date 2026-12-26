@@ -1,0 +1,50 @@
+@let banner = wifiRelayConnectionTestBanner();
+
+@switch (banner.result) {
+  @case ('testing') {
+    <div class="banner testing" role="status">
+      <mat-spinner class="banner-icon" diameter="18" />
+      <span>
+        <strong>{{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.testing.title' | translate }}</strong>
+        {{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.testing.message' | translate }}
+      </span>
+    </div>
+  }
+  @case ('online') {
+    <div class="banner online" role="status">
+      <mat-icon class="banner-icon" aria-hidden="true">check</mat-icon>
+      <span>
+        <strong>{{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.online.title' | translate }}</strong>
+        {{
+          'wifiRelays.pages.wifiRelayDetails.connectionTest.online.message'
+            | translate: { ms: (banner.responseTimeInMillis | orDash), time: (banner.testedAt | date: 'HH:mm') }
+        }}
+      </span>
+    </div>
+  }
+  @case ('offline') {
+    <section class="banner offline" role="alert" aria-labelledby="connection-test-offline">
+      <div class="offline-text">
+        <h2 id="connection-test-offline">
+          {{
+            'wifiRelays.pages.wifiRelayDetails.connectionTest.offline.title'
+              | translate: { time: (banner.testedAt | date: 'HH:mm') }
+          }}
+        </h2>
+        <ol>
+          <li>{{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.offline.checkPower' | translate }}</li>
+          <li>
+            {{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.offline.checkIpAddress.before' | translate }}
+            <span class="mono">{{ banner.ipAddress }}</span>
+            {{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.offline.checkIpAddress.after' | translate }}
+          </li>
+          <li>{{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.offline.checkWifi' | translate }}</li>
+        </ol>
+      </div>
+      <button class="nav-button" matButton="filled" type="button" (click)="connectionTestRequested.emit()">
+        <mat-icon>refresh</mat-icon>
+        {{ 'wifiRelays.pages.wifiRelayDetails.connectionTest.offline.retest' | translate }}
+      </button>
+    </section>
+  }
+}

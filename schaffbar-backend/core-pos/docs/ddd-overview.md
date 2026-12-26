@@ -46,6 +46,10 @@ Controllers never call a service. Besides the controllers, a **job** in `job/` s
 (`@Scheduled`, `SchedulingConfiguration`) – it too calls only a use case: `RfidTagAssignmentCancelExpiredJob` cancels
 a request that waits longer than the timeout every minute (TA-13).
 
+The backend also calls devices: a **client** in `rest.client` (Spring's `RestClient`) is the only place that talks to
+one – `WifiRelayClient` asks a WLAN relay for its state (WR-5, WR-6). Read facades and use cases use a client, never
+the domain, a controller or a job; a device that does not answer is a result of the query, not an error (ADR 0011).
+
 ### Event-Driven Architecture
 
 Every database change produces **`SchaffbarEvent`** instances – a create, an update, a delete, the write of an inner
@@ -188,8 +192,8 @@ TA-13).
 Every controller reads through the one read facade named after it in `read_facade/`; a read facade only reads. A
 controller that only changes has nothing to read and no read facade (`WorkshopUsageController`, decided 2026-12-20) –
 a facade is never shared between controllers.
-Those that combine several aggregates have views of their own (`DashboardViews`, `DeviceViews`,
-`OpenWorkshopSessionViews`):
+Those that combine several aggregates – or an aggregate and a device – have views of their own (`DashboardViews`,
+`DeviceViews`, `OpenWorkshopSessionViews`, `WifiRelayStateViews`):
 
 | Read facade                   | Reads                                                                                             | What for                                                                                                                                                                                     |
 |-------------------------------|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -197,7 +201,8 @@ Those that combine several aggregates have views of their own (`DashboardViews`,
 | `DeviceReadFacade`            | RfidReader, RfidTag, RfidTagAssignment, Customer, Tool, ToolUsage, WorkshopSession, WorkshopUsage | `/device/*`: the reader by its MAC address, the customer of a tag (tag → assignment → customer), the tool of a switch box, whether a tool runs, the stay shown after a check-in or check-out |
 | `WorkshopSessionReadFacade`   | WorkshopSession, WorkshopUsage, ToolUsage, Tool, Customer                                         | `GET /workshop-sessions/{customerId}/open`: the open session with its visits and one summary per tool, with the totals                                                                       |
 | `RfidTagAssignmentReadFacade` | RfidTagAssignment, Customer                                                                       | the assignments (the customer must exist) and their history                                                                                                                                  |
-| the others                    | their aggregate                                                                                   | `CustomerReadFacade`, `RfidReaderReadFacade`, `RfidTagReadFacade`, `ToolReadFacade`, `ToolCertificationReadFacade`, `WifiRelayReadFacade`                                                    |
+| `WifiRelayReadFacade`         | WifiRelay, the relay itself (`WifiRelayClient`)                                                   | `GET /wifi-relays`, `GET /wifi-relays/{id}`; `GET /wifi-relays/{id}/state`: the state the relay answers (`ON`, `OFF`, `UNREACHABLE`) and when it was asked; `GET /wifi-relays/{id}/connection-test`: the same with the response time – an unknown relay is not asked |
+| the others                    | their aggregate                                                                                   | `CustomerReadFacade`, `RfidReaderReadFacade`, `RfidTagReadFacade`, `ToolReadFacade`, `ToolCertificationReadFacade`                                                                           |
 
 ---
 

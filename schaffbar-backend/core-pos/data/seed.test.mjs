@@ -113,7 +113,7 @@ test('seeds the example data and skips it on a second run', async () => {
   assert.equal(state.tools.length, 4);
   assert.equal(state.readers.length, 5);
   assert.deepEqual(state.wifiRelays.map((relay) => [relay.type, relay.socketName === null]),
-    [['SHELLY_1_GEN3', false], ['SHELLY_1', false], ['SHELLY_2', true]]);
+    [['SHELLY_1_GEN3', false], ['SHELLY_1', false], ['SHELLY_1', true]]);
   assert.equal(state.tags.length, 2);
   assert.equal(state.assignments.length, 1);
   assert.deepEqual(state.session.workshopUsages.map((visit) => visit.exitTime === null), [false, true]);
@@ -141,10 +141,10 @@ test('does not overwrite a customer with the same email but different details', 
 
 test('does not overwrite a WLAN relay with the same IP address but a different type', async () => {
   const { state, url } = await fixture();
-  state.wifiRelays.push({ id: 'other', type: 'SHELLY_2', ipAddress: '192.168.10.41', socketName: 'relay-fraese' });
-  await assert.rejects(seed(url, quiet), /Conflicting WLAN relay 192.168.10.41: type differs/);
+  state.wifiRelays.push({ id: 'other', type: 'SHELLY_1', ipAddress: '172.28.10.10', socketName: 'relay-fraese' });
+  await assert.rejects(seed(url, quiet), /Conflicting WLAN relay 172.28.10.10: type differs/);
   assert.ok(!state.writes.includes('POST /api/v1/wifi-relays'));
-  assert.equal(state.wifiRelays[0].type, 'SHELLY_2');
+  assert.equal(state.wifiRelays[0].type, 'SHELLY_1');
 });
 
 test('does not interfere with another waiting assignment', async () => {

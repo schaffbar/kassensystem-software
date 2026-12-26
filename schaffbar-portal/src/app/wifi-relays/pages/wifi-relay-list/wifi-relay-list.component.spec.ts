@@ -27,7 +27,7 @@ describe('WifiRelayListComponent', () => {
   const wifiRelays: WifiRelay[] = [
     relay({ id: 'relay-31', ipAddress: '192.168.10.31', socketName: 'relay-kreissaege' }),
     relay({ id: 'relay-9', ipAddress: '192.168.10.9', type: WifiRelayType.Shelly1, socketName: 'relay-Laser' }),
-    relay({ id: 'relay-100', ipAddress: '192.168.10.100', type: WifiRelayType.Shelly2 }),
+    relay({ id: 'relay-100', ipAddress: '192.168.10.100', type: WifiRelayType.Shelly1 }),
   ];
 
   let fixture: ComponentFixture<WifiRelayListComponent>;
@@ -107,7 +107,7 @@ describe('WifiRelayListComponent', () => {
     expect(texts('tr[mat-row]')).toEqual([
       'wifiRelays.types.SHELLY_1 192.168.10.9 relay-Laser',
       'wifiRelays.types.SHELLY_1_GEN3 192.168.10.31 relay-kreissaege',
-      'wifiRelays.types.SHELLY_2 192.168.10.100 –',
+      'wifiRelays.types.SHELLY_1 192.168.10.100 –',
     ]);
   });
 

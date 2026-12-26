@@ -1,0 +1,21 @@
+meta {
+  name: WLAN relay state
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{domain_url}}/api/v1/wifi-relays/:wifiRelayId/state
+  body: none
+  auth: inherit
+}
+
+params:path {
+  wifiRelayId: 28cd9ac9-995b-4578-9ae2-ec647d852f08
+}
+
+docs {
+  Asks the relay for its state (WR-5: only a GET, never switches): `ON`, `OFF` or `UNREACHABLE` (no connection within
+  the connect timeout, no answer within the read timeout, WR-6 – also `200`), `queriedAt`. Against the Shelly mocks: a
+  relay with the IP address `172.28.10.10` … `.12`.
+}

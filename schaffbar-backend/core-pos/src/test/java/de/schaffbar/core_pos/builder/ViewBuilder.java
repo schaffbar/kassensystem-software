@@ -34,6 +34,7 @@ import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationViews.To
 import de.schaffbar.core_pos.domain.tool_certification.ToolCertificationViews.ToolCertificationView.ToolCertificationViewBuilder;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView;
 import de.schaffbar.core_pos.domain.tool_usage.ToolUsageViews.ToolUsageView.ToolUsageViewBuilder;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayState;
 import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType;
 import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayViews.WifiRelayView;
 import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayViews.WifiRelayView.WifiRelayViewBuilder;
@@ -52,6 +53,10 @@ import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSe
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.OpenWorkshopSessionView.OpenWorkshopSessionViewBuilder;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView;
 import de.schaffbar.core_pos.read_facade.OpenWorkshopSessionViews.ToolUsageSummaryView.ToolUsageSummaryViewBuilder;
+import de.schaffbar.core_pos.read_facade.WifiRelayStateViews.WifiRelayConnectionTestView;
+import de.schaffbar.core_pos.read_facade.WifiRelayStateViews.WifiRelayConnectionTestView.WifiRelayConnectionTestViewBuilder;
+import de.schaffbar.core_pos.read_facade.WifiRelayStateViews.WifiRelayStateView;
+import de.schaffbar.core_pos.read_facade.WifiRelayStateViews.WifiRelayStateView.WifiRelayStateViewBuilder;
 import de.schaffbar.core_pos.shared.billing.BillableDuration;
 import de.schaffbar.core_pos.shared.billing.BillingTotal;
 import de.schaffbar.core_pos.shared.billing.BillingUnit;
@@ -264,6 +269,23 @@ public class ViewBuilder {
                 .ipAddress(RandomValues.ipAddress()) //
                 .socketName("relay-laser") //
                 .createdAt(Instant.now());
+    }
+
+    // ------------------------------------------------------------------------
+    // WLAN relay state (read facade)
+
+    public static WifiRelayStateViewBuilder wifiRelayStateView() {
+        return WifiRelayStateView.builder() //
+                .state(WifiRelayState.ON) //
+                .queriedAt(Instant.now());
+    }
+
+    // a relay that answered – an UNREACHABLE one has no response time
+    public static WifiRelayConnectionTestViewBuilder wifiRelayConnectionTestView() {
+        return WifiRelayConnectionTestView.builder() //
+                .state(WifiRelayState.ON) //
+                .responseTimeInMillis(38L) //
+                .testedAt(Instant.now());
     }
 
     // ------------------------------------------------------------------------

@@ -23,6 +23,8 @@ import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.UpdateWifiRelay
 import de.schaffbar.core_pos.domain.wifi_relay.web.WifiRelayApiModel.CreateWifiRelayRequestBody;
 import de.schaffbar.core_pos.domain.wifi_relay.web.WifiRelayApiModel.UpdateWifiRelayRequestBody;
 import de.schaffbar.core_pos.domain.wifi_relay.web.WifiRelayApiModel.WifiRelayApiDto;
+import de.schaffbar.core_pos.domain.wifi_relay.web.WifiRelayApiModel.WifiRelayConnectionTestApiDto;
+import de.schaffbar.core_pos.domain.wifi_relay.web.WifiRelayApiModel.WifiRelayStateApiDto;
 import de.schaffbar.core_pos.read_facade.WifiRelayReadFacade;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.id.WifiRelayId;
@@ -58,6 +60,24 @@ public class WifiRelayController {
                 .orElseThrow(() -> ResourceNotFoundException.wifiRelay(wifiRelayId));
 
         return ResponseEntity.ok(wifiRelay);
+    }
+
+    @GetMapping(value = "/{wifiRelayId}/state", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<WifiRelayStateApiDto> getWifiRelayState(@PathVariable @NotNull @Valid WifiRelayId wifiRelayId) {
+        WifiRelayStateApiDto wifiRelayState = this.wifiRelayReadFacade.getWifiRelayState(wifiRelayId) //
+                .map(WifiRelayApiModel.MAPPER::toWifiRelayStateApiDto) //
+                .orElseThrow(() -> ResourceNotFoundException.wifiRelay(wifiRelayId));
+
+        return ResponseEntity.ok(wifiRelayState);
+    }
+
+    @GetMapping(value = "/{wifiRelayId}/connection-test", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<WifiRelayConnectionTestApiDto> getWifiRelayConnectionTest(@PathVariable @NotNull @Valid WifiRelayId wifiRelayId) {
+        WifiRelayConnectionTestApiDto wifiRelayConnectionTest = this.wifiRelayReadFacade.getWifiRelayConnectionTest(wifiRelayId) //
+                .map(WifiRelayApiModel.MAPPER::toWifiRelayConnectionTestApiDto) //
+                .orElseThrow(() -> ResourceNotFoundException.wifiRelay(wifiRelayId));
+
+        return ResponseEntity.ok(wifiRelayConnectionTest);
     }
 
     // ------------------------------------------------------------------------

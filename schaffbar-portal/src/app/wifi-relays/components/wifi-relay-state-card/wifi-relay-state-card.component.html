@@ -1,0 +1,49 @@
+@let card = wifiRelayStateCard();
+
+<div class="card-header">
+  <div class="heading">
+    <h2>{{ 'wifiRelays.pages.wifiRelayDetails.state.title' | translate }}</h2>
+    @if (card.askedAt; as askedAt) {
+      <span class="asked-at">
+        {{ 'wifiRelays.pages.wifiRelayDetails.state.askedAt' | translate: { time: (askedAt | date: 'HH:mm') } }}
+      </span>
+    }
+  </div>
+  <button
+    matButton="outlined"
+    type="button"
+    [disabled]="card.isQuerying"
+    [attr.aria-busy]="card.isQuerying"
+    (click)="stateQueryRequested.emit()">
+    @if (card.isQuerying) {
+      <mat-spinner class="button-spinner" diameter="16" />
+      {{ 'wifiRelays.pages.wifiRelayDetails.state.querying' | translate }}
+    } @else {
+      {{ 'wifiRelays.pages.wifiRelayDetails.state.query' | translate }}
+    }
+  </button>
+</div>
+
+@if (tile(); as tile) {
+  <div class="tile" [class]="'tone-' + tile.tone">
+    <mat-icon class="tile-icon" aria-hidden="true">power_settings_new</mat-icon>
+    <div class="tile-text">
+      <span class="tile-label">{{ 'wifiRelays.pages.wifiRelayDetails.state.relay' | translate }}</span>
+      <span class="tile-value">{{ tile.valueKey | translate }}</span>
+      <span class="tile-detail">{{ tile.detailKey | translate }}</span>
+    </div>
+  </div>
+  @if (card.showsUnknownHint) {
+    <p class="unknown-hint">{{ 'wifiRelays.pages.wifiRelayDetails.state.unknownHint' | translate }}</p>
+  }
+} @else if (card.hasLoadError) {
+  <p class="load-error">{{ 'shared.errors.loadFailed' | translate }}</p>
+} @else {
+  <div class="tile querying">
+    <mat-spinner class="tile-icon" diameter="22" />
+    <div class="tile-text">
+      <span class="tile-label">{{ 'wifiRelays.pages.wifiRelayDetails.state.relay' | translate }}</span>
+      <span class="tile-value">{{ 'wifiRelays.pages.wifiRelayDetails.state.querying' | translate }}</span>
+    </div>
+  </div>
+}

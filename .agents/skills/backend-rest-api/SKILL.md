@@ -12,6 +12,12 @@ Two kinds of clients call the backend, each with its own contract:
 | the portal (staff at the counter) | `domain/<aggregate>/web/<Aggregate>Controller`, `web/<object>/<Object>Controller`, path `/api/v1/…` | JSON as the `…ApiDto` / `…RequestBody` records; the portal's zod schemas mirror them (portal skill `portal-api`) | `ProblemDetail` (RFC 9457) with a stable `code` the portal translates |
 | the devices (RFID readers, switch boxes) | `web/device/DeviceController`, path `/device/…` | the firmware's field names, unchanged since the firmware cannot change with the backend | always `200`, the text for the display in the body |
 
+The other way round, **the backend calls devices** (the WLAN relays) – not through a controller, but through a client in
+`rest.client` that a read facade or use case calls (`WifiRelayClient`; skill `backend-use-case`, "Client"; ADR 0011).
+An endpoint that reports what a device answered is an ordinary query of the portal: a device that does not answer is
+its result with `200` (`GET /wifi-relays/{id}/state` → `"state": "UNREACHABLE"`), not an error status – `404` stays
+for the unknown id, before any device is asked.
+
 A controller only translates between HTTP and the application: a change goes to a use case, a query to its read
 facade (skill `backend-use-case`) – never a service, no logic of its own beyond choosing which call to make.
 

@@ -41,10 +41,11 @@ const readers = [
   { macAddress: '02:00:00:00:00:02', name: 'Beispiel Ausgang', socketName: null, type: 'GATE_KEEPER_OUT' },
 ];
 
+// the Shelly mocks shelly-1 … shelly-3 of infrastructure/docker-compose.yml (profile dev)
 const wifiRelays = [
-  { type: 'SHELLY_1_GEN3', ipAddress: '192.168.10.41', socketName: 'relay-fraese' },
-  { type: 'SHELLY_1', ipAddress: '192.168.10.42', socketName: 'relay-kreissaege' },
-  { type: 'SHELLY_2', ipAddress: '192.168.10.43', socketName: null },
+  { type: 'SHELLY_1_GEN3', ipAddress: '172.28.10.10', socketName: 'relay-fraese' },
+  { type: 'SHELLY_1', ipAddress: '172.28.10.11', socketName: 'relay-kreissaege' },
+  { type: 'SHELLY_1', ipAddress: '172.28.10.12', socketName: null },
 ];
 
 const tags = ['2373C001', 'C385A62C'];

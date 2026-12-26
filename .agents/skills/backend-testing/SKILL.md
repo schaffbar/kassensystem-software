@@ -17,6 +17,7 @@ row, so a rule whose check reads the database also gets an acceptance test.
 | Use case | the paths through one action: allowed, each rejection, order of side effects | Mockito for the services | `use_case/RfidReaderDeleteTest` |
 | Read facade | a view combined from several aggregates (fields, order), each precondition of a query | Mockito for the services | `read_facade/DashboardReadFacadeTest` |
 | Job | the use case is called with the value the job computes ("now minus the timeout") | Mockito for the use case | `job/RfidTagAssignmentCancelExpiredJobTest` |
+| Client | what a client of a device asks (method, path, no body) and makes of each answer: the fields, every failure as a result, the timeouts of the call | a fake device on the test machine (JDK `HttpServer`, `ServerSocket`) – no Spring, no mock | `rest/client/WifiRelayClientTest` |
 | Controller | HTTP: paths, status, JSON, value object conversion, problem codes | standalone `MockMvcTester`, mocked use cases and read facade | `domain/rfid_reader/web/RfidReaderControllerTest` |
 | Integration – acceptance | a rule or a flow as the portal sees it, through all layers and the database | `@IntegrationTest` (Spring context, Testcontainers) | `integration/RfidReaderAcceptanceTest` |
 | Integration – technical | what only the database shows: repository queries, migrations, transaction and outbox | `@IntegrationTest` | `domain/workshop_usage/WorkshopUsageRepositoryIntegrationTest` |
@@ -42,6 +43,9 @@ All source paths below are relative to `core-pos/src/test/java/de/schaffbar/core
 - **A job** gets a job test – it calls its use case with the value it computes from the clock (section "Job"). The
   rule it triggers is tested where it is enforced (the service), and – it reads the database – in the acceptance
   test, triggered by the use case the job calls (section "Acceptance test").
+- **A client of a device** (`rest.client`) gets a client test – section "Client". The rules it enforces (WR-5, WR-6)
+  are proven there; an acceptance test through the endpoint would call a real address (no `@MockitoBean` in
+  `@IntegrationTest`) and is not written.
 - **A read facade query that combines, filters or has a precondition** gets a read facade test; one that only
   forwards to one service has none – the controller test covers it (skill `backend-use-case`).
 - **Every endpoint** has controller tests – at least its success (status, the JSON fields the portal reads), and the
@@ -341,6 +345,32 @@ void cancelExpiredRfidTagAssignment_cancelsWhatWasRequestedBeforeNowMinusTheTime
   context starts with the job and binds its `@ConfigurationProperties` record – `@Validated` stops it without a
   value). The record has no test of its own.
 
+## Client
+
+A client of a device (`rest/client/<Name>Test`) runs against a **fake device on the test machine**: the JDK's
+`com.sun.net.httpserver.HttpServer` on a random loopback port (no dependency), or a `ServerSocket` – no Spring context,
+no Mockito. `MockRestServiceServer` proves paths and parsing, but not a timeout or a refused connection, so it is not
+used. See `WifiRelayClientTest`:
+
+- **The client is built in the test with `new`** through its package-private constructor – `RestClient.builder()`, its
+  properties record (the timeouts, test data – values of the test's own) and the port of the fake device – so the
+  request factory with the timeouts of production is the one tested. The device's view comes from `ViewBuilder` with the
+  loopback address (`IpAddress.of("127.0.0.1")` – the address is the subject here).
+- **The fake device is infrastructure** in fields (the server, the recorded requests, a latch that releases a hanging
+  handler), started in `given…` methods named after how it answers (`givenRelayAnsweringOn(path, status, contentType,
+  body)`, `givenRelayThatAcceptsButDoesNotAnswer()`, `givenClosedPort()`), stopped in `@AfterEach`.
+- **What it proves:** per type the path asked and the field read (`@CsvSource`); what is sent – method, path and query,
+  no body – as recorded requests (`expectRequests("GET /relay/0 without body")`), so a switching path or a followed
+  redirect fails; each failure as the result for "does not answer" – an error status, a body that is not JSON, broken
+  JSON, a missing or non-boolean field, an empty body, a redirect, no connection.
+- **The timeouts:** a `ServerSocket` that is never `accept()`ed (the operating system completes the connection, nobody
+  answers) and a handler that stops after the headers – both end after the read timeout, which the test sets short and
+  far below its connect timeout, so the read timeout is what ends them (`expectEndedByTheReadTimeout`); a closed port
+  ends at once. The test measures with `System.nanoTime()`. A short read timeout keeps the run fast; the other tests
+  take generous timeouts of their own (`client(port)`).
+- A read facade or use case that calls a client mocks it (`@Mock WifiRelayClient`) – the client's answer comes from its
+  static factories (`WifiRelayAnswer.answered(ON, 38)`, `WifiRelayAnswer.unreachable()`) in a `given…` method.
+
 ## Controller
 
 Standalone `MockMvcTester` – no Spring context: the controller is built by hand with mocked use cases and read facade,
@@ -601,6 +631,8 @@ The whole run takes about 25 seconds, the container start about 10 of them.
 - [ ] A rule that reads the database: `r<number>_…` in its acceptance test, both sides.
 - [ ] Service test with real entity and EventFactory for new command methods; the event in the outbox, the payload of
       every event the service builds itself (created, deleted).
+- [ ] A client of a device: a client test against a fake device – paths, fields, nothing but a `GET`, every failure a
+      result, the timeouts.
 - [ ] A job: a job test (the use case called with "now minus the timeout"); the rule it triggers in the service test
       and, through the use case the job calls, in the acceptance test.
 - [ ] Controller tests for every endpoint with `MockMvcTester`: at least the success (status, JSON fields), the problem

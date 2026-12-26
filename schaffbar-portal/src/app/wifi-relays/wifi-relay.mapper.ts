@@ -4,8 +4,16 @@ import {
   CreateWifiRelayRequest,
   UpdateWifiRelayRequest,
   WifiRelayApiModel,
+  WifiRelayConnectionTestApiModel,
+  WifiRelayStateApiModel,
 } from '../shared/api/wifi-relays/wifi-relay.api-model';
-import { CreateWifiRelayCommand, UpdateWifiRelayCommand, WifiRelay } from './wifi-relay.model';
+import {
+  CreateWifiRelayCommand,
+  UpdateWifiRelayCommand,
+  WifiRelay,
+  WifiRelayConnectionTest,
+  WifiRelayStateReading,
+} from './wifi-relay.model';
 
 // ----------------------------------------------------------------------------
 // API model → feature model
@@ -17,6 +25,21 @@ export function toWifiRelay(apiModel: WifiRelayApiModel): WifiRelay {
     ipAddress: apiModel.ipAddress,
     socketName: apiModel.socketName,
     createdAt: parseISO(apiModel.createdAt),
+  };
+}
+
+export function toWifiRelayStateReading(apiModel: WifiRelayStateApiModel): WifiRelayStateReading {
+  return {
+    state: apiModel.state,
+    queriedAt: parseISO(apiModel.queriedAt),
+  };
+}
+
+export function toWifiRelayConnectionTest(apiModel: WifiRelayConnectionTestApiModel): WifiRelayConnectionTest {
+  return {
+    state: apiModel.state,
+    responseTimeInMillis: apiModel.responseTimeInMillis,
+    testedAt: parseISO(apiModel.testedAt),
   };
 }
 

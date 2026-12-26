@@ -2,6 +2,8 @@ package de.schaffbar.core_pos.domain.wifi_relay.web;
 
 import static de.schaffbar.core_pos.builder.CommandBuilder.createWifiRelayCommand;
 import static de.schaffbar.core_pos.builder.CommandBuilder.updateWifiRelayCommand;
+import static de.schaffbar.core_pos.builder.ViewBuilder.wifiRelayConnectionTestView;
+import static de.schaffbar.core_pos.builder.ViewBuilder.wifiRelayStateView;
 import static de.schaffbar.core_pos.builder.ViewBuilder.wifiRelayView;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -17,6 +19,8 @@ import jakarta.validation.Validation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.format.support.DefaultFormattingConversionService;
@@ -28,8 +32,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.CreateWifiRelayCommand;
 import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayCommands.UpdateWifiRelayCommand;
+import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayState;
 import de.schaffbar.core_pos.domain.wifi_relay.WifiRelayViews.WifiRelayView;
 import de.schaffbar.core_pos.read_facade.WifiRelayReadFacade;
+import de.schaffbar.core_pos.read_facade.WifiRelayStateViews.WifiRelayConnectionTestView;
+import de.schaffbar.core_pos.read_facade.WifiRelayStateViews.WifiRelayStateView;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException;
 import de.schaffbar.core_pos.shared.exception.ResourceNotFoundException.Resource;
 import de.schaffbar.core_pos.shared.exception.WifiRelayIpAddressAlreadyUsedException;
@@ -142,6 +149,119 @@ class WifiRelayControllerTest {
     void getWifiRelay_withInvalidId_is400() {
         // when
         MvcTestResult result = getWifiRelay("not-a-uuid");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    // ------------------------------------------------------------------------
+    // getWifiRelayState
+
+    @ParameterizedTest
+    @EnumSource(WifiRelayState.class)
+    void getWifiRelayState_returnsTheStateAndWhenItWasAsked(WifiRelayState state) {
+        // given
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+        WifiRelayStateView wifiRelayState = givenRelayState(wifiRelayId, wifiRelayStateView().state(state).build());
+
+        // when
+        MvcTestResult result = getWifiRelayState(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.state").isEqualTo(state.name());
+        assertThat(result).bodyJson().extractingPath("$.queriedAt").isEqualTo(wifiRelayState.queriedAt().toString());
+    }
+
+    @Test
+    void getWifiRelayState_unknownId_is404() {
+        // given
+        WifiRelayId unknown = givenUnknownRelayState();
+
+        // when
+        MvcTestResult result = getWifiRelayState(unknown);
+
+        // then
+        expectWifiRelayNotFound(result);
+    }
+
+    @Test
+    void getWifiRelayState_withInvalidId_is400() {
+        // when
+        MvcTestResult result = getWifiRelayState("not-a-uuid");
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    // ------------------------------------------------------------------------
+    // getWifiRelayConnectionTest
+
+    @ParameterizedTest
+    @EnumSource(value = WifiRelayState.class, names = {"ON", "OFF"})
+    void getWifiRelayConnectionTest_relayAnswers_returnsTheStateTheResponseTimeAndWhenItWasTested(WifiRelayState state) {
+        // given
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+        WifiRelayConnectionTestView connectionTest = givenConnectionTest(wifiRelayId, wifiRelayConnectionTestView().state(state).build());
+
+        // when
+        MvcTestResult result = getWifiRelayConnectionTest(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.state").isEqualTo(state.name());
+        assertThat(result).bodyJson().extractingPath("$.responseTimeInMillis").asNumber().extracting(Number::longValue).isEqualTo(
+                connectionTest.responseTimeInMillis());
+        assertThat(result).bodyJson().extractingPath("$.testedAt").isEqualTo(connectionTest.testedAt().toString());
+    }
+
+    @Test
+    void getWifiRelayConnectionTest_relayDoesNotAnswer_isUnreachableWithoutResponseTime() {
+        // given
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+        WifiRelayConnectionTestView connectionTest = givenConnectionTest(wifiRelayId, //
+                wifiRelayConnectionTestView().state(WifiRelayState.UNREACHABLE).responseTimeInMillis(null).build());
+
+        // when
+        MvcTestResult result = getWifiRelayConnectionTest(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.state").isEqualTo(WifiRelayState.UNREACHABLE.name());
+        assertThat(result).bodyJson().extractingPath("$.responseTimeInMillis").isNull();
+        assertThat(result).bodyJson().extractingPath("$.testedAt").isEqualTo(connectionTest.testedAt().toString());
+    }
+
+    @Test
+    void getWifiRelayConnectionTest_answerInUnderAMillisecond_isSent() {
+        // given – a relay on the same network answers in under 1 ms: 0 is a response time (@PositiveOrZero)
+        WifiRelayId wifiRelayId = WifiRelayId.random();
+        givenConnectionTest(wifiRelayId, wifiRelayConnectionTestView().responseTimeInMillis(0L).build());
+
+        // when
+        MvcTestResult result = getWifiRelayConnectionTest(wifiRelayId);
+
+        // then
+        assertThat(result).hasStatus(HttpStatus.OK);
+        assertThat(result).bodyJson().extractingPath("$.responseTimeInMillis").isEqualTo(0);
+    }
+
+    @Test
+    void getWifiRelayConnectionTest_unknownId_is404() {
+        // given
+        WifiRelayId unknown = givenUnknownConnectionTest();
+
+        // when
+        MvcTestResult result = getWifiRelayConnectionTest(unknown);
+
+        // then
+        expectWifiRelayNotFound(result);
+    }
+
+    @Test
+    void getWifiRelayConnectionTest_withInvalidId_is400() {
+        // when
+        MvcTestResult result = getWifiRelayConnectionTest("not-a-uuid");
 
         // then
         assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
@@ -340,6 +460,32 @@ class WifiRelayControllerTest {
         return unknown;
     }
 
+    private WifiRelayStateView givenRelayState(WifiRelayId wifiRelayId, WifiRelayStateView wifiRelayState) {
+        when(this.wifiRelayReadFacade.getWifiRelayState(wifiRelayId)).thenReturn(Optional.of(wifiRelayState));
+
+        return wifiRelayState;
+    }
+
+    private WifiRelayId givenUnknownRelayState() {
+        WifiRelayId unknown = WifiRelayId.random();
+        when(this.wifiRelayReadFacade.getWifiRelayState(unknown)).thenReturn(Optional.empty());
+
+        return unknown;
+    }
+
+    private WifiRelayConnectionTestView givenConnectionTest(WifiRelayId wifiRelayId, WifiRelayConnectionTestView connectionTest) {
+        when(this.wifiRelayReadFacade.getWifiRelayConnectionTest(wifiRelayId)).thenReturn(Optional.of(connectionTest));
+
+        return connectionTest;
+    }
+
+    private WifiRelayId givenUnknownConnectionTest() {
+        WifiRelayId unknown = WifiRelayId.random();
+        when(this.wifiRelayReadFacade.getWifiRelayConnectionTest(unknown)).thenReturn(Optional.empty());
+
+        return unknown;
+    }
+
     private WifiRelayId givenCreatedRelay(CreateWifiRelayCommand command) {
         WifiRelayId wifiRelayId = WifiRelayId.random();
         when(this.wifiRelayCreate.process(command)).thenReturn(wifiRelayId);
@@ -368,6 +514,22 @@ class WifiRelayControllerTest {
 
     private MvcTestResult getWifiRelay(String wifiRelayId) {
         return this.mvc.get().uri("/api/v1/wifi-relays/{wifiRelayId}", wifiRelayId).exchange();
+    }
+
+    private MvcTestResult getWifiRelayState(WifiRelayId wifiRelayId) {
+        return getWifiRelayState(wifiRelayId.getValue().toString());
+    }
+
+    private MvcTestResult getWifiRelayState(String wifiRelayId) {
+        return this.mvc.get().uri("/api/v1/wifi-relays/{wifiRelayId}/state", wifiRelayId).exchange();
+    }
+
+    private MvcTestResult getWifiRelayConnectionTest(WifiRelayId wifiRelayId) {
+        return getWifiRelayConnectionTest(wifiRelayId.getValue().toString());
+    }
+
+    private MvcTestResult getWifiRelayConnectionTest(String wifiRelayId) {
+        return this.mvc.get().uri("/api/v1/wifi-relays/{wifiRelayId}/connection-test", wifiRelayId).exchange();
     }
 
     private MvcTestResult createWifiRelay(CreateWifiRelayCommand command) {

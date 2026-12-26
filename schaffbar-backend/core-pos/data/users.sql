@@ -36,11 +36,11 @@ INSERT INTO schaffbar.rfid_reader (id,mac_address,name,socket_name,"type",create
 	 (gen_random_uuid(),'34:CD:B0:D3:A9:30','Switch Fräse','Socket 6',NULL,'2025-11-08 15:16:34.195646','2026-02-15 23:04:26.155055'),
 	 (gen_random_uuid(),'34:CD:B0:D3:95:C0','Switch Kreissäge','Socket 48',NULL,'2025-11-08 15:22:52.748111','2026-02-16 21:00:29.464559');
 
--- Insert WLAN relays (example IP addresses)
+-- Insert WLAN relays (the Shelly mocks shelly-1 … shelly-3 of infrastructure/docker-compose.yml, profile dev)
 INSERT INTO schaffbar.wifi_relay (id,"type",ip_address,socket_name,created_at,updated_at) VALUES
-	 (gen_random_uuid(),'SHELLY_1_GEN3','192.168.10.41','relay-fraese','2026-12-25 10:00:00','2026-12-25 10:00:00'),
-	 (gen_random_uuid(),'SHELLY_1','192.168.10.42','relay-kreissaege','2026-12-25 10:00:00','2026-12-25 10:00:00'),
-	 (gen_random_uuid(),'SHELLY_2','192.168.10.43',NULL,'2026-12-25 10:00:00','2026-12-25 10:00:00');
+	 (gen_random_uuid(),'SHELLY_1_GEN3','172.28.10.10','relay-fraese','2026-12-25 10:00:00','2026-12-25 10:00:00'),
+	 (gen_random_uuid(),'SHELLY_1','172.28.10.11','relay-kreissaege','2026-12-25 10:00:00','2026-12-25 10:00:00'),
+	 (gen_random_uuid(),'SHELLY_1','172.28.10.12',NULL,'2026-12-25 10:00:00','2026-12-25 10:00:00');
 
 -- Insert RFID tags
 INSERT INTO schaffbar.rfid_tag (id,active,created_at,updated_at) VALUES

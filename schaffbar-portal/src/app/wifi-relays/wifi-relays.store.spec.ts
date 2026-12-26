@@ -26,7 +26,7 @@ describe('WifiRelaysStore', () => {
     },
     {
       id: 'relay-3',
-      type: WifiRelayType.Shelly2,
+      type: WifiRelayType.Shelly1,
       ipAddress: '192.168.10.43',
       socketName: null,
       createdAt: '2026-12-25T09:16:00Z',

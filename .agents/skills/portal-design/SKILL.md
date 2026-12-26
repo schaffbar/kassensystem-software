@@ -170,6 +170,7 @@ Times of a session always use `timeWithDay`, not `date: 'shortTime'` – except 
 | `radio-card`, `radio-card-text`, `radio-card-label`, `radio-card-description` | a choice with an explanation instead of a `mat-select` |
 | `mono`, `mono-field` | IDs, MAC / IP addresses, tag IDs |
 | `nav-button` | a filled button in the navy of the sidebar (`--nav`): a main action that is not saving – "Sitzung beenden & abrechnen" of the session banner, the next step of a blocked delete dialog ("Zur offenen Sitzung", "Zum Werkzeug") |
+| `button-spinner` | the small spinner inside a button that waits (`<mat-spinner class="button-spinner" diameter="16" />`, the button disabled), in the color of the button text – one class instead of a copy per component (decided 2026-12-26) |
 | `form-dialog`, `compact-form`, `field-label`, `form-actions`, `full-width`, `readonly-field` | forms (skill `portal-form`) |
 
 ## Status, text or dash
@@ -192,7 +193,7 @@ As drawn in the prototype (artboard `Styleguide`, "Laden & Fehler"; Tweaks `list
 | --- | --- |
 | first load of a page (list, overview, detail) | skeleton: grey `.skel` blocks in the shape of the page, shimmering (none with reduced motion); the header keeps its title, counts and hints that depend on data wait for the data |
 | reload of a page that already shows data | the thin progress bar under the header – the page stays and does not jump |
-| loading inside a dialog, a button that saves | spinner (`mat-spinner`; in a button small, the button disabled, its text kept) |
+| loading inside a dialog, a button that saves | spinner (`mat-spinner`; in a button small with the class `button-spinner`, the button disabled, its text kept) |
 | load error | instead of the content, under the header: a card like `schbar-empty-state` with a danger icon, "Daten konnten nicht geladen werden", the cause in one sentence and "Erneut laden" – never an empty list with "0" counts |
 | detail page with an unknown id | a neutral card "… nicht gefunden" with the way back to the list |
 

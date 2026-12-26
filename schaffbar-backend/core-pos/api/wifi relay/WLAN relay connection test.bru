@@ -1,0 +1,20 @@
+meta {
+  name: WLAN relay connection test
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{domain_url}}/api/v1/wifi-relays/:wifiRelayId/connection-test
+  body: none
+  auth: inherit
+}
+
+params:path {
+  wifiRelayId: 28cd9ac9-995b-4578-9ae2-ec647d852f08
+}
+
+docs {
+  Tests the connection without switching (WR-5): `state`, `responseTimeInMillis` (`null` when `UNREACHABLE`, WR-6),
+  `testedAt`. "Antwortet nicht" against the mocks: `docker compose stop shelly-3` (`172.28.10.12`).
+}

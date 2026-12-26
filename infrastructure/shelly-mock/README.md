@@ -23,9 +23,11 @@ docker compose logs -f shelly-1 shelly-2 shelly-3   # see what was switched
 | `shelly-2` | `172.28.10.11`                                                                 | `http://localhost:8091`                  | on       |
 | `shelly-3` | `172.28.10.12`                                                                 | `http://localhost:8092`                  | off      |
 
-The backend takes a relay only as an IPv4 address without a port (`IpAddress`), so each mock has a fixed IP on port 80
-– enter it as the relay IP of a tool. `localhost:<port>` is not usable as relay IP. The subnet `172.28.10.0/24` is set
-in the compose file (`backend` is in the network `shelly`).
+The backend takes a relay only as an IPv4 address without a port (`IpAddress`), so each mock has a fixed IP on port 80 –
+enter it as the relay IP of a tool, or as the IP address of a WLAN relay (`/wifi-relays`) of any type: each mock answers
+both APIs. `localhost:<port>` is not usable as relay IP. The example data (`core-pos/data/`) has one WLAN relay per
+mock: `172.28.10.10` `SHELLY_1_GEN3`, `172.28.10.11` `SHELLY_1`, `172.28.10.12` `SHELLY_1`. The subnet `172.28.10.0/24`
+is set in the compose file (`backend` is in the network `shelly`).
 
 ## API
 
@@ -43,6 +45,10 @@ environment `local`).
 | `POST /rpc` with `{"id": 1, "method": "…", "params": {…}}` | `{"id": 1, "src": "…", "result": {…}}` or `"error"`                  |
 | `GET /relay/0?turn=on\|off\|toggle`, `GET /relay/0`        | the Gen1 API (`WlanRelaisType.SHELLY_1`): `{"ison": true, …}`        |
 
+The detail page of a WLAN relay asks its state – the backend sends only `GET /relay/0` (`SHELLY_1`, field `ison`) or
+`GET /rpc/Switch.GetStatus?id=0` (`SHELLY_1_GEN3`, field `output`) and switches nothing (WR-5); the connection test
+asks the same.
+
 Errors as on the device: unknown method → 404 `{"code": 404, "message": "No handler for …"}`, missing or wrong
 argument → 500 with code `-103`, a switch other than 0 → 500 with code `-105`. The HTTP status codes of the errors are
 modelled on the Gen2+ API docs, not checked against a real device.
@@ -59,5 +65,6 @@ Environment variables of a service (set per mock in the compose file):
 
 ## Testing failures
 
-- relay not reachable (connection timeout): `docker compose stop shelly-3`
+- relay not reachable (connection timeout): `docker compose stop shelly-3` – the WLAN relay `172.28.10.12` then shows
+  "Antwortet nicht" (within the connect timeout of the backend, WR-6)
 - another relay: copy `shelly-3` in the compose file as `shelly-4` with the next `ipv4_address`, port and `SHELLY_MAC`

@@ -36,7 +36,11 @@ domain/<aggregate>/
 ```
 
 Nothing else: no `*Helper`, `*Utils`, `*Manager`. Something that does not fit one of these is either part of one of
-them, a use case, or in `shared/`.
+them, a use case, or in `shared/`. **A call to a device** (asking a WLAN relay for its state, switching it) is no part
+of the aggregate: it lives in a client in `rest.client` (`WifiRelayClient`), which read facades and use cases call –
+never the entity or the service (ArchUnit `restClientsAreUsedOnlyByReadFacadesAndUseCases`; skill
+`backend-use-case`, "Client"; ADR 0011). How a device is asked (the state URL and field of a relay type) lives in the
+client, one method per type – not in the aggregate's enum.
 
 ## Where a rule lives
 

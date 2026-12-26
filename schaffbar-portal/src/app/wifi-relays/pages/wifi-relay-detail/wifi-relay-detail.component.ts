@@ -1,10 +1,11 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -13,14 +14,29 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { DIALOG_WIDTH, FORM_DIALOG_CONFIG } from '../../../shared/dialogs/dialog-constants';
+import { WifiRelayState } from '../../../shared/models/wifi-relay-state';
 import { OrDashPipe } from '../../../shared/pipes/or-dash.pipe';
 import {
   UpdateWifiRelayDialogData,
   UpdateWifiRelayFormComponent,
 } from '../../components/update-wifi-relay-form/update-wifi-relay-form.component';
+import {
+  WifiRelayConnectionTestBannerComponent,
+  WifiRelayConnectionTestBannerViewModel,
+} from '../../components/wifi-relay-connection-test-banner/wifi-relay-connection-test-banner.component';
 import { WifiRelaySettingsComponent } from '../../components/wifi-relay-settings/wifi-relay-settings.component';
+import {
+  WifiRelayStateCardComponent,
+  WifiRelayStateCardViewModel,
+} from '../../components/wifi-relay-state-card/wifi-relay-state-card.component';
 import { WifiRelayTypeKeyPipe } from '../../wifi-relay-type-key.pipe';
-import { UpdateWifiRelayCommand } from '../../wifi-relay.model';
+import {
+  UpdateWifiRelayCommand,
+  WifiRelay,
+  WifiRelayConnectionTest,
+  WifiRelayCurrentState,
+  wifiRelayOutput,
+} from '../../wifi-relay.model';
 import { WifiRelaysStore } from '../../wifi-relays.store';
 import { WifiRelayDetailStore } from './wifi-relay-detail.store';
 
@@ -33,6 +49,7 @@ import { WifiRelayDetailStore } from './wifi-relay-detail.store';
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    MatProgressSpinnerModule,
     TranslatePipe,
     OrDashPipe,
     WifiRelayTypeKeyPipe,
@@ -40,6 +57,8 @@ import { WifiRelayDetailStore } from './wifi-relay-detail.store';
     EmptyStateComponent,
     StatusBadgeComponent,
     WifiRelaySettingsComponent,
+    WifiRelayStateCardComponent,
+    WifiRelayConnectionTestBannerComponent,
   ],
   providers: [WifiRelayDetailStore],
 })
@@ -51,6 +70,27 @@ export class WifiRelayDetailComponent {
   readonly id = input.required<string>();
 
   protected readonly wifiRelaysLink = `/${ROUTE.WIFI_RELAYS}`;
+
+  protected readonly connectionTestBanner = computed(() =>
+    toWifiRelayConnectionTestBannerViewModel(
+      this.detailsStore.isTestingWifiRelayConnection(),
+      this.detailsStore.wifiRelayConnectionTest(),
+      this.detailsStore.wifiRelay(),
+    ),
+  );
+
+  protected readonly stateCard = computed(() => {
+    const wifiRelay = this.detailsStore.wifiRelay();
+    return wifiRelay
+      ? toWifiRelayStateCardViewModel(
+          wifiRelay,
+          this.detailsStore.currentWifiRelayState(),
+          this.detailsStore.isQueryingWifiRelayState(),
+          this.detailsStore.hasWifiRelayStateLoadError(),
+          this.connectionTestBanner(),
+        )
+      : null;
+  });
 
   constructor() {
     this.detailsStore.setWifiRelayId(this.id);
@@ -64,6 +104,14 @@ export class WifiRelayDetailComponent {
   protected reloadWifiRelay(): void {
     this.detailsStore.reloadWifiRelay();
     this.wifiRelaysStore.reloadWifiRelays();
+  }
+
+  protected reloadWifiRelayState(): void {
+    this.detailsStore.reloadWifiRelayState();
+  }
+
+  protected testWifiRelayConnection(): void {
+    this.detailsStore.testWifiRelayConnection();
   }
 
   protected editWifiRelay(): void {
@@ -85,4 +133,42 @@ export class WifiRelayDetailComponent {
       }
     });
   }
+}
+
+// ----------------------------------------------------------------------------
+// mappers
+
+// the banner shows the running test, otherwise the result of the last one – null before the first test
+function toWifiRelayConnectionTestBannerViewModel(
+  isTesting: boolean,
+  test: WifiRelayConnectionTest | null,
+  wifiRelay: WifiRelay | null,
+): WifiRelayConnectionTestBannerViewModel | null {
+  if (isTesting) return { result: 'testing' };
+  if (!test || !wifiRelay) return null;
+  return test.state === WifiRelayState.Unreachable
+    ? { result: 'offline', testedAt: test.testedAt, ipAddress: wifiRelay.ipAddress }
+    : { result: 'online', responseTimeInMillis: test.responseTimeInMillis, testedAt: test.testedAt };
+}
+
+function toWifiRelayStateCardViewModel(
+  wifiRelay: WifiRelay,
+  current: WifiRelayCurrentState | null,
+  isQuerying: boolean,
+  hasLoadError: boolean,
+  connectionTestBanner: WifiRelayConnectionTestBannerViewModel | null,
+): WifiRelayStateCardViewModel {
+  return {
+    state: current?.state ?? null,
+    askedAt: current?.askedAt ?? null,
+    output: wifiRelayOutput(wifiRelay.type),
+    isQuerying,
+    hasLoadError,
+    // the offline banner already says that the relay does not answer and what to check; while a test runs the hint
+    // stays hidden, so the card does not grow and shrink again with the next result (decided 2026-12-26)
+    showsUnknownHint:
+      current?.state === WifiRelayState.Unreachable &&
+      connectionTestBanner?.result !== 'offline' &&
+      connectionTestBanner?.result !== 'testing',
+  };
 }

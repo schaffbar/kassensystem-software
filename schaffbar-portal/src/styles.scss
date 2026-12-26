@@ -301,6 +301,20 @@ body {
   );
 }
 
+// a small spinner inside a button that waits (`<mat-spinner class="button-spinner" diameter="16" />`), in the color of
+// the button text – "Einchecken", "Auschecken", "Verbindung testen", "Neu abfragen"
+.button-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: currentColor,
+    )
+  );
+}
+
 // destructive entry of a ⋯ menu (`schbar-row-menu`) – like `danger-button`, it always asks first
 .danger-menu-item {
   @include mat.menu-overrides(

@@ -21,6 +21,25 @@
       {{ 'wifiRelays.pages.wifiRelayDetails.actions.edit' | translate }}
     </button>
     <button
+      class="connection-test-button"
+      matButton="outlined"
+      type="button"
+      [disabled]="detailsStore.isTestingWifiRelayConnection()"
+      [attr.aria-busy]="detailsStore.isTestingWifiRelayConnection()"
+      (click)="testWifiRelayConnection()">
+      @if (detailsStore.isTestingWifiRelayConnection()) {
+        <mat-spinner class="button-spinner" diameter="16" />
+      } @else {
+        <mat-icon>monitor_heart</mat-icon>
+      }
+      {{
+        (detailsStore.isTestingWifiRelayConnection()
+          ? 'wifiRelays.pages.wifiRelayDetails.actions.testingConnection'
+          : 'wifiRelays.pages.wifiRelayDetails.actions.testConnection'
+        ) | translate
+      }}
+    </button>
+    <button
       matIconButton
       type="button"
       [attr.aria-label]="'shared.actions.reload' | translate"
@@ -30,6 +49,14 @@
   </schbar-page-header>
 
   <div class="detail-layout">
+    @if (connectionTestBanner(); as banner) {
+      <schbar-wifi-relay-connection-test-banner
+        [wifiRelayConnectionTestBanner]="banner"
+        (connectionTestRequested)="testWifiRelayConnection()" />
+    }
+    @if (stateCard(); as card) {
+      <schbar-wifi-relay-state-card [wifiRelayStateCard]="card" (stateQueryRequested)="reloadWifiRelayState()" />
+    }
     <schbar-wifi-relay-settings [wifiRelaySettings]="wifiRelay" (editRequested)="editWifiRelay()" />
   </div>
 } @else if (detailsStore.isNotFound()) {

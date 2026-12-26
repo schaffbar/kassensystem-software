@@ -10,7 +10,11 @@ import {
   CreateWifiRelayRequest,
   UpdateWifiRelayRequest,
   WifiRelayApiModel,
+  WifiRelayConnectionTestApiModel,
+  wifiRelayConnectionTestSchema,
   wifiRelaySchema,
+  WifiRelayStateApiModel,
+  wifiRelayStateSchema,
 } from './wifi-relay.api-model';
 
 const WIFI_RELAYS_API_URL = `${API_URL}/wifi-relays`;
@@ -35,6 +39,28 @@ export class WifiRelaysApiService {
         return wifiRelayId ? `${WIFI_RELAYS_API_URL}/${wifiRelayId}` : undefined;
       },
       { parse: parseWith(wifiRelaySchema, 'GET /wifi-relays/{wifiRelayId}') },
+    );
+  }
+
+  wifiRelayStateResource(id: () => string | null): HttpResourceRef<WifiRelayStateApiModel | undefined> {
+    return httpResource(
+      () => {
+        const wifiRelayId = id();
+        return wifiRelayId ? `${WIFI_RELAYS_API_URL}/${wifiRelayId}/state` : undefined;
+      },
+      { parse: parseWith(wifiRelayStateSchema, 'GET /wifi-relays/{wifiRelayId}/state') },
+    );
+  }
+
+  wifiRelayConnectionTestResource(
+    id: () => string | null,
+  ): HttpResourceRef<WifiRelayConnectionTestApiModel | undefined> {
+    return httpResource(
+      () => {
+        const wifiRelayId = id();
+        return wifiRelayId ? `${WIFI_RELAYS_API_URL}/${wifiRelayId}/connection-test` : undefined;
+      },
+      { parse: parseWith(wifiRelayConnectionTestSchema, 'GET /wifi-relays/{wifiRelayId}/connection-test') },
     );
   }
 

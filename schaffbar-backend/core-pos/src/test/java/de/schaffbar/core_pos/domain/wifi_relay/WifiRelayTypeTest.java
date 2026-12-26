@@ -11,7 +11,6 @@ class WifiRelayTypeTest {
     @ParameterizedTest
     @CsvSource({ //
             "SHELLY_1, http://192.168.10.42/relay/0?turn=on, http://192.168.10.42/relay/0?turn=off", //
-            "SHELLY_2, http://192.168.10.42/relay/0?turn=on, http://192.168.10.42/relay/0?turn=off", //
             "SHELLY_1_GEN3, http://192.168.10.42/rpc/Switch.Set?id=0&on=true, http://192.168.10.42/rpc/Switch.Set?id=0&on=false" //
     })
     void values_areTheHttpApiOfTheRelay(WifiRelayType type, String expectedOnUrl, String expectedOffUrl) {

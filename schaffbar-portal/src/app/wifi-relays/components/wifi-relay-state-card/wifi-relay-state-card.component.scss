@@ -1,0 +1,103 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+// the card header brings its own margin
+.card-header {
+  margin-bottom: 0;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.asked-at {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+// half the card, as in the artboard, where the tile "Werkzeug" stands next to it
+.tile {
+  display: flex;
+  box-sizing: border-box;
+  gap: 12px;
+  width: 50%;
+  min-width: min(100%, 220px);
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tile-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tile-label {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.tile-value {
+  font-weight: 700;
+}
+
+.tile-detail {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+// the value and its icon in the color of the state – the text says it too
+.tone-on {
+  .tile-icon,
+  .tile-value {
+    color: var(--info);
+  }
+}
+
+.tone-off {
+  .tile-icon,
+  .tile-value {
+    color: var(--text-2);
+  }
+}
+
+.tone-unreachable {
+  .tile-icon,
+  .tile-value {
+    color: var(--danger);
+  }
+}
+
+.querying .tile-icon {
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: var(--text-3),
+    )
+  );
+}
+
+.unknown-hint {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.load-error {
+  margin: 0;
+  color: var(--danger);
+}

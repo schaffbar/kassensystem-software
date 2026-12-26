@@ -1,6 +1,6 @@
 ---
 name: backend-use-case
-description: How the core-pos layer between controllers, jobs and aggregates is built – use cases in `use_case/` (one class per change, named after the aggregate whose state changes and its entity's command, one `process(…)` with `@Command`, the order existence → rules with a second aggregate → service calls, a batch all or nothing, an aggregate found by its state, a use case that chooses between two others), jobs in `job/` (a trigger on a schedule that calls only a use case) and read facades in `read_facade/` (one per controller and named after it, `@Query` only, views of their own that combine several aggregates, a query with a precondition), what they may call and return, their tests and ArchUnit rules. Use when adding or changing a use case, a job or a read facade, when a change or a check needs a second aggregate, when something has to happen on a schedule, when deciding whether something belongs in a use case, a service or a read facade, when a controller needs a new query, or when reviewing any of these.
+description: How the core-pos layer between controllers, jobs and aggregates is built – use cases in `use_case/` (one class per change, named after the aggregate whose state changes and its entity's command, one `process(…)` with `@Command`, the order existence → rules with a second aggregate → service calls, a batch all or nothing, an aggregate found by its state, a use case that chooses between two others), jobs in `job/` (a trigger on a schedule that calls only a use case) and read facades in `read_facade/` (one per controller and named after it, `@Query` only, views of their own that combine several aggregates, a query with a precondition), clients of devices in `rest.client` (a `@Component` on Spring's `RestClient` that read facades and use cases call, a device that does not answer is a result), what they may call and return, their tests and ArchUnit rules. Use when adding or changing a use case, a job, a read facade or a client of a device, when a change or a check needs a second aggregate, when something has to happen on a schedule, when deciding whether something belongs in a use case, a service or a read facade, when a controller needs a new query, or when reviewing any of these.
 ---
 
 # Use cases, jobs and read facades in core-pos
@@ -26,6 +26,8 @@ job ───────── a change ──▶ use_case/<Aggregate><EntityCo
   objects.
 - Everything that needs a second aggregate – a check, a cleanup, a value from elsewhere – is a use case. What one
   aggregate can check alone stays in its service or entity (skill `backend-aggregate`, "Where a rule lives").
+- **A call to a device goes through a client** in `rest.client` – read facades and use cases call it, never a
+  service, a controller or a job (section "Client", ADR 0011).
 
 Project rules: `schaffbar-backend/AGENTS.md`. Tests: skill `backend-testing`. Controllers and API models: skill
 `backend-rest-api`.
@@ -44,6 +46,7 @@ Reference implementations:
 | a read facade that only forwards | `read_facade/RfidReaderReadFacade` |
 | a read facade with a view of its own over several aggregates | `read_facade/WorkshopSessionReadFacade` + `OpenWorkshopSessionViews` |
 | queries with a precondition | `read_facade/DeviceReadFacade` |
+| a read facade that asks a device through a client, with a view of its own | `read_facade/WifiRelayReadFacade` + `WifiRelayStateViews` + `rest/client/WifiRelayClient` + `WifiRelayProperties` |
 
 ## Use case
 
@@ -112,8 +115,9 @@ public class RfidReaderChangeType {
 - `@Service` `@Validated` `@RequiredArgsConstructor`, `public class`. It is called by a controller or a job (section
   "Job"), never by a service. Dependencies are `private final @NonNull`
   fields: **the services of any aggregates**, and other use cases only to choose between whole actions with their
-  rules (`ToolUsageToggle` → `ToolUsageStart` or `ToolUsageStop`). Never a repository (they are package-private),
-  the `OutboxEventStore` or a read facade.
+  rules (`ToolUsageToggle` → `ToolUsageStart` or `ToolUsageStop`), and a client of `rest.client` when the change
+  calls a device (section "Client"). Never a repository (they are package-private), the `OutboxEventStore` or a read
+  facade.
 - **One public method `process(…)` with `@Command`.** It is the transaction of the whole change: all service calls
   commit together or not at all – a check-out that is refused also switches no tool off (`WorkshopUsageStop`), a
   customer is deleted together with the cleanup of the other aggregates (`CustomerDelete`).
@@ -199,17 +203,23 @@ public record RfidTagAssignmentProperties(@NotNull Duration waitingTimeout) {}
   was decided against), and with `@Value` on a `final` field Spring would set it a second time by reflection after the
   constructor.
   - **One record per prefix `application.<topic>`, named `<Topic>Properties`** – `application.rfid-tag-assignment`
-    → `RfidTagAssignmentProperties`; a component per property, typed (`Duration`, not `String`), in the order of
-    `application.yaml`.
+    → `RfidTagAssignmentProperties`; a client's under `application.rest.client.<device>` –
+    `application.rest.client.wifi-relay` → `WifiRelayProperties`; a component per property, typed (`Duration`, not
+    `String`), in the order of `application.yaml`.
   - **In `job/`, next to the job that reads it.** It is no `@Component`, so `jobsKnowOnlyUseCases` lets the job
-    depend on it.
+    depend on it. The record of a client lives next to the client in `rest.client` (`WifiRelayProperties`, section
+    "Client").
   - **`@Validated` with a constraint per component** (`@NotNull Duration waitingTimeout`): a missing value stops the
     start instead of failing every run.
   - **`@ConfigurationPropertiesScan` on `CorePosApplication`** binds every such record – a new one is not registered
     anywhere (no `@EnableConfigurationProperties`).
   - In `application.yaml` under `application.<topic>` with an environment variable and a default, like CORS:
-    `waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:3m}`. A value nobody needs to change without a build (the
-    interval) stays in the code.
+    `waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:<default>}`. A value nobody needs to change without a build
+    (the interval) stays in the code.
+  - **A document names a property or its environment variable, never its value** – a README, an ADR, a skill, the
+    Bruno docs, `AGENTS.md`, a code comment: "within the read timeout", "`WIFI_RELAY_READ_TIMEOUT`", never the number;
+    the default stands only in `application.yaml`, a test uses values of its own. Why: the values change at any time,
+    and every document that names one would have to change with them (pkrantz, 2026-12-26, issue #50).
 - **One `@Scheduled` method, named after what it does** (`cancelExpiredRfidTagAssignment`), with the rule id above
   it: it computes the value the use case needs from the clock **once** (`Instant.now()` minus the timeout) and calls
   `process` with it – nothing else: no check, no loop, no `try`/`catch`. A failing run (an optimistic lock) is logged
@@ -252,7 +262,8 @@ public class RfidReaderReadFacade {
   and no query. Why: a controller that only changes has nothing to read, and the purpose of the rule – one facade per
   controller, never shared – stays (decided 2026-12-20, issue #8); its first query brings the facade named after it.
 - `@Service` `@Validated` `@RequiredArgsConstructor`, `public class`; dependencies are `private final @NonNull`
-  services – any number, never a use case or a repository.
+  services – any number – and the clients of `rest.client` for what a device answers (`WifiRelayClient`, section
+  "Client"); never a use case or a repository.
 - **Every public method is `@Query`** – a read-only transaction. It never calls a `@Command`, an entity command, a
   `save` or the outbox: in a read-only transaction a change would not be written.
 - **Names and results** like a service query: `get…` returns views – `Optional<View>` when there may be nothing,
@@ -289,6 +300,92 @@ A query throws, like a command, when it cannot answer:
   (`DashboardReadFacade`), an assignment whose customer does not exist (`DeviceReadFacade.getCustomer`) – with a
   comment why it cannot happen (`// a customer with an open session cannot be deleted (CustomerDelete)`).
 
+## Client
+
+A call from the backend to a device – the first: asking a WLAN relay for its state (issue #50, ADR 0011):
+
+```java
+@Slf4j
+@Component
+public class WifiRelayClient {
+
+    private static final int DEFAULT_PORT = -1;
+
+    private final RestClient restClient;
+
+    private final int port;
+
+    @Autowired
+    public WifiRelayClient(RestClient.Builder restClientBuilder, WifiRelayProperties properties) {
+        this(restClientBuilder, properties, DEFAULT_PORT);
+    }
+
+    // a test asks a fake relay on a port of its own – the API gives no way to send a port
+    WifiRelayClient(RestClient.Builder restClientBuilder, WifiRelayProperties properties, int port) {
+        HttpClientSettings settings = HttpClientSettings.defaults() //
+                .withTimeouts(properties.connectTimeout(), properties.readTimeout()) //
+                .withRedirects(HttpRedirects.DONT_FOLLOW);
+        this.restClient = restClientBuilder //
+                .requestFactory(ClientHttpRequestFactoryBuilder.jdk().build(settings)) //
+                .build();
+        this.port = port;
+    }
+
+    public WifiRelayAnswer getState(WifiRelayView wifiRelay) {
+        requireNonNull(wifiRelay, "wifiRelay must not be null");
+
+        return switch (wifiRelay.type()) {
+            case SHELLY_1 -> getGen1State(wifiRelay);
+            case SHELLY_1_GEN3 -> getRpcState(wifiRelay);
+        };
+    }
+
+    // the Gen1 API: GET /relay/0 → {"ison": true, …}
+    private WifiRelayAnswer getGen1State(WifiRelayView wifiRelay) {
+        return askState(wifiRelay, "/relay/0", "ison");
+    }
+
+    // the RPC API: GET /rpc/Switch.GetStatus?id=0 → {"id": 0, "output": true, …}
+    private WifiRelayAnswer getRpcState(WifiRelayView wifiRelay) {
+        return askState(wifiRelay, "/rpc/Switch.GetStatus?id=0", "output");
+    }
+
+    private WifiRelayAnswer askState(WifiRelayView wifiRelay, String pathAndQuery, String stateField) { … }
+
+}
+```
+
+- **In `rest.client`, named `<Device>Client`** – one per kind of device (`WifiRelayClient`), `@Component`, `public
+  class`; no `@Service` (it is no part of the application layer – `BeanArchitectureTest` does not apply) and no
+  `@Validated`: a `null` argument is a bug, `requireNonNull`.
+- **It knows the device's protocol and nothing of the application** – per type of device one private method with its
+  path and field (`getGen1State` for `SHELLY_1`, `getRpcState` for `SHELLY_1_GEN3`), chosen by the one public method
+  with a `switch` expression on the type without `default` – a new type does not compile without its method; what all
+  types share stays in one place (`askState`: the request with the timeouts, the response time, every failure as the
+  result for "does not answer"). It takes the aggregate's view (`WifiRelayView`) and returns what the device answered as
+  a record nested in the client (`WifiRelayAnswer`) – what that means for the page is decided by the read facade or use
+  case. It depends on no service, use case, read facade or repository, and only read facades and use cases depend on it
+  (ArchUnit, below).
+- **Built on Spring's `RestClient` from Boot's injected `RestClient.Builder`** (`spring-boot-starter-restclient`). The
+  builder bean is a prototype – a new one per injection point – so the client sets its own request factory with its
+  own timeouts on it (`ClientHttpRequestFactoryBuilder.jdk()`, `HttpClientSettings`), and nothing reaches another
+  client; never the global `spring.http.clients.*` properties. Redirects are not followed (`HttpRedirects.DONT_FOLLOW`
+  – Boot's default follows them).
+- **Its settings come from a `@ConfigurationProperties` record next to it**, `<Topic>Properties`, with the rules of a
+  job's record (section "Job"): `WifiRelayProperties(@NotNull Duration connectTimeout, @NotNull Duration readTimeout)`
+  for `application.rest.client.wifi-relay.connect-timeout` (`WIFI_RELAY_CONNECT_TIMEOUT`) and `…read-timeout`
+  (`WIFI_RELAY_READ_TIMEOUT`) – a timeout each, set as they are on the request factory. The client has a constructor of
+  its own (it builds the `RestClient`), so the public one is `@Autowired`; a package-private one takes what only its
+  test needs (the port of the fake device).
+- **A device that does not answer is a result, not an exception** – no connection, a timeout, an HTTP error status
+  (`RestClientException` and its subclasses), an answer without the expected field: the client returns the result for
+  "does not answer" (`WifiRelayState.UNREACHABLE`) and logs the reason at `info` with the ids; nothing reaches
+  `ApiExceptionHandler` as a `500` (ADR 0011, ADR 0003).
+- **A response time is measured with `System.nanoTime()`**, never as a difference of `Instant.now()` – the clock can
+  jump (WSL). A point in time the caller reports (`queriedAt`) is `Instant.now()` in the read facade, taken once.
+- **A read facade calls the client inside its `@Query`** – the read-only transaction waits up to the client's timeouts
+  (accepted for the one counter, ADR 0011); an unknown aggregate is not asked (the `Optional` of the service first).
+
 ## Tests
 
 The details are in skill `backend-testing`; which tests these classes need:
@@ -302,8 +399,10 @@ The details are in skill `backend-testing`; which tests these classes need:
   `integration/<Aggregate>AcceptanceTest`, both sides of the rule.
 - **A read facade that combines, filters or has a precondition** gets a test (`read_facade/<Name>Test`, Mockito for
   the services): what the view contains, the order, each precondition – `DashboardReadFacadeTest`,
-  `DeviceReadFacadeTest`, `WorkshopSessionReadFacadeTest`. One that only forwards has none; the controller test
-  covers it.
+  `DeviceReadFacadeTest`, `WorkshopSessionReadFacadeTest`, `WifiRelayReadFacadeTest` (Mockito for the client too).
+  One that only forwards has none; the controller test covers it.
+- **A client** gets a client test against a fake device (`rest/client/<Name>Test`) – skill `backend-testing`,
+  "Client".
 
 ## Tests that enforce it
 
@@ -318,6 +417,8 @@ ArchUnit in `core-pos/src/test/java/de/schaffbar/core_pos/architecture/`, part o
 | a controller depends on no bean but use cases and read facades | `DependencyArchitectureTest.controllersKnowOnlyUseCasesAndReadFacades` |
 | a job (`job/`) depends on no bean but use cases | `DependencyArchitectureTest.jobsKnowOnlyUseCases` |
 | the domain uses no use case and no read facade | `DependencyArchitectureTest.domainDoesNotUseUseCases` |
+| a client (`rest.client`) is used only by read facades, use cases and `rest.client` itself – so not by the domain, the services, controllers or jobs | `DependencyArchitectureTest.restClientsAreUsedOnlyByReadFacadesAndUseCases` |
+| a client depends on no service, use case, read facade or repository | `DependencyArchitectureTest.restClientsKnowNoServicesUseCasesReadFacadesOrRepositories` |
 | fields `private final`, no `UUID` / `String` in public methods, every object parameter `@NotNull` / `@NotEmpty` / `@NotBlank` | `BeanArchitectureTest` |
 | a `@Query` writes nothing (also in a lambda) | `QueryCommandArchitectureTest.queriesWriteNothing` |
 | the views of a read facade follow the view rules | `DomainArchitectureTest` (`views…`) |
@@ -325,7 +426,8 @@ ArchUnit in `core-pos/src/test/java/de/schaffbar/core_pos/architecture/`, part o
 Not checked by ArchUnit: the name of a use case and the order in `process`; the shape of a job (`@Component`, one
 `@Scheduled` method, `@Scheduled` only in `job/`, `private final` fields – `BeanArchitectureTest` checks only
 `@Service` and `@RestController` –, a property from a `@ConfigurationProperties` record instead of `@Value`) – they
-are in this skill and checked when writing and in the review.
+are in this skill and checked when writing and in the review. Neither is the shape of a client (`@Component`, its own
+request factory on the injected builder, every failure a result, `System.nanoTime()` for a response time).
 
 ## Checklist
 
@@ -339,7 +441,11 @@ are in this skill and checked when writing and in the review.
       record as `private final @NonNull` fields (no `@Value`), one `@Scheduled` method that computes the value once
       and calls `process`; a unit test.
 - [ ] A property: in the record `<Topic>Properties` (`@Validated`, `@ConfigurationProperties("application.<topic>")`,
-      in `job/`), in `application.yaml` with an environment variable and a default.
+      in `job/` – or next to its client in `rest.client`), in `application.yaml` with an environment variable and a
+      default; no document names the value, only the property or its environment variable.
+- [ ] A call to a device: a client `<Device>Client` in `rest.client` (`@Component`, `RestClient` from the injected
+      builder with its own timeouts, no redirects), used by a read facade or use case; a device that does not answer
+      is a result, logged at `info`; a client test against a fake device.
 - [ ] Read facade: `@Query` on every public method, views out, never a change; a view of its own in
       `<What it shows>Views`, validated, built in `to<View>` helpers; a precondition throws (`404`, `409`, `500` for
       broken data).

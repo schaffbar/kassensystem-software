@@ -43,6 +43,9 @@ final class ArchitectureSupport {
 
     static final String JOB = "..job..";
 
+    // the clients of devices (ADR 0011)
+    static final String REST_CLIENT = "..rest.client..";
+
     // the aggregate root is named after its package: rfid_tag_assignment → RfidTagAssignment
     static final DescribedPredicate<JavaClass> AGGREGATE = and( //
             annotatedWith(Entity.class).forSubtype(), //

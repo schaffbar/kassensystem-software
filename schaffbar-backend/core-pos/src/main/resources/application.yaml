@@ -96,3 +96,8 @@ application:
     allowed-headers: ${CORS_ALLOWED_HEADERS:*}
   rfid-tag-assignment:
     waiting-timeout: ${RFID_TAG_ASSIGNMENT_WAITING_TIMEOUT:3m}
+  rest:
+    client:
+      wifi-relay:
+        connect-timeout: ${WIFI_RELAY_CONNECT_TIMEOUT:1s}
+        read-timeout: ${WIFI_RELAY_READ_TIMEOUT:3s}

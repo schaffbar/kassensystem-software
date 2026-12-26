@@ -2,7 +2,6 @@ package de.schaffbar.core_pos.integration;
 
 import static de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType.SHELLY_1;
 import static de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType.SHELLY_1_GEN3;
-import static de.schaffbar.core_pos.domain.wifi_relay.WifiRelayType.SHELLY_2;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,14 +46,14 @@ class WifiRelayAcceptanceTest {
         this.fixture.then().expectWifiRelay(otherRelay, SHELLY_1_GEN3, otherIpAddress);
 
         // when – the relay keeps its own address
-        result = this.fixture.api().updateWifiRelay(wifiRelayId, SHELLY_2, scenario.ipAddress(), "relay-laser");
+        result = this.fixture.api().updateWifiRelay(wifiRelayId, SHELLY_1, scenario.ipAddress(), "relay-laser");
 
         // then
         this.fixture.then().expectSuccess(result);
-        this.fixture.then().expectWifiRelay(wifiRelayId, SHELLY_2, scenario.ipAddress());
+        this.fixture.then().expectWifiRelay(wifiRelayId, SHELLY_1, scenario.ipAddress());
 
         // when – the first relay gives the address up
-        this.fixture.then().expectSuccess(this.fixture.api().updateWifiRelay(wifiRelayId, SHELLY_2, RandomValues.ipAddress(), null));
+        this.fixture.then().expectSuccess(this.fixture.api().updateWifiRelay(wifiRelayId, SHELLY_1, RandomValues.ipAddress(), null));
         result = this.fixture.api().updateWifiRelay(otherRelay, SHELLY_1, scenario.ipAddress(), null);
 
         // then

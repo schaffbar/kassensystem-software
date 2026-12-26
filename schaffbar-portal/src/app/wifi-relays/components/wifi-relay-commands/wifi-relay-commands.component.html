@@ -1,9 +1,13 @@
-@let commands =
-  wifiRelayCommands(type(), ipAddress() || ('wifiRelays.shared.commands.ipAddressPlaceholder' | translate));
+@let ipAddressOrPlaceholder = ipAddress() || ('wifiRelays.shared.commands.ipAddressPlaceholder' | translate);
+@let commands = wifiRelayCommands(type(), ipAddressOrPlaceholder);
 
 <code class="mono">
   <span>{{ 'wifiRelays.shared.commands.on' | translate }}:</span>
   <span class="on">{{ commands.on }}</span>
   <span>{{ 'wifiRelays.shared.commands.off' | translate }}:</span>
   <span class="off">{{ commands.off }}</span>
+  @if (withState()) {
+    <span>{{ 'wifiRelays.shared.commands.state' | translate }}:</span>
+    <span class="state">{{ wifiRelayStateUrl(type(), ipAddressOrPlaceholder) }}</span>
+  }
 </code>

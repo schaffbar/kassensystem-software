@@ -1040,7 +1040,6 @@
     },
     "types": {
       "SHELLY_1": "Shelly 1",
-      "SHELLY_2": "Shelly 2",
       "SHELLY_1_GEN3": "Shelly 1 Gen3"
     },
     "dialogs": {
@@ -1085,7 +1084,53 @@
         },
         "commands": "Commands (from the type, not adjustable)",
         "actions": {
-          "edit": "Edit"
+          "edit": "Edit",
+          "testConnection": "Test connection",
+          "testingConnection": "Testing …"
+        },
+        "state": {
+          "title": "Current state",
+          "askedAt": "Queried live at {{time}}",
+          "query": "Query again",
+          "querying": "Querying …",
+          "relay": "Wi-Fi relay",
+          "states": {
+            "ON": "Switched on",
+            "OFF": "Switched off",
+            "UNREACHABLE": "Not responding"
+          },
+          "details": {
+            "relay": {
+              "ON": "Relay 0 · power on",
+              "OFF": "Relay 0 · power off"
+            },
+            "switch": {
+              "ON": "Switch 0 · power on",
+              "OFF": "Switch 0 · power off"
+            },
+            "UNREACHABLE": "State unknown"
+          },
+          "unknownHint": "Whether the relay is switched on or off cannot be told right now. Use “Test connection” to look for the cause."
+        },
+        "connectionTest": {
+          "testing": {
+            "title": "Testing connection …",
+            "message": "The relay is only queried, not switched."
+          },
+          "online": {
+            "title": "Online",
+            "message": "· responds in {{ms}} ms · tested at {{time}}"
+          },
+          "offline": {
+            "title": "Not responding · tested at {{time}}",
+            "checkPower": "Check the power supply and the status LED of the relay",
+            "checkIpAddress": {
+              "before": "Check on the relay that the IP address",
+              "after": "is set"
+            },
+            "checkWifi": "Check the Wi-Fi reception where the relay is installed",
+            "retest": "Test again"
+          }
         },
         "notFound": {
           "title": "Wi-Fi relay not found",
@@ -1104,6 +1149,7 @@
       "commands": {
         "on": "On",
         "off": "Off",
+        "state": "State",
         "ipAddressPlaceholder": "<IP address>"
       }
     },

@@ -56,7 +56,7 @@ describe('WifiRelaySettingsComponent', () => {
     expect(text('.socket-name')).toBe('–');
   });
 
-  it('should show the commands of the type for the address', () => {
+  it('should show the commands and the state URL of the type for the address', () => {
     const commands: WifiRelayCommandsComponent = fixture.debugElement.query(
       By.directive(WifiRelayCommandsComponent),
     ).componentInstance;
@@ -64,6 +64,7 @@ describe('WifiRelaySettingsComponent', () => {
     expect(text('.commands-label')).toBe('wifiRelays.pages.wifiRelayDetails.commands');
     expect(commands.type()).toBe(WifiRelayType.Shelly1Gen3);
     expect(commands.ipAddress()).toBe('192.168.10.41');
+    expect(commands.withState()).toBe(true);
   });
 
   it('should ask for editing', () => {
